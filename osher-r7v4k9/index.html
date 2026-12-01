@@ -13,7 +13,7 @@ html,body{height:100%;background:#e9e6df;overflow:hidden}
 body{font-family:'Heebo',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 em{font-style:normal}
 
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;overflow:hidden;transform-origin:50% 50%;background:var(--paper)}
+#stage{position:fixed;left:0;top:0;width:1920px;height:1080px;margin:0;overflow:hidden;transform-origin:0 0;background:var(--paper)}
 .slide{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .6s ease,visibility 0s linear .6s;overflow:hidden;
   background:radial-gradient(ellipse 42% 46% at 94% 2%,rgba(95,179,166,.17),transparent 70%),
              radial-gradient(ellipse 46% 50% at 3% 99%,rgba(226,184,134,.22),transparent 70%),
@@ -251,6 +251,8 @@ figcaption{display:none}
 .end h1{font-size:180px}
 
 /* ניווט */
+#rot{display:none;position:fixed;left:0;right:0;bottom:22px;text-align:center;font:600 15px Heebo,sans-serif;color:var(--navy2);z-index:9}
+@media (orientation:portrait) and (max-width:820px){#rot{display:block}}
 #nav{position:fixed;left:18px;bottom:14px;display:flex;gap:8px;z-index:9;opacity:0;transition:opacity .3s}
 body:hover #nav{opacity:.85}
 #nav button{font:600 15px 'Heebo',sans-serif;border:0;border-radius:999px;padding:8px 16px;background:rgba(15,47,82,.85);color:#fff;cursor:pointer}
@@ -350,7 +352,7 @@ body:hover #nav{opacity:.85}
 @media print{
   .slide,.slide.on,.slide.out{animation:none!important;clip-path:none!important;transform:none!important;filter:none!important;opacity:1!important}
   .step{opacity:1!important;transform:none!important;filter:none!important}
-  #ring,#prog,#more{display:none}
+  #ring,#prog,#more,#rot{display:none}
   .sheen::after,.slide.dark::before{display:none}
   .cover h1 em .w{color:var(--teal);background:none}
 }
@@ -858,6 +860,7 @@ body:hover #nav{opacity:.85}
 </section>
 
 </div>
+<div id="rot">לצפייה מיטבית – סובבו את הטלפון לרוחב</div>
 <div id="nav"><button id="bp">הקודם</button><span id="pg"></span><button id="bn">הבא</button><button id="bf">מסך מלא</button></div>
 
 <script>
@@ -945,7 +948,7 @@ function showAll(){stepsOf(slides[cur]).forEach(e=>reveal(e,true));moreHint();}
 function moreHint(){document.getElementById('more').classList.toggle('has',stepsOf(slides[cur]).some(e=>!e.classList.contains('shown')));}
 
 let cur=-1,outT;
-function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${k})`;}
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,k=Math.min(W/1920,H/1080);stage.style.transform=`translate(${(W-1920*k)/2}px,${(H-1080*k)/2}px) scale(${k})`;}
 function go(n,dir=1,all=false){
   n=Math.max(0,Math.min(N-1,n));if(n===cur)return;
   document.querySelectorAll('video').forEach(v=>v.pause());
