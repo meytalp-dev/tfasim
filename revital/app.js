@@ -15,7 +15,7 @@
   var GAS = 'https://script.google.com/macros/s/';
   var SRC = {
     mosdot:  'https://pedagogiamh.co.il/data/mosdot.json',
-    nispach: GAS + 'AKfycbw_ix0Qi2SkQHB081xdNA15kIQXGsUxO15keTMafPAcWRSy8gyIMmFR6_PV2UZ4_rTiuQ/exec',
+    nispach: GAS + 'AKfycbxWOnOiuylnRSKFn2g7hkQnxhDikku9CK_ns9HZh64208C_HpN51rhbLAskD8PAs6UQFg/exec',
     menor:   GAS + 'AKfycbwDOLGv0Hr7KNjFJBIslJkDt9cDa2g4-Gfho3dTfI0AP3uwjlM3NGCwSnQkXZd4DUlyHg/exec?action=registration.count&by=school',
     matz:    GAS + 'AKfycbyozBbEf78cLV61ODLyzhzLSyI2auAUMd8YVgp0qZLGs3O4MYAFhAQuVG7NIxjX0Mq7Lw/exec?mode=list',
     /* השתלמות מוסדית (בית ספרית) — שורה לכל בקשה, בלי פרטי מנהל */

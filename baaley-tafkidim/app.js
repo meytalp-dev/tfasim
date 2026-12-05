@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://script.google.com/macros/s/AKfycbw_ix0Qi2SkQHB081xdNA15kIQXGsUxO15keTMafPAcWRSy8gyIMmFR6_PV2UZ4_rTiuQ/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbxWOnOiuylnRSKFn2g7hkQnxhDikku9CK_ns9HZh64208C_HpN51rhbLAskD8PAs6UQFg/exec';
   var PAGE = document.body.getAttribute('data-page');   /* mefakchim | revital */
 
   var ICON = {
