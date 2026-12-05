@@ -3160,7 +3160,7 @@
 
   /* פתיחת מסמך הסל: חלון נפתח מיד בלחיצה (אחרת הדפדפן חוסם), והמסמך נטען אליו מהשער.
      השער בודק שבית הספר משויך למי שנכנס.ה — בלי שיתוף בדרייב (מיטל, 7.10.26) */
-  var GATE_EXEC = GAS + 'AKfycbynKp-eTNj7pY5lTaSD5_S_qhBH2RgEeLWOPW5ZeF2dTQ5hifL3Q7Lb4KDdQYJ_4Vz9/exec';
+  var GATE_EXEC = GAS + 'AKfycbywIY6p7ZaAqABYVDfZi7lWXJavv0OLa0ocyU3V4Cc6ZTnc1lTVmHRe1bJmQ0a8F359/exec';
   /* fid = מסמך ועדה מלווה (vaadaDoc, 8.10.26) — אותו מסלול, השער בודק שהקובץ שייך לבית הספר */
   function openSalDoc(semel, fid) {
     var w = window.open('', '_blank');
