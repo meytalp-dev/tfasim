@@ -1,0 +1,295 @@
+/* מערכת התכנון — עיצוב (25.11.26, מיטל בחרה: מבנה "גיליון" + הכחול והחצים של "צינור").
+   צפוף, קווים דקים במקום כרטיסים, הטבלה במרכז, מספרים במונו. כחול־לילה, כתום רק למה שממתין, ירוק למה שעבר. */
+:root {
+  --paper: #F4F6F8; --card: #FFFFFF; --line: #E1E5EA; --line2: #C9D0D8;
+  --ink: #0F1E2E; --ink2: #44546A; --mute: #7A8797;
+  --navy: #13315C; --navy2: #1D4580; --navyBg: #EAF0F7;
+  --amber: #E07B24; --amberBg: #FDF1E6;
+  --brick: #C23934; --brickBg: #FCEBEA;
+  --ok: #2E844A; --okBg: #E7F4EB;
+  --r: 4px;
+  --f: 'IBM Plex Sans Hebrew', 'Assistant', Arial, sans-serif; --mono: 'IBM Plex Mono', Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.55 var(--f); direction: rtl; text-align: right; }
+a { color: var(--navy2); }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .4em; color: var(--ink); }
+h1 { font-size: 1.45rem; font-weight: 500; letter-spacing: -.01em; }
+h2 { font-size: 1rem; font-weight: 600; }
+h3 { font-size: .9rem; font-weight: 600; color: var(--ink2); }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.num, .mono { font-family: var(--mono); }
+
+/* ===== כותרת: פס כחול־לילה ===== */
+.top { background: var(--navy); position: sticky; top: 0; z-index: 20; }
+.top-in { padding: 7px 20px; display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
+.brand .mark { width: 24px; height: 24px; flex: none; }
+.brand b { font-size: 1rem; font-weight: 600; display: block; line-height: 1.15; }
+.brand small { color: #A9B8CC; font-size: .78rem; }
+.top-minhal { height: 32px; margin-inline-start: auto; background: #fff; border-radius: 3px; padding: 3px 6px; }
+.who { color: #C9D4E2; font-size: .86rem; }
+.link { background: none; border: 0; color: var(--navy2); cursor: pointer; text-decoration: underline; padding: 4px; }
+.top .link { color: #fff; }
+
+.wrap { padding: 16px 20px 40px; min-height: 60vh; }
+.loading { padding: 60px 0; text-align: center; color: var(--mute); }
+
+/* ===== כפתורים ושדות ===== */
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: var(--r); padding: 6px 14px; font-weight: 600; font-size: .9rem; cursor: pointer; text-decoration: none; min-height: 34px; }
+.btn:hover { background: var(--navy2); }
+.btn.ghost { background: var(--card); color: var(--navy); border-color: var(--line2); }
+.btn.ghost:hover { background: var(--navyBg); }
+.btn.ok { background: var(--ok); border-color: var(--ok); }
+.btn.no { background: var(--card); border-color: var(--brick); color: var(--brick); }
+.btn.no:hover { background: var(--brickBg); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+label.f { display: block; margin: 0 0 12px; }
+label.f > span { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 3px; }
+label.f > small, .hint { display: block; color: var(--mute); font-size: .82rem; margin-top: 3px; }
+input[type=text], input[type=email], input[type=number], input:not([type]), select, textarea {
+  width: 100%; border: 1px solid var(--line2); background: #fff; border-radius: var(--r); padding: 6px 9px; min-height: 34px; font-size: .92rem;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy2); outline-offset: -1px; border-color: var(--navy2); }
+input[disabled], select[disabled], textarea[disabled] { background: #F1F3F6; color: var(--ink2); }
+textarea { min-height: 76px; resize: vertical; }
+input.num { width: 92px; text-align: center; direction: ltr; }
+.check { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; cursor: pointer; margin-bottom: 6px; }
+.check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--navy); }
+.check b { display: block; font-weight: 600; }
+.check small { color: var(--mute); }
+
+/* ===== משטחים: קו אחד, בלי צל ===== */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 12px; }
+.card.tight { padding: 10px 14px; }
+.muted { color: var(--mute); }
+.lead { color: var(--ink2); margin: 0 0 14px; max-width: 760px; }
+
+.login { max-width: 400px; margin: 30px auto; }
+
+/* ===== תגיות ושלבים ===== */
+.tag { display: inline-flex; align-items: center; border-radius: 3px; padding: 0 7px; font-size: .76rem; font-weight: 600; background: var(--navyBg); color: var(--navy); white-space: nowrap; line-height: 1.7; }
+.tag.grow { background: var(--okBg); color: #22663A; }
+.tag.board { background: #EFEAF6; color: #5A3F73; }
+.tag.rabbi { background: #F6EEDC; color: #7A5612; }
+.tag.small { background: var(--brickBg); color: var(--brick); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+/* שלב בטבלה: נקודה + טקסט */
+.st { font-weight: 500; font-size: .84rem; color: var(--ink2); white-space: nowrap; }
+.st::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; background: var(--line2); vertical-align: 0; }
+.st-draft::before { background: #7D9CC4; }
+.st-sup::before, .st-mateh::before, .st-budget::before, .st-sapiens::before { background: var(--amber); }
+.st-done { color: var(--ok); } .st-done::before { background: var(--ok); }
+.st-new { color: var(--mute); }
+
+/* ===== החצים (Salesforce Path) ===== */
+ol.track { display: flex; gap: 3px; padding: 0; margin: 0; overflow-x: auto; }
+.track li { list-style: none; flex: 1 1 0; min-width: 118px; height: 42px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+  background: #E2E7ED; color: var(--ink2); padding-inline: 20px 12px; font-size: .84rem;
+  clip-path: polygon(100% 0, 100% 100%, 14px 100%, 0 50%, 14px 0); }
+.track li + li { clip-path: polygon(100% 0, calc(100% - 14px) 50%, 100% 100%, 14px 100%, 0 50%, 14px 0); }
+.track li:last-child { clip-path: polygon(100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 0 0); }
+.track li i { display: none; }
+.track li b { font-weight: 600; line-height: 1.2; }
+.track li small { display: block; font-size: .72rem; opacity: .85; line-height: 1.3; }
+.track li.done { background: #4E9C68; color: #fff; }
+.track li.now { background: var(--navy); color: #fff; }
+.card.trackc { padding: 0; border: 0; background: none; }
+
+/* ===== הלוח ===== */
+.pagehead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.pagehead h1 { margin: 0; }
+/* שורת מדדים */
+.kpis, .cards3 { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 12px; }
+.kpi { flex: 1; padding: 10px 18px; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; }
+.kpi:first-child { border-inline-start: 0; }
+.kpi span { order: 1; font-size: .78rem; color: var(--mute); }
+.kpi b { order: 2; font-family: var(--mono); font-size: 1.4rem; font-weight: 500; color: var(--navy); line-height: 1.3; }
+.kpi small { order: 3; font-size: .75rem; color: var(--mute); }
+.kpi.alert b { color: var(--amber); }
+/* לשוניות סינון */
+.chips { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 0; }
+.chip { border: 0; background: none; padding: 8px 12px; font-size: .86rem; color: var(--ink2); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.chip b { font-family: var(--mono); font-weight: 400; color: var(--mute); margin-inline-start: 5px; }
+.chip:hover { color: var(--ink); }
+.chip.on { color: var(--navy); font-weight: 600; border-bottom-color: var(--navy); }
+.tools { display: flex; gap: 10px; align-items: center; padding: 10px 0; flex-wrap: wrap; }
+.tools input { max-width: 280px; }
+.vtoggle { display: inline-flex; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; margin-inline-start: auto; }
+.vtoggle button { border: 0; background: #fff; padding: 5px 13px; cursor: pointer; font-weight: 600; font-size: .84rem; color: var(--ink2); }
+.vtoggle button.on { background: var(--navy); color: #fff; }
+
+table.grid { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: .87rem; }
+.grid th, .grid td { padding: 6px 10px; border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); text-align: right; vertical-align: middle; }
+.grid th:first-child, .grid td:first-child { border-inline-start: 0; }
+.grid th { background: #F1F4F7; font-size: .78rem; color: var(--mute); font-weight: 500; white-space: nowrap; }
+.grid td.n, .grid th.n { text-align: center; font-variant-numeric: tabular-nums; }
+.grid td.n { font-family: var(--mono); font-size: .82rem; }
+.grid tbody tr.go { cursor: pointer; }
+.grid tbody tr.go:hover { background: #F5F8FB; }
+.grid tfoot td { font-weight: 600; background: #F1F4F7; font-family: var(--mono); font-size: .82rem; }
+.grid tfoot td:first-child { font-family: var(--f); }
+.grid a.sch { font-weight: 500; color: var(--ink); text-decoration: none; }
+.grid a.sch:hover { color: var(--navy2); text-decoration: underline; }
+.grid .mine-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-inline-end: 6px; }
+.tablewrap { overflow-x: auto; }
+.diff-up { color: var(--ok); } .diff-down { color: var(--brick); }
+
+/* לוח שלבים (קנבן) */
+.kanban { display: grid; grid-template-columns: repeat(7, minmax(160px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.kcol { background: #E7EBF0; border-radius: var(--r); padding: 7px; min-height: 160px; }
+.kcol h4 { margin: 0 0 7px; font-size: .82rem; font-weight: 600; color: var(--ink2); display: flex; justify-content: space-between; gap: 6px; }
+.kcol h4 span { font-family: var(--mono); font-weight: 400; background: #fff; border-radius: 9px; padding: 0 7px; font-size: .76rem; }
+.kcard { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 7px 9px; margin-bottom: 5px; text-decoration: none; color: var(--ink); font-size: .85rem; }
+.kcard:hover { border-color: var(--navy2); }
+.kcard.mine { box-shadow: inset -3px 0 0 var(--amber); }
+.kcard b { display: block; font-weight: 600; }
+.kcard small { color: var(--mute); }
+.kcard .kn { font-family: var(--mono); }
+
+details.fold { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin: 12px 0; }
+details.fold > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.fold > summary::before { content: ''; width: 7px; height: 7px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(-45deg); }
+details.fold > div { padding: 0 14px 14px; }
+
+/* ===== כרטיס בית ספר: לשוניות למעלה ===== */
+.back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: .84rem; color: var(--mute); text-decoration: none; white-space: nowrap; }
+.back:hover { color: var(--navy2); }
+.back svg { width: 15px; height: 15px; flex: none; }
+.shell { display: block; }
+.side { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.side .sname { display: none; }
+.side details > summary { display: none; }
+.side details > nav { display: flex; overflow-x: auto; }
+.side a { display: flex; align-items: center; gap: 6px; padding: 9px 12px; font-size: .87rem; white-space: nowrap; color: var(--ink2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.side a:hover { color: var(--ink); }
+.side a.on { color: var(--navy); font-weight: 600; border-bottom-color: var(--navy); }
+.side svg { display: none; }
+.side a .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line2); flex: none; }
+.side a .dot.full { background: var(--ok); }
+.side a .dot.part { background: var(--amber); }
+
+.shead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.shead h1 { margin-bottom: 2px; }
+.shead .meta { color: var(--ink2); font-size: .86rem; }
+.card.now { background: var(--navyBg); border-color: #CFDAE8; }
+.card.now.ok { background: var(--okBg); border-color: #C6E2CF; }
+.card.now h2 { margin-bottom: 4px; }
+.card.now p { margin: 0 0 4px; }
+/* חלקי התכנון: רשימה עם קווים */
+.tiles { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.tile { display: flex; align-items: baseline; gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.tile:last-child { border-bottom: 0; }
+.tile:hover { background: #F5F8FB; }
+.tile b { font-weight: 500; min-width: 200px; display: flex; align-items: center; gap: 8px; }
+.tile b svg { width: 16px; height: 16px; color: var(--mute); }
+.tile span { color: var(--mute); font-size: .85rem; }
+
+/* ===== טפסים בתוך הדף ===== */
+.gradeRow { display: grid; grid-template-columns: 110px 1fr 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.gradeRow:last-child { border-bottom: 0; }
+.gradeRow .g { font-family: var(--mono); font-size: 1.15rem; color: var(--navy); font-weight: 500; }
+.gradeRow .g small { display: block; font-family: var(--f); font-size: .76rem; color: var(--mute); font-weight: 400; }
+.gradeRow label { margin: 0; }
+.gradeRow .tot { border: 1px dashed var(--line2); border-radius: var(--r); padding: 6px 11px; min-height: 34px; font-size: .82rem; color: var(--mute); }
+.gradeRow .tot b { font-family: var(--mono); font-size: 1.15rem; font-weight: 500; color: var(--navy); }
+.src { display: inline-block; font-size: .76rem; color: var(--ok); font-weight: 600; }
+
+.cls td { padding: 5px; }
+.cls input, .cls select { min-height: 32px; padding: 4px 7px; }
+.cls tr.small td { background: #FFF5F4; }
+.cls tr.small td:first-child { box-shadow: inset -3px 0 0 var(--brick); }
+.cls .why { margin-top: 5px; }
+.cls .why span { color: var(--brick); font-weight: 600; font-size: .82rem; }
+.rm { background: none; border: 0; color: var(--mute); cursor: pointer; padding: 5px; border-radius: var(--r); }
+.rm:hover { background: var(--brickBg); color: var(--brick); }
+.rm svg { width: 16px; height: 16px; }
+.sumline { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 6px 2px; color: var(--ink2); font-size: .87rem; }
+.sumline b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+.warn, .bad, .good { border-radius: var(--r); padding: 9px 13px; margin: 10px 0; border: 1px solid; }
+.warn { background: var(--amberBg); border-color: #F2D2B3; color: #7A400B; }
+.bad { background: var(--brickBg); border-color: #EFC4C2; color: #84211D; }
+.good { background: var(--okBg); border-color: #C6E2CF; color: #1D5B33; }
+.bad ul, .warn ul { margin: 5px 0 0; padding-inline-start: 20px; }
+
+.act { border: 1px solid var(--line); border-radius: var(--r); background: #fff; margin-bottom: 6px; }
+.act > label.check { border: 0; margin: 0; background: none; }
+.act .more { padding: 0 13px 11px 40px; }
+.act.on { border-color: var(--navy2); }
+
+.saveState { font-size: .8rem; color: var(--mute); margin-inline-start: auto; }
+
+.hist { list-style: none; padding: 0; margin: 0; }
+.hist li { padding: 8px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 120px 1fr; gap: 10px; }
+.hist li:last-child { border-bottom: 0; }
+.hist .when { color: var(--mute); font-family: var(--mono); font-size: .78rem; }
+.hist .why { display: block; margin-top: 3px; background: #F1F4F7; border-radius: var(--r); padding: 5px 9px; }
+.hist li.rej .what b { color: var(--brick); }
+
+.review h3 { margin-top: 16px; }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 3px 12px; margin: 0; }
+.kv dt { color: var(--mute); } .kv dd { margin: 0; font-weight: 500; }
+
+.toast { position: fixed; bottom: 20px; right: 50%; transform: translateX(50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: var(--r); z-index: 50; max-width: calc(100% - 32px); }
+
+.foot { text-align: center; color: var(--mute); font-size: .8rem; padding: 20px 16px 26px; border-top: 1px solid var(--line); }
+.foot div { margin-top: 3px; }
+.helpbtn { display: inline-block; border: 1px solid var(--line2); border-radius: var(--r); padding: 4px 12px; text-decoration: none; background: var(--card); margin-bottom: 6px; color: var(--ink2); }
+.credit a { color: var(--mute); }
+
+/* ===== טאבלט ===== */
+@media (max-width: 980px) {
+  .kpis, .cards3 { display: grid; grid-template-columns: 1fr 1fr; }
+  .kpi { border-inline-start: 0; border-bottom: 1px solid var(--line); }
+  .kpi:nth-child(even) { border-inline-start: 1px solid var(--line); }
+  .kanban { grid-template-columns: repeat(7, 200px); }
+}
+/* ===== טלפון ===== */
+@media (max-width: 640px) {
+  .wrap { padding: 12px 12px 32px; }
+  h1 { font-size: 1.25rem; }
+  .top-in { padding: 6px 12px; }
+  .top-minhal { height: 26px; }
+  .who, .brand small { display: none; }
+  .kpi { padding: 8px 12px; }
+  .kpi b { font-size: 1.2rem; }
+  ol.track { gap: 2px; }
+  .track li { min-width: 0; height: 36px; padding-inline: 13px 3px; font-size: .72rem; }
+  .track li + li { clip-path: polygon(100% 0, calc(100% - 10px) 50%, 100% 100%, 10px 100%, 0 50%, 10px 0); }
+  .track li:first-child { clip-path: polygon(100% 0, 100% 100%, 10px 100%, 0 50%, 10px 0); }
+  .track li:last-child { clip-path: polygon(100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 0 0); }
+  .side details > nav { margin: 0 -12px; padding: 0 12px; }
+  .track li small { display: none; }
+  .tile { display: block; }
+  .tile b { min-width: 0; }
+  .tile span { display: block; }
+  .gradeRow { grid-template-columns: 1fr 1fr; }
+  .gradeRow .g, .gradeRow .tot { grid-column: 1 / -1; }
+  .kv { grid-template-columns: 1fr; } .kv dd { margin-bottom: 6px; }
+  .hist li { grid-template-columns: 1fr; gap: 2px; }
+  .tools input { max-width: none; flex: 1; }
+  /* טבלת הלוח → שורה לכל בית ספר */
+  table.board thead, table.board tfoot { display: none; }
+  table.board, table.board tbody, table.board tr, table.board td { display: block; width: 100%; }
+  table.board tr { border-bottom: 1px solid var(--line); padding: 8px 10px; }
+  table.board td { border: 0; padding: 1px 0; text-align: right !important; font-family: var(--f) !important; }
+  table.board td[data-l]::before { content: attr(data-l) ': '; color: var(--mute); font-size: .8rem; }
+  table.board td.first { font-size: 1rem; }
+  /* טבלת הכיתות → כרטיס לכל כיתה */
+  table.cls thead { display: none; }
+  table.cls, table.cls tbody, table.cls tr, table.cls td { display: block; width: 100%; }
+  table.cls { border: 0; background: none; }
+  table.cls tr { border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 8px; padding: 6px 8px; background: #fff; }
+  table.cls tr.small { background: #FFF5F4; border-color: #EFC4C2; }
+  table.cls td { padding: 3px 0; border: 0; background: none !important; box-shadow: none !important; }
+  table.cls td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
+  table.cls input.num { width: 100%; text-align: right; direction: rtl; }
+  .btns .btn { flex: 1 1 auto; justify-content: center; }
+}
