@@ -745,7 +745,7 @@
   }
 
   /* 28.10.26: תיק ההטמעה הבית ספרי. פרק לכל מפגש, מתוך מה שנכתב בדף המלווה (שרת המפגשים, לפי המפתח האישי) */
-  var TIK_API = "https://script.google.com/macros/s/AKfycbwGb9lbCxfj99AUyVPvqDBMLV64lREB_w-8ct-UnH4c9gRouSZK6yE7ZTIjvtnFgu87/exec?api=tik&k=";
+  var TIK_API = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec?api=tik&k=";
   var TIK_CH = {
     2: { t: "הצורך והפעולות", groups: [
       ["מה ראיתי בנתונים", [["surprise", "מה הפתיע אותי"], ["good", "ממה התרשמתי לטובה"], ["challenge", "איפה האתגר"]]],

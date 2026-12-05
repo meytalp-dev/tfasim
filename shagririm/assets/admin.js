@@ -57,7 +57,7 @@
     ];
     return [];
   }
-  var LIVE_DASH = "https://script.google.com/macros/s/AKfycbwGb9lbCxfj99AUyVPvqDBMLV64lREB_w-8ct-UnH4c9gRouSZK6yE7ZTIjvtnFgu87/exec";
+  var LIVE_DASH = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec";
   function extUrl(tr, num, view) {
     if (Number(num) === 2 && tr === "הובלה") return "mifgash-02/" + (view === "deck" ? "h-deck.html" : "h.html");
     if (Number(num) === 3 || Number(num) === 5) return EXT_PAGE[num] + "#t=" + (tr === "הובלה" ? "h" : "k");

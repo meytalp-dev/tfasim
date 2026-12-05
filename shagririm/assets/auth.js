@@ -24,7 +24,7 @@
 (function (w, d) {
   "use strict";
 
-  var API = "https://script.google.com/macros/s/AKfycbz1QHFO-kku43XIVJCuYLAvL3pARvdKeUYbIsBq-A8gKrVlsnAhGf0WUGIlAzeCgtBy/exec";
+  var API = "https://script.google.com/macros/s/AKfycbzxMe8bi0wcGDn4N2HYV73TwHbWZnh9zL0zIsNsVCKrN6dUUqXiYtKNJXBpsQ4szFbJ/exec";
 
   var LS_SESS = "shag.sess";   /* { k: מפתח, s: טוקן } */
   var LS_DEV  = "shag.dev";    /* מזהה מכשיר מקומי */

@@ -75,7 +75,7 @@
 <script src="assets/schools64.js"></script>
 <script>
 (function () {
-  var API = "https://script.google.com/macros/s/AKfycbz1QHFO-kku43XIVJCuYLAvL3pARvdKeUYbIsBq-A8gKrVlsnAhGf0WUGIlAzeCgtBy/exec";
+  var API = "https://script.google.com/macros/s/AKfycbzxMe8bi0wcGDn4N2HYV73TwHbWZnh9zL0zIsNsVCKrN6dUUqXiYtKNJXBpsQ4szFbJ/exec";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   $("jn-school").innerHTML = '<option value="">בחירת בית ספר…</option>' + (window.SH_SCHOOLS || []).map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("");

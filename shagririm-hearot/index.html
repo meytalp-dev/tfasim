@@ -137,7 +137,7 @@ $('#exp').onclick=function(){upd({tx:$('#tx').value});var who=($('#who').value||
   rows.push({t:t,item:String(x.i==='comp'?'דף מלווה':x.i==='gen'?'כללי':x.i+1),label:x.label,st:ST[v.st]||'',tags:(v.tags||[]).join(', '),tx:(v.tx||'').trim()})})});
  if(!rows.length){toast('עוד אין הערות לשלוח');return}
  var b=$('#exp');b.disabled=true;b.textContent='שולח...';
- fetch('https://script.google.com/macros/s/AKfycbwGb9lbCxfj99AUyVPvqDBMLV64lREB_w-8ct-UnH4c9gRouSZK6yE7ZTIjvtnFgu87/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'review',track:'k',s:1,cid:CID,name:who,rows:rows})})
+ fetch('https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'review',track:'k',s:1,cid:CID,name:who,rows:rows})})
   .then(function(){toast('נשלחו '+rows.length+' הערות למיטל. תודה!')}).catch(function(){toast('לא נשלח. כדאי לבדוק חיבור ולנסות שוב')})
   .finally(function(){b.disabled=false;b.textContent='שליחה למיטל'})};
 render();

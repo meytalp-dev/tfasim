@@ -366,7 +366,7 @@ table.plan td:last-child{border-radius:14px 0 0 14px}
 
 <script>
 (function () {
-  var API = "https://script.google.com/macros/s/AKfycbwGb9lbCxfj99AUyVPvqDBMLV64lREB_w-8ct-UnH4c9gRouSZK6yE7ZTIjvtnFgu87/exec?api=data&t=h&s=2";
+  var API = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec?api=data&t=h&s=2";
   var S = [].slice.call(document.querySelectorAll(".s")), i = 0, notes = document.getElementById("notes");
   try { i = Math.max(0, Math.min(S.length - 1, parseInt(location.hash.slice(1), 10) - 1 || 0)); } catch (e) {}
   function fit() { var k = Math.min(innerWidth / 1600, innerHeight / 900); S.forEach(function (s) { s.style.transform = "scale(" + k + ")"; }); }
