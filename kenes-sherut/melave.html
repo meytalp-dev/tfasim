@@ -7,7 +7,7 @@
 <title>הדף המלווה · כנס בני ובנות השירות 16.12</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Fredoka:wght@600;700&family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ECE8DF;--paper:#F6F0E3;--card:#FFFCF5;--gold:#A57A2E;--red:#C8453A;--blue:#2F6FB5;--ink:#2b2722;--mute:#7a6f60;--line:#E3D9C6;--ok:#2E7D4F}
 *{box-sizing:border-box}
@@ -70,6 +70,15 @@ textarea.inp{min-height:90px;resize:vertical}
 .deck .fc{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-weight:800}
 .deck .back{background:var(--gold);color:#fff;font-size:1.05rem;border:6px solid #fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
 .deck .front{background:#fff;color:var(--red);transform:rotateY(180deg);font-family:"Frank Ruhl Libre",serif;font-size:1.55rem;border:2px solid var(--red)}
+/* מדבקה כמו במאגר באתר (בני ובנות שירות) */
+.stkwrap{background:#DCD3FF;border-radius:20px;padding:22px 16px 18px;margin:14px 0 6px;text-align:center}
+.stkwrap p{margin:10px 0 0;font-size:.82rem;color:#5C5280}
+.stkv{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:190px;min-height:150px;padding:18px 14px;color:#fff;position:relative;
+  box-shadow:0 0 0 7px #fff,0 10px 18px -6px rgba(36,22,77,.35);border-radius:34px;transform:rotate(-2deg);transition:background .3s}
+.stkv b{font-family:"Fredoka",sans-serif;font-weight:700;font-size:1.25rem;line-height:1.15;overflow-wrap:anywhere}
+.stkv small{display:block;margin-top:6px;font-weight:500;opacity:.92}
+.stkv.dark{color:#24164D}
+.stkv::after{content:"";position:absolute;bottom:0;left:0;width:30px;height:30px;background:linear-gradient(225deg,transparent 50%,#fff 50%);border-bottom-left-radius:34px}
 /* שלבים */
 .stages{margin-top:18px}
 .stages .chips{gap:6px}
@@ -319,7 +328,10 @@ function postcardPNG(g){
   c.toBlob(function(bl){ var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='ההבטחה-שקיבלתי.png'; document.body.appendChild(a); a.click(); a.remove(); },'image/png');
 }
 
-/* כרטיס פעילות */
+/* כרטיס פעילות. הצבעים זהים למאגר באתר (sherut/sherut.js) */
+var STK_COL={'הפסקה פעילה':['#2EC4A0'],'חג ומועד':['#FFC83D',1],'טקס':['#24164D'],'היכרות וגיבוש':['#FF6F91'],'מוגנות ושייכות':['#3FA9F5'],'שיח ערכי':['#8A5CF6'],'יצירה':['#FF8A3D'],'אחר':['#9AA3B5']};
+function stickerHTML(a){ var c=STK_COL[a.topic]||STK_COL['אחר'];
+  return '<div class="stkv'+(c[1]?' dark':'')+'" style="background:'+c[0]+'"><b>'+esc(a.title)+'</b><small>'+esc([a.duration?a.duration+' דק׳':a.topic,a.ages].filter(Boolean).join(' · '))+'</small></div>'; }
 function vCard(){
   var topic=L.topic||'';
   shell('כרטיס פעילות','בונים את מאגר הפעילויות',
@@ -327,6 +339,7 @@ function vCard(){
     '<div class="deck'+(topic?' flip':'')+'" id="deck" role="button" aria-label="שליפת קלף נושא"><div class="in"><div class="fc back">שלפו קלף נושא</div><div class="fc front" id="tp">'+esc(topic)+'</div></div></div>'+
     '<div id="cf"'+(topic?'':' hidden')+'>'+
     '<p style="text-align:center"><button class="btn ghost" id="redraw" style="padding:6px 14px;font-size:.86rem">'+icon('refresh')+'קלף אחר</button></p>'+
+    '<div class="stkwrap" aria-hidden="true"><div id="stk"></div><p>כך הכרטיס ייראה במאגר הפעילויות באתר</p></div>'+
     '<form id="f" novalidate><label class="l" for="t1">שם הפעילות</label><input class="inp" id="t1" maxlength="80">'+
     '<div class="row" style="margin-top:0"><div style="flex:1"><label class="l" for="t2">לאיזה גיל</label><input class="inp" id="t2" maxlength="30" placeholder="למשל ט׳–י׳"></div><div style="flex:1"><label class="l" for="t3">משך (דקות)</label><input class="inp" id="t3" inputmode="numeric" maxlength="4"></div></div>'+
     '<label class="l" for="t4">חומרים</label><input class="inp" id="t4" maxlength="500">'+
@@ -335,7 +348,10 @@ function vCard(){
     '<label class="l" for="t7">מי כתבו</label><input class="inp" id="t7" maxlength="120" value="'+esc(ME.name)+'">'+
     '<div class="err" id="err" role="alert"></div><button class="btn wide" type="submit">שליחת הכרטיס</button></form></div>'+
     (L.cards? '<p class="mute" style="margin-top:12px">שלחתן '+L.cards+' כרטיסים.</p>':''));
-  function draw(){ var cur=L.topic, t; do{ t=TOPICS[Math.floor(Math.random()*TOPICS.length)]; }while(t===cur&&TOPICS.length>1); L.topic=t; saveL(); $('tp').textContent=t; $('deck').classList.add('flip'); $('cf').hidden=false; }
+  function draw(){ var cur=L.topic, t; do{ t=TOPICS[Math.floor(Math.random()*TOPICS.length)]; }while(t===cur&&TOPICS.length>1); L.topic=t; saveL(); $('tp').textContent=t; $('deck').classList.add('flip'); $('cf').hidden=false; prev(); }
+  function prev(){ var el=$('stk'); if(!el) return; el.innerHTML=stickerHTML({title:$('t1').value.trim()||'שם הפעילות',topic:L.topic,duration:$('t3').value.trim(),ages:$('t2').value.trim()}); }
+  ['t1','t2','t3'].forEach(function(id){ $(id).addEventListener('input',prev); });
+  prev();
   $('deck').onclick=function(){ if(!L.topic) draw(); };
   $('redraw').onclick=function(e){ e.preventDefault(); $('deck').classList.remove('flip'); setTimeout(draw,350); };
   $('f').onsubmit=function(e){ e.preventDefault();
@@ -344,7 +360,7 @@ function vCard(){
     var btn=this.querySelector('button[type=submit]'); btn.disabled=true;
     postJSON(d).then(function(x){ btn.disabled=false; if(!x.ok){ toast('לא נשלח. נסו שוב.'); return; }
       L.cards=(L.cards||0)+1; L.topic=''; saveL();
-      $('body').innerHTML='<div class="done">'+icon('check')+'הכרטיס נשלח</div><p style="margin-top:8px">הוא יופיע במאגר הפעילויות באתר אחרי אישור.</p><button class="btn ghost wide" id="more">כרטיס נוסף</button>';
+      $('body').innerHTML='<div class="done">'+icon('check')+'הכרטיס נשלח</div><div class="stkwrap">'+stickerHTML(d)+'<p>הוא יופיע במאגר הפעילויות באתר אחרי אישור</p></div><button class="btn ghost wide" id="more">כרטיס נוסף</button>';
       $('more').onclick=vCard; }).catch(function(){ btn.disabled=false; offline(); });
   };
 }
