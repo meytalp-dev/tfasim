@@ -391,8 +391,10 @@ function vSof(){
 function offline(){ toast('אין חיבור כרגע. נסו שוב בעוד רגע.'); }
 
 /* ---------- מצב היום (נפתח לפי מיטל) ---------- */
+/* ?s=<שלב>: תצוגה של שלב קבוע (מדף מהלך היום לרויטל ועידית). השרת לא מחליף אותו. */
+var PINNED = !!(qs.get('s') && stageIdx(qs.get('s')));
 function poll(){
-  if(!API){ return; }
+  if(!API || PINNED){ return; }
   getJSON('mode=state').then(function(r){
     if(r&&r.ok&&r.stage!==STAGE){ var first=!poll.ran; STAGE=r.stage; if(!first) toast('נפתח שלב חדש: '+STAGES[stageIdx(STAGE)][1]); VIEW=null; if(!$('sheetBg').classList.contains('on')) render(); }
     poll.ran=true;

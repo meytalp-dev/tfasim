@@ -307,6 +307,7 @@ var ROLES = ['בן/בת שירות','רכזת בית ספר','רכזת עמות�
 /* ---------- מצב ---------- */
 var KEY = 'chazon-sherut-1612';
 var S = load() || {step:1, profile:{name:'',role:'',school:'',other:''}, items:[], seq:1};
+if(PICK.indexOf(qs.get('t'))>=0 && S.theme!==qs.get('t')){ S.theme=qs.get('t'); save(); } // קישור עם ?t=a או ?t=d קובע את העיצוב
 if(PICK.indexOf(S.theme)>=0) applyTheme(S.theme); else S.theme=TK;
 function setTheme(k){
   if(k===TK) return; applyTheme(k); S.theme=k; save();
