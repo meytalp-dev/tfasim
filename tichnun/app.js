@@ -293,7 +293,7 @@
       var bad = d.classes.some(function (r) { return !r.grade || r.n === '' || !r.megama || (Number(r.n) < s.small && !r.why); });
       return bad ? 'part' : 'full';
     }
-    if (k === 'tracks') return d.sped.pct !== '' || d.tracks.length ? 'full' : '';
+    if (k === 'tracks') return d.sped.now !== '' ? 'full' : d.tracks.length ? 'part' : '';
     if (k === 'acts') return Object.keys(d.acts).length ? 'full' : '';
     return '';
   }
@@ -405,7 +405,7 @@
     if (k === 'info') { var t = []; if (d.tags.growing) t.push('בצמיחה'); if (d.tags.boarding) t.push('פנימייתי'); if (d.tags.rabbi) t.push('עם רב'); return t.length ? t.join(' · ') : 'בית ספר בצמיחה, פנימייתי, עם רב'; }
     if (k === 'grades') return secState('grades') === 'full' ? 'תחזית: ' + fmtN(sum.fcTotal) + ' תלמידים' : 'כמה יש היום וכמה יצטרפו';
     if (k === 'classes') return d.classes.length ? d.classes.length + ' כיתות · ' + fmtN(sum.total) + ' תלמידים' : 'כיתה, מגמה ומספר תלמידים';
-    if (k === 'tracks') return d.tracks.length ? d.tracks.length + ' מסלולים ייחודיים' : 'מסלולים 59/63/64 ואחוז חינוך מיוחד';
+    if (k === 'tracks') return d.tracks.length ? d.tracks.length + ' מסלולים ייחודיים' : 'מסלולים 59/63/64 וחינוך מיוחד';
     if (k === 'acts') return Object.keys(d.acts).length ? Object.keys(d.acts).length + ' פעילויות נבחרו' : 'תגבורים, רכזים, שיווק ועוד';
     if (k === 'send') return S.sc.can.act ? 'אישור או החזרה עם סיבה' : canEdit() ? (S.sc.missing.length ? 'חסרים ' + S.sc.missing.length + ' פרטים' : 'מוכן לשליחה') : 'כל התכנון בעמוד אחד';
     return '';
@@ -450,6 +450,44 @@
     return '<div class="btns"><a class="btn" href="#s/' + sch + '/' + next + '">שמירה והמשך</a></div>';
   }
   function dis() { return canEdit() ? '' : ' disabled'; }
+  function pctTxt(v) { return v === '' || v == null ? '—' : '<span dir="ltr">' + Math.round(v * 100) + '%</span>'; }
+  /* סך התחזית שהמנהל.ת מילא.ה בשכבות */
+  function fcLive() { var all = 0; GRADES.forEach(function (k) { var y = S.d.grades[k]; all += k === 'ט' ? Number(y.fc || 0) : Number(y.cur || 0) + Number(y.join || 0); }); return all; }
+  /* חינוך מיוחד: עד 25% מסך התחזית לשנה הבאה (לפי הנוסחה אם יש נוכחות נובמבר), פחות מי שיש היום בט'–יא'. אותו חישוב כמו sped_ בשרת */
+  function spedCalc() {
+    var mt = S.sc.metrics || {}, fc = mt.novHas ? mt.novTotal : fcLive(), cap = Math.floor(fc * 0.25), now = S.d.sped.now;
+    return { fc: fc, fromNov: !!mt.novHas, cap: cap, now: now, room: now === '' ? '' : cap - Number(now) };
+  }
+  /* מדדי בית הספר ותחזית לפי הנוסחה — לקריאה בלבד, מתוך קובץ המדדים */
+  function metricsCard() {
+    var mt = S.sc.metrics, me = S.me;
+    if (!mt) return '';
+    var h = '<div class="card"><h2>מדדי בית הספר</h2>';
+    if (!mt.has) return h + '<p class="muted">אין לבית הספר נתוני צמיחה והתמדה ב' + esc(mt.src) + '. התחזית לפי הנוסחה תהיה נוכחות נובמבר בלבד.</p></div>';
+    var yrs = mt.years.map(function (y, i) { return esc(y) + ': ' + fmtN(mt.n[i]); }).reverse().join(' · ');
+    h += '<dl class="kv"><dt>מספר לומדים</dt><dd>' + yrs + '</dd><dt>ממוצע 3 שנים</dt><dd>' + fmtN(mt.avg3) + '</dd>' +
+      '<dt>מדד צמיחה</dt><dd>' + pctTxt(mt.growth) + '</dd>' +
+      '<dt>מדד התמדה</dt><dd>' + pctTxt(mt.pers) + ' <span class="muted">(שנה קודמת ' + pctTxt(mt.persPrev) + ', שנה נוכחית ' + pctTxt(mt.persCur) + ')</span></dd></dl>' +
+      '<p class="hint">מתוך ' + esc(mt.src) + '.</p>';
+    h += '<div class="' + (mt.up ? 'good' : 'warn') + '"><b>התחזית לפי הנוסחה: ' + (mt.up ? 'נוכחות נובמבר + 10%' : 'נוכחות נובמבר') + '</b><br>' +
+      (mt.up ? 'מדד הצמיחה 15% ומעלה.' : 'מדד הצמיחה מתחת ל-15%.') + '</div>';
+    if (mt.novHas) {
+      h += '<div class="tablewrap"><table class="grid"><thead><tr><th>שכבה</th><th class="n">נוכחות נובמבר</th><th class="n">תחזית ' + esc(me.year) + '</th></tr></thead><tbody>' +
+        GRADES.map(function (g) { return '<tr><td>' + g + '\'</td><td class="n">' + fmtN(mt.nov[g]) + '</td><td class="n"><b>' + fmtN(mt.novFc[g]) + '</b></td></tr>'; }).join('') +
+        '<tr><td><b>כל בית הספר</b></td><td class="n">' + fmtN(GRADES.reduce(function (a, g) { return a + mt.nov[g]; }, 0)) + '</td><td class="n"><b>' + fmtN(mt.novTotal) + '</b></td></tr></tbody></table></div>';
+    } else {
+      h += '<p class="muted">נוכחות נובמבר עדיין לא נטענה. כשתיטען, תופיע כאן התחזית לפי הנוסחה לכל שכבה ולכל בית הספר.</p>';
+    }
+    return h + '</div>';
+  }
+  function spedHtml() {
+    var c = spedCalc(), me = S.me;
+    if (c.now === '') return '<p class="muted">כותבים כמה תלמידי חינוך מיוחד יש היום, והחישוב יופיע כאן.</p>';
+    if (!c.fc) return '<p class="muted">קודם ממלאים את התחזית בשכבות, ואז יופיע כמה אפשר לקלוט.</p>';
+    return '<div class="sumline"><span>תחזית ל' + esc(me.year) + (c.fromNov ? ' (לפי הנוסחה)' : '') + ': <b>' + fmtN(c.fc) + '</b></span><span>25% מהתחזית: <b>' + fmtN(c.cap) + '</b></span><span>יש היום: <b>' + fmtN(c.now) + '</b></span></div>' +
+      (c.room >= 0 ? '<div class="good">אפשר לקלוט עוד <b>' + fmtN(c.room) + '</b> תלמידי חינוך מיוחד.</div>'
+        : '<div class="bad">חריגה של <b>' + fmtN(-c.room) + '</b> תלמידים מעל 25%. דורש אישור ועדה ונימוק.</div>');
+  }
   function nIn(id, v, extra) { return '<input class="num" inputmode="numeric" id="' + id + '" value="' + esc(v === '' || v == null ? '' : v) + '"' + dis() + (extra || '') + '>'; }
 
   /* ===== פרטים וסימונים ===== */
@@ -464,11 +502,16 @@
       '<div id="growMore" style="padding:0 12px 10px"' + (d.tags.growing ? '' : ' hidden') + '><label class="f"><span>שנת הפתיחה</span><input type="text" id="tYear" placeholder="למשל: תשפ&quot;ג" value="' + esc(d.tags.openYear) + '"' + dis() + '></label></div>' +
       '<label class="check"><input type="checkbox" id="tBoard"' + (d.tags.boarding ? ' checked' : '') + dis() + '><span><b>בית ספר פנימייתי</b><small>עם פנימייה</small></span></label>' +
       '<label class="check"><input type="checkbox" id="tRabbi"' + (d.tags.rabbi ? ' checked' : '') + dis() + '><span><b>בית ספר עם רב / ראש ישיבה</b><small>אוכלוסיית תלמידים דתית או חרדית</small></span></label>' +
+      '</div><div class="card"><h2>אישורים</h2>' +
+      '<label class="check"><input type="checkbox" id="apProf"' + (d.appr.prof ? ' checked' : '') + dis() + '><span><b>התקבל אישור מפקח.ת מקצועי.ת</b><small>תקינות הסדנא</small></span></label>' +
+      '<label class="check"><input type="checkbox" id="apNet"' + (d.appr.net ? ' checked' : '') + dis() + '><span><b>התקבל אישור הרשת</b><small>לפי מנהל.ת האזור והאחראי.ת</small></span></label>' +
       '</div><div class="card"><label class="f"><span>הערות כלליות לתכנון</span><textarea id="note"' + dis() + '>' + esc(d.note) + '</textarea></label></div>' + nextBtns('grades');
     $('#tGrow').onchange = function () { d.tags.growing = this.checked; $('#growMore').hidden = !this.checked; changed(); };
     $('#tYear').oninput = function () { d.tags.openYear = this.value; changed(); };
     $('#tBoard').onchange = function () { d.tags.boarding = this.checked; changed(); };
     $('#tRabbi').onchange = function () { d.tags.rabbi = this.checked; changed(); };
+    $('#apProf').onchange = function () { d.appr.prof = this.checked; changed(); };
+    $('#apNet').onchange = function () { d.appr.net = this.checked; changed(); };
     $('#note').oninput = function () { d.note = this.value; changed(); };
   }
 
@@ -487,6 +530,7 @@
         '<div class="tot">תחזית לשכבת ' + g + '\'<br><b id="tot_' + g + '">' + fmtN(x.cur === '' && x.join === '' ? '' : Number(x.cur || 0) + Number(x.join || 0)) + '</b></div></div>';
     };
     M.innerHTML = pageHead('שכבות ותחזית', 'לכל שכבה ב' + esc(me.year) + ': כמה תלמידים יש היום בשכבה שמתחתיה, וכמה צפויים להצטרף. בשכבת ט\' כותבים תחזית לפי תלמידי ט\' שנקלטו השנה.') +
+      metricsCard() +
       '<div class="card">' + GRADES.map(row).join('') + '</div>' +
       '<div class="card tight"><div class="sumline">סה"כ תחזית ל' + esc(me.year) + ': <b id="fcAll">' + fmtN(S.sc.summary.fcTotal || '') + '</b> · ' + esc(S.sc.prevLabel) + ': <b>' + fmtN(S.sc.school.prev) + '</b></div></div>' +
       nextBtns('classes');
@@ -496,8 +540,7 @@
         x[p[0]] = num(inp.value.replace(/\D/g, '')); delete x._pre;
         var t = g === 'ט' ? x.fc : (x.cur === '' && x.join === '' ? '' : Number(x.cur || 0) + Number(x.join || 0));
         $('#tot_' + g).textContent = fmtN(t);
-        var all = 0; GRADES.forEach(function (k) { var y = d.grades[k]; all += k === 'ט' ? Number(y.fc || 0) : Number(y.cur || 0) + Number(y.join || 0); });
-        $('#fcAll').textContent = fmtN(all);
+        $('#fcAll').textContent = fmtN(fcLive());
         changed();
       };
     });
@@ -585,17 +628,16 @@
       '<div class="card"><h2>מסלולים ייחודיים (59, 63, 64)</h2><p class="hint">63 (צל"ש): עד 10% מתלמידי בית הספר, כיתה עד 20 תלמידים. 59 (כיתת המשך): בהמלצת מפקח.ת מקצועי.ת, 85% מהכיתה בוגרי בית הספר. 64 (אופק תעסוקתי): באישור רפרנט.ית התכנית.</p>' +
       '<div class="tablewrap"><table class="grid cls"><thead><tr><th>מסלול</th><th>שכבה</th><th class="n">תלמידים</th><th>הערה</th><th></th></tr></thead><tbody id="trBody"></tbody></table></div>' +
       (canEdit() ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="addTr">' + ic('plus') + 'הוספת מסלול</button></div>' : '') + '</div>' +
-      '<div class="card"><h2>חינוך מיוחד</h2><p class="hint">לפי הנוהל: עד 25% מתלמידי בית הספר. חריגה דורשת אישור ועדה.</p>' +
-      '<label class="f"><span>אחוז תלמידי החינוך המיוחד</span>' + nIn('spPct', d.sped.pct, ' placeholder="%"') + '</label>' +
-      '<label class="check"><input type="checkbox" id="spOver"' + (d.sped.over ? ' checked' : '') + dis() + '><span><b>יש חריגה מ-25%</b><small>דורש אישור ועדה</small></span></label>' +
-      '<div id="spWhy"' + (d.sped.over ? '' : ' hidden') + '><label class="f"><span>נימוק לחריגה</span><textarea id="spWhyT"' + dis() + '>' + esc(d.sped.why) + '</textarea></label></div></div>' + nextBtns('acts');
+      '<div class="card"><h2>חינוך מיוחד</h2><p class="hint">עד 25% מסך התחזית לשנה הבאה. סופרים את ט\'–יא\' בלבד, בלי שכבת יב\'. חריגה דורשת אישור ועדה.</p>' +
+      '<label class="f"><span>תלמידי חינוך מיוחד היום בט\'–יא\'</span>' + nIn('spNow', d.sped.now) + '</label>' +
+      '<div id="spCalc">' + spedHtml() + '</div>' +
+      '<div id="spWhy"' + (spedCalc().room < 0 ? '' : ' hidden') + '><label class="f"><span>נימוק לחריגה</span><textarea id="spWhyT"' + dis() + '>' + esc(d.sped.why) + '</textarea></label></div></div>' + nextBtns('acts');
     draw();
     if ($('#addTr')) $('#addTr').onclick = function () { d.tracks.push({ track: '', grade: '', n: '', note: '' }); draw(); changed(); };
     $('#trBody').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; d.tracks.splice(Number(b.dataset.rm), 1); draw(); changed(); });
     var upd = function (e) { var el = e.target, tr = el.closest('tr'), k = el.dataset.k; if (!tr || !k) return; d.tracks[Number(tr.dataset.i)][k] = k === 'n' ? num(el.value.replace(/\D/g, '')) : el.value; changed(); };
     $('#trBody').addEventListener('input', upd); $('#trBody').addEventListener('change', upd);
-    $('#spPct').oninput = function () { d.sped.pct = num(this.value.replace(/\D/g, '')); if (d.sped.pct > 25 && !d.sped.over) { d.sped.over = true; $('#spOver').checked = true; $('#spWhy').hidden = false; } changed(); };
-    $('#spOver').onchange = function () { d.sped.over = this.checked; $('#spWhy').hidden = !this.checked; changed(); };
+    $('#spNow').oninput = function () { d.sped.now = num(this.value.replace(/\D/g, '')); $('#spCalc').innerHTML = spedHtml(); $('#spWhy').hidden = !(spedCalc().room < 0); changed(); };
     $('#spWhyT').oninput = function () { d.sped.why = this.value; changed(); };
   }
 
@@ -628,7 +670,11 @@
     if (d.tags.growing) tg.push('בצמיחה' + (d.tags.openYear ? ' (נפתח ב' + d.tags.openYear + ')' : ''));
     if (d.tags.boarding) tg.push('פנימייתי'); if (d.tags.rabbi) tg.push('עם רב / ראש ישיבה');
     h += '<div class="card"><h2>תלמידים וכיתות</h2><dl class="kv"><dt>תלמידים מתוכננים</dt><dd>' + fmtN(sum.total) + '</dd><dt>' + esc(s.prevLabel) + '</dt><dd>' + fmtN(s.school.prev) + '</dd>' +
-      '<dt>כיתות</dt><dd>' + sum.classes + '</dd><dt>סימונים</dt><dd>' + esc(tg.join(' · ') || 'אין') + '</dd>' + (d.note ? '<dt>הערות</dt><dd>' + esc(d.note) + '</dd>' : '') + '</dl>' +
+      '<dt>כיתות</dt><dd>' + sum.classes + '</dd><dt>סימונים</dt><dd>' + esc(tg.join(' · ') || 'אין') + '</dd>' +
+      '<dt>אישור מפקח.ת מקצועי.ת</dt><dd>' + (d.appr.prof ? 'התקבל' : '<span class="muted">לא סומן</span>') + '</dd>' +
+      '<dt>אישור הרשת</dt><dd>' + (d.appr.net ? 'התקבל' : '<span class="muted">לא סומן</span>') + '</dd>' +
+      (s.metrics && s.metrics.has ? '<dt>מדד צמיחה</dt><dd>' + pctTxt(s.metrics.growth) + ' · ממוצע 3 שנים ' + fmtN(s.metrics.avg3) + ' · התמדה ' + pctTxt(s.metrics.pers) + '</dd>' : '') +
+      (s.metrics && s.metrics.novHas ? '<dt>תחזית לפי הנוסחה</dt><dd>' + fmtN(s.metrics.novTotal) + ' (' + (s.metrics.up ? 'נוכחות נובמבר + 10%' : 'נוכחות נובמבר') + ')</dd>' : '') + (d.note ? '<dt>הערות</dt><dd>' + esc(d.note) + '</dd>' : '') + '</dl>' +
       '<h3>תחזית לפי שכבות</h3><div class="tablewrap"><table class="grid"><thead><tr><th>שכבה</th><th class="n">כרגע בשכבה שמתחת</th><th class="n">צפויים להצטרף</th><th class="n">תחזית ' + esc(me.year) + '</th><th class="n">בכיתות</th></tr></thead><tbody>' +
       GRADES.map(function (g) {
         var x = d.grades[g], b = sum.byGrade[g];
@@ -642,7 +688,8 @@
       }).join('') + '</tbody></table></div></div>';
     h += '<div class="card"><h2>מסלולים וחינוך מיוחד</h2>' +
       (d.tracks.length ? '<ul>' + d.tracks.map(function (r) { var t = TRACKS.filter(function (x) { return x[0] === r.track; })[0]; return '<li>' + esc(t ? t[1] : 'מסלול') + (r.grade ? ' · ' + r.grade + '\'' : '') + ' · ' + fmtN(r.n) + ' תלמידים' + (r.note ? ' · ' + esc(r.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">אין מסלולים ייחודיים.</p>') +
-      '<p>חינוך מיוחד: <b>' + (d.sped.pct === '' ? '—' : d.sped.pct + '%') + '</b>' + (d.sped.over ? ' · <span class="tag small">חריגה</span> ' + esc(d.sped.why) : '') + '</p></div>';
+      (d.sped.now === '' && d.sped.pct !== '' ? '<p>חינוך מיוחד: <b>' + d.sped.pct + '%</b>' + (d.sped.over ? ' · <span class="tag small">חריגה</span> ' + esc(d.sped.why) : '') + '</p>'
+        : '<div><b>חינוך מיוחד</b>' + spedHtml() + (spedCalc().room < 0 && d.sped.why ? '<p>נימוק: ' + esc(d.sped.why) + '</p>' : '') + '</div>') + '</div>';
     var acts = ACTS.filter(function (a) { return d.acts[a[0]]; });
     h += '<div class="card"><h2>פעילויות נוספות</h2>' + (acts.length ? acts.map(function (a) {
       var x = d.acts[a[0]];
