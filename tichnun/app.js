@@ -376,6 +376,7 @@
       ' · מפקח.ת פדגוגי.ת: ' + esc(sch.sups.join(', ') || '—') + (s.principals.length ? ' · מנהל.ת: ' + esc(s.principals.join(', ')) : '') + '</div></div>' +
       '<div>' + stageLabel(s.status, !!s.at) + '</div></div>' +
       (tags.length ? '<div class="tags" style="margin:8px 0">' + tags.join('') + '</div>' : '') +
+      heroHtml() +
       '<div class="card trackc">' + trackHtml() + '</div>';
     /* מה עכשיו */
     var rej = lastReject();
@@ -482,13 +483,19 @@
     h += '<div class="' + (mt.up ? 'good' : 'warn') + '"><b>התחזית לפי הנוסחה: ' + (mt.up ? 'נוכחות נובמבר + 10%' : 'נוכחות נובמבר') + '</b><br>' +
       (mt.up ? 'מדד הצמיחה 15% ומעלה.' : 'מדד הצמיחה מתחת ל-15%.') + '</div>';
     if (mt.novHas) {
-      h += '<div class="tablewrap"><table class="grid"><thead><tr><th>שכבה</th><th class="n">נוכחות נובמבר</th><th class="n">תחזית ' + esc(me.year) + '</th></tr></thead><tbody>' +
-        GRADES.map(function (g) { return '<tr><td>' + g + '\'</td><td class="n">' + fmtN(mt.nov[g]) + '</td><td class="n"><b>' + fmtN(mt.novFc[g]) + '</b></td></tr>'; }).join('') +
-        '<tr><td><b>כל בית הספר</b></td><td class="n">' + fmtN(GRADES.reduce(function (a, g) { return a + mt.nov[g]; }, 0)) + '</td><td class="n"><b>' + fmtN(mt.novTotal) + '</b></td></tr></tbody></table></div>';
+      h += '<div class="sumline"><span>' + esc(mt.novSrc) + ': <b>' + fmtN(mt.nov) + '</b></span><span>תחזית ' + esc(me.year) + ' לפי הנוסחה: <b>' + fmtN(mt.novTotal) + '</b></span></div>';
     } else {
-      h += '<p class="muted">נוכחות נובמבר עדיין לא נטענה. כשתיטען, תופיע כאן התחזית לפי הנוסחה לכל שכבה ולכל בית הספר.</p>';
+      h += '<p class="muted">אין לבית הספר נתון של נוכחות נובמבר, ולכן אין תחזית לפי הנוסחה.</p>';
     }
     return h + '</div>';
+  }
+  /* הנתון הבולט בפתיחת בית ספר: התחזית לפי הנוסחה (מיטל, 7.12.26) */
+  function heroHtml() {
+    var mt = S.sc.metrics, me = S.me;
+    if (!mt) return '';
+    if (!mt.novHas) return '<div class="card hero none"><span>תחזית ' + esc(me.year) + ' לפי הנוסחה</span><b>—</b><small>אין לבית הספר נתון של נוכחות נובמבר</small></div>';
+    return '<div class="card hero"><span>תחזית ' + esc(me.year) + ' לפי הנוסחה</span><b>' + fmtN(mt.novTotal) + '</b><small>' + esc(mt.novSrc) + ': ' + fmtN(mt.nov) +
+      (mt.has ? ' · מדד צמיחה ' + pctTxt(mt.growth) + ' <span style="white-space:nowrap">' + (mt.up ? '← נובמבר + 10%' : '← נובמבר כמו שהוא') + '</span>' : '') + '</small></div>';
   }
   function spedHtml() {
     var c = spedCalc(), me = S.me;

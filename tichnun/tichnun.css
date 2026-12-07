@@ -293,3 +293,9 @@ details.fold > div { padding: 0 14px 14px; }
   table.cls input.num { width: 100%; text-align: right; direction: rtl; }
   .btns .btn { flex: 1 1 auto; justify-content: center; }
 }
+/* הנתון הבולט בפתיחת בית ספר */
+.hero { display: flex; flex-direction: column; align-items: flex-start; border-inline-start: 4px solid var(--navy); }
+.hero span { font-size: .9rem; color: var(--ink2); font-weight: 500; }
+.hero b { font-family: var(--mono); font-size: 3rem; font-weight: 600; color: var(--navy); line-height: 1.1; margin: 4px 0; }
+.hero small { color: var(--mute); font-size: .85rem; }
+.hero.none b { color: var(--mute); }
