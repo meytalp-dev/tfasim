@@ -330,6 +330,12 @@
       /* תוכנית אישית לבית ספר (קובץ המפקחים, קיץ 2026) — 13.10.26. בשער שלפני כן אין את המפתח */
       ST.ishit = Array.isArray(d.ishit) ? 'ok' : 'err';
       (d.ishit || []).forEach(function (row) { var r = at(row); if (r) r.ishit.push(row); });
+      /* האם עמדו בתוכנית האישית (7.12.26) — שורה אחת לבית ספר */
+      (d.ishitCheck || []).forEach(function (row) {
+        var r = at(row), mk = {};
+        try { mk = JSON.parse(String(row['סימונים'] || '{}')) || {}; } catch (e) { mk = {}; }
+        if (r) r.ic = { marks: mk, by: String(row['עודכן ע"י'] || ''), at: String(row['עודכן'] || '') };
+      });
       /* צ׳ק ליסט ביקור (8.10.26) — שורה לכל ביקור, החדש ראשון. בשער שלפני כן אין את המפתח */
       ST.ck = Array.isArray(d.checklist) ? 'ok' : 'err';
       /* תוכניות עבודה של מפקחים (8.10.26) — מפקח.ת מקבל.ת רק את שלו/ה */
@@ -2793,8 +2799,111 @@
       }).join('');
       return '<div class="ishit">' + h + '</div>';
     }).join('') : '<div class="empty">לבית הספר הזה אין שורה בקובץ התוכנית האישית מקיץ 2026.</div>';
+    var ic = icItemsOf(r);
+    if (ic.length) {
+      var mk = icMarks(r), done = ic.filter(function (t, i) { return mk['c' + (i + 1)] && mk['c' + (i + 1)].s === 'y'; }).length;
+      sum += ' · עמדו ב-' + done + ' מתוך ' + ic.length;
+      body += icHtml(r, ic, mk);
+    }
     return sec('ishit', I.doc, 'תוכנית אישית לבית הספר', sum, body);
   }
+
+  /* ===== האם עמדו בתוכנית האישית (מיטל, 7.12.26) =====
+     צ׳ק ליסט לכל סעיף בחסם/אתגר, עם הערה, והערה כללית. שורה אחת לבית ספר בשער (ishitCheck), משותפת למפקחים של בית הספר.
+     מפתח סעיף = c + מספר הסעיף בטקסט — אם הטקסט בקובץ ישתנה, הסימונים נשארים לפי המספר */
+  var IC_ST = { y: ['עמדו', 'ok'], p: ['חלקית', 'warn'], n: ['לא עמדו', 'bad'] };
+  var ICD = {}, IC_T = {}, IC_BUSY = {};
+  /* "1. ... 2 ... 3. ..." → סעיפים. בלי מספור: שורה = סעיף. בלי כלום מזה: הטקסט כולו סעיף אחד */
+  function ishitItems(t) {
+    t = String(t || '').trim();
+    if (!t) return [];
+    var cuts = [], from = 0;
+    for (var n = 1; n <= 20; n++) {
+      var re = new RegExp('(^|[\\s.;,:])' + n + '\\s*[.)\\-]?\\s+', 'g');
+      re.lastIndex = from;
+      var m = re.exec(t);
+      if (!m) break;
+      var at = m.index + m[1].length;
+      cuts.push([at, m.index + m[0].length]);
+      from = m.index + m[0].length;
+    }
+    if (cuts.length < 2) {
+      var ls = t.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      return ls.length ? ls : [t];
+    }
+    return cuts.map(function (c, i) { return t.slice(c[1], i + 1 < cuts.length ? cuts[i + 1][0] : t.length).trim().replace(/[\s.;,]+$/, ''); }).filter(Boolean);
+  }
+  function icItemsOf(r) {
+    var cur = supsOf(r.s), rows = ishitRows(r).filter(function (x) { return ishitV(x, 'חסם/אתגר מרכזי'); });
+    var row = rows.filter(function (x) { return cur.indexOf(ishitV(x, 'נכתב ע"י')) > -1; })[0] || rows[0];
+    return row ? ishitItems(ishitV(row, 'חסם/אתגר מרכזי')) : [];
+  }
+  function icMarks(r) {
+    var k = String(r.s.semel);
+    if (!ICD[k]) ICD[k] = JSON.parse(JSON.stringify((r.ic && r.ic.marks) || {}));
+    return ICD[k];
+  }
+  function icHtml(r, items, mk) {
+    var sm = esc(r.s.semel), g = mk.g0 || {};
+    return '<div class="ishit"><h4 class="subh">האם עמדו בתוכנית?</h4>' +
+      '<p class="small">סימון לכל סעיף בחסם/אתגר, עם הערה. נשמר לבד' + (r.ic && r.ic.by ? ' · עודכן לאחרונה ע"י ' + esc(r.ic.by) : '') +
+      ' · <span data-icsaved="' + sm + '" aria-live="polite"></span></p><ul class="ckl">' +
+      items.map(function (t, i) {
+        var id = 'c' + (i + 1), m = mk[id] || {};
+        return '<li><div class="ckq"><b>' + (i + 1) + '.</b> ' + esc(t) + '</div><div class="ckb" role="group" aria-label="האם עמדו">' +
+          ['y', 'p', 'n'].map(function (v) {
+            return '<button type="button" class="ckv ck-' + v + '" data-ic="' + id + '" data-v="' + v + '" data-icsemel="' + sm + '" aria-pressed="' + (m.s === v) + '">' + IC_ST[v][0] + '</button>';
+          }).join('') + '</div>' +
+          '<input type="text" class="cknote" maxlength="1000" placeholder="הערה" data-icn="' + id + '" data-icsemel="' + sm + '" value="' + esc(m.n || '') + '"></li>';
+      }).join('') + '</ul>' +
+      '<label class="small" style="display:block;margin-top:10px">הערה כללית' +
+      '<textarea class="cknote" rows="2" maxlength="1000" style="display:block;width:100%;margin-top:4px" data-icn="g0" data-icsemel="' + sm + '">' + esc(g.n || '') + '</textarea></label></div>';
+  }
+  function icSaved(semel, t) { Array.prototype.forEach.call(document.querySelectorAll('[data-icsaved="' + semel + '"]'), function (el) { el.textContent = t; }); }
+  function icLater(semel) { clearTimeout(IC_T[semel]); icSaved(semel, 'שומר…'); IC_T[semel] = setTimeout(function () { icSave(semel); }, 1200); }
+  function icSave(semel) {
+    clearTimeout(IC_T[semel]); IC_T[semel] = null;
+    if (IC_BUSY[semel]) { IC_BUSY[semel] = 'again'; return; }
+    var r = BYSEMEL[semel], mk = ICD[semel];
+    if (!r || !mk) return;
+    IC_BUSY[semel] = true;
+    var body = { action: 'ishitCheck', token: token(), semel: String(semel), school: r.s.name, marks: mk };
+    fetchJson(GATE_EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }, 45000, 2).then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error || 'err');
+      r.ic = { marks: JSON.parse(JSON.stringify(mk)), by: SUPNAME || (r.ic && r.ic.by) || '', at: res.at || '' };
+      var now = new Date();
+      icSaved(semel, 'נשמר ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2));
+    }).catch(function (err) {
+      var m = String(err && err.message);
+      icSaved(semel, 'לא נשמר');
+      toast(m === 'badsession' ? 'החיבור פג. צריך להיכנס מחדש' : m === 'notyours' ? 'בית הספר לא משויך לחשבון הזה' : 'השמירה לא הצליחה. ננסה שוב בשינוי הבא.');
+    }).then(function () {
+      var again = IC_BUSY[semel] === 'again';
+      IC_BUSY[semel] = false;
+      if (again) icSave(semel);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ic]');
+    if (!b) return;
+    var semel = b.getAttribute('data-icsemel'), id = b.getAttribute('data-ic'), v = b.getAttribute('data-v'), mk = ICD[semel];
+    if (!mk) return;
+    var m = mk[id] || {};
+    m.s = m.s === v ? '' : v;
+    if (m.s || m.n) mk[id] = m; else delete mk[id];
+    Array.prototype.forEach.call(b.parentNode.querySelectorAll('[data-ic]'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-v') === m.s); });
+    icLater(semel);
+  });
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el.getAttribute || !el.hasAttribute('data-icn')) return;
+    var semel = el.getAttribute('data-icsemel'), id = el.getAttribute('data-icn'), mk = ICD[semel];
+    if (!mk) return;
+    var m = mk[id] || {};
+    m.n = el.value;
+    if (m.s || String(m.n).trim()) mk[id] = m; else delete mk[id];
+    icLater(semel);
+  });
   /* שורת הקובץ שממנה ממלאים: של המפקח.ת עצמו/ה אם יש, אחרת הראשונה */
   function ishitFor(schoolName, sup) {
     var rows = ishitRows(BY[schoolName]);
