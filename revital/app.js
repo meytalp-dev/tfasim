@@ -55,6 +55,10 @@
   /* סוגי החוסרים — הסדר הזה הוא הסדר בכל הרשימות */
   var GAP_KINDS = [['nispach', 'נספח בעלי תפקידים'], ['bs', 'השתלמות מוסדית'], ['rg', 'רישום להשתלמויות'],
                    ['menor', 'רישום מורים למנור'], ['sal', 'סל תוכניות'], ['vaad', 'ועדה מלווה']];   /* מצבת התלמידים הוסרה (מיטל, 7.10.26) */
+  /* המונים ב"מה חסר" (מיטל, 7.12.26): המספר הגדול = מי שהשלים, והחוסרים מתחת. "16 מתוך 64" נקרא כאילו רק 16 הגישו */
+  var GAP_DONE = { nispach: 'הגישו', bs: 'אושרו', rg: 'נרשמו לכל ההשתלמויות', menor: 'כל המורים נרשמו', sal: 'הגישו', vaad: 'בלי חוסר' };
+  /* לא בחניכות (מיטל): לא נספרים בחוסרי חניכות, וגם רכז.ת חניכות לא נחשב תפקיד חסר בנספח */
+  var NO_CHANICHUT = { '64103': 'כפר עקב', '42925': 'אור דניאל', '64101': 'סור באהר' };
   /* "דורש תשומת לב" — אותות לפיקוח, לא חוסרים של בית הספר (מיטל, 7.10.26). לכן בלי מייל למנהל.ת */
   var FLAG_KINDS = [['visit', 'לא היה ביקור 3 חודשים'], ['risk', 'במצב סיכון (מדד או פחות מ-100 תלמידים)'], ['goals', 'אין יעדים מהוועדה'],
                     ['aklim', 'אקלים: פער או ירידה']];
@@ -135,7 +139,7 @@
 
   /* ===== מצב ===== */
   var SCHOOLS = [], BY = {}, BYSEMEL = {}, CONTACTS = [];
-  var ST = { contacts: 'load', nispach: 'load', menor: 'load', matz: 'load', bs: 'load', rg: 'load', sherut: 'load', pk: 'load', mv: 'load', sal: 'load', vaad: 'load', wait: 'load', tg: 'load', ck: 'load', plan: 'load', ishit: 'load' };
+  var ST = { contacts: 'load', nispach: 'load', menor: 'load', matz: 'load', bs: 'load', rg: 'load', sherut: 'load', pk: 'load', mv: 'load', sal: 'load', vaad: 'load', vaadDoc: 'load', noar: 'load', tcn: 'load', wait: 'load', tg: 'load', ck: 'load', plan: 'load', ishit: 'load' };
   /* בנות שירות — מהמפתח המוגן admin-sherut בשער (גיליון "בנות שירות — אדמין המוסדות", בלי ת"ז) */
   var SHERUT_ROLE = 'בנות שירות';
   var CUR = '';     /* '' = סקירה · 's:<סמל>' = בית ספר · 'r:<תפקיד>' = לפי תפקיד */
@@ -269,7 +273,13 @@
         throw new Error();
       }
       CORE = d.core || [];
-      d.schools.forEach(function (x) { var r = BY[SN.canon(x.school)]; if (r) r.nispach = x; });
+      d.schools.forEach(function (x) {
+        var r = BY[SN.canon(x.school)];
+        if (!r) return;
+        /* בתי ספר שלא בחניכות (מיטל, 7.12.26) — רכז.ת חניכות לא נחשב תפקיד חסר */
+        if (NO_CHANICHUT[String(r.s.semel)] && x.missing) x.missing = x.missing.filter(function (m) { return m.indexOf('רכז.ת חניכות') !== 0; });
+        r.nispach = x;
+      });
       loaded('nispach', true);
     }).catch(function () { loaded('nispach', false); });
   }
@@ -309,10 +319,10 @@
 
   /* מיפוי, ביקורי תשפ״ו ויעדים — מהשער. השרת מחזיר רק את בתי הספר של המחובר.ת (all = הכול) */
   function loadPikuah() {
-    if (!window.PMH_AUTH || !PMH_AUTH.load) { ST.sal = ST.akl = ST.vaad = ST.ck = 'err'; return loaded('pk', false); }
+    if (!window.PMH_AUTH || !PMH_AUTH.load) { ST.sal = ST.akl = ST.vaad = ST.vaadDoc = ST.noar = ST.tcn = ST.ck = 'err'; return loaded('pk', false); }
     PMH_AUTH.load('pikuah-data').then(function (res) {
       var d = res && res.ok && res.data;
-      if (!d || d.error) { ST.sal = ST.akl = ST.vaad = ST.tg = ST.ck = ST.plan = 'err'; return loaded('pk', false); }
+      if (!d || d.error) { ST.sal = ST.akl = ST.vaad = ST.vaadDoc = ST.noar = ST.tcn = ST.tg = ST.ck = ST.plan = 'err'; return loaded('pk', false); }
       SCHOOLS.forEach(function (s) { var r = BY[s.name]; r.mipui = []; r.bik = []; r.yaad = ''; r.sal = null; r.akl = []; r.aklWeak = []; r.vaad = []; r.tg = []; r.ck = []; r.ishit = []; r.tich = []; });
       /* ביקורים וועדות מתוכננים מהלו"ז של המפקח.ת (יששכר, 13.10.26) — הקרוב ראשון. לא נספרים כביקורים */
       (d.tichnun || []).forEach(function (row) { var r = at(row); if (r) r.tich.push(row); });
@@ -333,7 +343,13 @@
       (d.tguvot || []).forEach(function (row) { var r = at(row); if (r) r.tg.push(row); });
       SCHOOLS.forEach(function (s) { BY[s.name].tg.sort(function (a, b) { return String(b['תאריך']).localeCompare(String(a['תאריך'])); }); });
       /* ועדות מלוות (8.10.26): בשער שלפני כן אין את המפתח — אז "לא נטען", ולא חוסר לכולם */
-      ST.vaad = Array.isArray(d.vaadot) && d.vaadot.length ? 'ok' : 'err';
+      ST.vaadDoc = Array.isArray(d.vaadot) && d.vaadot.length ? 'ok' : 'err';
+      /* מנוער ומהתכנון (7.12.26): תלמידים, התמדה, חניכות, מעגל, תכנון וחוסרי הוועדה. בשער שלפני כן אין את המפתח */
+      var nz = d.noar && d.noar.schools, nerr = (d.noar && d.noar.err) || [];
+      ST.noar = nz && nerr.indexOf('noar') < 0 ? 'ok' : 'err';
+      ST.vaad = ST.noar;   /* חוסר הוועדה המלווה בא ממעגל דרך נוער */
+      ST.tcn = nz && nerr.indexOf('tichnun') < 0 ? 'ok' : 'err';
+      SCHOOLS.forEach(function (s) { BY[s.name].noar = nz ? (nz[String(s.semel)] || { talmidim: {}, hatmada: {}, sys: {}, gaps: [] }) : null; });
       (d.vaadot || []).forEach(function (row) { var r = at(row); if (r) r.vaad.push(row); });
       /* אקלים: בשער שלפני 7.10.26 אין את המפתח — אז "לא נטען", לא "לא התקבל דוח" */
       ST.akl = Array.isArray(d.aklim) && d.aklim.length ? 'ok' : 'err';
@@ -351,7 +367,7 @@
       });
       ST.sal = 'ok';
       loaded('pk', true);
-    }, function () { ST.sal = 'err'; ST.akl = 'err'; ST.vaad = 'err'; ST.tg = 'err'; ST.ck = 'err'; ST.plan = 'err'; loaded('pk', false); });
+    }, function () { ST.sal = 'err'; ST.akl = 'err'; ST.vaad = 'err'; ST.vaadDoc = 'err'; ST.noar = 'err'; ST.tcn = 'err'; ST.tg = 'err'; ST.ck = 'err'; ST.plan = 'err'; loaded('pk', false); });
   }
   /* הביקורים החדשים (תשפ״ז) יושבים בבית של המפקח — רק התאריך האחרון לכל בית ספר */
   function loadMefVisits() {
@@ -378,8 +394,8 @@
   function gaps(r) {
     var out = [];
     if (ST.nispach === 'ok') {
+      /* חוסר = הנספח לא הוגש. תפקיד לא מאויש מוצג בעמוד בית הספר ולא נספר כחוסר (מיטל, 7.12.26) */
       if (!r.nispach || !r.nispach.submitted) out.push({ k: 'nispach', t: 'נספח בעלי התפקידים לא הוגש' });
-      else if (r.nispach.missing.length) out.push({ k: 'nispach', t: 'חסרים בעלי תפקידים: ' + r.nispach.missing.map(shortRole).join(', ') });
     }
     if (ST.bs === 'ok') {
       var st = r.bs ? r.bs.status : '';
@@ -389,8 +405,10 @@
     }
     /* כל השתלמות בנפרד (מיטל, 7.10.26): בית ספר שאף אחד ממנו לא נרשם להשתלמות מסוימת = חוסר */
     if (ST.rg === 'ok') {
-      var noWs = WS.filter(function (w) { return !(Number(r.rg && r.rg[w[0]]) > 0); }).map(function (w) { return w[1]; });
-      if (noWs.length === WS.length) out.push({ k: 'rg', t: 'לא נרשם אף אחד לאף השתלמות' });
+      /* שירות לאומי — חוסר רק בבית ספר שיש בו בנות שירות (מיטל, 7.12.26) */
+      var wsFor = WS.filter(function (w) { return w[0] !== 'sherut' || (ST.sherut === 'ok' && (r.sherut || []).length > 0); });
+      var noWs = wsFor.filter(function (w) { return !(Number(r.rg && r.rg[w[0]]) > 0); }).map(function (w) { return w[1]; });
+      if (noWs.length === wsFor.length) out.push({ k: 'rg', t: 'לא נרשם אף אחד לאף השתלמות' });
       else if (noWs.length) out.push({ k: 'rg', t: 'לא נרשמו ל: ' + noWs.join(', ') });
     }
     /* מנור: המצב של כל בית ספר, לא רק מתחת לסף — כל מורה שלא נרשם נחשב */
@@ -400,7 +418,10 @@
     }
     salGap(r, out);
     /* ועדה מלווה (מיטל, 8.10.26): נוסח שנכון גם אם הוועדה התקיימה ורק המסמך לא הגיע */
-    if (ST.vaad === 'ok' && !(r.vaad && r.vaad.length) && !VAAD_NEW[String(r.s.semel)]) out.push({ k: 'vaad', t: 'חסר מסמך ועדה מלווה תשפ״ו' });
+    /* ועדה מלווה — מהנתונים של מעגל דרך נוער (מיטל, 7.12.26): חוסר שבוע לפני מועד הוועדה אם בית הספר לא התחיל למלא */
+    if (ST.vaad === 'ok' && r.noar) r.noar.gaps.forEach(function (g) {
+      if (/^tofes:vaada(-b)?$/.test(g.sub)) out.push({ k: 'vaad', t: g.text || 'ועדה מלווה: טרם התחילו למלא' });
+    });
     return out;
   }
   /* בתי ספר שלא היו קיימים בתשפ״ו — אין להם ועדה מלווה, ולכן אין חוסר (מיטל, 12.10.26) */
@@ -1518,6 +1539,19 @@
       '<span class="t">' + esc(label) + '</span><span class="v">' + num + (typeof num === 'number' ? ' <em>מתוך ' + n + '</em>' : '') + '</span>' +
       '<span class="bar"><i style="width:' + pc + '%;background:var(--kc)"></i></span></button>';
   }
+  /* מונה בעמוד "מה חסר" (מיטל, 7.12.26): המספר הגדול = מי שהשלים ("הגישו 64 מתוך 64"), והחוסרים בשורה מתחת.
+     הלחיצה עדיין מסננת את הרשימה לבתי הספר עם החוסר הזה */
+  function gapStat(k, label, miss, on) {
+    var n = SCHOOLS.length, num = typeof miss === 'number', done = num ? n - miss : miss, pc = num && n ? Math.round(100 * done / n) : 0;
+    var hint = num ? (GAP_DONE[k] || '') + ' · ' + (miss ? (miss === 1 ? 'בית ספר אחד חסר' : miss + ' חסרים') : 'אין חוסרים') : '';
+    if (k === 'nispach' && num) {
+      var vac = SCHOOLS.filter(function (s) { var x = BY[s.name].nispach; return x && x.submitted && x.missing && x.missing.length; }).length;
+      if (vac) hint += ' · ב-' + vac + ' תפקיד לא מאויש';
+    }
+    return '<button type="button" class="pstat kstat k-' + k + (on ? ' on' : '') + '" data-gkind="' + k + '" aria-pressed="' + !!on + '">' +
+      '<span class="t">' + esc(label) + '</span><span class="v">' + done + (num ? ' <em>מתוך ' + n + '</em>' : '') + '</span>' +
+      '<span class="bar"><i style="width:' + pc + '%;background:var(--kc)"></i></span>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</button>';
+  }
   function drawAtt() {
     if (!$('attList')) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-aview]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-aview') === AVIEW); });
@@ -1563,7 +1597,7 @@
     SCHOOLS.forEach(function (s) { gaps(BY[s.name]).forEach(function (x) { cnt[x.k] = (cnt[x.k] || 0) + 1; }); });
     $('gapKinds').innerHTML = GAP_KINDS.map(function (k) {
       var st = ST[k[0]];
-      return kindStat('data-gkind', k[0], k[1], st === 'ok' ? (cnt[k[0]] || 0) : (st === 'load' ? '…' : '—'), GKIND === k[0]);
+      return gapStat(k[0], k[1], st === 'ok' ? cnt[k[0]] || 0 : (st === 'load' ? '…' : '—'), GKIND === k[0]);
     }).join('') + '<div class="pstat kstat soon"><span class="t">הגשת תוכנית עבודה</span><span class="v">בבנייה</span></div>';
     $('gapMeta').innerHTML = rows.length + ' בתי ספר עם חוסרים' + (waiting ? ' · עוד ' + waiting + ' מקורות נטענים…' : '') +
       (failed.length ? ' · <span style="color:var(--bad)">לא נטען: ' + esc(failed.join(', ')) + '</span>' : '') +
@@ -1696,7 +1730,7 @@
     if (ST.nispach !== 'ok') { rBody = pending('nispach'); rSum = ST.nispach === 'load' ? 'טוען…' : 'לא נטען'; }
     else if (!x || !x.submitted) { rSum = tag('warn', 'הנספח לא הוגש'); rBody = '<div class="empty">בית הספר עוד לא הגיש את נספח בעלי התפקידים.</div>'; }
     else {
-      rSum = x.people.length + ' · ' + (x.missing.length ? tag('', x.missing.length === 1 ? 'חסר תפקיד אחד' : x.missing.length + ' תפקידים חסרים') : tag('ok', 'מאויש'));
+      rSum = x.people.length + ' · ' + (x.missing.length ? tag('', x.missing.length === 1 ? 'תפקיד אחד לא מאויש' : x.missing.length + ' תפקידים לא מאוישים') : tag('ok', 'מאויש'));
       rBody += '<div class="small" style="margin:0 0 10px">הנספח הוגש ' + esc(x.ts) + (x.six ? ' · תפקידי 6%: ' + esc(x.six) : '') + '</div>';
       if (x.missing.length) rBody += '<div class="miss">' + x.missing.map(function (m) { return tag('', 'חסר: ' + m); }).join('') + '</div>';
       if (x.notes) rBody += '<div class="note"><b>הערות בית הספר:</b> ' + esc(x.notes) + '</div>';
@@ -1802,7 +1836,7 @@
             .map(function (z) {
               var lbl = TABS.filter(function (t) { return t[0] === z[0]; })[0][1];
               return '<li><button type="button" data-tab="' + z[0] + '"><span class="st">' + z[1] + esc(lbl) + '</span><span class="sum">' + (z[2] || '') + '</span><span class="go">←</span></button></li>';
-            }).join('') + '</ul></div>' + schoolForms(s),
+            }).join('') + '</ul></div>' + noarSec(r) + schoolForms(s),
       ppl: P.contacts + P.roles + P.sherut,
       map: K.yaad + (K.ishit || '') + K.mipui,
       vaad: VD.body,
@@ -1822,6 +1856,89 @@
       if (b.right > a.right) nav.scrollLeft += b.right - a.right + 8;
       else if (b.left < a.left) nav.scrollLeft -= a.left - b.left + 8;
     }
+  }
+
+  /* ===== מנוער ומהתכנון (מיטל, 7.12.26) =====
+     מספרים בלבד, מהשער (pikuah-data → noar), מסונן לבתי הספר של המחובר.ת. התכנון = מצב בלבד, לא חוסר (אין עדיין מועד) */
+  var HE_YEAR = { '5782': 'תשפ״ב', '5783': 'תשפ״ג', '5784': 'תשפ״ד', '5785': 'תשפ״ה', '5786': 'תשפ״ו', '5787': 'תשפ״ז', '5788': 'תשפ״ח' };
+  var TCN_STAGE = { draft: 'בהכנה אצל המנהל.ת', sup: 'ממתין למפקח.ת הפדגוגי.ת', mateh: 'ממתין לאישור מטה', budget: 'ממתין לאישור תקציבים',
+                    sapiens: 'ממתין להזנה לספיאנס', done: 'הוזן לספיאנס' };
+  var VA_ST = { none: 'טרם נפתחה', prep: 'בהכנה', closed: 'התקיימה' };
+  function pctOf(v) { return typeof v === 'number' ? Math.round(100 * v) + '%' : '—'; }
+  function isoDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); return m ? (+m[3]) + '.' + (+m[2]) + '.' + m[1] : ''; }
+  function noarSec(r) {
+    if (ST.noar === 'load') return sec('noar', I.chart, 'מנוער ומהתכנון', 'טוען…', '<div class="empty">טוען…</div>');
+    if (ST.noar !== 'ok' || !r.noar) return sec('noar', I.chart, 'מנוער ומהתכנון', 'לא נטען', '<div class="empty">הנתונים מנוער לא נטענו כרגע. רענון הדף ינסה שוב.</div>');
+    var z = r.noar, sum = [], h = '', semel = String(r.s.semel);
+    function row(t, v, sub) { return '<li>' + esc(t) + '<small>' + v + (sub ? ' · ' + esc(sub) : '') + '</small></li>'; }
+
+    /* תלמידים לאורך השנים + נובמבר תשפ"ז ממעגל */
+    var ys = Object.keys(z.talmidim || {}).sort(), va = z.sys.vaada && z.sys.vaada.d;
+    var tl = ys.map(function (y) { return row(HE_YEAR[y] || y, '<b>' + z.talmidim[y] + '</b> תלמידים'); });
+    if (va && typeof va.studentsNov === 'number') tl.push(row('תשפ״ז · נובמבר', '<b>' + va.studentsNov + '</b> תלמידים', va.studentsSrc === 'plan' ? 'לפי התכנון, טרם אושר בטופס' : 'כפי שבית הספר דיווח במעגל'));
+    h += '<h4 class="subh">תלמידים לאורך השנים</h4>' + (tl.length ? '<ul class="megs">' + tl.join('') + '</ul>' : '<div class="empty">אין נתוני תלמידים.</div>');
+    if (va && typeof va.studentsNov === 'number') sum.push(va.studentsNov + ' תלמידים');
+    else if (ys.length) sum.push(z.talmidim[ys[ys.length - 1]] + ' תלמידים');
+
+    /* התמדה ויציבות */
+    var ht = z.hatmada || {}, ps = Object.keys(ht.persist || {}).sort().reverse(), sm = ht.summary;
+    var hl = ps.map(function (y) { var p = ht.persist[y]; return row('מחזור ' + (p.cohort || HE_YEAR[y] || y), '<b>' + pctOf(p.rate) + '</b>', 'התחילו ' + p.starters + ', סיימו ' + p.finishers); });
+    if (sm) {
+      if (typeof sm.ratio === 'number') hl.push(row('יחס התמדה', '<b>' + pctOf(sm.ratio) + '</b>'));
+      if (typeof sm.growth === 'number') hl.push(row('יחס צמיחה / יציבות', '<b dir="ltr">' + pctOf(sm.growth) + '</b>'));
+      if (typeof sm.avg3 === 'number') hl.push(row('ממוצע 3 השנים הקודמות', '<b>' + sm.avg3 + '</b> תלמידים'));
+    }
+    h += '<h4 class="subh" style="margin-top:12px">התמדה ויציבות</h4>' + (hl.length ? '<ul class="megs">' + hl.join('') + '</ul>' : '<div class="empty">אין נתוני התמדה לבית הספר הזה.</div>');
+    if (ps.length) sum.push('התמדה ' + pctOf(ht.persist[ps[0]].rate));
+
+    /* חניכות */
+    h += '<h4 class="subh" style="margin-top:12px">חניכות</h4>';
+    if (NO_CHANICHUT[semel]) h += '<div class="empty">בית הספר לא בחניכות.</div>';
+    else if (!z.sys.chanichut) h += '<div class="empty">אין עדיין נתון מהחניכות.</div>';
+    else {
+      var c = z.sys.chanichut.d, mo = c.months || {}, ms = Object.keys(mo).sort();
+      var lastDone = ms.filter(function (m) { return mo[m] && (mo[m].state === 'done' || mo[m].state === 'partial'); }).pop();
+      var lm = lastDone ? mo[lastDone] : null;
+      var cl = [];
+      if (typeof c.learners === 'number') cl.push(row('לומדים', '<b>' + c.learners + '</b>'));
+      if (lm) cl.push(row('מועסקים', '<b>' + ((lm.out || 0) + (lm['in'] || 0)) + '</b>', 'מחוץ לבית הספר ' + (lm.out || 0) + ', בבית הספר ' + (lm['in'] || 0)));
+      if (lm && typeof lm.attT === 'number' && lm.attT > 0) cl.push(row('נוכחות', '<b>' + Math.round(100 * (lm.attP || 0) / lm.attT) + '%</b>'));
+      if (typeof c.hrsN === 'number' && c.hrsN > 0) cl.push(row('עומדים ביעד השעות', '<b>' + (c.hrsOk || 0) + '</b> מתוך ' + c.hrsN, 'מצטבר מספטמבר'));
+      var silent = ms.filter(function (m) { return mo[m] && mo[m].state === 'silent'; });
+      h += cl.length ? '<ul class="megs">' + cl.join('') + '</ul>' : '<div class="empty">אין עדיין נתון מהחניכות.</div>';
+      if (silent.length) h += '<div class="small">חודשים שטרם דווחו: ' + esc(silent.map(function (m) { return m.slice(5) + '.' + m.slice(2, 4); }).join(', ')) + '</div>';
+      if (typeof c.learners === 'number') sum.push(c.learners + ' בחניכות');
+    }
+
+    /* מעגל — ועדה מלווה */
+    h += '<h4 class="subh" style="margin-top:12px">ועדה מלווה (מעגל)</h4>';
+    if (!va) h += '<div class="empty">אין עדיין נתון ממעגל.</div>';
+    else {
+      var vl = [];
+      [['a', 'ועדה א׳'], ['b', 'ועדה ב׳']].forEach(function (k) {
+        var v = va[k[0]];
+        if (!v) return;
+        vl.push(row(k[1], (v.date ? '<b>' + isoDate(v.date) + '</b> · ' : '') + esc(VA_ST[v.status] || '—'),
+          typeof v.total === 'number' && v.total ? 'הושלמו ' + (v.done || 0) + ' מתוך ' + v.total + ' תחומים' : ''));
+      });
+      h += vl.length ? '<ul class="megs">' + vl.join('') + '</ul>' : '<div class="empty">אין מועד ועדה.</div>';
+      if (va.a && va.a.date) sum.push('ועדה ' + isoDate(va.a.date));
+    }
+
+    /* תכנון תשפ"ח — מצב בלבד */
+    h += '<h4 class="subh" style="margin-top:12px">תכנון תשפ״ח</h4>';
+    var pl = z.plan;
+    if (ST.tcn !== 'ok') h += '<div class="empty">הנתון ממערכת התכנון לא נטען.</div>';
+    else if (!pl) { h += '<div class="empty">טרם התחיל.</div>'; sum.push('תכנון: טרם התחיל'); }
+    else {
+      var tl2 = [row('שלב', '<b>' + esc(TCN_STAGE[pl.stage] || pl.stage) + '</b>')];
+      if (typeof pl.total === 'number') tl2.push(row('תלמידים מתוכננים', '<b>' + pl.total + '</b>'));
+      if (typeof pl.approvedN === 'number') tl2.push(row('תלמידים מאושרים', '<b>' + pl.approvedN + '</b>'));
+      h += '<ul class="megs">' + tl2.join('') + '</ul>';
+      sum.push('תכנון: ' + (TCN_STAGE[pl.stage] || pl.stage));
+    }
+    h += '<div class="small" style="margin-top:10px">המקור: נוער · יחידת הנוער ומערכת התכנון. מתעדכן לבד.</div>';
+    return sec('noar', I.chart, 'מנוער ומהתכנון', esc(sum.join(' · ')) || 'אין נתונים', h);
   }
 
   /* ===== צ׳ק ליסט ביקור (מיטל, 8.10.26) =====
@@ -3103,7 +3220,7 @@
   var VAAD_SECS = [['topics', 'נושאים מרכזיים'], ['strengths', 'חוזקות'], ['gaps', 'פערים ואתגרים'], ['decisions', 'החלטות וצעדים להמשך'], ['facts', 'נתונים']];
   function vaadTab(r) {
     var head = '<p class="eyebrow">' + I.doc + 'ועדה מלווה · תשפ״ו</p>';
-    if (ST.vaad !== 'ok') return { sum: ST.vaad === 'load' ? 'טוען…' : 'לא נטען', body: '<div class="card">' + pending('vaad') + '</div>' };
+    if (ST.vaadDoc !== 'ok') return { sum: ST.vaadDoc === 'load' ? 'טוען…' : 'לא נטען', body: '<div class="card">' + pending('vaad') + '</div>' };
     var rows = r.vaad || [];
     if (!rows.length && VAAD_NEW[String(r.s.semel)]) return { sum: 'בית ספר חדש',
       body: '<div class="card">' + head + '<div class="small">בית ספר חדש — לא היה קיים בתשפ״ו, ולכן אין לו ועדה מלווה מתשפ״ו.</div></div>' };
