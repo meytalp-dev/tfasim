@@ -119,6 +119,7 @@ footer a{color:inherit}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
+<script src="machollel.js"></script>
 <script>
 (function(){
 'use strict';
@@ -127,7 +128,7 @@ var API=(qs.get('api')||window.SHERUT_API||'').trim();
 var APIQ=qs.get('api')?'?api='+encodeURIComponent(qs.get('api')):'';
 var SCHOOLS=['אורט אורמת','אורט בית הערבה','אורט תל נוף','אורט תעשייה אווירית',"אנרג'י טק",'בית אל','בית דוד','דן גורמה','דרור גליל','הדר','התיכון החברתי חיפה','חוש"ן','מצפה רמון','עמל אשדוד','עמל טק אין','עתיד באר שבע','עתיד בת עמי','עתיד כרמיאל','עתיד פלמחים','צור ברק','צור ים','קמ"ג דימונה','רימונים','רמת דוד','תיכון החממה','תיכון חברתי ת"א','עתיד זוקו','תיכון שיח','תפן ליזמות'];
 var ROLES=['בן/בת שירות','רכזת בית ספר','רכזת עמותה'];
-var STAGES=[['sagur','לפני הכנס'],['chazon','לוח החזון שלי'],['tachbivim','מי בתחביבים שלי'],['makira','כמה את מכירה אותי?'],['havtacha','ההבטחה ההדדית'],['kartis','כרטיס פעילות'],['sikum','סיכום היום'],['sof','סוף היום']];
+var STAGES=[['sagur','לפני הכנס'],['chazon','לוח החזון שלי'],['tachbivim','מי בתחביבים שלי'],['makira','כמה את מכירה אותי?'],['havtacha','ההבטחה ההדדית'],['kartis','מחולל פעילות'],['sikum','סיכום היום'],['sof','סוף היום']];
 var TOPICS=['הפסקה פעילה','חג ומועד','טקס','היכרות וגיבוש','מוגנות ושייכות','שיח ערכי','יצירה'];
 var QUIZ=[
   ['הבוקר שלי מתחיל עם...',['קפה','תה','שוקו','רק מים']],
@@ -333,36 +334,8 @@ var STK_COL={'הפסקה פעילה':['#2EC4A0'],'חג ומועד':['#FFC83D',1]
 function stickerHTML(a){ var c=STK_COL[a.topic]||STK_COL['אחר'];
   return '<div class="stkv'+(c[1]?' dark':'')+'" style="background:'+c[0]+'"><b>'+esc(a.title)+'</b><small>'+esc([a.duration?a.duration+' דק׳':a.topic,a.ages].filter(Boolean).join(' · '))+'</small></div>'; }
 function vCard(){
-  var topic=L.topic||'';
-  shell('כרטיס פעילות','בונים את מאגר הפעילויות',
-    '<p>בקבוצה: שולפים קלף נושא, ובונים פעילות שבנות שירות יכולות להעביר בבית הספר. הכרטיס עולה לאתר בנות השירות אחרי אישור.</p>'+
-    '<div class="deck'+(topic?' flip':'')+'" id="deck" role="button" aria-label="שליפת קלף נושא"><div class="in"><div class="fc back">שלפו קלף נושא</div><div class="fc front" id="tp">'+esc(topic)+'</div></div></div>'+
-    '<div id="cf"'+(topic?'':' hidden')+'>'+
-    '<p style="text-align:center"><button class="btn ghost" id="redraw" style="padding:6px 14px;font-size:.86rem">'+icon('refresh')+'קלף אחר</button></p>'+
-    '<div class="stkwrap" aria-hidden="true"><div id="stk"></div><p>כך הכרטיס ייראה במאגר הפעילויות באתר</p></div>'+
-    '<form id="f" novalidate><label class="l" for="t1">שם הפעילות</label><input class="inp" id="t1" maxlength="80">'+
-    '<div class="row" style="margin-top:0"><div style="flex:1"><label class="l" for="t2">לאיזה גיל</label><input class="inp" id="t2" maxlength="30" placeholder="למשל ט׳–י׳"></div><div style="flex:1"><label class="l" for="t3">משך (דקות)</label><input class="inp" id="t3" inputmode="numeric" maxlength="4"></div></div>'+
-    '<label class="l" for="t4">חומרים</label><input class="inp" id="t4" maxlength="500">'+
-    '<label class="l" for="t5">שלבים (שורה לכל שלב)</label><textarea class="inp" id="t5" maxlength="2000"></textarea>'+
-    '<label class="l" for="t6">טיפ למי שמעבירה</label><input class="inp" id="t6" maxlength="300">'+
-    '<label class="l" for="t7">מי כתבו</label><input class="inp" id="t7" maxlength="120" value="'+esc(ME.name)+'">'+
-    '<div class="err" id="err" role="alert"></div><button class="btn wide" type="submit">שליחת הכרטיס</button></form></div>'+
-    (L.cards? '<p class="mute" style="margin-top:12px">שלחתן '+L.cards+' כרטיסים.</p>':''));
-  function draw(){ var cur=L.topic, t; do{ t=TOPICS[Math.floor(Math.random()*TOPICS.length)]; }while(t===cur&&TOPICS.length>1); L.topic=t; saveL(); $('tp').textContent=t; $('deck').classList.add('flip'); $('cf').hidden=false; prev(); }
-  function prev(){ var el=$('stk'); if(!el) return; el.innerHTML=stickerHTML({title:$('t1').value.trim()||'שם הפעילות',topic:L.topic,duration:$('t3').value.trim(),ages:$('t2').value.trim()}); }
-  ['t1','t2','t3'].forEach(function(id){ $(id).addEventListener('input',prev); });
-  prev();
-  $('deck').onclick=function(){ if(!L.topic) draw(); };
-  $('redraw').onclick=function(e){ e.preventDefault(); $('deck').classList.remove('flip'); setTimeout(draw,350); };
-  $('f').onsubmit=function(e){ e.preventDefault();
-    var d={a:'card',topic:L.topic,title:$('t1').value.trim(),ages:$('t2').value.trim(),duration:$('t3').value.trim(),materials:$('t4').value.trim(),steps:$('t5').value.trim(),tip:$('t6').value.trim(),authors:$('t7').value.trim(),school:ME.school};
-    var er=!d.title?'כתבו שם לפעילות.':!d.steps?'כתבו את שלבי הפעילות.':''; $('err').textContent=er; if(er) return;
-    var btn=this.querySelector('button[type=submit]'); btn.disabled=true;
-    postJSON(d).then(function(x){ btn.disabled=false; if(!x.ok){ toast('לא נשלח. נסו שוב.'); return; }
-      L.cards=(L.cards||0)+1; L.topic=''; saveL();
-      $('body').innerHTML='<div class="done">'+icon('check')+'הכרטיס נשלח</div><div class="stkwrap">'+stickerHTML(d)+'<p>הוא יופיע במאגר הפעילויות באתר אחרי אישור</p></div><button class="btn ghost wide" id="more">כרטיס נוסף</button>';
-      $('more').onclick=vCard; }).catch(function(){ btn.disabled=false; offline(); });
-  };
+  shell('מחולל פעילות','בונים את מאגר הפעילויות','<div id="mc"></div>');
+  MACH.mount($('mc'),{post:postJSON,school:ME.school,authors:ME.name,toast:toast});
 }
 
 /* סיכום */
