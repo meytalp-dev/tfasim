@@ -98,30 +98,40 @@
   /* ===== כניסה ===== */
   function loginView(email) {
     APP.innerHTML = '<div class="login card"><h1>כניסה למערכת התכנון</h1>' +
-      '<p class="lead">כותבים את כתובת המייל שלך. נשלח אליה קוד כניסה.</p>' +
+      '<p class="lead">כותבים את כתובת המייל שלך.</p>' +
       '<form id="lf"><label class="f"><span>מייל</span><input type="email" id="le" class="ltr" autocomplete="email" required value="' + esc(email || '') + '"></label>' +
-      '<button class="btn" id="lb">שליחת קוד</button></form>' +
+      '<button class="btn" id="lb">כניסה</button></form>' +
       '<form id="lc" hidden><label class="f"><span>הקוד שהגיע במייל</span><input id="lcode" inputmode="numeric" autocomplete="one-time-code" class="ltr" maxlength="6"></label>' +
       '<div class="btns"><button class="btn" id="lcb">כניסה</button><button type="button" class="btn ghost" id="lagain">שליחה מחדש</button></div></form>' +
       '<p class="muted" id="lmsg"></p></div>';
     var em = '';
+    function enter(r) {
+      try { localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: r.exp, me: r.me })); } catch (err) {}
+      S.token = r.token; S.me = r.me; route();
+    }
+    /* כניסה פתוחה (זמנית, 7.12.26): קודם מנסים בלי קוד. אם השרת סגר אותה (closed), עוברים לשליחת קוד */
     $('#lf').onsubmit = function (e) {
-      e.preventDefault(); em = $('#le').value.trim(); $('#lb').disabled = true; $('#lmsg').textContent = 'שולח…';
-      api('codeSend', { email: em }).then(function (r) {
+      e.preventDefault(); em = $('#le').value.trim(); $('#lb').disabled = true; $('#lmsg').textContent = 'נכנס…';
+      api('openLogin', { email: em }).then(function (o) {
+        if (o.ok) return enter(o);
+        if (o.error !== 'closed') { $('#lb').disabled = false; $('#lmsg').textContent = errText(o.error); return; }
+        $('#lmsg').textContent = 'שולח קוד…';
+        api('codeSend', { email: em }).then(codeSent);
+      });
+    };
+    function codeSent(r) {
         $('#lb').disabled = false;
         if (!r.ok && r.error !== 'cooldown') { $('#lmsg').textContent = errText(r.error); return; }
         $('#lf').hidden = true; $('#lc').hidden = false; $('#lmsg').textContent = r.ok ? 'הקוד נשלח ל-' + em + '. בודקים גם בספאם.' : errText(r.error);
         $('#lcode').focus();
-      });
-    };
+    }
     $('#lagain').onclick = function () { $('#lc').hidden = true; $('#lf').hidden = false; $('#lmsg').textContent = ''; };
     $('#lc').onsubmit = function (e) {
       e.preventDefault(); $('#lcb').disabled = true;
       api('codeVerify', { email: em, code: $('#lcode').value }).then(function (r) {
         $('#lcb').disabled = false;
         if (!r.ok) { $('#lmsg').textContent = errText(r.error); if (r.error === 'expired' || r.error === 'toomany') $('#lagain').click(); return; }
-        try { localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: r.exp, me: r.me })); } catch (err) {}
-        S.token = r.token; S.me = r.me; route();
+        enter(r);
       });
     };
   }
