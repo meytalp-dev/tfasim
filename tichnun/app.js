@@ -149,7 +149,14 @@
     if (!S.token) {
       var s = session();
       if (s) { S.token = s.token; S.me = s.me; header(); }
-      else return loginView();
+      else {
+        /* מצב בדיקה בלי כניסה (8.12.26): אם השרת פתוח, נכנסים מיד. אחרת מסך הכניסה */
+        return api('guest', {}).then(function (g) {
+          if (!g.ok) return loginView();
+          try { localStorage.setItem(KEY, JSON.stringify({ token: g.token, exp: g.exp, me: g.me })); } catch (err) {}
+          S.token = g.token; S.me = g.me; route();
+        });
+      }
     }
     var h = location.hash.replace(/^#/, '').split('/');
     if (h[0] === 's' && h[1]) return schoolRoute(h[1], h[2] || '');
