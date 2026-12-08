@@ -195,13 +195,13 @@
     var B = S.board, rows = B.rows;
     var cnt = { all: rows.length, mine: 0, new: 0 };
     B.stages.forEach(function (s) { cnt[s.key] = 0; });
-    var sent = 0, done = 0, planned = 0, approved = 0, prev = 0, smallTot = 0;
+    var sent = 0, done = 0, planned = 0, approved = 0, prev = 0, smallTot = 0, fcTot = 0;
     rows.forEach(function (r) {
       if (r.mine) cnt.mine++;
       if (r.status === 'draft' && !r.started) cnt.new++; else cnt[r.status]++;
       if (r.status !== 'draft') sent++;
       if (r.status === 'done') { done++; approved += r.approvedN || 0; }
-      planned += r.total; prev += Number(r.prev || 0); smallTot += r.small;
+      planned += r.total; prev += Number(r.prev || 0); smallTot += r.small; fcTot += r.fc || 0;
     });
     var chips = [['all', 'הכול'], ['mine', 'ממתין לי'], ['new', 'טרם התחילו']].concat(B.stages.map(function (s) { return [s.key, s.key === 'draft' ? 'בהכנה' : s.label]; }));
     var h = '<div class="pagehead"><h1>כל בתי הספר</h1><span class="muted">תכנון ' + esc(B.me.year) + '</span></div>' +
@@ -218,8 +218,8 @@
       '<div class="tools"><input type="text" id="q" placeholder="חיפוש בית ספר, רשת או מפקח.ת" value="' + esc(S.q) + '">' +
       '<div class="vtoggle" id="vt"><button type="button" data-m="table"' + (S.mode !== 'kanban' ? ' class="on"' : '') + '>טבלה</button><button type="button" data-m="kanban"' + (S.mode === 'kanban' ? ' class="on"' : '') + '>לוח שלבים</button></div></div>' +
       '<div class="kanban" id="kb"' + (S.mode === 'kanban' ? '' : ' hidden') + '></div>' +
-      '<div class="tablewrap" id="tw"' + (S.mode === 'kanban' ? ' hidden' : '') + '><table class="grid board"><thead><tr><th>בית ספר</th><th>רשת</th><th>מפקח.ת פדגוגי.ת</th><th>שלב</th><th class="n">מתוכנן</th><th class="n">תכנון ' + esc(B.me.prevYear) + '</th><th class="n">מאושר</th><th class="n">כיתות קטנות</th><th>סימונים</th></tr></thead><tbody id="tb"></tbody>' +
-      '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(planned) + '</td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>';
+      '<div class="tablewrap" id="tw"' + (S.mode === 'kanban' ? ' hidden' : '') + '><table class="grid board"><thead><tr><th>בית ספר</th><th>רשת</th><th>מפקח.ת פדגוגי.ת</th><th>שלב</th><th class="n">תחזית ' + esc(B.me.year) + '<br><small>לפי הנוסחה</small></th><th class="n">תכנון ' + esc(B.me.year) + '</th><th class="n">תכנון ' + esc(B.me.prevYear) + '</th><th class="n">מאושר</th><th class="n">כיתות קטנות</th><th>סימונים</th></tr></thead><tbody id="tb"></tbody>' +
+      '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(fcTot) + '</td><td class="n">' + fmtN(planned) + '</td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>';
     var notSent = rows.filter(function (r) { return r.status === 'draft'; });
     if (notSent.length) h += '<details class="fold"><summary>טרם הגישו (' + notSent.length + ')</summary><div>' +
       '<button type="button" class="btn ghost" id="copyMissing">' + ic('copy') + 'העתקת הרשימה</button>' +
@@ -255,12 +255,13 @@
         '<td class="first">' + (r.mine ? '<span class="mine-dot" title="ממתין לי"></span>' : '') + '<a class="sch" href="#s/' + r.semel + '">' + esc(r.name) + '</a></td>' +
         '<td data-l="רשת">' + esc(r.network) + '</td><td data-l="מפקח.ת">' + esc(r.sups.join(', ')) + '</td>' +
         '<td>' + stageLabel(r.status, r.started) + '</td>' +
-        '<td class="n" data-l="מתוכנן">' + (r.started ? fmtN(r.total) + (d ? ' <small class="' + (d > 0 ? 'diff-up' : 'diff-down') + '">(' + (d > 0 ? '+' : '') + d + ')</small>' : '') : '—') + '</td>' +
+        '<td class="n" data-l="תחזית ' + esc(B.me.year) + ' (נוסחה)">' + (r.fc == null ? '—' : fmtN(r.fc)) + '</td>' +
+        '<td class="n" data-l="תכנון ' + esc(B.me.year) + '">' + (r.started ? fmtN(r.total) + (d ? ' <small class="' + (d > 0 ? 'diff-up' : 'diff-down') + '">(' + (d > 0 ? '+' : '') + d + ')</small>' : '') : '—') + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(B.me.prevYear) + '">' + fmtN(r.prev) + '</td>' +
         '<td class="n" data-l="מאושר">' + (r.approvedN == null ? '—' : fmtN(r.approvedN)) + '</td>' +
         '<td class="n" data-l="כיתות קטנות">' + (r.small ? '<span class="tag small">' + r.small + '</span>' : '—') + '</td>' +
         '<td>' + tagChips(r.tags) + '</td></tr>';
-    }).join('') : '<tr><td colspan="9" class="muted">אין בתי ספר בסינון הזה.</td></tr>';
+    }).join('') : '<tr><td colspan="10" class="muted">אין בתי ספר בסינון הזה.</td></tr>';
     $$('#tb tr.go').forEach(function (tr) { tr.onclick = function (e) { if (!e.target.closest('a')) location.hash = '#s/' + tr.dataset.s; }; });
     /* לוח שלבים: עמודה לכל שלב, אותם בתי ספר ואותו סינון כמו בטבלה */
     var cols = [['new', 'טרם התחיל']].concat(B.stages.map(function (s) { return [s.key, KSHORT[s.key]]; }));
