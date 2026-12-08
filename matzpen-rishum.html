@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>בעיה ברישום למערכת מצפן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- טופס מורים: בעיה ברישום למצפן אחרי פנייה למוקד (8.12.26). השרת: רויטל\matzpen-rishum-gas (merhav) -->
+<style>
+:root{
+  --navy:#224292; --blue:#185CFF; --blue-soft:#eaf0ff;
+  --ink:#16203c; --muted:#65739a; --line:#e3e9f5; --bg:#f6f8fd; --mint:#12b39f; --danger:#d64550;
+  --ease:cubic-bezier(.22,.9,.3,1);
+  --shadow-m:0 2px 6px rgba(34,66,146,.06), 0 18px 44px rgba(34,66,146,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.62;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px;position:relative}
+.site{background:#fff;border-bottom:1px solid var(--line);padding:16px 0}
+.site .wrap{display:flex;justify-content:center}
+.logo{height:56px;width:auto;max-width:100%;display:block}
+@media (max-width:480px){.logo{height:46px}}
+h1{font-family:'Rubik',sans-serif;font-size:clamp(26px,6vw,34px);line-height:1.2;margin:26px 0 0;font-weight:700;color:var(--navy);text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:28px;margin-top:22px}
+@media (max-width:560px){.card{padding:22px 16px}}
+.q{margin-top:22px}
+.q:first-of-type{margin-top:0}
+.ql{display:block;font-family:'Rubik',sans-serif;font-size:18px;color:var(--navy);font-weight:600;margin-bottom:8px}
+.ql .req{color:var(--blue)}
+.ql .opt{color:var(--muted);font-family:'Assistant',sans-serif;font-size:15px;font-weight:500}
+select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+textarea{min-height:150px;resize:vertical;line-height:1.55;display:block}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:44px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365739a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:20px;background-position:left 16px center}
+select:focus,textarea:focus{outline:none;border-color:var(--blue);background-color:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+.bad{border-color:var(--danger)!important;background-color:#fff7f8!important}
+.err{display:none;color:var(--danger);font-size:14.5px;font-weight:600;margin-top:6px}
+.err.on{display:block}
+#form input.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);opacity:0;pointer-events:none}
+.x-unused{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;padding:22px 16px;border:2px dashed #c9d5ee;border-radius:14px;background:#fbfcff;
+  color:var(--navy);font-weight:600;cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease)}
+.pick:hover,.file:focus-visible + .pick{border-color:var(--blue);background:var(--blue-soft)}
+.pick svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chosen{display:flex;align-items:center;gap:12px;padding:10px;border:2px solid var(--line);border-radius:14px;background:#fbfcff}
+.chosen img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}
+.chosen .fname{flex:1;min-width:0;font-size:15.5px;overflow-wrap:anywhere}
+.rm{flex:none;font:inherit;font-size:15px;font-weight:600;color:var(--danger);background:none;border:0;padding:8px;cursor:pointer}
+.actions{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
+.btn{width:100%;padding:16px 22px;border:0;border-radius:16px;cursor:pointer;font-family:'Rubik',sans-serif;font-size:19px;font-weight:600;color:#fff;
+  background:linear-gradient(100deg,var(--navy),var(--blue) 70%);box-shadow:0 8px 22px rgba(24,92,255,.26);transition:transform .16s var(--ease)}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.6;cursor:default}
+.fail{display:none;color:var(--danger);font-weight:600;margin:12px 0 0}
+.fail.on{display:block}
+.helpbtn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:#fff}
+.helpbtn:hover{color:var(--navy);border-color:#c9d5ee}
+.helpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.done{text-align:center;padding:12px 0}
+.done svg{width:48px;height:48px;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.done h2{font-family:'Rubik',sans-serif;color:var(--navy);margin:8px 0 0;font-size:24px}
+.credit{text-align:center;color:var(--muted);font-size:14px;padding:26px 0 30px}
+.credit a{color:inherit}
+
+input[type=text],input[type=email],input[type=tel]{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus{outline:none;border-color:var(--blue);background-color:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+input[dir=ltr]{text-align:right}
+.hint{color:var(--muted);font-size:15px;margin:-4px 0 8px}
+.intro{text-align:center;color:var(--muted);margin:10px auto 0;max-width:560px}
+.yn{display:flex;gap:10px}
+.yn label{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;cursor:pointer;font-weight:600;color:var(--navy)}
+.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.yn input:checked + span{color:#fff}
+.yn label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.yn label:has(input:focus-visible){box-shadow:0 0 0 4px rgba(24,92,255,.2)}
+.yn.bad label{border-color:var(--danger)}
+.flow{margin:14px 0 0;padding:14px 16px;background:var(--blue-soft);border-radius:14px;font-size:15.5px}
+.flow b{color:var(--navy)}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <img class="logo" src="https://pedagogiamh.co.il/vaada/logo-minhal.png" alt="משרד העבודה · מינהל הכשרה מקצועית">
+</div></header>
+
+<main class="wrap">
+  <h1>בעיה ברישום למערכת מצפן</h1>
+  <p class="intro">פניתם למוקד <span dir="ltr">*6552</span> והבעיה עדיין לא נפתרה? מלאו את הפרטים, ונחזור אליכם.</p>
+
+  <form class="card" id="form" novalidate>
+    <input class="hp" type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="q">
+      <label class="ql" for="school">בית הספר <span class="req">*</span></label>
+      <select id="school" required><option disabled selected value="">בחרו בית ספר</option></select>
+      <div class="err" id="e_school">יש לבחור בית ספר</div>
+    </div>
+
+    <div class="q">
+      <label class="ql" for="name">שם מלא <span class="req">*</span></label>
+      <input type="text" id="name" maxlength="80" autocomplete="name" required>
+      <div class="err" id="e_name">יש לכתוב שם מלא</div>
+    </div>
+
+    <div class="q">
+      <label class="ql" for="tz">תעודת זהות <span class="req">*</span></label>
+      <input type="text" id="tz" maxlength="9" inputmode="numeric" dir="ltr" autocomplete="off" required>
+      <div class="err" id="e_tz">מספר תעודת הזהות לא תקין. יש לכתוב 9 ספרות, כולל ספרת ביקורת.</div>
+    </div>
+
+    <div class="q">
+      <label class="ql" for="email">מייל <span class="req">*</span></label>
+      <input type="email" id="email" maxlength="120" inputmode="email" autocomplete="email" dir="ltr" required>
+      <div class="err" id="e_email">כתובת המייל לא תקינה</div>
+    </div>
+
+    <div class="q">
+      <label class="ql" for="phone">טלפון נייד <span class="req">*</span></label>
+      <input type="tel" id="phone" maxlength="14" inputmode="tel" autocomplete="tel" dir="ltr" required>
+      <div class="err" id="e_phone">מספר הטלפון לא תקין</div>
+    </div>
+
+    <div class="q">
+      <span class="ql" id="l_called">האם פניתם למוקד <span dir="ltr">*6552</span>? <span class="req">*</span></span>
+      <div class="yn" id="called" role="radiogroup" aria-labelledby="l_called">
+        <label><input type="radio" name="called" value="כן"><span>כן</span></label>
+        <label><input type="radio" name="called" value="לא"><span>לא</span></label>
+      </div>
+      <div class="err" id="e_called">יש לבחור כן או לא</div>
+      <div class="flow" id="flow" hidden>
+        <b>כדאי להתחיל במוקד, שם הפתרון הכי מהיר:</b> מחייגים <span dir="ltr">*6552</span>, ואז מקישים
+        1 (עובדי הוראה) · 1 (שוב) · 3 (תמיכה במערכות השונות) · 2 (תמיכה מערכות) · 1 (מערכת מצפן).
+        אפשר גם להמשיך ולשלוח את הטופס.
+      </div>
+    </div>
+
+    <div class="q" id="q_ticket" hidden>
+      <label class="ql" for="ticket">מספר הפנייה במוקד <span class="opt">(אם יש)</span></label>
+      <input type="text" id="ticket" maxlength="40" dir="ltr" autocomplete="off">
+    </div>
+
+    <div class="q">
+      <label class="ql" for="issue">מה הבעיה ברישום? <span class="req">*</span></label>
+      <p class="hint">מה ניסיתם לעשות, ומה הופיע על המסך</p>
+      <textarea id="issue" maxlength="3000" required></textarea>
+      <div class="err" id="e_issue">יש לתאר את הבעיה</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="send" type="submit">שליחה</button>
+      <div class="fail" id="fail" role="alert"></div>
+      <a class="helpbtn" href="https://wa.me/972536256653?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%91%D7%98%D7%95%D7%A4%D7%A1%20%D7%94%D7%91%D7%A2%D7%99%D7%94%20%D7%91%D7%A8%D7%99%D7%A9%D7%95%D7%9D%20%D7%9C%D7%9E%D7%A6%D7%A4%D7%9F%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>הטופס לא עובד? שלחו הודעה</a>
+    </div>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>
+    <h2>הפנייה התקבלה, תודה</h2>
+    <p>נחזור אליכם במייל או בטלפון.</p>
+  </section>
+
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+</main>
+
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzs7hvO4a8AhFw9jPSf_tuwhDJivtj8nj9gfv24-Z_9HcysvEDv-uloPEzZnWwUHAVc_g/exec';
+  var SCHOOLS = [["54107","אבו סנאן"],["54105","אום אל פחם בנות"],["54112","אום אל פחם בנים"],["42925","אור דניאל"],["62903","אור העתיד תורני מקצועי"],["45005","אורט אורמת"],["65007","אורט בית הערבה"],["55003","אורט כרמל"],["45002","אורט תל נוף"],["45001","אורט תעשייה אווירית"],["54113","אכסאל"],["54100","אל אמאני סכנין"],["54108","אלחכמה כסרא-סמיע"],["54021","אנרג'י טק"],["55621","בית אל"],["82923","בית דוד"],["64100","בית חנינה בנות"],["64102","בית חנינה בנים"],["52918","ג'וליס בנות"],["45007","דן גורמה"],["53405","דרור גליל"],["83425","דרור נווה מדבר"],["61902","הדר"],["53403","התיכון החברתי חיפה"],["63401","חוש\"ן"],["54109","טורען"],["58801","טל חרמון"],["55400","ישיבת חנוך לנער"],["82922","ישיבת עתיד אור מנחם"],["55501","כפר זיתים"],["54102","כפר יסיף"],["64103","כפר עקב"],["84101","לקייה"],["54009","מעיינות"],["83424","מצפה רמון"],["46101","נחלים"],["54008","נצרת"],["64101","סור באהר"],["84104","סכנין תל שבע"],["64001","עמל אשדוד"],["44011","עמל טייבה ב'"],["44050","עמל טק אין"],["84003","עמל רהט"],["54101","ערערה"],["82918","עתיד באר שבע"],["52923","עתיד בת עמי"],["52916","עתיד גליל מערבי ירכא בנים"],["52922","עתיד טק ביר אל מכסור"],["42924","עתיד כפר חב\"ד"],["52901","עתיד כרמיאל"],["42919","עתיד פלמחים"],["65079","צור ברק"],["52921","צור ים"],["82921","קמ\"ג דימונה"],["51511","רימונים"],["54017","רמת דוד"],["84102","שגב שלום"],["54106","שפרעם"],["44008","תיכון החממה"],["43403","תיכון חברתי ת\"א"],["52909","תיכון טכנולוגי אי טק סקול (מסעדה)"],["52919","עתיד זוקו"],["54040","תיכון שיח"],["52920","תפן ליזמות"]];
+  var ERRORS = {
+    school: 'בית הספר לא נמצא ברשימה. יש לבחור שוב.',
+    name: 'יש לכתוב שם מלא.',
+    tz: 'מספר תעודת הזהות לא תקין.',
+    email: 'כתובת המייל לא תקינה.',
+    phone: 'מספר הטלפון לא תקין.',
+    called: 'יש לבחור אם פניתם למוקד.',
+    issue: 'יש לתאר את הבעיה.',
+    busy: 'המערכת עמוסה כרגע. נסו שוב בעוד רגע.',
+    limit: 'הגענו למכסה היומית. נסו שוב מחר.'
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  SCHOOLS.slice().sort(function (a, b) { return a[1].localeCompare(b[1], 'he'); }).forEach(function (s) {
+    var o = document.createElement('option');
+    o.value = s[0]; o.textContent = s[1];
+    $('school').appendChild(o);
+  });
+
+  function setErr(id, field, on) {
+    $(id).classList.toggle('on', !!on);
+    if (field) field.classList.toggle('bad', !!on);
+  }
+
+  function tzOk(tz) {
+    if (!/^\d{5,9}$/.test(tz)) return false;
+    tz = ('00000000' + tz).slice(-9);
+    var sum = 0;
+    for (var i = 0; i < 9; i++) {
+      var n = Number(tz.charAt(i)) * ((i % 2) + 1);
+      sum += n > 9 ? n - 9 : n;
+    }
+    return sum % 10 === 0;
+  }
+  function digits(s) { return String(s).replace(/\D/g, ''); }
+  function calledVal() {
+    var c = document.querySelector('input[name=called]:checked');
+    return c ? c.value : '';
+  }
+
+  ['school', 'name', 'tz', 'email', 'phone', 'issue'].forEach(function (k) {
+    $(k).addEventListener(k === 'school' ? 'change' : 'input', function () { setErr('e_' + k, this, false); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=called]'), function (r) {
+    r.addEventListener('change', function () {
+      setErr('e_called', $('called'), false);
+      $('flow').hidden = this.value !== 'לא';
+      $('q_ticket').hidden = this.value !== 'כן';
+    });
+  });
+
+  function fail(msg) {
+    $('fail').textContent = msg;
+    $('fail').classList.add('on');
+    $('send').disabled = false;
+    $('send').textContent = 'שליחה';
+  }
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('fail').classList.remove('on');
+    var v = {
+      code: $('school').value,
+      name: $('name').value.trim(),
+      tz: digits($('tz').value),
+      email: $('email').value.trim(),
+      phone: digits($('phone').value),
+      called: calledVal(),
+      ticket: $('ticket').value.trim(),
+      issue: $('issue').value.trim()
+    };
+    var bad = {
+      school: !v.code,
+      name: v.name.length < 2,
+      tz: !tzOk(v.tz),
+      email: !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email),
+      phone: !/^0\d{8,9}$/.test(v.phone),
+      called: !v.called,
+      issue: !v.issue
+    };
+    var first = null;
+    Object.keys(bad).forEach(function (k) {
+      setErr('e_' + k, $(k), bad[k]);
+      if (bad[k] && !first) first = k;
+    });
+    if (first) {
+      var el = $(first);
+      el.scrollIntoView({ block: 'center' });
+      if (el.focus && first !== 'called') el.focus();
+      return;
+    }
+    if (v.called !== 'כן') v.ticket = '';
+    v.website = $('website').value;
+
+    $('send').disabled = true;
+    $('send').textContent = 'שולחים…';
+    fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(v) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) return fail(ERRORS[res.error] || 'השליחה לא הצליחה. נסו שוב.');
+        $('form').hidden = true;
+        $('done').hidden = false;
+        window.scrollTo(0, 0);
+      })
+      .catch(function () { fail('השליחה לא הצליחה. בדקו את החיבור ונסו שוב.'); });
+  });
+})();
+</script>
+</body>
+</html>

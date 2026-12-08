@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מעקב: בעיות ברישום למצפן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- מעקב פניות "בעיה ברישום למצפן" (8.12.26). נפתח פעם אחת עם ?k=<VIEW_KEY מ-Code.js>, המפתח נשמר במכשיר. -->
+<style>
+:root{
+  --navy:#224292; --blue:#185CFF; --blue-soft:#eaf0ff;
+  --ink:#16203c; --muted:#65739a; --line:#e3e9f5; --bg:#f6f8fd; --mint:#12b39f; --danger:#d64550;
+  --ease:cubic-bezier(.22,.9,.3,1);
+  --shadow-m:0 2px 6px rgba(34,66,146,.06), 0 18px 44px rgba(34,66,146,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.62;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px;position:relative}
+.site{background:#fff;border-bottom:1px solid var(--line);padding:16px 0}
+.site .wrap{display:flex;justify-content:center}
+.logo{height:56px;width:auto;max-width:100%;display:block}
+@media (max-width:480px){.logo{height:46px}}
+h1{font-family:'Rubik',sans-serif;font-size:clamp(26px,6vw,34px);line-height:1.2;margin:26px 0 0;font-weight:700;color:var(--navy);text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:28px;margin-top:22px}
+@media (max-width:560px){.card{padding:22px 16px}}
+.q{margin-top:22px}
+.q:first-of-type{margin-top:0}
+.ql{display:block;font-family:'Rubik',sans-serif;font-size:18px;color:var(--navy);font-weight:600;margin-bottom:8px}
+.ql .req{color:var(--blue)}
+.ql .opt{color:var(--muted);font-family:'Assistant',sans-serif;font-size:15px;font-weight:500}
+select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+textarea{min-height:150px;resize:vertical;line-height:1.55;display:block}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:44px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365739a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:20px;background-position:left 16px center}
+select:focus,textarea:focus{outline:none;border-color:var(--blue);background-color:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+.bad{border-color:var(--danger)!important;background-color:#fff7f8!important}
+.err{display:none;color:var(--danger);font-size:14.5px;font-weight:600;margin-top:6px}
+.err.on{display:block}
+#form input.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);opacity:0;pointer-events:none}
+.x-unused{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;padding:22px 16px;border:2px dashed #c9d5ee;border-radius:14px;background:#fbfcff;
+  color:var(--navy);font-weight:600;cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease)}
+.pick:hover,.file:focus-visible + .pick{border-color:var(--blue);background:var(--blue-soft)}
+.pick svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chosen{display:flex;align-items:center;gap:12px;padding:10px;border:2px solid var(--line);border-radius:14px;background:#fbfcff}
+.chosen img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}
+.chosen .fname{flex:1;min-width:0;font-size:15.5px;overflow-wrap:anywhere}
+.rm{flex:none;font:inherit;font-size:15px;font-weight:600;color:var(--danger);background:none;border:0;padding:8px;cursor:pointer}
+.actions{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
+.btn{width:100%;padding:16px 22px;border:0;border-radius:16px;cursor:pointer;font-family:'Rubik',sans-serif;font-size:19px;font-weight:600;color:#fff;
+  background:linear-gradient(100deg,var(--navy),var(--blue) 70%);box-shadow:0 8px 22px rgba(24,92,255,.26);transition:transform .16s var(--ease)}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.6;cursor:default}
+.fail{display:none;color:var(--danger);font-weight:600;margin:12px 0 0}
+.fail.on{display:block}
+.helpbtn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:#fff}
+.helpbtn:hover{color:var(--navy);border-color:#c9d5ee}
+.helpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.done{text-align:center;padding:12px 0}
+.done svg{width:48px;height:48px;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.done h2{font-family:'Rubik',sans-serif;color:var(--navy);margin:8px 0 0;font-size:24px}
+.credit{text-align:center;color:var(--muted);font-size:14px;padding:26px 0 30px}
+.credit a{color:inherit}
+
+input[type=text],input[type=email],input[type=tel]{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus{outline:none;border-color:var(--blue);background-color:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+input[dir=ltr]{text-align:right}
+.hint{color:var(--muted);font-size:15px;margin:-4px 0 8px}
+.intro{text-align:center;color:var(--muted);margin:10px auto 0;max-width:560px}
+.yn{display:flex;gap:10px}
+.yn label{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;cursor:pointer;font-weight:600;color:var(--navy)}
+.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.yn input:checked + span{color:#fff}
+.yn label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.yn label:has(input:focus-visible){box-shadow:0 0 0 4px rgba(24,92,255,.2)}
+.yn.bad label{border-color:var(--danger)}
+.flow{margin:14px 0 0;padding:14px 16px;background:var(--blue-soft);border-radius:14px;font-size:15.5px}
+.flow b{color:var(--navy)}
+.wrap{max-width:900px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 20px;text-align:center;min-width:120px}
+.stat b{display:block;font-family:'Rubik',sans-serif;font-size:28px;color:var(--navy)}
+.stat span{color:var(--muted);font-size:15px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.tab,.tool{font:inherit;font-size:15.5px;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tool{margin-inline-start:auto}
+.school{margin-top:18px}
+.school h2{font-family:'Rubik',sans-serif;font-size:19px;color:var(--navy);margin:0 0 8px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+summary::-webkit-details-marker{display:none}
+.nm{font-weight:700;flex:1;min-width:140px}
+.dt{color:var(--muted);font-size:14.5px}
+.st{font-size:13.5px;font-weight:700;border-radius:999px;padding:2px 10px}
+.st.new{background:#fff1d6;color:#8a5a00}
+.st.done{background:#dff5ee;color:#0b7a6b}
+.body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.body dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}
+.body dt{color:var(--muted)}
+.body dd{margin:0;overflow-wrap:anywhere}
+.issue{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.row-actions button{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+.row-actions button.primary{background:var(--navy);color:#fff}
+.msg{text-align:center;color:var(--muted);margin-top:30px}
+.msg.err{color:var(--danger);font-weight:600;display:block}
+@media (max-width:560px){.body dl{grid-template-columns:1fr}.body dt{margin-top:6px}.tool{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <img class="logo" src="https://pedagogiamh.co.il/vaada/logo-minhal.png" alt="משרד העבודה · מינהל הכשרה מקצועית">
+</div></header>
+
+<main class="wrap">
+  <h1>בעיות ברישום למצפן</h1>
+  <div id="app"><p class="msg">טוען…</p></div>
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+</main>
+
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzs7hvO4a8AhFw9jPSf_tuwhDJivtj8nj9gfv24-Z_9HcysvEDv-uloPEzZnWwUHAVc_g/exec';
+  var LS = 'matzpen-rishum-k';
+  var FORM = 'https://tfasim.pedagogiamh.co.il/matzpen-rishum.html';
+  var rows = [], filter = 'new';
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('k')) {
+    localStorage.setItem(LS, q.get('k'));
+    history.replaceState(null, '', location.pathname);
+  }
+  var KEY = localStorage.getItem(LS) || '';
+  var app = document.getElementById('app');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function msg(t, bad) { app.innerHTML = '<p class="msg' + (bad ? ' err' : '') + '">' + t + '</p>'; }
+
+  if (!KEY) return msg('אין הרשאת צפייה במכשיר הזה. יש לפתוח את הקישור המלא שקיבלת.', true);
+
+  function load() {
+    fetch(API + '?mode=list&k=' + encodeURIComponent(KEY), { credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) return msg(d.error === 'key' ? 'הקישור לא תקין. יש לפתוח שוב את הקישור המלא.' : 'הטעינה לא הצליחה.', true);
+        rows = d.rows.reverse();
+        render();
+      })
+      .catch(function () { msg('הטעינה לא הצליחה. בדקו את החיבור ורעננו.', true); });
+  }
+
+  function shown() {
+    return rows.filter(function (r) { return filter === 'all' || (filter === 'new' ? r.status !== 'טופל' : r.status === 'טופל'); });
+  }
+
+  function render() {
+    var nNew = rows.filter(function (r) { return r.status !== 'טופל'; }).length;
+    var schools = {};
+    rows.forEach(function (r) { schools[r.school] = 1; });
+    var list = shown(), by = {};
+    list.forEach(function (r) { (by[r.school] = by[r.school] || []).push(r); });
+    var names = Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a.localeCompare(b, 'he'); });
+
+    var h = '<div class="stats">' +
+      '<div class="stat"><b>' + rows.length + '</b><span>פניות</span></div>' +
+      '<div class="stat"><b>' + nNew + '</b><span>ממתינות לטיפול</span></div>' +
+      '<div class="stat"><b>' + Object.keys(schools).length + '</b><span>בתי ספר</span></div></div>';
+    h += '<div class="bar">' +
+      tab('new', 'ממתינות') + tab('done', 'טופלו') + tab('all', 'הכול') +
+      '<button class="tool" id="copy">העתקה לאקסל (' + list.length + ')</button>' +
+      '<button class="tool" id="link" style="margin-inline-start:0">העתקת קישור לטופס</button></div>';
+    if (!list.length) h += '<p class="msg">' + (rows.length ? 'אין פניות בתצוגה הזו.' : 'עוד אין פניות.') + '</p>';
+    names.forEach(function (s) {
+      h += '<section class="school"><h2>' + esc(s) + ' · ' + by[s].length + '</h2>';
+      by[s].forEach(function (r) { h += item(r); });
+      h += '</section>';
+    });
+    app.innerHTML = h;
+
+    Array.prototype.forEach.call(app.querySelectorAll('.tab'), function (b) {
+      b.onclick = function () { filter = b.dataset.f; render(); };
+    });
+    document.getElementById('copy').onclick = function () { copy(tsv(list), this); };
+    document.getElementById('link').onclick = function () { copy(FORM, this); };
+    Array.prototype.forEach.call(app.querySelectorAll('[data-st]'), function (b) {
+      b.onclick = function () { setStatus(b.dataset.rid, b.dataset.st, b); };
+    });
+  }
+
+  function tab(f, label) {
+    return '<button class="tab" data-f="' + f + '" aria-pressed="' + (filter === f) + '">' + label + '</button>';
+  }
+
+  function item(r) {
+    var done = r.status === 'טופל';
+    return '<details><summary><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(r.date) + '</span>' +
+      '<span class="st ' + (done ? 'done' : 'new') + '">' + (done ? 'טופל' : 'ממתין') + '</span></summary>' +
+      '<div class="body"><dl>' +
+      '<dt>תעודת זהות</dt><dd dir="ltr" style="text-align:right">' + esc(r.tz) + '</dd>' +
+      '<dt>טלפון</dt><dd><a href="tel:' + esc(r.phone) + '" dir="ltr">' + esc(r.phone) + '</a></dd>' +
+      '<dt>מייל</dt><dd dir="ltr" style="text-align:right">' + esc(r.email) + '</dd>' +
+      '<dt>פנה/תה למוקד</dt><dd>' + esc(r.called) + (r.ticket ? ' · פנייה <span dir="ltr">' + esc(r.ticket) + '</span>' : '') + '</dd>' +
+      '<dt>הבעיה</dt><dd><div class="issue">' + esc(r.issue) + '</div></dd>' +
+      (done && r.doneAt ? '<dt>טופל בתאריך</dt><dd>' + esc(r.doneAt) + '</dd>' : '') +
+      '</dl><div class="row-actions">' +
+      (done ? '<button data-rid="' + esc(r.rid) + '" data-st="חדש">החזרה לממתינות</button>'
+            : '<button class="primary" data-rid="' + esc(r.rid) + '" data-st="טופל">סימון כטופל</button>') +
+      '</div></div></details>';
+  }
+
+  function tsv(list) {
+    var head = ['תאריך', 'סמל מוסד', 'בית ספר', 'שם מלא', 'תעודת זהות', 'מייל', 'טלפון', 'פנה/תה למוקד', 'מספר פנייה', 'הבעיה', 'סטטוס'];
+    var c = function (s) { return String(s == null ? '' : s).replace(/[\t\r\n]+/g, ' '); };
+    return [head.join('\t')].concat(list.map(function (r) {
+      return [r.date, r.code, r.school, r.name, r.tz, r.email, r.phone, r.called, r.ticket, r.issue, r.status].map(c).join('\t');
+    })).join('\n');
+  }
+
+  function copy(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = 'הועתק'; setTimeout(function () { btn.textContent = o; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text) {
+    var t = document.createElement('textarea');
+    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+  }
+
+  function setStatus(rid, st, btn) {
+    btn.disabled = true;
+    btn.textContent = 'שומר…';
+    fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'status', k: KEY, rid: rid, status: st }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { btn.disabled = false; btn.textContent = 'השמירה לא הצליחה'; return; }
+        rows.forEach(function (r) { if (r.rid === rid) r.status = st; });
+        render();
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'השמירה לא הצליחה'; });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
