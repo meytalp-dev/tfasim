@@ -150,7 +150,8 @@
   function viewBar() {
     var bar = $('#viewbar'), me = S.me;
     if (!bar) return;
-    if (!me || !me.test) { bar.hidden = true; return; }
+    /* כניסה ישנה שנשמרה בדפדפן לפני 8.12 לא כוללת me.test — "בדיקה" עצמה תמיד מצב בדיקה */
+    if (!me || !(me.test || me.email === 'guest@tichnun')) { bar.hidden = true; return; }
     bar.hidden = false;
     if (!VIEWS) {
       bar.innerHTML = '<span>מצב בדיקה · טוען מבטים…</span>';
