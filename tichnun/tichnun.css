@@ -223,6 +223,9 @@ details.fold > div { padding: 0 14px 14px; }
 .act > label.check { border: 0; margin: 0; background: none; }
 .act .more { padding: 0 13px 11px 40px; }
 .act.on { border-color: var(--navy2); }
+.act .entBox { padding: 0 13px 9px 40px; }
+.act .ent { font-size: 13px; color: var(--ink2, #44546A); }
+.act .entBox .bad { margin: 6px 0 0; font-size: 13px; }
 
 .saveState { font-size: .8rem; color: var(--mute); margin-inline-start: auto; }
 
