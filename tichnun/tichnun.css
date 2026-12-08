@@ -223,6 +223,8 @@ details.fold > div { padding: 0 14px 14px; }
 .act > label.check { border: 0; margin: 0; background: none; }
 .act .more { padding: 0 13px 11px 40px; }
 .act.on { border-color: var(--navy2); }
+.viewbar { background: #FFF4E5; border-bottom: 1px solid #F2D2B3; color: #7A400B; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 13px; }
+.viewbar select { max-width: 100%; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid #E8C49A; border-radius: 6px; background: #fff; }
 .act .entBox { padding: 0 13px 9px 40px; }
 .act .ent { font-size: 13px; color: var(--ink2, #44546A); }
 .act .entBox .bad { margin: 6px 0 0; font-size: 13px; }

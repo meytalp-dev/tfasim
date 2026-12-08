@@ -143,6 +143,40 @@
     $('#who').hidden = !me; $('#out').hidden = !me;
     if (me) $('#who').textContent = me.name || me.email;
     $('#yearLbl').textContent = 'תכנון שנת הלימודים ' + (me ? me.year : '');
+    viewBar();
+  }
+  /* מצב בדיקה: "מבט" — נכנסים בתור מנהל.ת, מפקח.ת, מטה, תקציבים או ספיאנס, ורואים בדיוק מה הם רואים */
+  var VIEWS = null, VROLE = { 'מנהל': 'מנהלים', 'מפקח': 'מפקחים פדגוגיים', 'מטה': 'מטה', 'תקציבים': 'תקציבים', 'ספיאנס': 'הזנה לספיאנס', 'צפייה': 'צפייה' };
+  function viewBar() {
+    var bar = $('#viewbar'), me = S.me;
+    if (!bar) return;
+    if (!me || !me.test) { bar.hidden = true; return; }
+    bar.hidden = false;
+    if (!VIEWS) {
+      bar.innerHTML = '<span>מצב בדיקה · טוען מבטים…</span>';
+      VIEWS = [];
+      api('views').then(function (r) { VIEWS = r.ok ? r.views : []; viewBar(); });
+      return;
+    }
+    var cur = me.email === 'guest@tichnun' ? '' : me.name;
+    var opts = '<option value="">בדיקה — כל ההרשאות</option>' + Object.keys(VROLE).map(function (role) {
+      var list = VIEWS.filter(function (v) { return v.role === role; });
+      if (!list.length) return '';
+      return '<optgroup label="' + esc(VROLE[role]) + '">' + list.map(function (v) {
+        return '<option value="' + v.id + '"' + (v.name === cur && me.roles.indexOf(role) > -1 ? ' selected' : '') + '>' + esc(v.name + (v.schools.length ? ' · ' + (v.schools.length > 2 ? v.schools.length + ' בתי ספר' : v.schools.join(', ')) : '')) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+    bar.innerHTML = '<label for="vsel">מצב בדיקה · מבט:</label><select id="vsel">' + opts + '</select>';
+    $('#vsel').onchange = function () {
+      var v = this.value, sel = this; sel.disabled = true;
+      flush().then(function () { return api('guest', v ? { as: v } : {}); }).then(function (g) {
+        sel.disabled = false;
+        if (!g.ok) { toast(errText(g.error)); return; }
+        try { localStorage.setItem(KEY, JSON.stringify({ token: g.token, exp: g.exp, me: g.me })); } catch (err) {}
+        S.token = g.token; S.me = g.me; S.board = null; S.sc = null; S.d = null; S.filter = 'all';
+        if (location.hash && location.hash !== '#') location.hash = ''; else route();
+      });
+    };
   }
 
   /* ===== ניתוב ===== */
