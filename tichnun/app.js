@@ -79,8 +79,8 @@
   var GRADES = ['ט', 'י', 'יא', 'יב'];
   var PREV_G = { 'ט': 'ט', 'י': 'ט', 'יא': 'י', 'יב': 'יא' };
   var BASE_G = { 'ט': 'g9', 'י': 'g9', 'יא': 'g10', 'יב': 'g11' };
-  /* שורות נוספות בתחזית (9.12.26): קורסים וגיבורים קטנים */
-  var EXTRA_G = [['קורס', 'קורסים'], ['גיבורים', 'גיבורים קטנים']];
+  /* שורות נוספות בתחזית (9.12.26): אופק לעתיד (קורסים) וגיבורים קטנים */
+  var EXTRA_G = [['קורס', 'אופק לעתיד'], ['גיבורים', 'גיבורים קטנים']];   /* קורסים = אופק לעתיד (מיטל, 9.12.26) */
   var ACTS = [
     ['102', 'תגבורים לימודיים מערכתיים', 'פיצול כיתות, מרכזי למידה ותגבורים ייחודיים, עם יעדים מדידים.'],
     ['101', 'קליטה ושילוב עולים', 'שעות לעברית כשפה שנייה ולהשלמת פערים. הזכאות לפי הטבלה של תחיה.'],
@@ -258,10 +258,12 @@
   }
   function drawBoard() {
     var B = S.board, rows = B.rows, Y = B.me.year, PY = B.me.prevYear;
-    var cnt = { all: rows.length, mine: 0, new: 0 };
+    var real = rows.filter(function (r) { return !r.demo; });
+    var cnt = { all: rows.length, mine: rows.filter(function (r) { return r.demo && r.mine; }).length, new: 0 };
     B.stages.forEach(function (s) { cnt[s.key] = 0; });
     var sent = 0, done = 0, approved = 0, prev = 0, smallTot = 0, fcTot = 0, fcPTot = 0;
     rows.forEach(function (r) {
+      if (r.demo) return;   /* בית הספר לדוגמה לא נספר */
       if (r.mine) cnt.mine++;
       if (r.status === 'draft' && !r.started) cnt.new++; else cnt[r.status]++;
       if (r.status !== 'draft') sent++;
@@ -273,8 +275,8 @@
       '<button type="button" class="btn ghost" id="xls" style="margin-inline-start:auto">' + ic('download') + 'הורדה לאקסל</button></div>' +
       '<div class="kpis">' +
       '<div class="kpi' + (cnt.mine ? ' alert' : '') + '"><b>' + cnt.mine + '</b><span>ממתינים לי</span><small>' + (cnt.mine ? 'לחיצה על "ממתין לי" מסננת' : 'אין כרגע תכנון בתור שלך') + '</small></div>' +
-      '<div class="kpi"><b>' + sent + ' / ' + rows.length + '</b><span>הגישו תכנון</span><small>' + cnt.new + ' טרם התחילו</small></div>' +
-      '<div class="kpi"><b>' + done + '</b><span>אושרו סופית</span><small>' + (rows.length - done) + ' עדיין בדרך</small></div>' +
+      '<div class="kpi"><b>' + sent + ' / ' + real.length + '</b><span>הגישו תכנון</span><small>' + cnt.new + ' טרם התחילו</small></div>' +
+      '<div class="kpi"><b>' + done + '</b><span>אושרו סופית</span><small>' + (real.length - done) + ' עדיין בדרך</small></div>' +
       '<div class="kpi"><b>' + fmtN(approved) + '</b><span>תלמידים בתכנון ' + esc(Y) + ' הסופי</span><small>תחזית המנהלים: ' + fmtN(fcPTot) + '</small></div>' +
       '</div>' +
       '<div class="chips" id="chips">' + chips.map(function (c) {
@@ -288,7 +290,7 @@
       '<th class="n">תכנון ' + esc(PY) + '<br><small>מאושר</small></th><th class="n">תכנון ' + esc(Y) + '<br><small>המשרד, לפי הנוסחה</small></th><th class="n">תחזית ' + esc(Y) + '<br><small>המנהל.ת</small></th>' +
       '<th>ועדת תכנון</th><th class="n">תכנון ' + esc(Y) + '<br><small>מאושר סופי</small></th><th class="n">כיתות קטנות</th><th>סימונים</th></tr></thead><tbody id="tb"></tbody>' +
       '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(fcTot) + '</td><td class="n">' + fmtN(fcPTot) + '</td><td></td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>';
-    var notSent = rows.filter(function (r) { return r.status === 'draft'; });
+    var notSent = real.filter(function (r) { return r.status === 'draft'; });
     if (notSent.length) h += '<details class="fold"><summary>טרם הגישו (' + notSent.length + ')</summary><div>' +
       '<button type="button" class="btn ghost" id="copyMissing">' + ic('copy') + 'העתקת הרשימה</button>' +
       '<ul>' + notSent.map(function (r) { return '<li>' + esc(r.name) + ' <span class="muted">· ' + esc(r.sups.join(', ')) + (r.started ? ' · התחיל למלא' : '') + '</span></li>'; }).join('') + '</ul></div></details>';
@@ -324,7 +326,7 @@
     var B = S.board, Y = B.me.year, PY = B.me.prevYear, rows = filtered();
     $('#tb').innerHTML = rows.length ? rows.map(function (r) {
       return '<tr class="go" data-s="' + r.semel + '">' +
-        '<td class="first">' + (r.mine ? '<span class="mine-dot" title="ממתין לי"></span>' : '') + '<a class="sch" href="#s/' + r.semel + '">' + esc(r.name) + '</a></td>' +
+        '<td class="first">' + (r.mine ? '<span class="mine-dot" title="ממתין לי"></span>' : '') + '<a class="sch" href="#s/' + r.semel + '">' + esc(r.name) + '</a>' + (r.demo ? ' <span class="tag q">לדוגמה · לא נספר</span>' : '') + '</td>' +
         '<td data-l="רשת">' + esc(r.network) + '</td><td data-l="מפקח.ת">' + esc(r.sups.join(', ')) + '</td>' +
         '<td>' + stageLabel(r.status, r.started) + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(PY) + ' מאושר">' + fmtN(r.prev) + '</td>' +
@@ -351,7 +353,7 @@
     var B = S.board, Y = B.me.year, PY = B.me.prevYear;
     var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ' + PY + ' מאושר', 'נוכחות לתשלום נובמבר', 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'תחזית ' + Y + ' המנהל.ת', 'תלמידים בכיתות', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
     var stageName = function (r) { if (r.status === 'draft' && !r.started) return 'טרם התחיל'; var s = B.stages.filter(function (x) { return x.key === r.status; })[0]; return s ? s.label : r.status; };
-    var lines = [head].concat(filtered().map(function (r) {
+    var lines = [head].concat(filtered().filter(function (r) { return !r.demo; }).map(function (r) {
       return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.fcP, r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
     }));
     var csv = lines.map(function (l) { return l.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
