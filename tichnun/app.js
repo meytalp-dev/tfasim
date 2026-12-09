@@ -209,6 +209,18 @@
 
   /* ===== ניתוב ===== */
   function route() {
+    /* מייל הדגמה (9.12.26): ?as=<שורה> פותח את המערכת ישר במבט של מי שקיבל.ה את המייל. רק במצב בדיקה (השרת מסרב אחרת) */
+    var asM = /[?&]as=(\d+)/.exec(location.search);
+    if (asM) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (err) {}
+      return api('guest', { as: asM[1] }).then(function (g) {
+        if (g.ok) {
+          try { localStorage.setItem(KEY, JSON.stringify({ token: g.token, exp: g.exp, me: g.me })); } catch (err) {}
+          S.token = g.token; S.me = g.me; S.board = null; S.sc = null; S.d = null; S.loadedAt = 0;
+        }
+        route();
+      });
+    }
     header();
     if (!S.token) {
       var s = session();
