@@ -1,9 +1,17 @@
-/* מערכת התכנון — זכאות לפעילויות נוספות לפי "מסמך היערכות ותכנון לשנת תשפ"ז — עדכון מס' 5" (נספח ג').
+/* מערכת התכנון — זכאות לפעילויות נוספות לפי "מסמך היערכות ותכנון לשנת תשפ"ז — עדכון מס' 5" (נספח ג'),
+   106 לפי עדכון מס' 3 (25.5.26), 101 לפי הטבלה של תחיה (9.12.26).
    מיטל, 8.12.26: "תכניס את הכללים כחישוב אוטומטי". הדף מציג לכל סעיף כמה מגיע ומסמן בקשה שעוברת את זה.
    מספר התלמידים = התחזית לשנה הבאה (לפי הנוסחה אם יש נוכחות נובמבר, אחרת סך השכבות), כמו בחישוב החינוך המיוחד.
    שינוי בכלל = שינוי כאן בלבד. */
 (function (root) {
   var HS = 'ש"ש', NIS = 'ש"ח';
+
+  /* 101 — קליטת עולים (הטבלה של תחיה, 9.12.26): עולים חדשים לפי מספר העולים בקבוצה [עד, ש"ש]; ותיקים ותושבים חוזרים לפי תלמיד */
+  var T101 = [[3, 6], [9, 10], [14, 15], [19, 20], [24, 29], [29, 32]];
+  var OLIM_PER = { oldEth: 2, oldOther: 1, back: 1 };
+  function olimNew(n) { if (!n) return 0; for (var i = 0; i < T101.length; i++) if (n <= T101[i][0]) return T101[i][1]; return T101[T101.length - 1][1]; }
+  /* 106 — סל תפעולי (עדכון מס' 3, 25.5.26): [עד מספר תלמידים, ש"ש]. בלי מסלולים 59/63/64/69 */
+  var T106 = [[100, 25], [150, 35], [200, 50], [Infinity, 60]];
 
   /* 102 — חיזוק תלמידים: [עד מספר תלמידים, בפנימייה (מסלול 47/57), במסגרות אחרות] */
   var T102 = [[100, 26, 46], [150, 29, 53], [200, 32, 60], [300, 35, 67], [Infinity, 39, 75]];
@@ -44,7 +52,15 @@
         r.why = n + ' תלמידים, ' + (c.boarding ? 'בית ספר עם פנימייה' : 'בית ספר בלי פנימייה');
         return r;
       case '101':
-        r.why = 'אין סף קבוע במסמך: לפי מספר העולים ופירוט השעות לכל תלמיד.';
+        var rows = (c.rows || []).filter(function (x) { return x && x.cat; });
+        if (!rows.length) { r.need = 'רשימת התלמידים העולים והקטגוריה של כל אחד.ת'; return r; }
+        var cnt = {};
+        rows.forEach(function (x) { cnt[x.cat] = (cnt[x.cat] || 0) + 1; });
+        var parts = [], tot = 0;
+        ['newEth', 'newOther'].forEach(function (k) { if (cnt[k]) { var h = olimNew(cnt[k]); tot += h; parts.push(cnt[k] + ' ' + (k === 'newEth' ? 'עולים חדשים מאתיופיה / בני המנשה' : 'עולים חדשים משאר המדינות') + ' = ' + h); } });
+        Object.keys(OLIM_PER).forEach(function (k) { if (cnt[k]) { var h = cnt[k] * OLIM_PER[k]; tot += h; parts.push(cnt[k] + ' ' + (k === 'back' ? 'תושבים חוזרים' : k === 'oldEth' ? 'ותיקים מאתיופיה / בני המנשה' : 'ותיקים משאר המדינות') + ' × ' + OLIM_PER[k] + ' = ' + h); } });
+        r.val = tot; r.why = parts.join(' · ');
+        if ((cnt.newEth || 0) > 29 || (cnt.newOther || 0) > 29) r.note = 'מעל 29 עולים חדשים: הטבלה נגמרת ב-32 ש"ש';
         return r;
       case '110':
         if (c.growing) {
@@ -67,12 +83,17 @@
         r.val = n <= 100 ? 10 : 15; r.why = n + ' תלמידים';
         return r;
       case '116':
-        if (c.units === '' || c.units == null) { r.need = 'מספר הכיתות המעורבות'; return r; }
+        if ((c.units === '' || c.units == null) && c.rows && c.rows.length) c.units = c.rows.filter(function (x) { return x && (x.cls || x.n); }).length;
+        if (c.units === '' || c.units == null) { r.need = 'הכיתות המעורבות'; return r; }
         r.val = Number(c.units); r.why = '1 ש"ש לכל כיתה מעורבת של בנים ובנות (' + Number(c.units) + ' כיתות)';
         r.note = 'לא לכיתות הומוגניות בבית ספר מעורב.';
         return r;
       case '106':
-        r.val = 100000; r.unit = NIS; r.why = 'עד 100 אש"ח לבית ספר';
+        if (!has) return needN();
+        var n6 = Math.max(0, n - Number(c.n64 || 0));
+        for (var j = 0; j < T106.length; j++) if (n6 <= T106[j][0]) { r.val = T106[j][1]; break; }
+        r.why = n6 + ' תלמידים' + (c.n64 ? ' (בלי ' + c.n64 + ' במסלול 64)' : '');
+        r.note = 'מתוך הסל: תכנית שיווק רשתית — עד 100 תלמידים 50 אש"ח לפחות, מעל 100 תלמידים 100 אש"ח לפחות.';
         return r;
       case '119':
       case '118':
@@ -99,15 +120,24 @@
   function fmt(v, unit) { return unit === NIS ? Number(v).toLocaleString('he-IL') + ' ' + NIS : v + ' ' + HS; }
 
   /* הבדיקה המלאה לסעיף: זכאות + האם המבוקש עובר אותה */
+  /* המבוקש: סכום עמודת השעות בטבלה, או שדה השעות, או "היקף מבוקש" */
+  function asked(act, unit) {
+    if (!act) return null;
+    if (act.rows && act.rows.some(function (x) { return x && x.hours; })) {
+      var t = 0; act.rows.forEach(function (x) { var v = x ? requested(x.hours, unit) : null; if (v != null) t += v; }); return t;
+    }
+    if (act.hours) return requested(act.hours, unit);
+    return requested(act.amount, unit);
+  }
   function check(k, act, c) {
-    var e = entitle(k, Object.assign({}, c, act ? { units: act.units, barber: act.barber } : {}));
-    var req = act ? requested(act.amount, e.unit) : null;
+    var e = entitle(k, Object.assign({}, c, act ? { units: act.units, barber: act.barber, rows: act.rows } : {}));
+    var req = asked(act, e.unit);
     e.req = req;
     e.over = e.val != null && req != null && req > e.val;
     e.text = e.val == null ? '' : fmt(e.val, e.unit);
     return e;
   }
 
-  var api = { entitle: entitle, check: check, requested: requested, hebYear: hebYear, fmt: fmt, T102: T102 };
+  var api = { entitle: entitle, check: check, requested: requested, asked: asked, hebYear: hebYear, fmt: fmt, T102: T102, T101: T101, T106: T106 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TichnunHours = api;
 })(this);
