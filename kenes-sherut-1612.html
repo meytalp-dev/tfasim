@@ -49,6 +49,17 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:9px 18px;font-size:15px;z-index:9}
 .credit{text-align:center;color:var(--muted);font-size:13.5px;padding:0 16px 24px}
 .credit a{color:var(--blue);text-decoration:none}
+.tag{background:var(--soft);color:var(--blue)}
+.tag.no{background:#fdecec;color:#b42318}
+.grp{font:700 15px Rubik,Assistant,sans-serif;color:var(--blue);margin:14px 0 2px}
+.grp:first-child{margin-top:0}
+ul.st{list-style:none;margin:4px 0 0;padding:0}
+ul.st li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid #f0f2f7;flex-wrap:wrap}
+ul.st li .m{flex:none;font:600 13px Assistant,sans-serif;border-radius:99px;padding:1px 9px}
+ul.st li .m.ok{background:var(--ok-soft);color:var(--ok)}
+ul.st li .m.no{background:#fdecec;color:#b42318}
+ul.st li .m.ex{background:var(--soft);color:var(--blue)}
+ul.st li small{color:var(--muted);font-size:13.5px}
 @media (max-width:620px){h1{font-size:22px}ul.list{columns:1}.logo{height:42px}}
 </style>
 </head>
@@ -105,89 +116,20 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-copy]"); if (b) { e.preventDefault(); copy(LISTS[b.getAttribute("data-copy")] || ""); }
   });
-  $("refresh").onclick = function () { load(); people(); };
 
   function fold(title, tagHtml, inner, open) {
     return '<details class="fold"' + (open ? " open" : "") + '><summary>' + title + " " + tagHtml + CHEV + '</summary><div class="body">' + inner + "</div></details>";
   }
   function copyBtn(key, label) { return '<button type="button" class="btn" data-copy="' + key + '">' + COPY + label + "</button>"; }
   function nSchools(n) { return n === 1 ? "בית ספר אחד" : n + " בתי ספר"; }
+  function tag(cls, t) { return '<span class="tag ' + cls + '">' + t + "</span>"; }
 
-  /* החלק הפתוח: ספירה בלבד (mode=counts), בלי שמות */
+  /* גיבוי בלבד: אם הפירוט לא נטען — ספירה (mode=counts), כולל כפילויות */
   function render(d) {
-    var roles = d.roles || {}, by = {};
-    Object.keys(d.schools || {}).forEach(function (k) { var n = SN.canon(k); by[n] = (by[n] || 0) + d.schools[k]; });
-    var names = Object.keys(by).sort(function (a, b) { return a.localeCompare(b, "he"); });
-    var h = '<div class="card"><div class="big">' + (d.total || 0) + ' <small>נרשמו עד עכשיו</small></div><div class="roles">' +
+    var roles = d.roles || {};
+    $("main").innerHTML = '<div class="card"><div class="big">' + (d.total || 0) + ' <small>שורות הרשמה (כולל כפילויות)</small></div><div class="roles">' +
       ROLE_ORDER.map(function (r) { return '<span class="rolec">' + esc(r) + ": " + (roles[r] || 0) + "</span>"; }).join("") + "</div></div>";
-    LISTS.schools = ["בית ספר\tנרשמים"].concat(names.map(function (n) { return n + "\t" + by[n]; })).join("\n");
-    h += fold("בתי ספר שנרשמו מהם", '<span class="tag ok">' + nSchools(names.length) + "</span>",
-      names.length ? '<div class="acts">' + copyBtn("schools", "העתקת הרשימה") + '</div><ul class="list">' +
-        names.map(function (n) { return "<li>" + esc(n) + "<span>" + (by[n] === 1 ? "נרשם/ה אחד/ת" : by[n] + " נרשמים") + "</span></li>"; }).join("") + "</ul>"
-        : '<div class="empty">עדיין אין נרשמים.</div>');
-    $("main").innerHTML = h;
   }
-
-  /* מי טרם נרשם/ה + פירוט הנרשמים: פתוח, בלי כניסה (מיטל 16.11.26). השרת מחזיר שם, בית ספר ורכזת בלבד */
-  function people() {
-    var box = $("people");
-    box.innerHTML = '<div class="card loading">טוען את הפירוט…</div>';
-    fetch(EXEC + "?mode=list").then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.ok) throw new Error((d && d.error) || "fail");
-      box.innerHTML = peopleHtml(d.rows || [], Array.isArray(d.sherut) ? d.sherut : null);
-    }).catch(function (err) {
-      box.innerHTML = '<div class="card empty err">לא הצלחתי לטעון את הפירוט (' + esc(err.message) + ').</div>';
-    });
-  }
-
-  /* הצלבה גמישה: אותו בית ספר + מילה משותפת בשם, בכל סדר (בטופס אין טלפון) */
-  function words(s) { return String(s || "").replace(/[-־'"׳״.]/g, " ").split(/\s+/).filter(function (w) { return w.length > 1; }); }
-  function matched(g, rows) {
-    var sc = SN.canon(String(g["בית ספר"] || "").trim()), gw = words(g["שם"]);
-    return rows.some(function (r) {
-      if (SN.canon(r.school) !== sc) return false;
-      var rw = words(r.name);
-      return gw.some(function (w) { return rw.indexOf(w) > -1; });
-    });
-  }
-
-  function peopleHtml(rows, sherut) {
-    var h = "";
-    if (sherut) {
-      var list = sherut.filter(function (g) { return String(g["שם"] || "").trim(); });
-      var miss = list.filter(function (g) { return !matched(g, rows); });
-      var done = list.length - miss.length, pct = list.length ? Math.round(done / list.length * 100) : 0;
-      h += '<h2 class="sec">בני ובנות השירות שברשימה</h2><div class="card"><div class="big">' + done + ' <small>מתוך ' + list.length + ' נרשמו</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="sub">ההצלבה לפי בית ספר ושם. כדאי לבדוק מול פירוט הנרשמים לפני תזכורת: מי שכתב/ה את השם אחרת או בחר/ה בית ספר אחר לא יזוהה.</div></div>';
-      miss.sort(function (a, b) { return SN.canon(a["בית ספר"]).localeCompare(SN.canon(b["בית ספר"]), "he") || String(a["שם"]).localeCompare(String(b["שם"]), "he"); });
-      LISTS.miss = ["שם\tבית ספר\tרכזת"].concat(miss.map(function (g) { return [g["שם"], SN.canon(g["בית ספר"]), g["רכזת"] || ""].join("\t"); })).join("\n");
-      h += fold("טרם נרשמו", '<span class="tag warn">' + miss.length + "</span>",
-        miss.length ? '<div class="acts">' + copyBtn("miss", "העתקת הרשימה") + '</div><ul class="list">' +
-          miss.map(function (g) { return "<li>" + esc(g["שם"]) + "<span>" + esc(SN.canon(g["בית ספר"])) + (g["רכזת"] ? " · רכזת: " + esc(g["רכזת"]) : "") + "</span></li>"; }).join("") + "</ul>"
-          : '<div class="empty">כל מי שברשימה נרשמו.</div>', true);
-    } else {
-      h += '<div class="card sub">רשימת בני ובנות השירות לא נטענה, ולכן אין כאן "מי טרם נרשם/ה".</div>';
-    }
-
-    var sorted = rows.slice().sort(function (a, b) {
-      return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || SN.canon(a.school).localeCompare(SN.canon(b.school), "he") || a.name.localeCompare(b.name, "he");
-    });
-    LISTS.people = [["נרשם/ה", "תפקיד", "שם מלא", "בית ספר"].join("\t")].concat(sorted.map(function (r) {
-      return [fdate(r.at), r.role, r.name, SN.canon(r.school)].join("\t");
-    })).join("\n");
-    h += '<h2 class="sec">פירוט הנרשמים</h2>';
-    if (!rows.length) return h + '<div class="card empty">עדיין אין נרשמים.</div>';
-    h += '<div class="card acts">' + copyBtn("people", "העתקה לאקסל") + "</div>";
-    ROLE_ORDER.forEach(function (role) {
-      var g = sorted.filter(function (r) { return r.role === role; });
-      h += fold(esc(role), '<span class="tag ok">' + g.length + "</span>",
-        g.length ? '<ul class="list" style="margin-top:0">' + g.map(function (r) {
-          return "<li>" + esc(r.name) + "<span>" + (r.school ? esc(SN.canon(r.school)) + " · " : "") + "נרשם/ה " + esc(fdate(r.at)) + "</span></li>";
-        }).join("") + "</ul>" : '<div class="empty">עדיין אין נרשמים.</div>');
-    });
-    return h;
-  }
-
   function load() {
     $("main").innerHTML = '<div class="loading">טוען…</div>';
     fetch(EXEC + "?mode=counts").then(function (r) { return r.json(); }).then(function (d) {
@@ -197,7 +139,168 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
       $("main").innerHTML = '<div class="card empty err">לא הצלחתי לטעון את הנתונים (' + esc(err.message) + '). נסו "רענון".</div>';
     });
   }
-  load();
+
+  /* הכול מגיע מ-mode=list (פתוח, בלי כניסה — מיטל 16.11.26): שם, תפקיד, בית ספר; ורשימת בני/בנות השירות עם רכזת העמותה */
+  function people() {
+    $("main").innerHTML = '<div class="loading">טוען…</div>';
+    $("people").innerHTML = "";
+    fetch(EXEC + "?mode=list").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || "fail");
+      build(d.rows || [], Array.isArray(d.sherut) ? d.sherut : []);
+    }).catch(function () { load(); });
+  }
+
+  /* ---- נרמול והתאמה ---- */
+  function norm(s) { return String(s || "").replace(/[״"׳'.]/g, "").replace(/[-־_/]/g, " ").replace(/\s+/g, " ").trim(); }
+  var NAME_STOP = { "בן": 1, "בת": 1 };
+  function nwords(s) { return norm(s).split(" ").filter(function (w) { return w.length > 1 && !NAME_STOP[w]; }); }
+  function shared(a, b) { var bw = nwords(b); return nwords(a).filter(function (w) { return bw.indexOf(w) > -1; }).length; }
+  /* אותו אדם: שם זהה, או שכל מילות השם הקצר נמצאות בארוך */
+  function sameName(a, b) {
+    var aw = nwords(a), bw = nwords(b);
+    if (!aw.length || !bw.length) return norm(a) === norm(b);
+    var s = aw.length <= bw.length ? aw : bw, l = s === aw ? bw : aw;
+    return s.every(function (w) { return l.indexOf(w) > -1; });
+  }
+  var SCHOOL_STOP = { "תיכון": 1, "התיכון": 1, "אורט": 1, "עתיד": 1, "עמל": 1, "בית": 1, "ספר": 1, "ביהס": 1, "חברתי": 1, "החברתי": 1 };
+  function swords(s) { return norm(s).split(" ").filter(function (w) { return w.length > 1 && !SCHOOL_STOP[w]; }); }
+  /* בית ספר שנכתב ידנית ("אחר") משויך לבית ספר מוכר אם יש מילה מזהה משותפת אחת בלבד */
+  function schoolOf(r, known) {
+    var c = SN.canon(String(r.school || "").trim());
+    if (!c || known.indexOf(c) > -1) return c;
+    var w = swords(c), hits = known.filter(function (k) { var kw = swords(k); return w.some(function (x) { return kw.indexOf(x) > -1; }); });
+    return hits.length === 1 ? hits[0] : c;
+  }
+  /* התאמה אחד-לאחד לפי מספר המילים המשותפות בשם (הגבוה קודם) */
+  function pair(list, regs, nameOf) {
+    var cand = [];
+    list.forEach(function (g, i) { regs.forEach(function (r, j) { var s = shared(nameOf(g), r.name); if (s) cand.push([s, i, j]); }); });
+    cand.sort(function (a, b) { return b[0] - a[0]; });
+    var li = {}, rj = {};
+    cand.forEach(function (c) { if (li[c[1]] == null && rj[c[2]] == null) { li[c[1]] = c[2]; rj[c[2]] = c[1]; } });
+    return { byList: li, byReg: rj };
+  }
+  function byHe(a, b) { return String(a).localeCompare(String(b), "he"); }
+
+  function build(rawRows, sherut) {
+    /* בתי הספר המוכרים: מהרשימה + מהרישומים עם סמל */
+    var known = [];
+    function addK(n) { n = SN.canon(String(n || "").trim()); if (n && known.indexOf(n) < 0) known.push(n); }
+    sherut.forEach(function (g) { addK(g["בית ספר"]); });
+    rawRows.forEach(function (r) { if (r.code && r.code !== "אחר" && r.code !== "other") addK(r.school); });
+
+    /* הסרת כפילויות: אותו תפקיד + אותו בית ספר + אותו שם → נשאר הרישום הראשון */
+    var rows = [], dups = [];
+    rawRows.slice().sort(function (a, b) { return new Date(a.at) - new Date(b.at); }).forEach(function (r) {
+      var x = { at: r.at, role: r.role, name: String(r.name || "").trim(), school: r.role === "רכזת עמותה" ? "" : schoolOf(r, known) };
+      var first = rows.filter(function (y) { return y.role === x.role && y.school === x.school && sameName(y.name, x.name); })[0];
+      if (first) dups.push({ dup: x, keep: first }); else rows.push(x);
+    });
+
+    var miss = [];  /* לרשימת ההעתקה */
+    var h = "";
+    var roleN = {};
+    rows.forEach(function (r) { roleN[r.role] = (roleN[r.role] || 0) + 1; });
+    $("main").innerHTML = '<div class="card"><div class="big">' + rows.length + ' <small>נרשמו (בלי כפילויות)</small></div><div class="roles">' +
+      ROLE_ORDER.map(function (r) { return '<span class="rolec">' + esc(r) + ": " + (roleN[r] || 0) + "</span>"; }).join("") + "</div>" +
+      (dups.length ? '<div class="sub" style="margin-top:10px">' + dups.length + " רישומים כפולים לא נספרו (הפירוט בתחתית הדף).</div>" : "") + "</div>";
+
+    /* ---- בתי ספר ---- */
+    var schools = {};
+    function S(n) { return schools[n] || (schools[n] = { name: n, list: [], regs: [], rakezet: [] }); }
+    sherut.forEach(function (g) { if (String(g["שם"] || "").trim()) S(SN.canon(String(g["בית ספר"] || "").trim())).list.push(g); });
+    rows.forEach(function (r) {
+      if (r.role === "בן/בת שירות" && r.school) S(r.school).regs.push(r);
+      if (r.role === "רכזת בית ספר" && r.school) S(r.school).rakezet.push(r);
+    });
+    var sl = Object.keys(schools).map(function (k) {
+      var s = schools[k], p = pair(s.list, s.regs, function (g) { return g["שם"]; });
+      s.done = s.list.filter(function (g, i) { return p.byList[i] != null; });
+      s.missing = s.list.filter(function (g, i) { return p.byList[i] == null; });
+      s.extra = s.regs.filter(function (r, j) { return p.byReg[j] == null; });
+      s.ok = s.rakezet.length > 0 && !s.missing.length;
+      return s;
+    }).sort(function (a, b) { return (a.ok - b.ok) || byHe(a.name, b.name); });
+
+    var noRak = sl.filter(function (s) { return !s.rakezet.length; });
+    var listTotal = 0, listDone = 0;
+    sl.forEach(function (s) { listTotal += s.list.length; listDone += s.done.length; });
+    var pct = listTotal ? Math.round(listDone / listTotal * 100) : 0;
+
+    h += '<h2 class="sec">לפי בית ספר</h2><div class="card"><div class="big">' + listDone + ' <small>מתוך ' + listTotal + ' בני ובנות שירות שברשימה נרשמו</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="sub">רכזת בית ספר נרשמה ב-' + (sl.length - noRak.length) + " מתוך " + nSchools(sl.length) + ". ההצלבה לפי בית ספר ושם, כך ששם שנכתב אחרת לגמרי לא יזוהה. מי שנרשם/ה ולא נמצא/ה ברשימה מסומן/ת \"לא ברשימה\".</div></div>";
+
+    sl.forEach(function (s) {
+      var tags = (s.rakezet.length ? tag("ok", "רכזת נרשמה") : tag("no", "אין רכזת")) + " " +
+        (s.list.length ? tag(s.missing.length ? "warn" : "ok", s.done.length + "/" + s.list.length + " בנות שירות") : "") +
+        (s.extra.length ? " " + tag("", "+" + s.extra.length + " לא ברשימה") : "");
+      var b = '<div class="grp">רכזת בית ספר</div><ul class="st">' +
+        (s.rakezet.length ? s.rakezet.map(function (r) { return '<li><span class="m ok">נרשמה</span>' + esc(r.name) + " <small>" + esc(fdate(r.at)) + "</small></li>"; }).join("")
+          : '<li><span class="m no">טרם נרשמה</span>אין רכזת בית ספר רשומה</li>') + "</ul>";
+      if (s.list.length || s.extra.length) {
+        b += '<div class="grp">בני ובנות שירות</div><ul class="st">' +
+          s.missing.map(function (g) { return '<li><span class="m no">טרם נרשם/ה</span>' + esc(g["שם"]) + (g["רכזת"] ? " <small>רכזת עמותה: " + esc(g["רכזת"]) + "</small>" : "") + "</li>"; }).join("") +
+          s.done.map(function (g) { return '<li><span class="m ok">נרשם/ה</span>' + esc(g["שם"]) + "</li>"; }).join("") +
+          s.extra.map(function (r) { return '<li><span class="m ex">לא ברשימה</span>' + esc(r.name) + " <small>נרשם/ה " + esc(fdate(r.at)) + "</small></li>"; }).join("") + "</ul>";
+      }
+      h += fold(esc(s.name), tags, b);
+      if (!s.rakezet.length) miss.push(["", "רכזת בית ספר", s.name, ""]);
+      s.missing.forEach(function (g) { miss.push([g["שם"], "בן/בת שירות", s.name, g["רכזת"] || ""]); });
+    });
+
+    /* ---- רכזות העמותה ---- */
+    var rk = {}, rkOrder = [];
+    sherut.forEach(function (g) {
+      var n = String(g["רכזת"] || "").trim(); if (!n) return;
+      if (!rk[n]) { rk[n] = { name: n, schools: [] }; rkOrder.push(n); }
+      var sc = SN.canon(String(g["בית ספר"] || "").trim()); if (rk[n].schools.indexOf(sc) < 0) rk[n].schools.push(sc);
+    });
+    var amuta = rows.filter(function (r) { return r.role === "רכזת עמותה"; });
+    var rlist = rkOrder.map(function (n) { return rk[n]; });
+    var p2 = pair(rlist, amuta, function (x) { return x.name; });
+    var rMiss = rlist.filter(function (x, i) { return p2.byList[i] == null; });
+    var rDone = rlist.filter(function (x, i) { return p2.byList[i] != null; });
+    var rExtra = amuta.filter(function (r, j) { return p2.byReg[j] == null; });
+    h += '<h2 class="sec">רכזות העמותה</h2>';
+    h += fold("רכזות העמותה", tag(rMiss.length ? "warn" : "ok", rDone.length + "/" + rlist.length + " נרשמו") + (rExtra.length ? " " + tag("", "+" + rExtra.length + " לא ברשימה") : ""),
+      '<ul class="st">' +
+        rMiss.sort(function (a, b) { return byHe(a.name, b.name); }).map(function (x) { return '<li><span class="m no">טרם נרשמה</span>' + esc(x.name) + " <small>" + esc(x.schools.join(" · ")) + "</small></li>"; }).join("") +
+        rDone.sort(function (a, b) { return byHe(a.name, b.name); }).map(function (x) {
+          var i = rlist.indexOf(x), r = amuta[p2.byList[i]];
+          return '<li><span class="m ok">נרשמה</span>' + esc(x.name) + (norm(r.name) !== norm(x.name) ? " <small>(נרשמה כ\"" + esc(r.name) + "\")</small>" : "") + " <small>" + esc(x.schools.join(" · ")) + "</small></li>";
+        }).join("") +
+        rExtra.map(function (r) { return '<li><span class="m ex">לא ברשימה</span>' + esc(r.name) + " <small>נרשמה " + esc(fdate(r.at)) + "</small></li>"; }).join("") +
+      "</ul>", true);
+    rMiss.forEach(function (x) { miss.push([x.name, "רכזת עמותה", x.schools.join(", "), ""]); });
+
+    /* ---- כל מי שטרם נרשם: להעתקה ---- */
+    LISTS.miss = ["שם\tתפקיד\tבית ספר\tרכזת עמותה"].concat(miss.map(function (m) { return m.join("\t"); })).join("\n");
+    h += '<h2 class="sec">טרם נרשמו</h2>' + fold("כל מי שטרם נרשם", tag(miss.length ? "warn" : "ok", miss.length),
+      miss.length ? '<div class="acts">' + copyBtn("miss", "העתקת הרשימה") + '</div><ul class="list">' +
+        miss.map(function (m) { return "<li>" + esc(m[0] || "רכזת בית ספר") + "<span>" + esc((m[0] ? m[1] + " · " : "") + m[2]) + "</span></li>"; }).join("") + "</ul>"
+        : '<div class="empty">כולם נרשמו.</div>');
+
+    /* ---- כל הנרשמים (בלי כפילויות) + הכפילויות שהוסרו ---- */
+    var sorted = rows.slice().sort(function (a, b) {
+      return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || byHe(a.school, b.school) || byHe(a.name, b.name);
+    });
+    LISTS.people = [["נרשם/ה", "תפקיד", "שם מלא", "בית ספר"].join("\t")].concat(sorted.map(function (r) {
+      return [fdate(r.at), r.role, r.name, r.school].join("\t");
+    })).join("\n");
+    h += '<h2 class="sec">כל הנרשמים</h2>' + fold("רשימה מלאה, בלי כפילויות", tag("ok", rows.length),
+      '<div class="acts">' + copyBtn("people", "העתקה לאקסל") + '</div><ul class="list">' +
+        sorted.map(function (r) { return "<li>" + esc(r.name) + "<span>" + esc(r.role) + (r.school ? " · " + esc(r.school) : "") + "</span></li>"; }).join("") + "</ul>");
+    if (dups.length) {
+      h += fold("רישומים כפולים שלא נספרו", tag("", dups.length),
+        '<ul class="st">' + dups.map(function (d) {
+          return "<li>" + esc(d.dup.name) + " <small>" + esc(d.dup.role) + (d.dup.school ? " · " + esc(d.dup.school) : "") + " · נרשם/ה שוב " + esc(fdate(d.dup.at)) + " (הראשון: " + esc(fdate(d.keep.at)) + ")</small></li>";
+        }).join("") + "</ul>" +
+        '<div class="sub" style="margin-top:10px">השורות נשארות בגיליון. הדף סופר כל אדם פעם אחת.</div>');
+    }
+    $("people").innerHTML = h;
+  }
+
+  $("refresh").onclick = function () { people(); };
   people();
 })();
 </script>
