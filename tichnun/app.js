@@ -32,7 +32,8 @@
     expired: 'הקוד פג. שולחים קוד חדש.', badcode: 'הקוד לא נכון. מנסים שוב.', toomany: 'יותר מדי ניסיונות. שולחים קוד חדש.',
     norec: 'באישור כותבים את המלצת המפקח.ת הפדגוגי.ת.', nosign: 'כותבים את שם החותם.ת בשם הרשת.', nores: 'בוחרים את החלטת הוועדה.',
     signsopen: 'עדיין חסרים אישורים של מפקח.ת מקצועי.ת או טיפולי.ת.', missing: 'חסרים פרטים.',
-    gapopen: 'מסמנים "מאשר.ת את הפער" בין תחזית המנהל.ת לתכנון המשרד.', eligopen: 'מסמנים זכאות לתקצוב לכל רכז.ת שהתבקש.ה.'
+    gapopen: 'מסמנים "מאשר.ת את הפער" בין תחזית המנהל.ת לתכנון המשרד.', eligopen: 'מסמנים זכאות לתקצוב לכל רכז.ת שהתבקש.ה.',
+    actsopen: 'מסמנים "מאושר" או "לא מאושר" ליד כל פעילות נוספת.', actnote: 'ליד פעילות שלא אושרה כותבים הערה.', nosig: 'חותמים בתיבת החתימה.'
   };
   function errText(e) { return ERR[e] || ERR.server; }
 
@@ -441,7 +442,7 @@
     if (sec === 'tracks') return tracksView(M);
     if (sec === 'acts') return actsView(M);
     if (sec === 'signs') return signsView(M);
-    if (sec === 'send') return s.netView ? netView(M) : sendView(M);
+    if (sec === 'send') return s.netView || (s.status === 'net' && s.can.act) ? netView(M) : sendView(M);
     if (sec === 'hist') return histView(M);
     location.replace('#s/' + sch.semel);
   }
@@ -1043,17 +1044,20 @@
   }
   function gradesTable() {
     var d = S.d, sum = S.sc.summary, me = S.me, net = S.sc.netView;
-    return '<div class="tablewrap"><table class="grid"><thead><tr><th>שכבה</th><th class="n">כרגע בשכבה שמתחת</th><th class="n">צפויים להצטרף</th><th class="n">תחזית ' + esc(me.year) + '</th><th class="n">בכיתות</th></tr></thead><tbody>' +
+    /* מיטל, 9.12.26 ("מה זה תחזית לפי כיתות? לא מובן"): כותרות מפורשות + שורת הסבר */
+    var cls = function (n, c) { return c ? '<span dir="rtl">' + fmtN(n) + ' <small class="muted">' + (c === 1 ? 'בכיתה אחת' : 'ב-' + c + ' כיתות') + '</small></span>' : '—'; };
+    return '<div class="tablewrap"><table class="grid"><thead><tr><th>שכבה</th><th class="n">תלמידים היום<br><small>בשכבה שמתחת, ' + esc(me.prevYear) + '</small></th><th class="n">צפויים להצטרף</th><th class="n">תחזית המנהל.ת<br><small>ל' + esc(me.year) + '</small></th><th class="n">שובצו בכיתות<br><small>שהמנהל.ת תכנן.ה</small></th></tr></thead><tbody>' +
       GRADES.map(function (g) {
         var x = d.grades[g], b = sum.byGrade[g];
-        return '<tr><td>' + g + '\'</td><td class="n">' + fmtN(x.cur) + (g === 'ט' ? ' <small class="muted">(ט\' שנקלטו השנה)</small>' : '') + '</td><td class="n">' + (g === 'ט' ? '—' : fmtN(x.join)) + '</td><td class="n"><b>' + fmtN(b.fc) + '</b></td><td class="n">' + b.n + ' (' + b.classes + ' כיתות)</td></tr>';
+        return '<tr><td>' + g + '\'</td><td class="n">' + fmtN(x.cur) + (g === 'ט' ? ' <small class="muted">(ט\' שנקלטו השנה)</small>' : '') + '</td><td class="n">' + (g === 'ט' ? '—' : fmtN(x.join)) + '</td><td class="n"><b>' + fmtN(b.fc) + '</b></td><td class="n">' + cls(b.n, b.classes) + '</td></tr>';
       }).join('') + EXTRA_G.map(function (e) { var x = d.grades[e[0]] || {}; return '<tr><td>' + esc(e[1]) + '</td><td class="n">' + fmtN(x.cur) + '</td><td class="n">—</td><td class="n"><b>' + fmtN(x.fc) + '</b></td><td class="n">—</td></tr>'; }).join('') +
-      '</tbody><tfoot><tr><td>סה"כ</td><td></td><td></td><td class="n">' + fmtN(sum.fcTotal) + '</td><td class="n">' + fmtN(sum.total) + (net ? '' : ' (' + sum.classes + ' כיתות)') + '</td></tr></tfoot></table></div>';
+      '</tbody><tfoot><tr><td>סה"כ</td><td></td><td></td><td class="n">' + fmtN(sum.fcTotal) + '</td><td class="n">' + cls(sum.total, sum.classes) + '</td></tr></tfoot></table></div>' +
+      '<p class="hint">תחזית המנהל.ת = התלמידים שיש היום בשכבה שמתחת + מי שצפויים להצטרף. "שובצו בכיתות" = כמה תלמידים המנהל.ת שיבץ.ה בפועל בכיתות שתכנן.ה לשכבה' + (Number((d.grades['קורס'] || {}).fc || 0) ? '. אופק לעתיד לא משובץ בכיתות' : '') + '.</p>';
   }
   function chainHtml() {
     var s = S.sc, h = '';
     if (s.rec) h += '<dt>המלצת המפקח.ת הפדגוגי.ת</dt><dd style="white-space:pre-wrap">' + esc(s.rec) + '</dd>';
-    if (s.net) h += '<dt>חתימת הרשת</dt><dd>' + esc(s.net.name) + ' · ' + esc(fmtAt(s.net.at)) + (s.net.note ? '<div class="muted">' + esc(s.net.note) + '</div>' : '') + '</dd>';
+    if (s.net) h += '<dt>חתימת הרשת</dt><dd>' + esc(s.net.name) + ' · ' + esc(fmtAt(s.net.at)) + (s.net.sig && /^data:image\/png;base64,/.test(s.net.sig) ? '<div><img class="sigimg" src="' + esc(s.net.sig) + '" alt="חתימת הרשת"></div>' : '') + (s.net.note ? '<div class="muted">' + esc(s.net.note) + '</div>' : '') + '</dd>';
     if (s.vaada) h += '<dt>ועדת התכנון</dt><dd>' + vaadaTag(s.vaada.res) + (s.vaada.date ? ' · מועד הוועדה: ' + esc(s.vaada.date) : '') + (s.vaada.members ? '<div class="muted">ישבו בוועדה: ' + esc(s.vaada.members) + '</div>' : '') + (s.vaada.note ? '<div style="white-space:pre-wrap">' + esc(s.vaada.note) + '</div>' : '') + '</dd>';
     /* המספר המאושר נקבע מתחיה והלאה; לפני כן הוא רק העתק של התכנון */
     if (s.approvedN != null && ['vaada', 'fin', 'done'].indexOf(s.status) > -1) h += '<dt>מספר תלמידים מאושר</dt><dd>' + fmtN(s.approvedN) + (s.status === 'done' ? ' (סופי)' : '') + '</dd>';
@@ -1078,12 +1082,32 @@
     h += '<div class="card"><h2>מסלול 64 וחינוך מיוחד</h2>' +
       (d.tracks.length ? '<ul>' + d.tracks.map(function (r) { return '<li>מסלול 64' + (r.grade ? ' · ' + r.grade + '\'' : '') + ' · ' + fmtN(r.n) + ' תלמידים' + (r.note ? ' · ' + esc(r.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">אין כיתות במסלול 64.</p>') +
       (d.sped.now === '' && d.sped.pct !== '' ? '<p>חינוך מיוחד: <b>' + d.sped.pct + '%</b>' + (d.sped.over ? ' · <span class="tag small">חריגה</span> ' + esc(d.sped.why) : '') + '</p>'
-        : '<div><b>חינוך מיוחד</b> <span class="tag q">? לדיון</span>' + spedHtml() + (spedCalc().room < 0 && d.sped.why ? '<p>נימוק: ' + esc(d.sped.why) + '</p>' : '') + '</div>') + '</div>';
+        : '<div><b>חינוך מיוחד</b> <span class="tag q">? לדיון</span>' + spedHtml() + (spedCalc().room < 0 && d.sped.why ? '<p>נימוק: ' + esc(d.sped.why) + '</p>' : '') + therHtml() + '</div>') + '</div>';
     var acts = ACTS.filter(function (a) { return d.acts[a[0]]; });
-    h += '<div class="card"><h2>פעילויות נוספות</h2>' + (acts.length ? acts.map(function (a) { return actReview(a[0], d.acts[a[0]]); }).join('') : '<p class="muted">לא נבחרו פעילויות.</p>') + '</div>';
+    /* מיטל, 9.12.26: המפקח.ת הפדגוגי.ת מאשר.ת כל פעילות נוספת בנפרד — מאושר / לא מאושר עם הערות */
+    var sda = (s.supd || {}).acts || {};
+    h += '<div class="card"><h2>פעילויות נוספות</h2>' + (acts.length ? acts.map(function (a) {
+      var k = a[0], x = sda[k];
+      return actReview(k, d.acts[k]) + (decide === 'sup' ? actDecHtml(k) : x ? '<div class="actdec ' + (x.res === 'מאושר' ? 'yes' : 'no') + '"><b>המפקח.ת הפדגוגי.ת: ' + esc(x.res) + '</b>' + (x.note ? ' · ' + esc(x.note) : '') + '</div>' : '');
+    }).join('') : '<p class="muted">לא נבחרו פעילויות.</p>') + '</div>';
     if (s.status !== 'draft') h += '<div class="card"><h2>אישורי מפקח.ת מקצועי.ת וטיפולי.ת</h2>' + signsList() + '</div>';
     if (d.decl && d.decl.name) h += '<div class="card"><h2>הצהרת המנהל.ת</h2><p>' + esc(d.decl.name) + ' מאשר.ת שהתכנון נבנה לפי הנחיות המינהל, שכל הנתונים נכונים ומבוססים על נתוני אמת, ושהתכנון עומד במסגרת התקציב והקריטריונים.</p></div>';
     return h + '</div>';
+  }
+  /* אישור המפקח.ת הטיפולי.ת — ליד החינוך המיוחד, כדי שהמפקח.ת הפדגוגי.ת תראה אותו במקום (מיטל, 9.12.26) */
+  function therHtml() {
+    var s = S.sc, x = ((s.signs || {}).items || []).filter(function (i) { return i.kind === 'ther'; })[0];
+    if (!x || s.status === 'draft') return '';
+    var dt = x.data || {}, who = x.by || x.whoName || 'המפקח.ת הטיפולי.ת';
+    if (x.state === 'ok') return '<div class="actdec yes"><b>אושר על ידי המפקח.ת הטיפולי.ת</b> · ' + esc(who) + (x.at ? ' · ' + esc(fmtAt(x.at)) : '') + (dt.note ? '<div>' + esc(dt.note) + '</div>' : '') + '</div>';
+    if (x.state === 'no') return '<div class="actdec no"><b>המפקח.ת הטיפולי.ת החזיר.ה</b> · ' + esc(who) + (dt.reason ? ' · ' + esc(dt.reason) : '') + '</div>';
+    return '<div class="actdec"><b>המפקח.ת הטיפולי.ת:</b> ' + esc(SIGN_ST[x.state] || 'ממתין') + (x.whoName ? ' · ' + esc(x.whoName) : '') + '</div>';
+  }
+  function actDecHtml(k) {
+    return '<div class="actdec ask noprint" data-k="' + k + '"><span>החלטת המפקח.ת:</span>' +
+      '<label class="rad"><input type="radio" name="ad' + k + '" value="מאושר"> מאושר</label>' +
+      '<label class="rad"><input type="radio" name="ad' + k + '" value="לא מאושר"> לא מאושר</label>' +
+      '<input class="adnote" placeholder="הערות (חובה כשלא מאושר)"></div>';
   }
   function printBtn() { return '<button type="button" class="btn ghost noprint" id="printBtn">' + ic('print') + 'הדפסה / PDF</button>'; }
   function bindPrint() { var b = $('#printBtn'); if (b) b.onclick = function () { window.print(); }; }
@@ -1162,6 +1186,15 @@
         body.elig = {}; var miss = false;
         $$('.eligSel').forEach(function (x) { body.elig[x.dataset.k] = x.value; if (!x.value) miss = true; });
         if (miss) { toast(ERR.eligopen); return; }
+        body.acts = {}; var aOpen = null, aNote = null;
+        $$('.actdec.ask').forEach(function (x) {
+          var r = $('input[type=radio]:checked', x), note = $('.adnote', x).value.trim();
+          if (!r) { aOpen = aOpen || x; return; }
+          if (r.value === 'לא מאושר' && !note) aNote = aNote || x;
+          body.acts[x.dataset.k] = { res: r.value, note: note };
+        });
+        if (aOpen) { toast(ERR.actsopen); aOpen.scrollIntoView({ block: 'center' }); return; }
+        if (aNote) { toast(ERR.actnote); $('.adnote', aNote).focus(); return; }
       }
       if (withN && $('#dN')) body.approvedN = $('#dN').value;
       if (!confirm(st === 'vaada' ? 'לשמור את החלטת הוועדה (' + body.res + ')?' : ok ? 'לאשר ולהעביר את התכנון הלאה?' : 'להחזיר את התכנון ' + backTo + '?')) return;
@@ -1191,22 +1224,49 @@
       return '<label class="f"><span>' + (k === '119' ? 'רכז.ת חברתי.ת (119)' : 'רכז.ת פדגוגי.ת (118)') + ': זכאי.ת לתקצוב?</span><select class="eligSel" data-k="' + k + '"><option value="">בוחרים</option><option>כן</option><option>לא</option></select></label>';
     }).join('') + '</div>';
   }
+  /* חתימה דיגיטלית של הרשת (מיטל, 9.12.26): חותמים באצבע או בעכבר. נשמרת כתמונה קטנה עם שם החותם.ת והמועד */
+  var SIG = { drawn: false };
+  function sigPadHtml() {
+    return '<div class="f"><span>חתימה</span><div class="sigwrap"><canvas id="sigPad" width="520" height="150" aria-label="תיבת חתימה"></canvas>' +
+      '<span class="sighint" id="sigHint">חותמים כאן באצבע או בעכבר</span></div>' +
+      '<div><button type="button" class="link" id="sigClear">ניקוי החתימה</button></div></div>';
+  }
+  function bindSigPad() {
+    var c = $('#sigPad'); if (!c) return;
+    var x = c.getContext('2d'), down = false, last = null;
+    SIG.drawn = false;
+    x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#13315C';
+    var pos = function (e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+    c.addEventListener('pointerdown', function (e) { down = true; last = pos(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+    c.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var p = pos(e); x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p;
+      if (!SIG.drawn) { SIG.drawn = true; $('#sigHint').hidden = true; }
+      e.preventDefault();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { c.addEventListener(t, function () { down = false; }); });
+    $('#sigClear').onclick = function () { x.clearRect(0, 0, c.width, c.height); SIG.drawn = false; $('#sigHint').hidden = false; };
+  }
+  function sigData() { var c = $('#sigPad'); return c && SIG.drawn ? c.toDataURL('image/png') : ''; }
   /* ===== הרשת: סיכום כולל + חתימה (מיטל, 9.12.26) ===== */
   function netView(M) {
     var s = S.sc, sch = s.school;
     M.innerHTML = pageHead('סיכום לרשת', 'תחזית, מדדי בית הספר ותכנון לפי שכבות וסה"כ.') + reviewHtml('') +
-      (s.can.act ? '<div class="card now"><h2>חתימת הרשת</h2>' + gapCheck() + '<label class="f"><span>שם החותם.ת בשם הרשת</span><input id="nSign" value="' + esc(S.me.name || '') + '"></label>' +
+      (s.can.act ? '<div class="card now"><h2>חתימת הרשת</h2>' + gapCheck() + '<label class="f"><span>שם החותם.ת בשם הרשת</span><input id="nSign" value="' + esc(S.me.name || '') + '"></label>' + sigPadHtml() +
         '<label class="f"><span>הערות הרשת</span><textarea id="dR" placeholder="בהחזרה למפקח.ת חובה לכתוב סיבה"></textarea></label>' +
         '<div class="btns"><button type="button" class="btn ok" id="dOk">חתימה ואישור</button><button type="button" class="btn no" id="dNo">החזרה למפקח.ת הפדגוגי.ת</button>' + printBtn() + '</div></div>' : '<div class="btns">' + printBtn() + '</div>');
     bindPrint();
     if (!s.can.act) return;
+    bindSigPad();
     var go = function (ok) {
       var reason = $('#dR').value.trim(), sn = $('#nSign').value.trim();
       if (!ok && !reason) { toast(ERR.noreason); return; }
       if (ok && !sn) { toast(ERR.nosign); return; }
       if (ok && $('#gapOk') && !$('#gapOk').checked) { toast(ERR.gapopen); return; }
+      var sig = ok ? sigData() : '';
+      if (ok && !sig) { toast(ERR.nosig); $('#sigPad').scrollIntoView({ block: 'center' }); return; }
       if (!confirm(ok ? 'לחתום ולאשר בשם הרשת?' : 'להחזיר למפקח.ת הפדגוגי.ת?')) return;
-      api('decide', { semel: sch.semel, ok: ok, reason: reason, signName: sn, stage: 'net', gapOk: !!($('#gapOk') && $('#gapOk').checked) }).then(function (r) {
+      api('decide', { semel: sch.semel, ok: ok, reason: reason, signName: sn, stage: 'net', gapOk: !!($('#gapOk') && $('#gapOk').checked), sig: sig }).then(function (r) {
         if (!r.ok) { toast(errText(r.error)); return; }
         toast(ok ? 'נחתם' : 'הוחזר'); S.loadedAt = 0; S.board = null; location.hash = '#s/' + sch.semel;
       });
@@ -1244,8 +1304,16 @@
   function signsView(M) {
     var s = S.sc, sch = s.school;
     if (s.status === 'draft') { M.innerHTML = pageHead('מקצועי וטיפולי', '') + '<div class="card"><p>אחרי שהמנהל.ת שולח.ת את התכנון, המפקח.ת המקצועי.ת של כל מגמה ממלא.ת כאן הצהרה על תקינות הסדנה ומצבת המורים, והמפקח.ת הטיפולי.ת מאשר.ת את החינוך המיוחד.</p>' + (s.signs.items.length ? '<h3>מה יידרש</h3><ul>' + s.signs.items.map(function (x) { return '<li>' + (x.kind === 'ther' ? 'אישור חינוך מיוחד · ' + esc(x.whoName || '—') : 'הצהרה · ' + esc(x.megama) + ' · ' + esc(x.who.join(', ') || x.whoName || 'אין מפקח.ת מקצועי.ת')) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; return; }
-    var mine = s.signs.items.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return s.can.sign.indexOf(o.x.kind + '|' + o.x.megama) > -1 && o.x.state !== 'ok'; });
-    M.innerHTML = pageHead('אישורי מפקח.ת מקצועי.ת וטיפולי.ת', 'הצהרה לכל מגמה מקצועית (תקינות הסדנה ומצבת המורים) ואישור החינוך המיוחד. מגמה בלי מפקח.ת מקצועי.ת במערכת מסומנת ולא עוצרת.') +
+    var own = s.signs.items.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return s.can.sign.indexOf(o.x.kind + '|' + o.x.megama) > -1; });
+    var mine = own.filter(function (o) { return o.x.state !== 'ok'; });
+    /* מיטל, 9.12.26: המפקח.ת המקצועי.ת והטיפולי.ת רואים רק את הטופס שלהם, בלי טבלת כל האישורים */
+    var me = S.me, signer = !me.admin && (me.roles.indexOf('מפקח מקצועי') > -1 || me.roles.indexOf('מפקח טיפולי') > -1) && !s.can.toSup;
+    if (signer) {
+      M.innerHTML = pageHead(own.some(function (o) { return o.x.kind === 'ther'; }) ? 'אישור החינוך המיוחד' : 'הצהרת מפקח.ת מקצועי.ת', s.status === 'pro' ? 'ממלאים ומאשרים. אם משהו לא תקין, מחזירים למנהל.ת עם סיבה.' : '') +
+        mine.map(function (o) { return signForm(o.x, o.i); }).join('') +
+        (own.length && !mine.length ? '<div class="card now ok"><h2>האישור שלך נשמר</h2><p>תודה. אין עוד מה למלא בבית הספר הזה.</p></div>' : '') +
+        (!own.length ? '<p class="muted">אין כאן טופס שממתין לך.</p>' : '');
+    } else M.innerHTML = pageHead('אישורי מפקח.ת מקצועי.ת וטיפולי.ת', 'הצהרה לכל מגמה מקצועית (תקינות הסדנה ומצבת המורים) ואישור החינוך המיוחד. מגמה בלי מפקח.ת מקצועי.ת במערכת מסומנת ולא עוצרת.') +
       '<div class="card">' + signsList() + '</div>' +
       (s.can.toSup ? '<div class="card now ok"><h2>כל האישורים התקבלו</h2><p>אפשר להעביר את התכנון למפקח.ת הפדגוגי.ת.</p><div class="btns"><button type="button" class="btn" id="toSup">' + ic('send') + 'העברה למפקח.ת הפדגוגי.ת</button></div></div>' : '') +
       mine.map(function (o) { return signForm(o.x, o.i); }).join('') +
