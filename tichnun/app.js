@@ -4,7 +4,7 @@
    #s/<סמל>          כרטיס בית הספר: מצב, סיכום, מה עכשיו, כרטיסייה לכל חלק, היסטוריה
    #s/<סמל>/<חלק>    info פרטים וסימונים · grades מדדים ושכבות · classes כיתות ומגמות · tracks מסלול 64 וחינוך מיוחד
                      acts פעילויות נוספות · signs אישורי מקצועי וטיפולי · send סיכום ושליחה / החלטה / חתימת רשת · hist היסטוריה
-   השרשרת (9.12.26): מנהל.ת ← מקצועי.ת + טיפולי.ת ← מפקח.ת פדגוגי.ת ← רשת ← תחיה ← מרכזת ועדה ← ועדת תכנון ← תחיה ← אושר סופית */
+   השרשרת (9.12.26): מנהל.ת ← מקצועי.ת + טיפולי.ת ← מפקח.ת פדגוגי.ת ← רשת ← רכזת הוועדה (תחיה / פיני) ← ועדת תכנון (אורית, יו"ר) ← רכזת הוועדה ← אושר סופית */
 (function () {
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycbxScusi6mYnIlIt_nLPnm3mcqT5IAglyNE4D5GSX6roOZuULzSj3wWVoGH7196fGh4PiA/exec';
@@ -105,7 +105,7 @@
     ['send', 'סיכום ושליחה', 'send'],
     ['hist', 'היסטוריה', 'clock']
   ];
-  var KSHORT = { draft: 'בהכנה', pro: 'מקצועי וטיפולי', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', mateh: 'תחיה', coord: 'מרכזת ועדה', vaada: 'ועדת תכנון', fin: 'סיום אצל תחיה', done: 'אושר סופית' };
+  var KSHORT = { draft: 'בהכנה', pro: 'מקצועי וטיפולי', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', mateh: 'רכזת הוועדה', vaada: 'ועדת תכנון', fin: 'סיום אצל רכזת הוועדה', done: 'אושר סופית' };
   var OLIM = [
     ['newEth', 'עולה חדש.ה מאתיופיה / בני המנשה (עלה.תה אחרי 1.1.2022)'],
     ['oldEth', 'עולה ותיק.ה מאתיופיה / בני המנשה (1.1.2012–31.12.2022)'],
@@ -169,7 +169,7 @@
   }
   /* מצב בדיקה: "מבט" — נכנסים בתור כל תפקיד בשרשרת, ורואים בדיוק מה הוא רואה */
   var VIEWS = null, VROLE = { 'מנהל': 'מנהלים', 'מפקח מקצועי': 'מפקחים מקצועיים', 'מפקח טיפולי': 'מפקחות טיפוליות', 'מפקח': 'מפקחים פדגוגיים', 'רשת': 'רשתות',
-    'מטה': 'תחיה', 'מרכזת ועדה': 'מרכזת ועדת התכנון', 'ועדה': 'ועדת התכנון', 'ספיאנס': 'דורית', 'צפייה': 'צפייה' };
+    'מטה': 'רכזת הוועדה', 'ועדה': 'ועדת התכנון', 'ספיאנס': 'דורית', 'צפייה': 'צפייה' };
   function viewBar() {
     var bar = $('#viewbar'), me = S.me;
     if (!bar) return;
@@ -443,7 +443,7 @@
     location.replace('#s/' + sch.semel);
   }
 
-  var SHORT = { draft: 'מילוי', pro: 'מקצועי וטיפולי', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', mateh: 'תחיה', coord: 'מרכזת ועדה', vaada: 'ועדת תכנון', fin: 'תחיה · סיום', done: 'אושר סופית' };
+  var SHORT = { draft: 'מילוי', pro: 'מקצועי וטיפולי', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', mateh: 'רכזת הוועדה', vaada: 'ועדת תכנון', fin: 'רכזת הוועדה · סיום', done: 'אושר סופית' };
   function trackHtml() {
     var s = S.sc, idx = -1;
     s.stages.forEach(function (x, i) { if (x.key === s.status) idx = i; });
@@ -999,9 +999,9 @@
     var s = S.sc, h = '';
     if (s.rec) h += '<dt>המלצת המפקח.ת הפדגוגי.ת</dt><dd style="white-space:pre-wrap">' + esc(s.rec) + '</dd>';
     if (s.net) h += '<dt>חתימת הרשת</dt><dd>' + esc(s.net.name) + ' · ' + esc(fmtAt(s.net.at)) + (s.net.note ? '<div class="muted">' + esc(s.net.note) + '</div>' : '') + '</dd>';
-    if (s.vaada) h += '<dt>ועדת התכנון</dt><dd>' + vaadaTag(s.vaada.res) + (s.vaada.date ? ' · מועד הוועדה: ' + esc(s.vaada.date) : '') + (s.vaada.note ? '<div style="white-space:pre-wrap">' + esc(s.vaada.note) + '</div>' : '') + '</dd>';
+    if (s.vaada) h += '<dt>ועדת התכנון</dt><dd>' + vaadaTag(s.vaada.res) + (s.vaada.date ? ' · מועד הוועדה: ' + esc(s.vaada.date) : '') + (s.vaada.members ? '<div class="muted">ישבו בוועדה: ' + esc(s.vaada.members) + '</div>' : '') + (s.vaada.note ? '<div style="white-space:pre-wrap">' + esc(s.vaada.note) + '</div>' : '') + '</dd>';
     /* המספר המאושר נקבע מתחיה והלאה; לפני כן הוא רק העתק של התכנון */
-    if (s.approvedN != null && ['coord', 'vaada', 'fin', 'done'].indexOf(s.status) > -1) h += '<dt>מספר תלמידים מאושר</dt><dd>' + fmtN(s.approvedN) + (s.status === 'done' ? ' (סופי)' : '') + '</dd>';
+    if (s.approvedN != null && ['vaada', 'fin', 'done'].indexOf(s.status) > -1) h += '<dt>מספר תלמידים מאושר</dt><dd>' + fmtN(s.approvedN) + (s.status === 'done' ? ' (סופי)' : '') + '</dd>';
     return h ? '<div class="card"><h2>החלטות בשרשרת</h2><dl class="kv">' + h + '</dl></div>' : '';
   }
   function reviewHtml(decide) {
@@ -1072,27 +1072,28 @@
     }
     var st = s.status, cur = s.approvedN != null ? s.approvedN : s.summary.total;
     var withN = st === 'mateh' || st === 'vaada' || st === 'fin';
-    var backTo = { sup: 'למנהל.ת', net: 'למפקח.ת הפדגוגי.ת', mateh: 'למפקח.ת הפדגוגי.ת', coord: 'לתחיה', fin: 'למפקח.ת הפדגוגי.ת' }[st];
-    var okTxt = { sup: 'אישור והעברה לרשת', net: 'חתימה ואישור בשם הרשת', mateh: 'אישור והעברה למרכזת ועדת התכנון', coord: 'העברה לוועדת התכנון', fin: 'אישור סופי' }[st];
+    var backTo = { sup: 'למנהל.ת', net: 'למפקח.ת הפדגוגי.ת', mateh: 'למפקח.ת הפדגוגי.ת', fin: 'למפקח.ת הפדגוגי.ת' }[st];
+    var okTxt = { sup: 'אישור והעברה לרשת', net: 'חתימה ואישור בשם הרשת', mateh: 'העברה לוועדת התכנון', fin: 'אישור סופי' }[st];
     var form = '';
     if (st === 'sup') form += (s.summary.small.length ? '<div class="warn">יש ' + (s.summary.small.length === 1 ? 'כיתה אחת' : s.summary.small.length + ' כיתות') + ' קטנות (' + smallTxt() + ' תלמידים). מסמנים "מאשר.ת" ליד כל אחת בטבלת הכיתות למעלה.</div>' : '') +
       '<label class="f"><span>המלצת המפקח.ת הפדגוגי.ת (חובה באישור)</span><textarea id="dRec" placeholder="ההמלצה תוצג לתחיה, למרכזת ועדת התכנון ולוועדה"></textarea></label>';
     if (st === 'vaada') form += '<div class="grid2"><label class="f"><span>החלטת הוועדה</span>' + '<select id="dRes"><option value="">בוחרים</option>' + VAADA_RES.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select></label>' +
-      '<label class="f"><span>מועד ועדת התכנון</span><input type="date" id="dDate"></label></div>';
-    if (st === 'mateh' && s.vaada && s.vaada.res === 'לא מאושר') form += '<div class="bad"><b>ועדת התכנון לא אישרה:</b> ' + esc(s.vaada.note) + '<br>אפשר להחזיר למפקח.ת לתיקון, או להעביר שוב למרכזת הוועדה.</div>';
+      '<label class="f"><span>מועד ועדת התכנון</span><input type="date" id="dDate"></label></div>' +
+      '<label class="f"><span>מי ישבו בוועדה</span><input id="dMem" value="' + esc((S.me.name || 'אורית וקנין שילה') + ' (יו"ר) · תקציבים · מנהל') + '"></label>';
+    if (st === 'mateh' && s.vaada && s.vaada.res === 'לא מאושר') form += '<div class="bad"><b>ועדת התכנון לא אישרה:</b> ' + esc(s.vaada.note) + '<br>אפשר להחזיר למפקח.ת לתיקון, או להעביר שוב לוועדה.</div>';
     if (withN) form += '<label class="f"><span>מספר התלמידים המאושר</span><input class="num" inputmode="numeric" id="dN" value="' + esc(cur) + '"><small>המנהל.ת תכנן.ה ' + fmtN(s.summary.total) + ' (תחזית ' + fmtN(s.summary.fcTotal) + '). משנים רק אם מאשרים מספר אחר.</small></label>';
     form += '<label class="f"><span>' + (st === 'vaada' ? 'הערות הוועדה (חובה כשלא מאושר או מאושר בתנאים)' : 'הערה / סיבה') + '</span><textarea id="dR" placeholder="' + (st === 'vaada' ? '' : 'בהחזרה חובה לכתוב סיבה') + '"></textarea></label>';
     var btns = st === 'vaada' ? '<button type="button" class="btn ok" id="dOk">שמירת החלטת הוועדה</button>'
       : '<button type="button" class="btn ok" id="dOk">' + okTxt + '</button><button type="button" class="btn no" id="dNo">החזרה ' + backTo + '</button>';
     M.innerHTML = pageHead('סיכום והחלטה', stageText(st) + '.') +
       reviewHtml(st === 'sup' ? 'sup' : '') +
-      '<div class="card now"><h2>' + (st === 'vaada' ? 'החלטת ועדת התכנון' : st === 'coord' ? 'מרכזת ועדת התכנון' : 'ההחלטה שלך') + '</h2>' + form +
+      '<div class="card now"><h2>' + (st === 'vaada' ? 'החלטת ועדת התכנון' : st === 'mateh' ? 'רכזת הוועדה' : 'ההחלטה שלך') + '</h2>' + form +
       '<div class="btns">' + btns + printBtn() + '</div></div>';
     bindPrint();
     var go = function (ok) {
       var reason = $('#dR').value.trim(), body = { semel: sch.semel, ok: ok, reason: reason, stage: st };
       if (st === 'vaada') {
-        body.res = $('#dRes').value; body.date = $('#dDate').value;
+        body.res = $('#dRes').value; body.date = $('#dDate').value; body.members = $('#dMem').value.trim();
         if (!body.res) { toast('בוחרים את החלטת הוועדה.'); return; }
         if (body.res !== 'מאושר' && !reason) { toast('כותבים את הערות הוועדה.'); $('#dR').focus(); return; }
         body.ok = body.res !== 'לא מאושר';
