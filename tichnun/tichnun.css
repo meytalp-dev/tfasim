@@ -338,3 +338,35 @@ table.metr td.n b { font-size: 1.05rem; color: var(--navy); }
   .tablewrap { overflow: visible; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ===== 9.12.26 ערב: הערות מיטל על בית הספר לדוגמה ===== */
+/* שורת הסיכום בשכבות: בולטת, והפער בצד */
+.totbox { border-inline-start: 4px solid var(--navy); }
+.totrow { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.totrow > div { display: flex; flex-direction: column; }
+.totrow span { font-size: .82rem; color: var(--ink2); }
+.totrow b { font-family: var(--mono); font-size: 1.7rem; font-weight: 600; color: var(--navy); line-height: 1.2; }
+.totrow > div:not(:first-child) b { font-size: 1.25rem; color: var(--ink2); }
+.gapline { margin-top: 10px; font-size: .9rem; color: var(--ink2); }
+.gapline:empty { display: none; }
+.gapline.on { background: var(--amberBg); border-inline-start: 3px solid var(--amber); padding: 7px 10px; color: var(--ink); }
+.gapline b { font-family: var(--mono); font-weight: 600; }
+.card .gapline { margin: 0 0 10px; }
+.mh { margin: 12px 0 4px; }
+/* סיכום כיתות / סל תפעולי כטבלה קטנה */
+.grid.sumt { width: auto; min-width: 260px; }
+.grid.sumt tfoot td { font-weight: 600; border-top: 2px solid var(--line2); }
+.grid.sumt tfoot tr.neg td { color: var(--brick); background: var(--brickBg); }
+#t106 { margin: 10px 0; }
+/* זכאות בולטת בפעילויות נוספות */
+.act .ent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.entv { display: inline-flex; align-items: baseline; gap: 6px; background: var(--navyBg); border-radius: var(--r); padding: 3px 10px; }
+.entv span { font-size: .8rem; color: var(--ink2); }
+.entv b { font-family: var(--mono); font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+.act .ent small { color: var(--mute); font-size: .8rem; }
+.entr b { font-family: var(--mono); font-weight: 500; }
+.autov { padding: 7px 0; font-family: var(--mono); font-weight: 600; color: var(--navy); }
+.autov small { font-family: var(--f); font-weight: 400; color: var(--mute); }
+.olimc { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin-bottom: 8px; }
+.olimc .f span { font-size: .8rem; }
+.gapchk { background: var(--amberBg); }

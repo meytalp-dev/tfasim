@@ -10,8 +10,11 @@
   var T101 = [[3, 6], [9, 10], [14, 15], [19, 20], [24, 29], [29, 32]];
   var OLIM_PER = { oldEth: 2, oldOther: 1, back: 1 };
   function olimNew(n) { if (!n) return 0; for (var i = 0; i < T101.length; i++) if (n <= T101[i][0]) return T101[i][1]; return T101[T101.length - 1][1]; }
-  /* 106 — סל תפעולי (עדכון מס' 3, 25.5.26): [עד מספר תלמידים, ש"ש]. בלי מסלולים 59/63/64/69 */
-  var T106 = [[100, 25], [150, 35], [200, 50], [Infinity, 60]];
+  /* 106 — סל תפעולי (עדכון מס' 3, 25.5.26): [עד מספר תלמידים, ש"ש, המרת השעות בתקציב בש"ח]. בלי מסלולים 59/63/64/69.
+     מיטל, 9.12.26: הסכום לפי מספר התלמידים בש"ח, ומספר התלמידים = התחזית לפי הנוסחה */
+  var T106 = [[100, 25, 163443], [150, 35, 228820], [200, 50, 326886], [Infinity, 60, 392263]];
+  /* 117 — השעות שאושרו בטבלת העסקים הבית ספריים: המספר שצמוד ל-ש"ש ("מאושר - 2 עסקים 26 ש"ש") */
+  function bizHours(s) { var m = String(s == null ? '' : s).match(/(\d+)\s*ש["״]ש/); return m ? Number(m[1]) : 0; }
 
   /* 102 — חיזוק תלמידים: [עד מספר תלמידים, בפנימייה (מסלול 47/57), במסגרות אחרות] */
   var T102 = [[100, 26, 46], [150, 29, 53], [200, 32, 60], [300, 35, 67], [Infinity, 39, 75]];
@@ -52,10 +55,11 @@
         r.why = n + ' תלמידים, ' + (c.boarding ? 'בית ספר עם פנימייה' : 'בית ספר בלי פנימייה');
         return r;
       case '101':
-        var rows = (c.rows || []).filter(function (x) { return x && x.cat; });
-        if (!rows.length) { r.need = 'רשימת התלמידים העולים והקטגוריה של כל אחד.ת'; return r; }
-        var cnt = {};
-        rows.forEach(function (x) { cnt[x.cat] = (cnt[x.cat] || 0) + 1; });
+        /* מיטל, 9.12.26: המנהל.ת ממלא.ת כמה עולים יש בכל קבוצה, והשעות מחושבות מזה. תכנון ישן בלי מספרים: סופרים מהפירוט */
+        var cnt = {}, anyC = false;
+        Object.keys(c.cnt || {}).forEach(function (k) { var v = Number(c.cnt[k] || 0); if (v > 0) { cnt[k] = v; anyC = true; } });
+        if (!anyC) (c.rows || []).forEach(function (x) { if (x && x.cat) { cnt[x.cat] = (cnt[x.cat] || 0) + 1; anyC = true; } });
+        if (!anyC) { r.need = 'כמה עולים יש בכל קבוצה'; return r; }
         var parts = [], tot = 0;
         ['newEth', 'newOther'].forEach(function (k) { if (cnt[k]) { var h = olimNew(cnt[k]); tot += h; parts.push(cnt[k] + ' ' + (k === 'newEth' ? 'עולים חדשים מאתיופיה / בני המנשה' : 'עולים חדשים משאר המדינות') + ' = ' + h); } });
         Object.keys(OLIM_PER).forEach(function (k) { if (cnt[k]) { var h = cnt[k] * OLIM_PER[k]; tot += h; parts.push(cnt[k] + ' ' + (k === 'back' ? 'תושבים חוזרים' : k === 'oldEth' ? 'ותיקים מאתיופיה / בני המנשה' : 'ותיקים משאר המדינות') + ' × ' + OLIM_PER[k] + ' = ' + h); } });
@@ -91,9 +95,9 @@
       case '106':
         if (!has) return needN();
         var n6 = Math.max(0, n - Number(c.n64 || 0));
-        for (var j = 0; j < T106.length; j++) if (n6 <= T106[j][0]) { r.val = T106[j][1]; break; }
-        r.why = n6 + ' תלמידים' + (c.n64 ? ' (בלי ' + c.n64 + ' במסלול 64)' : '');
-        r.note = 'מתוך הסל: תכנית שיווק רשתית — עד 100 תלמידים 50 אש"ח לפחות, מעל 100 תלמידים 100 אש"ח לפחות.';
+        for (var j = 0; j < T106.length; j++) if (n6 <= T106[j][0]) { r.val = T106[j][2]; r.hours = T106[j][1]; break; }
+        r.unit = NIS;
+        r.why = n6 + ' תלמידים' + (c.n64 ? ' (בלי ' + c.n64 + ' במסלול 64)' : '') + ' · ' + r.hours + ' ' + HS;
         return r;
       case '119':
       case '118':
@@ -107,11 +111,10 @@
         r.note = 'מסלולים 45/55 או 47/57.';
         return r;
       case '117':
-        if (c.units === '' || c.units == null) { r.need = 'מספר העסקים הבית ספריים'; return r; }
-        var b = Number(c.units);
-        r.val = b <= 0 ? 0 : b === 1 ? 18 : 26;
-        r.why = b <= 0 ? 'אין עסק' : b === 1 ? 'עסק אחד בהיקף מלא' : b + ' עסקים';
-        if (c.barber) { r.val += 15; r.why += ' + מספרה קהילתית / משנה'; }
+        /* מיטל, 9.12.26: ההיקף = השעות שאושרו לבית הספר בטבלת העסקים הבית ספריים */
+        var ok = (c.biz || []).filter(function (b) { return bizHours(b.appr) > 0; });
+        r.val = ok.reduce(function (t, b) { return t + bizHours(b.appr); }, 0);
+        r.why = ok.length ? ok.map(function (b) { return (b.megama || b.kind) + ' ' + bizHours(b.appr); }).join(' + ') : 'אין לבית הספר עסק מאושר';
         return r;
     }
     return r;
@@ -121,8 +124,14 @@
 
   /* הבדיקה המלאה לסעיף: זכאות + האם המבוקש עובר אותה */
   /* המבוקש: סכום עמודת השעות בטבלה, או שדה השעות, או "היקף מבוקש" */
-  function asked(act, unit) {
+  function asked(act, unit, k) {
     if (!act) return null;
+    if (k === '117') return null;   /* ההיקף נקבע בטבלת האישורים, אין "מבוקש" */
+    if (k === '106') {   /* סל תפעולי: סכום עמודת התקציב בש"ח */
+      var any = false, s6 = 0;
+      (act.rows || []).forEach(function (x) { var v = x ? requested(x.budget, NIS) : null; if (v != null) { s6 += v; any = true; } });
+      return any ? s6 : null;
+    }
     if (act.rows && act.rows.some(function (x) { return x && x.hours; })) {
       var t = 0; act.rows.forEach(function (x) { var v = x ? requested(x.hours, unit) : null; if (v != null) t += v; }); return t;
     }
@@ -130,14 +139,14 @@
     return requested(act.amount, unit);
   }
   function check(k, act, c) {
-    var e = entitle(k, Object.assign({}, c, act ? { units: act.units, barber: act.barber, rows: act.rows } : {}));
-    var req = asked(act, e.unit);
+    var e = entitle(k, Object.assign({}, c, act ? { units: act.units, rows: act.rows, cnt: act.cnt } : {}));
+    var req = asked(act, e.unit, k);
     e.req = req;
     e.over = e.val != null && req != null && req > e.val;
     e.text = e.val == null ? '' : fmt(e.val, e.unit);
     return e;
   }
 
-  var api = { entitle: entitle, check: check, requested: requested, asked: asked, hebYear: hebYear, fmt: fmt, T102: T102, T101: T101, T106: T106 };
+  var api = { entitle: entitle, check: check, requested: requested, asked: asked, hebYear: hebYear, fmt: fmt, bizHours: bizHours, T102: T102, T101: T101, T106: T106 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TichnunHours = api;
 })(this);
