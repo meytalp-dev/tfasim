@@ -946,7 +946,7 @@
       (canEdit() ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="addTr">' + ic('plus') + 'הוספת כיתה במסלול 64</button></div>' : '') + '</div>' +
       '<div class="card"><h2>חינוך מיוחד <span class="tag q" title="לדיון">? לדיון</span></h2><p class="hint">עד 25% מסך התכנון ל' + esc(S.me.year) + '. חריגה דורשת אישור ועדה. בסיס החישוב (תכנון או תחזית) עוד בדיון. אחרי השליחה המפקח.ת הטיפולי.ת מאשר.ת את המספרים.</p>' +
       '<label class="f"><span>סך הכל תלמידי חינוך מיוחד</span>' + nIn('spNow', d.sped.now) + '</label>' +
-      '<div id="spCalc">' + spedHtml() + '</div>' + (spedCalc().room < 0 ? okChip('sped') : '') + therHtml() +
+      '<div id="spCalc">' + spedHtml() + '</div>' + therHtml() +
       '<div id="spWhy"' + (spedCalc().room < 0 ? '' : ' hidden') + '><label class="f"><span>נימוק לחריגה</span><textarea id="spWhyT"' + dis() + '>' + esc(d.sped.why) + '</textarea></label></div></div>' + nextBtns('acts');
     draw();
     if ($('#addTr')) $('#addTr').onclick = function () { d.tracks.push({ track: '64', grade: '', n: '', note: '' }); draw(); changed(); };
@@ -1254,7 +1254,7 @@
     var t64 = 0; d.tracks.forEach(function (r) { t64 += Number(r.n || 0); });
     var spOver = sp.room !== '' && sp.room < 0;
     h += scard('tracks', 'מסלול 64 וחינוך מיוחד', 'מסלול 64: <b>' + fmtN(t64) + '</b> תלמידים · חינוך מיוחד: <b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b> מתוך <b>' + fmtN(sp.cap) + '</b> מותרים' +
-      (spOver ? ' · <span class="tag small">חריגה של ' + fmtN(-sp.room) + '</span>' + (sm ? ok(w.sped, w.sped ? 'אישרת את החריגה' : 'החריגה ממתינה לאישורך') : '') : ''),
+      (spOver ? ' · <span class="tag small">חריגה של ' + fmtN(-sp.room) + '</span>' + therLine() : ''),
       (d.tracks.length ? '<ul>' + d.tracks.map(function (r) { return '<li>מסלול 64' + (r.grade ? ' · ' + r.grade + '\'' : '') + ' · ' + fmtN(r.n) + ' תלמידים' + (r.note ? ' · ' + esc(r.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">אין כיתות במסלול 64.</p>') +
       spedHtml() + (spOver && d.sped.why ? '<p>נימוק המנהל.ת: ' + esc(d.sped.why) + '</p>' : ''), therHtml());
     /* פעילויות נוספות */
@@ -1312,6 +1312,12 @@
       if (!reason) { toast(ERR.noreason); $('#dR').focus(); return; }
       send({ semel: sch, ok: false, stage: 'sup', reason: reason }, 'להחזיר את התכנון למנהל.ת?');
     };
+  }
+  /* חריגה בחנ"מ: מאשר.ת רק המפקח.ת הטיפולי.ת. כאן לידיעה: מי אישר.ה (מיטל, 10.12.26) */
+  function therLine() {
+    var x = ((S.sc.signs || {}).items || []).filter(function (i) { return i.kind === 'ther'; })[0];
+    if (!x || S.sc.status === 'draft') return '';
+    return x.state === 'ok' ? ' · <span class="okt">אושר על ידי ' + esc(x.by || x.whoName || 'המפקח.ת הטיפולי.ת') + ' (מפקח.ת טיפולי.ת)</span>' : ' · <span class="opent">ממתין לאישור המפקח.ת הטיפולי.ת</span>';
   }
   function actDecHtml(k) {
     return '<div class="actdec ask noprint" data-k="' + k + '"><span>החלטת המפקח.ת:</span>' +
