@@ -487,8 +487,8 @@
 
   /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====
      כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
-  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' } };
-  var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss' };
+  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' } };
+  var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap' };
   function dashView(sys) {
     sideMenu({ page: 'd/' + sys });
     return api('dash', Object.assign({ sys: sys }, asArg())).then(function (r) {
@@ -503,7 +503,9 @@
           '<select id="dsSchool" aria-label="מעבר לבית ספר"><option value="">מעבר לבית ספר…</option>' + list.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).map(function (s) { return '<option value="' + esc(s.semel) + '">' + esc(s.name) + '</option>'; }).join('') + '</select>' +
           (supL.length > 1 ? '<select id="dsSup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supL.map(function (x) { return '<option' + (DS.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
           (netL.length > 1 ? '<select id="dsNet" aria-label="רשת"><option value="">כל הרשתות</option>' + netL.map(function (x) { return '<option' + (DS.net === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>';
-        if (!r.on) h += stateBox('clock', 'המערכת עוד לא מחוברת לנוער', '');
+        /* תכנון: הפער לתשפ"ז מוצג גם כשהחיבור למערכת התכנון עוד לא דלוק (הנתון בנוער עצמו) */
+        if (sys === 'tichnun') h += dashTichnun(list, r.on);
+        else if (!r.on) h += stateBox('clock', 'המערכת עוד לא מחוברת לנוער', '');
         else h += sys === 'chanichut' ? dashChan(list) : dashVaada(list);
         var u = sysUrl(sys);
         if (u) h += '<div class="src"><a href="' + esc(u) + '" target="_blank" rel="noopener">לפתיחת המערכת</a></div>';
@@ -514,6 +516,7 @@
         $$('[data-month]').forEach(function (b) { b.onclick = function () { DS.month = b.dataset.month; draw(); }; });
         $$('[data-com]').forEach(function (b) { b.onclick = function () { DS.com = b.dataset.com; draw(); }; });
         $$('[data-tab]').forEach(function (b) { b.onclick = function () { DS.tab = b.dataset.tab; draw(); }; });
+        $$('[data-ti]').forEach(function (b) { b.onclick = function () { DS.ti = b.dataset.ti; draw(); }; });
         $$('[data-copy]').forEach(function (b) {
           b.onclick = function () {
             var t = b.dataset.copy;
@@ -573,6 +576,44 @@
     h += dashTabs('טרם דיווחו', miss.length, missH, tbl);
     var no = list.length - act.length;
     return h + (no ? '<p class="small muted">' + (no === 1 ? 'בית ספר אחד לא בחניכות ולא נספר.' : no + ' בתי ספר לא בחניכות ולא נספרו.') + '</p>' : '') + '<p class="small muted">מדד חניכות = מועסקים מתוך הלומדים בחודש. מספרים בלבד, בלי שמות.</p>';
+  }
+  /* תכנון: (1) פער תשפ"ז = נוכחות נובמבר מול מה שאושר · (2) תוכנית תשפ"ח לפי שלב בשרשרת האישור */
+  function dashTichnun(list, on) {
+    var v = DS.ti === 'plan' ? 'plan' : 'gap';
+    var h = '<div class="ctrl"><div class="seg" role="group" aria-label="תכנון"><button type="button" data-ti="gap"' + (v === 'gap' ? ' class="on"' : '') + '>פער תשפ"ז</button><button type="button" data-ti="plan"' + (v === 'plan' ? ' class="on"' : '') + '>תוכנית תשפ"ח</button></div></div>';
+    if (v === 'gap') {
+      var g = list.filter(function (s) { return s.gap && isNum(s.gap.gap); });
+      var P = 0, N = 0; g.forEach(function (s) { P += s.gap.plan; N += s.gap.nov; });
+      var below = g.filter(function (s) { return s.gap.gap < 0; }), above = g.filter(function (s) { return s.gap.gap > 0; });
+      h += '<div class="pstats">' + kpi('אושרו לתשפ"ז', P) + kpi('נוכחות בנובמבר', N, P) +
+        kpiText('הפער הכולל', '<bdi dir="ltr">' + (N - P > 0 ? '+' : '') + fmtN(N - P) + '</bdi>', g.length + ' בתי ספר עם שני הנתונים', N - P < 0 ? 'k-flag' : '') +
+        kpi('מתחת למה שאושר', below.length, g.length) + kpi('מעל מה שאושר', above.length, g.length) + '</div>';
+      var rows = list.slice().sort(function (a, b) { var x = a.gap && isNum(a.gap.gap) ? a.gap.gap : 1e6, y = b.gap && isNum(b.gap.gap) ? b.gap.gap : 1e6; return x - y; });
+      h += '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>אושרו לתשפ"ז</th><th>נובמבר</th><th>הפער</th></tr></thead><tbody>' + rows.map(function (s) {
+        var d = s.gap || {};
+        return '<tr><th><a href="#/s/' + esc(s.semel) + '/tichnunGap">' + esc(s.name) + '</a></th><td class="n">' + (isNum(d.plan) ? fmtN(d.plan) : '—') + '</td><td class="n">' + (isNum(d.nov) ? fmtN(d.nov) : '—') + '</td>' +
+          '<td class="n"><bdi dir="ltr"' + (isNum(d.gap) && d.gap < 0 ? ' style="color:var(--warn);font-weight:700"' : '') + '>' + (isNum(d.gap) ? (d.gap > 0 ? '+' : '') + fmtN(d.gap) : '—') + '</bdi></td></tr>';
+      }).join('') + '</tbody></table></div>';
+      return h + '<p class="small muted">התכנון שאושר לתשפ"ז מול הנוכחות לתשלום בנובמבר 2026, שניהם בלי קורסים. מינוס = פחות תלמידים ממה שאושר.</p>';
+    }
+    if (!on) return h + stateBox('clock', 'החיבור למערכת התכנון עוד לא דלוק', 'מצב התוכניות לתשפ"ח יופיע כאן כשהחיבור יאושר.');
+    var rs = list.map(function (s) { return { s: s, d: s.data || null }; });
+    var cnt = function (st) { return rs.filter(function (x) { return x.d && x.d.stage === st; }).length; };
+    h += '<div class="pstats">' + kpi('נשלחו', rs.filter(function (x) { return x.d && x.d.sent === 1; }).length, list.length) +
+      TI_STEPS.slice(1).map(function (t) { return kpi(t[1], cnt(t[0]), list.length); }).join('') +
+      kpi('הוחזרו לתיקון', rs.filter(function (x) { return x.d && x.d.returned === 1; }).length) + '</div>';
+    var miss = rs.filter(function (x) { return !x.d || x.d.stage === 'none' || x.d.stage === 'draft'; }).map(function (x) {
+      return { s: x.s, note: !x.d || x.d.stage === 'none' ? 'טרם התחילה' : x.d.returned === 1 ? 'הוחזרה לתיקון' + (x.d.returnedAt ? ' ב-' + fmtDate(x.d.returnedAt) : '') : 'טיוטה' };
+    });
+    var order = {}; TI_STEPS.forEach(function (t, i) { order[t[0]] = i; });
+    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>שלב</th><th>סה"כ מתוכנן</th><th>מאושר</th></tr></thead><tbody>' + rs.slice().sort(function (a, b) {
+      return (a.d ? (order[a.d.stage] || 0) : -1) - (b.d ? (order[b.d.stage] || 0) : -1);
+    }).map(function (x) {
+      var d = x.d || {}, done = d.stage === 'done', sent = d.stage && d.stage !== 'none' && d.stage !== 'draft';
+      return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/tichnun">' + esc(x.s.name) + '</a></th><td><span class="tag ' + (done ? 'green' : d.returned === 1 ? 'amber' : sent ? 'violet' : 'grey') + '">' + esc(tiLabel(d.stage || 'none') || 'אין נתון') + (d.returned === 1 ? ' · הוחזרה' : '') + '</span></td>' +
+        '<td class="n">' + (isNum(d.total) ? fmtN(d.total) : '—') + '</td><td class="n">' + (isNum(d.approvedN) ? fmtN(d.approvedN) : '—') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    return h + dashTabs('טרם שלחו', miss.length, whoMissing('תוכנית תשפ"ח: טרם נשלחה', miss), tbl);
   }
   function dashVaada(list) {
     var act = list.filter(function (s) { return !s.noVaada; }), k = DS.com === 'b' ? 'b' : 'a', name = k === 'a' ? 'ועדה א׳' : 'ועדה ב׳';
