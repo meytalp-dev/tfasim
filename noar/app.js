@@ -89,16 +89,19 @@
     sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.info) + '</svg>'; }
 
   /* מקטעים: אייקון וקבוצה בתפריט. הכותרת והרשימה עצמה מגיעות מהשרת (menu) בלבד */
-  var SEC_IC = { zehut: 'id', maarachot: 'link', talmidim: 'users', aklim: 'climate', chanichut: 'hands', gmar: 'cap', chosarim: 'alert', pearim: 'gap', sal: 'basket', yeadim: 'target', chozkot: 'scale', hatmada: 'trend', mipui: 'map', bikurim: 'eye', tehuda: 'wave' };
+  var SEC_IC = { zehut: 'id', maarachot: 'link', talmidim: 'users', aklim: 'climate', chanichut: 'hands', gmar: 'cap', chosarim: 'alert', pearim: 'gap', sal: 'basket', yeadim: 'target', chozkot: 'scale', hatmada: 'trend', tuvaPearim: 'gap', mipui: 'map', bikurim: 'eye', tehuda: 'wave' };
   var GROUPS = [
     ['snap', 'תמונת מצב', ['zehut', 'maarachot', 'talmidim', 'aklim', 'chanichut', 'gmar']],
     ['track', 'מעקב ויעדים', ['chosarim', 'pearim', 'sal', 'yeadim', 'chozkot']],
-    ['sup', 'לפיקוח', ['hatmada', 'mipui', 'bikurim', 'tehuda']]
+    ['sup', 'לפיקוח', ['hatmada', 'tuvaPearim', 'mipui', 'bikurim', 'tehuda']]
   ];
   function groupOf(sec) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][2].indexOf(sec) > -1) return GROUPS[i][0]; return 'snap'; }
 
@@ -227,7 +230,9 @@
     var h = '<div class="side-head"><b>תפריט</b><button type="button" class="icon-btn" data-close aria-label="סגירת התפריט">' + ic('x') + '</button></div>' + quickSearchBox() + '<nav class="nav">';
     var cur = ctx.sec || '';
     if (!singleSchool()) {
-      h += '<a href="#/"' + (!ctx.semel ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>';
+      h += '<a href="#/"' + (!ctx.semel && !ctx.page ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>';
+      /* בתי ספר אדומים: רק כשהשרת שלח סימון (מטה ומפקחים) */
+      if (S.home && S.home.summary && S.home.summary.red) h += '<a href="#/adumim"' + (ctx.page === 'adumim' ? ' class="on"' : '') + '>' + ic('flag') + 'בתי ספר אדומים<span class="cnt n">' + S.home.summary.red + '</span></a>';
     }
     if (ctx.school) {
       h += '<div class="school-name">' + esc(ctx.school.name) + '</div>';
@@ -341,7 +346,9 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     APP.innerHTML = '<div class="loading">טוען…</div>';
     loadHome().then(function (home) {
+      if (p[0] === 'adumim') return redView(home);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
+        if (p[2] === 'sikum') return summaryView(p[1]);
         if (p[2]) return sectionView(p[1], p[2], p[3]);
         return schoolView(p[1]);
       }
@@ -451,30 +458,77 @@
     }).join('') + '</div>';
   }
 
-  /* ===== תיק בית הספר ===== */
-  /* שורת המספרים המרכזיים מהמערכות (SPEC-2 §4.2): עד שישה, רק ממערכות דלוקות. כל מספר מוביל לדף "מהמערכות" במערכת שלו */
-  function keyNumbers(sc, s) {
-    if (!s) return '';
-    var X = msIndex(s), out = [];
-    var href = function (id) { return '#/s/' + esc(sc.semel) + '/maarachot/' + id; };
-    var cell = function (id, t, v, hint) { out.push('<a class="kn" href="' + href(id) + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
-    var c = X.chanichut;
-    if (c && c.on) {
-      if (sc.noChanichut) cell('chanichut', 'חניכות', '<span class="tx">לא בחניכות</span>', '');
-      else if (c.data) {
-        var lm = chanLast(c.data);
-        cell('chanichut', 'לומדים בחניכות', isNum(c.data.learners) ? '<span class="n">' + fmtN(c.data.learners) + '</span>' : '—', '');
-        cell('chanichut', 'מועסקים', lm && isNum(lm.out) ? '<span class="n">' + fmtN((lm.out || 0) + (lm['in'] || 0)) + '</span>' : '—', lm ? 'בחוץ ' + fmtN(lm.out) + ' · בבית הספר ' + fmtN(lm['in']) : '');
-      }
-    }
-    var v = X.vaada;
-    /* REVIEW-2 #6: בית ספר בלי ועדה מלווה השנה (אור דניאל). #20: "מתוך" רק כשיש מספר */
-    if (v && v.on && sc.noVaada) cell('vaada', 'הוועדה המלווה', '<span class="tx">אין ועדה מלווה השנה</span>', '');
-    else if (v && v.on && v.data && v.data.a) cell('vaada', 'הוועדה המלווה', '<span class="tx">' + esc(VA_STATUS[v.data.a.status] || '') + '</span>', isNum(v.data.a.done) ? fmtN(v.data.a.done) + (isNum(v.data.a.total) ? ' מתוך ' + fmtN(v.data.a.total) : '') + ' תחומים' : '');
-    var tc = X.tichnun;
-    if (tc && tc.on && tc.data) cell('tichnun', 'תוכנית תשפ"ח', '<span class="tx">' + esc(tiLabel(tc.data.stage)) + '</span>', tc.data.returned === 1 ? 'הוחזרה לתיקון' : '');
-    return out.length ? '<div class="knums">' + out.slice(0, 6).join('') + '</div>' : '';
+  /* ===== בתי ספר אדומים (מיטל, 10.12.26) =====
+     לא עמדו ביעד הצמיחה (ירידה של יותר מ-15% מממוצע 3 השנים הקודמות) ו/או ביעד ההתמדה (פחות מ-50%).
+     הסימון מחושב בשרת מקובץ מדדי ההתמדה והיציבות, ומגיע רק למבטים שרואים התמדה */
+  function redView(home) {
+    /* מבט שלא מקבל סימון (מנהל, רכז, רשת) או בלי אדומים: לא מציגים "אין" — זה היה מטעה. חזרה לבית */
+    if (!(home.summary && home.summary.red)) { location.replace('#/'); return; }
+    sideMenu({ page: 'adumim' });
+    var list = (home.schools || []).filter(function (s) { return s.red; });
+    var both = list.filter(function (s) { return s.red.fails.length > 1; }).length;
+    var by = function (k) { return list.filter(function (s) { return s.red.fails.indexOf(k) > -1; }).length; };
+    var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>בתי ספר אדומים</h1><div class="meta">לא עמדו ביעד הצמיחה ו/או ביעד ההתמדה · ' + (list[0] ? hy(list[0].red.year) : '') + '</div></div>';
+    if (!list.length) { APP.innerHTML = h + stateBox('info', 'אין בתי ספר אדומים בהיקף שלך', ''); return; }
+    h += '<div class="pstats">' + kpi('בתי ספר אדומים', list.length, home.schools.length) + kpi('לא עמדו ביעד הצמיחה', by('growth')) + kpi('לא עמדו ביעד ההתמדה', by('ratio')) + (both ? kpi('לא עמדו בשניהם', both) : '') + '</div>';
+    h += '<p class="small muted">יעד הצמיחה: ירידה של עד 15% ממוצע שלוש השנים הקודמות. יעד ההתמדה: לפחות 50%. מתוך קובץ מדדי ההתמדה והיציבות.</p>';
+    list.sort(function (a, b) { return b.red.fails.length - a.red.fails.length || (a.red.ratio || 0) - (b.red.ratio || 0); });
+    h += '<div class="grid">' + list.map(function (s) {
+      return '<a class="stile" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s.red) + '</span></a>';
+    }).join('') + '</div>';
+    APP.innerHTML = h;
+    window.scrollTo(0, 0);
   }
+
+  /* ===== תיק בית הספר ===== */
+  /* שורת הדשבורד בראש התיק (מיטל, 10.12.26): תלמידים · פער בתכנון · מדד חניכות · הדרכה ממנור · חוסרים · מיפוי.
+     secs = המקטעים שהשרת החזיר למבט. מיפוי מופיע רק למי שהשרת שלח לו את המקטע (מטה ומפקחים). כל קובייה מובילה לפירוט */
+  function dashRow(sc, secs) {
+    secs = secs || {};
+    var X = msIndex(secs.maarachot), out = [], base = '#/s/' + esc(sc.semel) + '/';
+    var cell = function (href, t, v, hint, cls) { out.push('<a class="kn' + (cls ? ' ' + cls : '') + '" href="' + base + href + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
+    var tx = function (t) { return '<span class="tx">' + esc(t) + '</span>'; };
+    /* תלמידים: השנה האחרונה שיש בה מספר */
+    var tr = ((secs.talmidim && secs.talmidim.rows) || []).filter(function (r) { return r.data && isNum(r.data.n); }).sort(function (a, b) { return b.year - a.year; })[0];
+    cell('talmidim', 'תלמידים', tr ? '<span class="n">' + fmtN(tr.data.n) + '</span>' : tx('טרם מולא'), tr ? hy(tr.year) + (/אוגוסט/.test(String(tr.data.kind || '')) ? ' · נתון מאוגוסט' : '') : '');
+    /* פער בתכנון: תחזית המנהל.ת פחות תכנון המשרד (מערכת התכנון) */
+    var tc = X.tichnun;
+    if (!tc || !tc.on) cell('maarachot/tichnun', 'פער בתכנון', tx('בקרוב'), '');
+    else if (tc.data && isNum(tc.data.gap)) cell('maarachot/tichnun', 'פער בתכנון', '<span class="n ltr">' + (tc.data.gap > 0 ? '+' : '') + fmtN(tc.data.gap) + '</span>', 'תחזית המנהל.ת מול תכנון המשרד', tc.data.gap !== 0 ? 'k-warn' : '');
+    else cell('maarachot/tichnun', 'פער בתכנון', tx(tc.data && tc.data.stage && tc.data.stage !== 'none' && tc.data.stage !== 'draft' ? 'אין עדיין נתון' : 'טרם נשלחה'), tc.data ? 'תוכנית תשפ"ח: ' + esc(tiLabel(tc.data.stage)) : '');
+    /* מדד חניכות: מועסקים מתוך הלומדים, בחודש האחרון שדווח */
+    var c = X.chanichut, lm = c && c.data ? chanLast(c.data) : null;
+    if (sc.noChanichut) cell('maarachot/chanichut', 'מדד חניכות', tx('לא בחניכות'), '');
+    else if (!c || !c.on || !lm || !isNum(lm.n) || !lm.n) cell('maarachot/chanichut', 'מדד חניכות', tx(c && c.on ? 'אין עדיין נתון' : 'בקרוב'), '');
+    else cell('maarachot/chanichut', 'מדד חניכות', '<span class="n">' + Math.round(100 * ((lm.out || 0) + (lm['in'] || 0)) / lm.n) + '%</span>', 'מועסקים ' + fmtN((lm.out || 0) + (lm['in'] || 0)) + ' מתוך ' + fmtN(lm.n) + ' לומדים');
+    /* הדרכה ממנור: אחוז הנוכחות בהדרכות, בחודש האחרון שיש בו מפגש */
+    var mn = X.menor, md = mn && mn.data, mp = null, mm = '';
+    if (md) {
+      var mms = Object.keys(md.months || {}).sort().filter(function (k) { return md.months[k] && isNum(md.months[k].pct) && md.months[k].n > 0; });
+      if (isNum(md.pct)) mp = md.pct; else if (mms.length) { mm = mms[mms.length - 1]; mp = md.months[mm].pct; }
+    }
+    cell('maarachot/menor', 'הדרכה ממנור', mp != null ? '<span class="n">' + mp + '%</span>' : tx(mn && mn.on ? 'אין עדיין נתון' : 'בקרוב'), mp != null ? (mm ? 'נוכחות · ' + heYm(mm) : 'נוכחות בהדרכות') : '');
+    /* חוסרים: פתוחים, ולחיצה = סיכום החוסרים */
+    if (secs.chosarim) {
+      var op = (secs.chosarim.rows || []).filter(function (r) { var d = r.data || {}; return !d.closedAt && d.status !== 'סגור'; }).length;
+      cell('chosarim', 'חוסרים', op ? '<span class="n">' + op + '</span>' : tx('אין'), op ? 'לסיכום החוסרים' : 'במערכות המחוברות', op ? 'k-bad' : '');
+    }
+    /* מיפוי בית ספרי: שורת הדירוג הכולל */
+    if (secs.mipui) {
+      var mr = (secs.mipui.rows || [])[0], ov = mr && mr.data ? String(mr.data.overall || '') : '';
+      cell('mipui', 'מיפוי בית ספרי', tx(ov || 'טרם מולא'), mr ? hy(mr.year) : '', /סיכון/.test(ov) ? 'k-bad' : /ממוקדים|מוגבר/.test(ov) ? 'k-warn' : '');
+    }
+    return '<div class="knums dash">' + out.join('') + '</div>';
+  }
+  /* תגית "בית ספר אדום" (לא עמד ביעד הצמיחה ו/או ההתמדה). מגיע מהשרת רק למטה ולמפקחים */
+  function redTags(red) {
+    if (!red) return '';
+    var t = [];
+    if (red.fails.indexOf('growth') > -1) t.push('<span class="tag red">צמיחה <bdi dir="ltr" class="n">' + fmtPct(red.growth) + '</bdi> · יעד: ירידה של עד 15%</span>');
+    if (red.fails.indexOf('ratio') > -1) t.push('<span class="tag red">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
+    return t.join('');
+  }
+  function homeSchool(semel) { return (S.home && S.home.schools || []).filter(function (x) { return x.semel === semel; })[0] || null; }
   /* REVIEW-2 #21: החודש האחרון שדווח (דווח / דווח חלקית), לא החודש הנוכחי שעוד פתוח */
   function chanLast(d) {
     var mo = (d && d.months) || {}, ms = Object.keys(mo).sort().filter(function (m) { return mo[m] && (mo[m].state === 'done' || mo[m].state === 'partial'); });
@@ -495,19 +549,20 @@
     return at && at > due && (r.lock === 'all' || at >= fresh) ? 'טרם דווח' : 'לא ידוע';
   }
 
-  function schoolHead(sc, ms) {
+  function schoolHead(sc, secs) {
     var fl = [];
     if (sc.isNew) fl.push('<span class="tag violet">' + NEW_TEXT + '</span>');
     if (sc.noChanichut) fl.push('<span class="tag grey">לא בחניכות</span>');
-    var hs = (S.home && S.home.schools || []).filter(function (x) { return x.semel === sc.semel; })[0];
-    if (hs) realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); });
+    var hs = homeSchool(sc.semel);
+    if (hs) { if (hs.red) fl.push(redTags(hs.red)); realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); }); }
     return '<div class="card school-head"><h1>' + esc(sc.name) + '</h1><div class="facts">' +
       '<span><b>סמל</b><span class="n">' + esc(sc.semel) + '</span></span>' +
       (sc.network ? '<span><b>רשת</b>' + esc(sc.network) + '</span>' : '') +
       (sc.district ? '<span><b>מחוז</b>' + esc(sc.district) + '</span>' : '') +
       (sc.sector ? '<span><b>מגזר</b>' + esc(sc.sector) + '</span>' : '') +
       '<span><b>מפקח/ת</b>' + (sc.sups && sc.sups.length ? esc(sc.sups.join(', ')) : empty()) + '</span>' +
-      '</div>' + (fl.length ? '<div class="tags">' + fl.join('') + '</div>' : '') + keyNumbers(sc, ms) + '</div>';
+      '</div>' + (fl.length ? '<div class="tags">' + fl.join('') + '</div>' : '') + dashRow(sc, secs) +
+      '<div class="btns head-btns"><a class="btn ghost" href="#/s/' + esc(sc.semel) + '/sikum">' + ic('doc') + 'סיכום בית הספר</a></div></div>';
   }
   function backLink(href, text) { return '<a class="back" href="' + href + '">' + ic('back') + esc(text) + '</a>'; }
 
@@ -516,7 +571,7 @@
       var sc = r.school;
       sideMenu({ semel: semel, school: sc, menu: r.menu });
       var h = singleSchool() ? '' : backLink('#/', 'חזרה לכל בתי הספר');
-      h += schoolHead(sc, r.sections.maarachot);
+      h += schoolHead(sc, r.sections);
       GROUPS.forEach(function (g) {
         var items = r.menu.filter(function (m) { return g[2].indexOf(m.id) > -1; });
         if (!items.length) return;
@@ -533,7 +588,7 @@
   function stateLine(sec, s, sc) {
     if (s.state === 'soon') return 'בקרוב';
     if (s.state === 'new') return NEW_TEXT;
-    if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? 'לא בחניכות' : 'טרם מולא';
+    if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? 'לא בחניכות' : sec === 'tuvaPearim' ? 'רק לבתי ספר אדומים' : 'טרם מולא';
     return '';
   }
   function tileLine(sec, s, sc) {
@@ -551,6 +606,7 @@
     if (sec === 'mipui') { var m = rows[0] && rows[0].data || {}; return m.overall ? esc(m.overall) : 'מיפוי'; }
     if (sec === 'sal') { var sl = rows[0] && rows[0].data || {}; return sl.status ? esc(sl.status) : ''; }
     if (sec === 'yeadim') return rows.length + ' יעדים';
+    if (sec === 'tuvaPearim') return 'החסם המרכזי והפעולות למעקב';
     if (sec === 'bikurim') return s.link ? 'קישור לתובה' : 'בקרוב';
     if (sec === 'chanichut') { var cd = rows[0] && rows[0].data || {}; return isNum(cd.learners) ? fmtN(cd.learners) + ' לומדים' : 'מספרים בלבד'; }
     if (sec === 'maarachot') { var X = msIndex(s), on = MS_ORDER.filter(function (x) { return X[x[0]] && X[x[0]].on; }).length; return on ? on + ' מערכות מחוברות' : 'בקרוב'; }
@@ -585,7 +641,8 @@
     if (sec === 'maarachot') return '<div id="msBox"></div>';
     if (s.state === 'soon') return stateBox('clock', 'בקרוב', 'המקטע ייפתח בשלב הבא של המערכת.');
     if (s.state === 'new') return stateBox('sparkle', NEW_TEXT, '');
-    if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') : stateBox('info', 'טרם מולא', '');
+    if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
+      sec === 'tuvaPearim' ? stateBox('info', 'מוצג רק לבתי ספר אדומים', 'הפערים מתובה נאספו לבתי הספר שלא עמדו ביעד הצמיחה או ההתמדה.') : stateBox('info', 'טרם מולא', '');
     if (sec === 'aklim') return '<div id="aklimBox"></div>';
     if (sec === 'chanichut') return renderChan(s);
     if (sec === 'hatmada') return renderHatmada(s);
@@ -594,6 +651,7 @@
     if (sec === 'sal') return renderSal(s);
     if (sec === 'chosarim') return renderChosarim(s);
     if (sec === 'gmar') return renderGmar(s);
+    if (sec === 'tuvaPearim') return renderTuvaPearim(s);
     return renderGeneric(s);
   }
   function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') aklimUI(s); if (sec === 'maarachot') msUI(s, sc); }
@@ -719,8 +777,7 @@
 
   function renderZehut(s, sc) {
     var d = (s.rows && s.rows[0] && s.rows[0].data) || {};
-    var cur = S.schools[sc.semel], kn = keyNumbers(sc, cur && cur.sections && cur.sections.maarachot);
-    var h = (kn ? '<div class="card">' + kn + '</div>' : '') + '<div class="card"><dl class="kv">' +
+    var h = '<div class="card"><dl class="kv">' +
       '<dt>שם</dt><dd>' + val(sc.name) + '</dd><dt>סמל</dt><dd class="n">' + val(sc.semel) + '</dd>' +
       '<dt>רשת</dt><dd>' + val(sc.network) + '</dd><dt>מחוז</dt><dd>' + val(sc.district) + '</dd><dt>מגזר</dt><dd>' + val(sc.sector) + '</dd>' +
       '<dt>מפקח/ת</dt><dd>' + (sc.sups && sc.sups.length ? esc(sc.sups.join(', ')) : empty()) + '</dd>' +
@@ -897,6 +954,68 @@
       '<dt>בדיקת החישוב</dt><dd>' + val(d.calc) + '</dd>' +
       '<dt>מוכן לתשלום</dt><dd>' + (d.payOk === 1 ? '<span class="tag green">החישוב תקין והסל מאושר</span>' : d.payOk === 0 ? '<span class="tag grey">עוד לא</span>' : empty()) + '</dd>' +
       '</dl></div>';
+  }
+
+  /* ----- פערים פדגוגיים מתובה (מיטל, 10.12.26): כמו שהם, בלי סיכום. ishit = החסם מהתוכנית האישית · visit = פעולות למעקב מהביקור האחרון ----- */
+  function renderTuvaPearim(s) {
+    var rows = s.rows || [], one = function (sub) { return rows.filter(function (r) { return r.sub === sub && r.data; })[0]; };
+    var ish = one('ishit'), vis = one('visit'), h = '';
+    if (!ish && !vis) return stateBox('info', 'אין נתון מתובה', '');
+    if (ish) h += '<h2 class="section-title">החסם או האתגר המרכזי</h2><div class="card"><p class="pre">' + esc(ish.data.text) + '</p>' +
+      '<div class="small muted">מהתוכנית האישית של המפקח.ת' + (ish.data.by ? ' · ' + esc(ish.data.by) : '') + '</div></div>';
+    /* date = הביקור האחרון שבו נכתבו פעולות למעקב · last = הביקור האחרון בתובה בכלל (כשהוא אחר) */
+    var lastLine = vis && vis.data.last && vis.data.last !== vis.data.date ? '<div class="small muted">הביקור האחרון בתובה: ' + fmtDate(vis.data.last) + ' (בלי פעולות למעקב כתובות)</div>' : '';
+    if (vis && vis.data.text) h += '<h2 class="section-title">פעולות למעקב · מהביקור האחרון שבו נכתבו</h2><div class="card"><p class="pre">' + esc(vis.data.text) + '</p>' +
+      '<div class="small muted">' + (vis.data.date ? 'ביקור ' + fmtDate(vis.data.date) : '') + (vis.data.by ? ' · ' + esc(vis.data.by) : '') + '</div>' + lastLine + '</div>';
+    else if (vis) h += '<h2 class="section-title">פעולות למעקב</h2><div class="card"><p class="pre muted">בביקורים בתובה לא נכתבו פעולות למעקב לשיתוף כאן.</p>' + (vis.data.last ? '<div class="small muted">הביקור האחרון בתובה: ' + fmtDate(vis.data.last) + '</div>' : '') + '</div>';
+    return h + '<p class="small muted">מטה ומפקחים בלבד. הדוחות המלאים בתובה.</p>';
+  }
+
+  /* ===== סיכום בית הספר (מיטל, 10.12.26): מסמך אחד לקריאה ולהדפסה, מתוך מה שהשרת החזיר למבט ===== */
+  function summaryView(semel) {
+    return loadSchool(semel).then(function (r) {
+      var sc = r.school, S2 = r.sections || {};
+      sideMenu({ semel: semel, school: sc, menu: r.menu, sec: '' });
+      var hs = homeSchool(semel), part = function (sec, title, body) { return S2[sec] ? '<section class="sum-part"><h2 class="section-title">' + esc(title) + '</h2>' + body + '</section>' : ''; };
+      var z = (S2.zehut && S2.zehut.rows && S2.zehut.rows[0] && S2.zehut.rows[0].data) || {};
+      var h = '<div class="noprint">' + backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '</div>';
+      h += '<article class="summary"><div class="page-head"><h1>סיכום בית הספר · ' + esc(sc.name) + '</h1><div class="meta"><span class="n">' + esc(sc.semel) + '</span> · הופק ' + fmtDate(ymd(new Date())) + '</div>' +
+        '<div class="btns noprint"><button type="button" class="btn" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
+      if (hs && hs.red) h += '<div class="tags">' + redTags(hs.red) + '</div>';
+      h += '<section class="sum-part">' + dashRow(sc, S2) + '</section>';
+      h += part('zehut', 'תעודת זהות', '<div class="card"><dl class="kv">' +
+        '<dt>מנהל/ת</dt><dd>' + val(z.principal) + '</dd><dt>מועד מינוי</dt><dd>' + val(z.principalSince) + '</dd><dt>שנת הקמה</dt><dd>' + val(z.founded) + '</dd>' +
+        '<dt>גוף מפעיל</dt><dd>' + val(sc.network) + '</dd><dt>מחוז</dt><dd>' + val(sc.district) + '</dd><dt>מגזר</dt><dd>' + val(sc.sector) + '</dd>' +
+        '<dt>מפקח/ת</dt><dd>' + (sc.sups && sc.sups.length ? esc(sc.sups.join(', ')) : empty()) + '</dd>' +
+        '<dt>מגמות</dt><dd>' + ((sc.megamot || []).length ? esc(sc.megamot.map(function (m) { return m.name; }).join(' · ')) : empty()) + '</dd></dl></div>');
+      h += part('talmidim', 'מספר תלמידים · 5 שנים', renderTalmidim(S2.talmidim || {}, sc));
+      h += part('aklim', 'אקלים', aklimTable(S2.aklim));
+      h += part('chanichut', 'חניכות', sc.noChanichut ? stateBox('info', 'לא בחניכות', '') : S2.chanichut && S2.chanichut.state === 'ok' ? renderChan(S2.chanichut) : stateBox('info', 'אין עדיין נתון', ''));
+      var pe = S2.pearim && S2.pearim.rows && S2.pearim.rows.length ? renderGeneric(S2.pearim) : '';
+      var tp = S2.tuvaPearim && S2.tuvaPearim.rows && S2.tuvaPearim.rows.length ? renderTuvaPearim(S2.tuvaPearim) : '';
+      if (S2.pearim || S2.tuvaPearim) h += '<section class="sum-part"><h2 class="section-title">פערים פדגוגיים</h2>' + (pe + tp || stateBox('info', 'טרם מולא', '')) + '</section>';
+      h += '<div class="src">נוער · יחידת הנוער · המנהל להכשרה מקצועית</div></article>';
+      APP.innerHTML = h;
+      $('#printBtn').onclick = function () { window.print(); };
+      window.scrollTo(0, 0);
+    });
+  }
+  /* אקלים בסיכום: טבלה לכל קהל, ממד × שנה. ציון לכל ממד בלבד: בקבצי המקור אין ציון כולל */
+  function aklimTable(s) {
+    var rows = (s && s.rows) || [];
+    if (!rows.length) return stateBox('info', s && s.state === 'new' ? NEW_TEXT : 'טרם מולא', '');
+    return ['morim', 'talmidim', 'pedagogia'].map(function (a) {
+      var mine = rows.filter(function (r) { return r.sub === a && r.data; }).sort(function (x, y) { return x.year - y.year; });
+      var cards = mine.map(function (r) { var d = r.data; return { year: r.year, d: d.units ? d.units[Object.keys(d.units)[0]] : d }; }).filter(function (c) { return c.d && c.d.dims; });
+      if (!cards.length) return '';
+      var dims = [];
+      cards.forEach(function (c) { Object.keys(c.d.dims).forEach(function (k) { if (dims.indexOf(k) < 0) dims.push(k); }); });
+      return '<h3 class="sum-sub">' + esc(AUD[a]) + '</h3><div class="tscroll"><table class="mt"><thead><tr><th>ממד</th>' + cards.map(function (c) { return '<th>' + hy(c.year) + '</th>'; }).join('') + '<th>השוואה</th></tr></thead><tbody>' +
+        dims.map(function (k) {
+          var last = cards[cards.length - 1].d.dims[k];
+          return '<tr><th>' + esc(k) + '</th>' + cards.map(function (c) { var e = c.d.dims[k]; return '<td class="n">' + (e && isNum(e.v) ? e.v : '—') + '</td>'; }).join('') + '<td class="n muted">' + (last && isNum(last.cmp) ? last.cmp : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('') + '<p class="small muted">ציון לכל ממד. בקבצי האקלים המקוריים אין ציון כולל.</p>';
   }
 
   /* מקטע בלי תצוגה ייעודית (גמר, חוסרים, פערים כשייפתחו): שדה וערך כטקסט בלבד */
