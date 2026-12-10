@@ -526,8 +526,14 @@
     } else if (supMode()) {
       h += supHomeCard();
     } else if (s.can.act) {
-      h += '<div class="card now"><h2>ממתין לך</h2><p>התכנון ' + esc(stageText(s.status)) + '. עוברים על הסיכום, ומאשרים או מחזירים עם סיבה.</p>' +
-        '<div class="btns"><a class="btn" href="#s/' + sch.semel + '/send">לסיכום ולהחלטה</a></div></div>';
+      /* מיטל, 10.12.26: בכל שלב — מה התפקיד שלך עכשיו, וכפתור לעמוד ההחלטה */
+      var HA = { mateh: ['ממתין לבדיקתך', 'לבדוק את הבקשה ולהעביר לוועדת התכנון, או להחזיר למפקח.ת הפדגוגי.ת עם סיבה.', 'לבדיקה ולהעברה'],
+        vaada: ['ממתין להחלטת הוועדה', 'לרשום את החלטת הוועדה: מאושר, מאושר בתנאים או לא מאושר.', 'לרישום ההחלטה'],
+        fin: ['ממתין לאישור הסופי', 'ועדת התכנון החליטה: ' + ((s.vaada || {}).res || 'מאושר') + '. נשאר לאשר סופית, או להחזיר למפקח.ת הפדגוגי.ת.', 'לאישור הסופי'] }[s.status] ||
+        ['ממתין לך', 'עוברים על הסיכום, ומאשרים או מחזירים עם סיבה.', 'לסיכום ולהחלטה'];
+      h += '<div class="card now"><h2>' + esc(HA[0]) + '</h2><p>' + esc(HA[1]) + '</p>' +
+        (rej ? '<div class="bad"><b>' + esc(rej.name) + ':</b> ' + esc(rej.act) + (rej.reason ? ' — ' + esc(rej.reason) : '') + '</div>' : '') +
+        '<div class="btns"><a class="btn" href="#s/' + sch.semel + '/send">' + esc(HA[2]) + '</a></div></div>';
     } else if (s.status === 'done') {
       h += '<div class="card now ok"><h2>התכנון אושר סופית</h2><p>תכנון ' + esc(S.me.year) + ' המאושר: <b>' + fmtN(s.approvedN) + '</b> תלמידים</p><div class="btns"><a class="btn ghost" href="#s/' + sch.semel + '/send">לסיכום ולהדפסה</a></div></div>';
     } else if (s.status !== 'draft') {
@@ -597,7 +603,7 @@
     });
   }
   function pageHead(title, sub) {
-    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : '<span class="saveState">' + (S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
+    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
       (sub ? '<p class="lead">' + sub + '</p>' : '');
   }
   /* ===== המפקח.ת הפדגוגי.ת: החלטה בכל לשונית + אישור חריגות (מיטל, 10.12.26) =====
@@ -647,7 +653,9 @@
         (ex.length ? '<small>' + esc(ex.map(function (o) { return o.what; }).join(' · ')) + '</small>' : '') + '</a>';
     }).join('');
     var first = (SUP_SECS.filter(function (x) { return !w.sec[x[0]]; })[0] || ['send'])[0];
-    return '<div class="card now"><h2>ממתין לאישורך</h2>' +
+    var rj = lastReject();
+    return '<div class="card now"><h2>' + (rj ? 'הוחזר אליך' : 'ממתין לאישורך') + '</h2>' +
+      (rj ? '<div class="bad"><b>' + esc(rj.name) + ':</b> ' + esc(rj.act) + (rj.reason ? ' — ' + esc(rj.reason) : '') + '</div>' : '') +
       '<p>עוברים על הלשוניות לפי הסדר. בתחתית כל לשונית מחליטים: מאשר.ת, מאשר.ת עם הערה או לא מאשר.ת. ליד כל חריגה באדום יש כפתור "מאשר.ת את החריגה". בסוף, בסיכום, מעבירים לרשת או מחזירים למנהל.ת.</p>' +
       '<div class="supl">' + rows + '</div>' +
       '<div class="btns"><a class="btn" href="#s/' + sch + '/' + first + '">' + (first === 'send' ? 'לאישור הסופי' : Object.keys(w.sec).length ? 'להמשיך' : 'להתחיל') + '</a>' +
@@ -1225,7 +1233,7 @@
           (isSmall ? '<div><span class="tag small">מתחת ל-' + minFor(r.grade) + '</span> ' + esc(r.why) + '</div>' : '') + '</td><td class="n">' + fmtN(r.n) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
-  function summaryCards() {
+  function summaryCards(top) {
     var d = S.d, s = S.sc, sum = s.summary, me = S.me, mt = s.metrics || {}, sp = spedCalc(), g = (s.needs || {}).gap, sm = supMode(), w = sm ? supW() : null, sd = s.supd || {};
     var h = '<div class="review sumv">';
     h += '<div class="print-only"><h1>תכנון ' + esc(me.year) + ' · ' + esc(s.school.name) + '</h1><p>סמל ' + esc(s.school.semel) + ' · רשת ' + esc(s.school.network) + ' · מפקח.ת: ' + esc(s.school.sups.join(', ')) + ' · שלב: ' + esc((s.stages.filter(function (x) { return x.key === s.status; })[0] || {}).label || '') + '</p></div>';
@@ -1236,6 +1244,7 @@
       '<div><span>כיתות</span><b>' + fmtN(sum.classes) + '</b><small>' + fmtN(sum.total) + ' תלמידים</small></div>' +
       '<div' + (sp.room !== '' && sp.room < 0 ? ' class="hot"' : '') + '><span>חינוך מיוחד</span><b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b><small>מותר עד ' + fmtN(sp.cap) + '</small></div></div>';
     if (sm) h += supDecideCard();
+    if (top) h += top;
     h += chainHtml();
     var ok = function (on, txt) { return ' · <span class="' + (on ? 'okt' : 'opent') + '">' + txt + '</span>'; };
     /* פרטים וסימונים */
@@ -1385,10 +1394,15 @@
     form += '<label class="f"><span>' + (st === 'vaada' ? 'הערות הוועדה (חובה כשלא מאושר או מאושר בתנאים)' : 'הערה / סיבה') + '</span><textarea id="dR" placeholder="' + (st === 'vaada' ? '' : 'בהחזרה חובה לכתוב סיבה') + '"></textarea></label>';
     var btns = st === 'vaada' ? '<button type="button" class="btn ok" id="dOk">שמירת החלטת הוועדה</button>'
       : '<button type="button" class="btn ok" id="dOk">' + okTxt + '</button><button type="button" class="btn no" id="dNo">החזרה ' + backTo + '</button>';
-    M.innerHTML = pageHead('סיכום והחלטה', stageText(st) + '.') +
-      (st === 'sup' ? reviewHtml('sup') : summaryCards()) +
-      '<div class="card now"><h2>' + (st === 'vaada' ? 'החלטת ועדת התכנון' : st === 'mateh' ? 'רכזת הוועדה' : 'ההחלטה שלך') + '</h2>' + form +
+    /* מיטל, 10.12.26: למעלה "מה מבקשים ממך" והטופס; הסיכום מתחת */
+    var vd = s.vaada || {};
+    var ask = { mateh: 'לבדוק את הבקשה, ואם היא תקינה להעביר לוועדת התכנון. אם משהו חסר או לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה. אפשר לעדכן את מספר התלמידים המאושר.',
+      vaada: 'לרשום את החלטת הוועדה: מאושר, מאושר בתנאים או לא מאושר, את מועד הוועדה ומי ישבו בה. "לא מאושר" מחזיר לרכזת הוועדה עם ההערות.',
+      fin: 'ועדת התכנון החליטה: ' + (vd.res || 'מאושר') + (vd.note ? ' · ' + vd.note : '') + '. נשאר לאשר סופית את מספר התלמידים, או להחזיר למפקח.ת הפדגוגי.ת עם סיבה.' }[st] || '';
+    var formCard = '<div class="card now decide-top"><h2>מה מבקשים ממך</h2>' + (ask ? '<p>' + esc(ask) + '</p>' : '') + form +
       '<div class="btns">' + btns + printBtn() + '</div></div>';
+    M.innerHTML = pageHead({ mateh: 'בדיקה והעברה לוועדה', vaada: 'החלטת ועדת התכנון', fin: 'אישור סופי' }[st] || 'סיכום והחלטה', '') +
+      (st === 'sup' ? reviewHtml('sup') + formCard : summaryCards(formCard));
     bindPrint();
     var go = function (ok) {
       var reason = $('#dR').value.trim(), body = { semel: sch.semel, ok: ok, reason: reason, stage: st };
