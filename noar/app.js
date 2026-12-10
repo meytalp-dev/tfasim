@@ -233,6 +233,10 @@
       h += '<a href="#/"' + (!ctx.semel && !ctx.page ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>';
       /* בתי ספר אדומים: רק כשהשרת שלח סימון (מטה ומפקחים) */
       if (S.home && S.home.summary && S.home.summary.red) h += '<a href="#/adumim"' + (ctx.page === 'adumim' ? ' class="on"' : '') + '>' + ic('flag') + 'בתי ספר אדומים<span class="cnt n">' + S.home.summary.red + '</span></a>';
+      /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
+      h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>דשבורד לפי מערכת</summary>' + Object.keys(DASHES).map(function (k) {
+        return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
+      }).join('') + '</details>';
     }
     if (ctx.school) {
       h += '<div class="school-name">' + esc(ctx.school.name) + '</div>';
@@ -347,6 +351,7 @@
     APP.innerHTML = '<div class="loading">טוען…</div>';
     loadHome().then(function (home) {
       if (p[0] === 'adumim') return redView(home);
+      if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'sikum') return summaryView(p[1]);
         if (p[2]) return sectionView(p[1], p[2], p[3]);
@@ -478,6 +483,118 @@
     }).join('') + '</div>';
     APP.innerHTML = h;
     window.scrollTo(0, 0);
+  }
+
+  /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====
+     כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
+  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' } };
+  var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss' };
+  function dashView(sys) {
+    sideMenu({ page: 'd/' + sys });
+    return api('dash', Object.assign({ sys: sys }, asArg())).then(function (r) {
+      if (!r.ok) throw r;
+      var draw = function () {
+        var all = r.schools || [], sups = {}, nets = {};
+        all.forEach(function (s) { (s.sups || []).forEach(function (x) { sups[x] = 1; }); if (s.network) nets[s.network] = 1; });
+        var list = all.filter(function (s) { return (!DS.sup || (s.sups || []).indexOf(DS.sup) > -1) && (!DS.net || s.network === DS.net); });
+        var supL = Object.keys(sups).sort(), netL = Object.keys(nets).sort();
+        var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>' + esc(DASHES[sys].title) + '</h1><div class="meta">' + esc(r.view.label) + ' · ' + list.length + ' בתי ספר' + (r.checked ? ' · נכון ל-' + esc(fmtStamp(r.checked)) : '') + '</div></div>';
+        h += '<div class="ctrl">' +
+          '<select id="dsSchool" aria-label="מעבר לבית ספר"><option value="">מעבר לבית ספר…</option>' + list.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).map(function (s) { return '<option value="' + esc(s.semel) + '">' + esc(s.name) + '</option>'; }).join('') + '</select>' +
+          (supL.length > 1 ? '<select id="dsSup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supL.map(function (x) { return '<option' + (DS.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
+          (netL.length > 1 ? '<select id="dsNet" aria-label="רשת"><option value="">כל הרשתות</option>' + netL.map(function (x) { return '<option' + (DS.net === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+        if (!r.on) h += stateBox('clock', 'המערכת עוד לא מחוברת לנוער', '');
+        else h += sys === 'chanichut' ? dashChan(list) : dashVaada(list);
+        var u = sysUrl(sys);
+        if (u) h += '<div class="src"><a href="' + esc(u) + '" target="_blank" rel="noopener">לפתיחת המערכת</a></div>';
+        APP.innerHTML = h;
+        $('#dsSchool').onchange = function () { if (this.value) location.hash = '#/s/' + this.value + '/maarachot/' + sys; };
+        if ($('#dsSup')) $('#dsSup').onchange = function () { DS.sup = this.value; draw(); };
+        if ($('#dsNet')) $('#dsNet').onchange = function () { DS.net = this.value; draw(); };
+        $$('[data-month]').forEach(function (b) { b.onclick = function () { DS.month = b.dataset.month; draw(); }; });
+        $$('[data-com]').forEach(function (b) { b.onclick = function () { DS.com = b.dataset.com; draw(); }; });
+        $$('[data-tab]').forEach(function (b) { b.onclick = function () { DS.tab = b.dataset.tab; draw(); }; });
+        $$('[data-copy]').forEach(function (b) {
+          b.onclick = function () {
+            var t = b.dataset.copy;
+            (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('הרשימה הועתקה'); }, function () { window.prompt('להעתקה:', t); });
+          };
+        });
+      };
+      draw();
+      window.scrollTo(0, 0);
+    });
+  }
+  function whoMissing(title, rows) {
+    if (!rows.length) return '<div class="card"><b>' + esc(title) + '</b><div class="small muted" style="margin-top:4px">אין. כולם השלימו.</div></div>';
+    var names = rows.map(function (x) { return x.s.name; }).join('\n');
+    return '<details class="grp" open><summary><span class="tag red">' + esc(title) + '</span><span class="c">' + rows.length + ' בתי ספר</span></summary><div class="in">' +
+      '<ul class="list">' + rows.map(function (x) { return '<li><a href="#/s/' + esc(x.s.semel) + '">' + esc(x.s.name) + '</a>' + (x.note ? ' <span class="small muted">· ' + esc(x.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<div class="btns"><button type="button" class="btn ghost" data-copy="' + esc(names) + '">העתקת הרשימה</button></div></div></details>';
+  }
+  /* מתג בין "מי טרם" ל"לפי בית ספר" — דבר אחד בכל פעם, בלי גלילה ארוכה */
+  function dashTabs(missTitle, nMiss, missHtml, tableHtml) {
+    var t = DS.tab === 'table' ? 'table' : 'miss';
+    return '<div class="ctrl"><div class="seg" role="group" aria-label="תצוגה"><button type="button" data-tab="miss"' + (t === 'miss' ? ' class="on"' : '') + '>' + esc(missTitle) + ' (' + nMiss + ')</button><button type="button" data-tab="table"' + (t === 'table' ? ' class="on"' : '') + '>לפי בית ספר</button></div></div>' + (t === 'miss' ? missHtml : tableHtml);
+  }
+  function pct(a, b) { return isNum(a) && isNum(b) && b > 0 ? Math.round(100 * a / b) : null; }
+  function dashChan(list) {
+    var act = list.filter(function (s) { return !s.noChanichut; });
+    var months = {};
+    act.forEach(function (s) { Object.keys((s.data && s.data.months) || {}).forEach(function (m) { months[m] = 1; }); });
+    var ms = Object.keys(months).sort().reverse().slice(0, 4);
+    if (!ms.length) return stateBox('info', 'אין עדיין נתון', '');
+    if (ms.indexOf(DS.month) < 0) {
+      DS.month = ms.filter(function (m) { return act.some(function (s) { var x = s.data && s.data.months && s.data.months[m]; return x && (x.state === 'done' || x.state === 'partial'); }); })[0] || ms[0];
+    }
+    var m = DS.month, rows = act.map(function (s) { return { s: s, r: (s.data && s.data.months && s.data.months[m]) || null, d: s.data || {} }; });
+    var rep = rows.filter(function (x) { return x.r && (x.r.state === 'done' || x.r.state === 'partial'); });
+    var sum = function (arr, f) { var t = 0, any = false; arr.forEach(function (x) { var v = f(x); if (isNum(v)) { t += v; any = true; } }); return any ? t : null; };
+    var L = sum(rep, function (x) { return x.r.n; }), E = sum(rep, function (x) { return (x.r.out || 0) + (x.r['in'] || 0); });
+    var aP = sum(rep, function (x) { return x.r.attP; }), aT = sum(rep, function (x) { return x.r.attT; });
+    var hOk = sum(rows, function (x) { return x.d.hrsOk; }), hN = sum(rows, function (x) { return x.d.hrsN; });
+    var h = '<div class="ctrl"><div class="seg" role="group" aria-label="חודש">' + ms.map(function (k) { return '<button type="button" data-month="' + k + '"' + (k === m ? ' class="on"' : '') + '>' + heYm(k) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="pstats">' + kpi('דיווחו', rep.length, act.length, heYm(m)) + kpi('לומדים', L) + kpi('מועסקים', E, L, pct(E, L) != null ? pct(E, L) + '% מהלומדים' : '') +
+      kpiText('נוכחות', pct(aP, aT) != null ? pct(aP, aT) + '%' : '—', 'בבתי הספר שסימנו נוכחות') + kpi('עומדים ביעד השעות', hOk, hN, 'מצטבר מספטמבר') + '</div>';
+    var miss = rows.filter(function (x) { return !x.r || (x.r.state !== 'done' && x.r.state !== 'partial'); }).map(function (x) {
+      var t = !x.r ? 'אין נתון' : x.r.state === 'silent' ? chanSilentText(m, x.r) : CHAN_STATE[x.r.state] || '';
+      return { s: x.s, note: t };
+    });
+    var missH = whoMissing('טרם דיווחו על ' + heYm(m), miss);
+    /* בלי נתון בסוף; השאר לפי מדד החניכות מהנמוך */
+    var sorted = rows.slice().sort(function (a, b) { var pa = a.r ? pct((a.r.out || 0) + (a.r['in'] || 0), a.r.n) : null, pb = b.r ? pct((b.r.out || 0) + (b.r['in'] || 0), b.r.n) : null; return (pa == null ? 999 : pa) - (pb == null ? 999 : pb); });
+    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>מצב הדיווח</th><th>לומדים</th><th>מועסקים</th><th>מדד חניכות</th><th>נוכחות</th><th>יעד שעות</th></tr></thead><tbody>' +
+      sorted.map(function (x) {
+        var r = x.r || {}, st = !x.r ? 'אין נתון' : r.state === 'silent' ? chanSilentText(m, r) : CHAN_STATE[r.state] || '', cls = r.state === 'done' ? 'green' : r.state === 'partial' ? 'amber' : 'grey';
+        var emp = isNum(r.out) || isNum(r['in']) ? (r.out || 0) + (r['in'] || 0) : null, ix = pct(emp, r.n);
+        return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/chanichut">' + esc(x.s.name) + '</a></th><td><span class="tag ' + cls + '">' + esc(st) + '</span></td><td class="n">' + (isNum(r.n) ? fmtN(r.n) : '—') + '</td><td class="n">' + (emp != null ? fmtN(emp) : '—') + '</td>' +
+          '<td class="n">' + (ix != null ? ix + '%' : '—') + '</td><td class="n">' + (pct(r.attP, r.attT) != null ? pct(r.attP, r.attT) + '%' : '—') + '</td><td class="n">' + (isNum(x.d.hrsOk) ? fmtN(x.d.hrsOk) + (isNum(x.d.hrsN) ? ' / ' + fmtN(x.d.hrsN) : '') : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    h += dashTabs('טרם דיווחו', miss.length, missH, tbl);
+    var no = list.length - act.length;
+    return h + (no ? '<p class="small muted">' + (no === 1 ? 'בית ספר אחד לא בחניכות ולא נספר.' : no + ' בתי ספר לא בחניכות ולא נספרו.') + '</p>' : '') + '<p class="small muted">מדד חניכות = מועסקים מתוך הלומדים בחודש. מספרים בלבד, בלי שמות.</p>';
+  }
+  function dashVaada(list) {
+    var act = list.filter(function (s) { return !s.noVaada; }), k = DS.com === 'b' ? 'b' : 'a', name = k === 'a' ? 'ועדה א׳' : 'ועדה ב׳';
+    var rows = act.map(function (s) { return { s: s, c: (s.data && s.data[k]) || null }; });
+    var by = function (st) { return rows.filter(function (x) { return x.c && x.c.status === st; }).length; };
+    var done = 0, tot = 0; rows.forEach(function (x) { if (x.c && isNum(x.c.done)) done += x.c.done; if (x.c && isNum(x.c.total)) tot += x.c.total; });
+    var h = '<div class="ctrl"><div class="seg" role="group" aria-label="ועדה"><button type="button" data-com="a"' + (k === 'a' ? ' class="on"' : '') + '>ועדה א׳</button><button type="button" data-com="b"' + (k === 'b' ? ' class="on"' : '') + '>ועדה ב׳</button></div></div>';
+    h += '<div class="pstats">' + kpi('התקיימה', by('closed'), act.length) + kpi('בהכנה', by('prep'), act.length) + kpi('טרם נפתחה', by('none') + rows.filter(function (x) { return !x.c; }).length, act.length) + kpi('תחומים שהושלמו', done, tot || null) + '</div>';
+    var today = ymd(new Date());
+    var miss = rows.filter(function (x) { return !x.c || (x.c.status !== 'closed' && !x.c.started); }).map(function (x) {
+      return { s: x.s, note: x.c && x.c.date ? 'מועד ' + fmtDate(x.c.date) + (x.c.date < today ? ' · עבר' : '') : 'אין מועד' };
+    }).sort(function (a, b) { return a.note < b.note ? -1 : 1; });
+    var missH = whoMissing(name + ': טרם התחילו למלא', miss);
+    var sorted = rows.slice().sort(function (a, b) { var da = a.c && a.c.date || '9', db = b.c && b.c.date || '9'; return da < db ? -1 : da > db ? 1 : 0; });
+    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>מצב</th><th>מועד</th><th>תחומים שהושלמו</th></tr></thead><tbody>' +
+      sorted.map(function (x) {
+        var c = x.c || {}, cls = c.status === 'closed' ? 'green' : c.status === 'prep' ? 'amber' : 'grey';
+        return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/vaada">' + esc(x.s.name) + '</a></th><td><span class="tag ' + cls + '">' + esc(VA_STATUS[c.status] || 'אין נתון') + '</span></td><td class="n">' + (c.date ? fmtDate(c.date) : '—') + '</td><td class="n">' + (isNum(c.done) ? fmtN(c.done) + (isNum(c.total) ? ' / ' + fmtN(c.total) : '') : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    h += dashTabs('טרם התחילו', miss.length, missH, tbl);
+    var no = list.length - act.length;
+    return h + (no ? '<p class="small muted">' + (no === 1 ? 'בית ספר אחד בלי ועדה מלווה השנה ולא נספר.' : no + ' בתי ספר בלי ועדה מלווה השנה ולא נספרו.') + '</p>' : '');
   }
 
   /* ===== תיק בית הספר ===== */

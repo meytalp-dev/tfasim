@@ -325,3 +325,4 @@ ol.steps li.cur{border-color:var(--navy);background:var(--navy);color:#fff}
 }
 .numc .v.ltr{direction:ltr;unicode-bidi:isolate}
 bdi.n{unicode-bidi:isolate}
+.ctrl select{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);min-height:46px;font-size:16px;max-width:100%;flex:0 1 240px}
