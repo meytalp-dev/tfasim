@@ -699,7 +699,7 @@
     var mn = X.menor, md = mn && mn.data, mp = null, mm = '';
     if (md) {
       var mms = Object.keys(md.months || {}).sort().filter(function (k) { return md.months[k] && isNum(md.months[k].pct) && md.months[k].n > 0; });
-      if (isNum(md.pct)) mp = md.pct; else if (mms.length) { mm = mms[mms.length - 1]; mp = md.months[mm].pct; }
+      if (mms.length) { mm = mms[mms.length - 1]; mp = md.months[mm].pct; } else if (isNum(md.pct)) mp = md.pct;
     }
     cell('maarachot/menor', 'הדרכה ממנור', mp != null ? '<span class="n">' + mp + '%</span>' : tx(mn && mn.on ? 'אין עדיין נתון' : 'בקרוב'), mp != null ? (mm ? 'נוכחות · ' + heYm(mm) : 'נוכחות בהדרכות') : '');
     /* חוסרים: פתוחים, ולחיצה = סיכום החוסרים */
