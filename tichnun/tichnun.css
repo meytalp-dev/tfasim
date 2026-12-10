@@ -430,3 +430,15 @@ table.metr td.n b { font-size: 1.05rem; color: var(--navy); }
   .sdet > summary { display: none; }
   .card.nums { grid-template-columns: repeat(5, 1fr); }
 }
+
+/* ===== הרשת: מה מבקשים + חתימה למעלה (10.12.26) ===== */
+.card.nums.nums3, .card.nums.nums3 { grid-template-columns: repeat(3, 1fr); }
+.netsign h3 { margin: 16px 0 6px; font-size: 1rem; }
+.netsign .actdec { margin: 8px 0 4px; }
+.netdet { padding: 12px 16px; }
+.netdet .review > .card { border: 0; padding: 8px 0; }
+@media (max-width: 640px) {
+  .card.nums.nums3 { grid-template-columns: repeat(3, 1fr); }
+  .card.nums.nums3 > div { border-top: 0; border-inline-start: 1px solid var(--line); padding: 10px 8px; }
+  .card.nums.nums3 > div:first-child { border-inline-start: 0; }
+}

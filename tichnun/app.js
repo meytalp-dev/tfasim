@@ -1471,10 +1471,23 @@
   /* ===== הרשת: סיכום כולל + חתימה (מיטל, 9.12.26) ===== */
   function netView(M) {
     var s = S.sc, sch = s.school;
-    M.innerHTML = pageHead('סיכום לרשת', 'תחזית, מדדי בית הספר ותכנון לפי שכבות וסה"כ.') + reviewHtml('') +
-      (s.can.act ? '<div class="card now"><h2>חתימת הרשת</h2>' + gapCheck() + '<label class="f"><span>שם החותם.ת בשם הרשת</span><input id="nSign" value="' + esc(S.me.name || '') + '"></label>' + sigPadHtml() +
-        '<label class="f"><span>הערות הרשת</span><textarea id="dR" placeholder="בהחזרה למפקח.ת חובה לכתוב סיבה"></textarea></label>' +
-        '<div class="btns"><button type="button" class="btn ok" id="dOk">חתימה ואישור</button><button type="button" class="btn no" id="dNo">החזרה למפקח.ת הפדגוגי.ת</button>' + printBtn() + '</div></div>' : '<div class="btns">' + printBtn() + '</div>');
+    /* מיטל, 10.12.26: למעלה מה מבקשים מהרשת והחתימה עצמה; הטבלאות מתחת, מקופלות */
+    var sum = s.summary, mt = s.metrics || {}, g = (s.needs || {}).gap, sd = s.supd || {};
+    var nums = '<div class="card nums nums3">' +
+      '<div><span>תחזית המנהל.ת ל' + esc(S.me.year) + '</span><b>' + fmtN(sum.fcTotal) + '</b></div>' +
+      '<div><span>תכנון המשרד לפי הנוסחה</span><b>' + (mt.novHas ? fmtN(mt.novTotal) : '—') + '</b></div>' +
+      '<div' + (g ? ' class="hot"' : '') + '><span>פער</span><b dir="ltr">' + (g ? (g > 0 ? '+' : '−') + fmtN(Math.abs(g)) : '0') + '</b></div></div>';
+    var supOk = sd.by ? '<div class="actdec yes"><b>אושר על ידי המפקח.ת הפדגוגי.ת</b> · ' + esc(sd.by) + (sd.at ? ' · ' + esc(fmtAt(sd.at)) : '') + '</div>' : '';
+    var head = '<div class="pagehead"><h1>' + (s.can.act ? 'חתימת הרשת' : 'סיכום לרשת') + '</h1></div>';
+    var steps = s.can.act ? '<div class="card now netsign"><h2>מה מבקשים ממך</h2>' +
+      '<p>לעבור על התחזית של ' + esc(sch.name) + ' ל' + esc(S.me.year) + ', ולחתום בשם הרשת. אם משהו לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה.</p>' + supOk +
+      (g ? '<h3>1. אישור הפער</h3>' + gapCheck() : '') +
+      '<h3>' + (g ? '2' : '1') + '. שם וחתימה</h3><label class="f"><span>שם החותם.ת בשם הרשת</span><input id="nSign" value="' + esc(S.me.name || '') + '"></label>' + sigPadHtml() +
+      '<label class="f"><span>הערות הרשת (חובה בהחזרה)</span><textarea id="dR" placeholder="בהחזרה למפקח.ת חובה לכתוב סיבה"></textarea></label>' +
+      '<div class="btns"><button type="button" class="btn ok" id="dOk">חתימה ואישור</button><button type="button" class="btn no" id="dNo">החזרה למפקח.ת הפדגוגי.ת</button>' + printBtn() + '</div></div>'
+      : supOk + '<div class="btns noprint" style="margin-bottom:10px">' + printBtn() + '</div>';
+    M.innerHTML = head + nums + steps +
+      '<details class="sdet card netdet"' + (s.can.act ? '' : ' open') + '><summary>לפרטים: מדדי בית הספר ותחזית לפי שכבות</summary>' + reviewHtml('') + '</details>';
     bindPrint();
     if (!s.can.act) return;
     bindSigPad();
