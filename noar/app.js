@@ -487,7 +487,7 @@
 
   /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====
      כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
-  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' } };
+  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' }, menor: { title: 'מנור — הדרכות', icon: 'cap' } };
   var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap' };
   function dashView(sys) {
     sideMenu({ page: 'd/' + sys });
@@ -506,7 +506,7 @@
         /* תכנון: הפער לתשפ"ז מוצג גם כשהחיבור למערכת התכנון עוד לא דלוק (הנתון בנוער עצמו) */
         if (sys === 'tichnun') h += dashTichnun(list, r.on);
         else if (!r.on) h += stateBox('clock', 'המערכת עוד לא מחוברת לנוער', '');
-        else h += sys === 'chanichut' ? dashChan(list) : dashVaada(list);
+        else h += sys === 'chanichut' ? dashChan(list) : sys === 'menor' ? dashMenor(list) : dashVaada(list);
         var u = sysUrl(sys);
         if (u) h += '<div class="src"><a href="' + esc(u) + '" target="_blank" rel="noopener">לפתיחת המערכת</a></div>';
         APP.innerHTML = h;
@@ -614,6 +614,42 @@
         '<td class="n">' + (isNum(d.total) ? fmtN(d.total) : '—') + '</td><td class="n">' + (isNum(d.approvedN) ? fmtN(d.approvedN) : '—') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
     return h + dashTabs('טרם שלחו', miss.length, whoMissing('תוכנית תשפ"ח: טרם נשלחה', miss), tbl);
+  }
+  /* מנור: רישום המורים (נרשמו מתוך רשימת מנור) ונוכחות בהדרכות לפי חודש. מספרים בלבד */
+  function menorLast(d) {
+    var mo = (d && d.months) || {}, ks = Object.keys(mo).sort().filter(function (k) { return mo[k] && isNum(mo[k].n) && mo[k].n > 0; });
+    return ks.length ? { m: ks[ks.length - 1], r: mo[ks[ks.length - 1]] } : null;
+  }
+  function dashMenor(list) {
+    var months = {};
+    list.forEach(function (s) { Object.keys((s.data && s.data.months) || {}).forEach(function (m) { months[m] = 1; }); });
+    var ms = Object.keys(months).sort().reverse().slice(0, 4);
+    if (ms.length && ms.indexOf(DS.month) < 0) DS.month = ms[0];
+    var m = DS.month, h = '';
+    if (ms.length) h += '<div class="ctrl"><div class="seg" role="group" aria-label="חודש">' + ms.map(function (k) { return '<button type="button" data-month="' + k + '"' + (k === m ? ' class="on"' : '') + '>' + heYm(k) + '</button>'; }).join('') + '</div></div>';
+    var T = 0, R = 0, n = 0, y = 0;
+    list.forEach(function (s) {
+      var d = s.data || {};
+      if (isNum(d.teachers)) T += d.teachers; if (isNum(d.registered)) R += d.registered;
+      var r = d.months && d.months[m];
+      if (r && isNum(r.n)) { n += r.n; y += r.yes || 0; }
+    });
+    h += '<div class="pstats">' + kpi('מורים נרשמו', R, T || null, 'מתוך רשימת מנור') + kpi('נכחו בהדרכה', y, n || null, m ? heYm(m) : '') +
+      kpiText('אחוז הדרכה', pct(y, n) != null ? pct(y, n) + '%' : '—', 'מורים שהיה להם מפגש בחודש') + '</div>';
+    var miss = list.filter(function (s) { var d = s.data || {}; return isNum(d.teachers) && isNum(d.registered) && d.registered < d.teachers; })
+      .map(function (s) { return { s: s, note: 'נרשמו ' + fmtN(s.data.registered) + ' מתוך ' + fmtN(s.data.teachers) }; });
+    var rows = list.slice().sort(function (a, b) {
+      var ra = a.data && a.data.months && a.data.months[m], rb = b.data && b.data.months && b.data.months[m];
+      var pa = ra ? pct(ra.yes, ra.n) : null, pb = rb ? pct(rb.yes, rb.n) : null;
+      return (pa == null ? 999 : pa) - (pb == null ? 999 : pb);
+    });
+    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>נרשמו</th><th>היה מפגש</th><th>נכחו</th><th>אחוז הדרכה</th></tr></thead><tbody>' + rows.map(function (s) {
+      var d = s.data || {}, r = (d.months && d.months[m]) || {};
+      return '<tr><th><a href="#/s/' + esc(s.semel) + '/maarachot/menor">' + esc(s.name) + '</a></th><td class="n">' + (isNum(d.registered) ? fmtN(d.registered) + (isNum(d.teachers) ? ' / ' + fmtN(d.teachers) : '') : '—') + '</td>' +
+        '<td class="n">' + (isNum(r.n) ? fmtN(r.n) : '—') + '</td><td class="n">' + (isNum(r.yes) ? fmtN(r.yes) : '—') + '</td><td class="n">' + (pct(r.yes, r.n) != null ? pct(r.yes, r.n) + '%' : '—') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    return h + dashTabs('רישום חלקי', miss.length, whoMissing('לא כל המורים נרשמו', miss), tbl) +
+      '<p class="small muted">אחוז הדרכה = מורים שנכחו מתוך המורים שהיה להם מפגש הדרכה בחודש, באותו חישוב של הדוח החודשי למנהלים.</p>';
   }
   function dashVaada(list) {
     var act = list.filter(function (s) { return !s.noVaada; }), k = DS.com === 'b' ? 'b' : 'a', name = k === 'a' ? 'ועדה א׳' : 'ועדה ב׳';
@@ -886,6 +922,11 @@
       h += '<div class="pstats">' + com('a', 'ועדה א׳') + com('b', 'ועדה ב׳') +
         kpi('תלמידים בנובמבר', d.studentsNov, null, d.studentsSrc === 'plan' ? 'לפי התכנון, טרם אושר בטופס' : d.studentsSrc === 'school' ? 'כפי שבית הספר דיווח' : '') + '</div>';
       h += '<p class="small muted">טבלאות הגמר, הבגרות והתעסוקה מוצגות במקטע "גמר, בגרות ותעסוקה".</p>';
+    } else if (id === 'menor') {
+      var mm = Object.keys(d.months || {}).sort().reverse();
+      h += '<div class="pstats">' + kpi('מורים נרשמו', d.registered, d.teachers, 'מתוך רשימת מנור') + (isNum(d.done) ? kpi('סיימו', d.done, d.teachers) : '') + '</div>';
+      if (mm.length) h += '<h2 class="section-title">נוכחות בהדרכות לפי חודש</h2><div class="tscroll"><table class="mt"><thead><tr><th>חודש</th><th>היה מפגש</th><th>נכחו</th><th>אחוז</th></tr></thead><tbody>' +
+        mm.map(function (k) { var r = d.months[k] || {}; return '<tr><td>' + heYm(k) + '</td><td class="n">' + (isNum(r.n) ? fmtN(r.n) : '—') + '</td><td class="n">' + (isNum(r.yes) ? fmtN(r.yes) : '—') + '</td><td class="n">' + (isNum(r.pct) ? r.pct + '%' : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     } else if (id === 'tichnun') {
       var idx = -1;
       TI_STEPS.forEach(function (s2, i) { if (s2[0] === d.stage) idx = i; });
