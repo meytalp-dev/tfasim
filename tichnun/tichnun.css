@@ -383,3 +383,50 @@ table.metr td.n b { font-size: 1.05rem; color: var(--navy); }
 #sigPad { display: block; width: 100%; height: auto; aspect-ratio: 520 / 150; touch-action: none; cursor: crosshair; }
 .sighint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--mute); pointer-events: none; font-size: .9rem; }
 .sigimg { max-width: 260px; height: auto; border-bottom: 1px solid var(--line2); margin-top: 4px; }
+
+/* ===== המפקח.ת הפדגוגי.ת: החלטה בכל לשונית + סיכום קריא (10.12.26) ===== */
+.secdec .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.secdec .seg .rad { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line2); border-radius: var(--r); background: #fff; cursor: pointer; font-weight: 600; }
+.secdec .seg .rad:has(input:checked) { border-color: var(--navy); background: var(--navy); color: #fff; }
+.okx { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 7px 14px; border-radius: var(--r); border: 1px solid var(--brick); background: #fff; color: var(--brick); font: inherit; font-weight: 600; cursor: pointer; }
+.okx:hover { background: var(--brickBg); }
+.okx.on { border-color: var(--ok); background: var(--okBg); color: #22663A; }
+.okx svg { width: 16px; height: 16px; }
+.supl { display: grid; gap: 6px; margin: 10px 0; }
+.supi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; }
+.supi:hover { border-color: var(--navy); }
+.supi small { flex-basis: 100%; color: var(--brick); font-size: .82rem; }
+.card.nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.card.nums > div { padding: 12px 14px; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.card.nums > div:first-child { border-inline-start: 0; }
+.card.nums span { color: var(--ink2); font-size: .82rem; }
+.card.nums b { font-family: var(--mono); font-size: 1.6rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+.card.nums small { color: var(--mute); font-size: .78rem; }
+.card.nums .hot { background: var(--brickBg); }
+.card.nums .hot b { color: var(--brick); }
+.scard .shead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.scard .shead h2 { margin: 0; }
+.scard .sedit { margin-inline-start: auto; font-size: .85rem; color: var(--navy); }
+.scard .sline { margin: 8px 0 2px; color: var(--ink2); }
+.scard .sline b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+.scard .snote { margin: 8px 0 0; padding: 7px 10px; background: var(--amberBg); border-radius: var(--r); color: #7A400B; font-size: .9rem; white-space: pre-wrap; }
+.scard .snote2 { margin: 6px 0 0; color: var(--ink2); }
+.okt { color: var(--ok); font-weight: 600; }
+.opent { color: var(--brick); font-weight: 600; }
+.sdet { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.sdet > summary { cursor: pointer; color: var(--navy); font-weight: 600; padding: 4px 0; }
+.sdet[open] > summary { margin-bottom: 8px; }
+.sdet .card { border: 0; padding: 0; box-shadow: none; }
+.bizrev { margin: 4px 0 12px; background: var(--paper); border-radius: var(--r); padding: 6px 12px; border-top: 0; }
+.supdec .bad a, .supdec .warn a { color: inherit; }
+@media (max-width: 640px) {
+  .card.nums { grid-template-columns: repeat(2, 1fr); }
+  .card.nums > div { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .card.nums b { font-size: 1.3rem; }
+  .secdec .seg .rad { flex: 1 1 100%; }
+  .okx { width: 100%; justify-content: center; }
+}
+@media print {
+  .sdet > summary { display: none; }
+  .card.nums { grid-template-columns: repeat(5, 1fr); }
+}
