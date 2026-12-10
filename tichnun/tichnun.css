@@ -473,3 +473,12 @@ table.cls tr.ro.small td:first-child { box-shadow: inset -3px 0 0 var(--brick); 
   .bizfacts span { min-width: 0; flex: 1 1 42%; }
   table.cls tr.ro td { padding: 3px 0; }
 }
+
+/* ===== החזרה פתוחה: מה לתקן, ביטול החזרה, שינוי החלטה (10.12.26) ===== */
+.fixlist { margin: 10px 0; padding: 10px 14px; background: #fff; border: 1px solid #EFC4C2; border-radius: var(--r); }
+.fixlist ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.fixlist a { color: var(--navy); font-weight: 600; }
+.supnote { margin: 0 0 14px; }
+.card.now.reopen { background: var(--amberBg); border-color: #F2D2B3; }
+.chg { padding: 10px 14px; }
+.chg > .card { margin: 6px 0 0; }

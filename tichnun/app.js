@@ -487,6 +487,47 @@
     }
     return null;
   }
+  /* ===== החזרה פתוחה (מיטל, 10.12.26) ===== */
+  /* למנהל.ת: איפה לתקן — ההערות של המפקח.ת הפדגוגי.ת לפי לשונית, עם קישור; ולאן תחזור השליחה */
+  function fixListHtml() {
+    var s = S.sc, rt = s.ret, sn = s.supNotes, sch = s.school.semel, items = [];
+    if (!rt) return '';
+    if (sn) {
+      SUP_SECS.forEach(function (x) { var r = sn.sec[x[0]]; if (r && r.note) items.push('<li><a href="#s/' + sch + '/' + x[0] + '">' + esc(x[1]) + '</a>: ' + esc(r.note) + '</li>'); });
+      Object.keys(sn.acts || {}).forEach(function (k) { var a = sn.acts[k], t = (ACTS.filter(function (y) { return y[0] === k; })[0] || ['', k])[1]; items.push('<li><a href="#s/' + sch + '/acts">' + esc(t) + ' (' + k + ')</a>: לא אושר' + (a.note ? ' · ' + esc(a.note) : '') + '</li>'); });
+    }
+    return (items.length ? '<div class="fixlist"><b>מה לתקן:</b><ul>' + items.join('') + '</ul></div>' : '') +
+      '<p class="hint">אחרי התיקון שולחים שוב מ"סיכום ושליחה". התכנון חוזר רק למי שהחזיר.ה' + (rt.stage === 'sup' ? ' (' + esc(rt.name || 'המפקח.ת הפדגוגי.ת') + ')' : '') +
+      ', והאישורים שכבר ניתנו נשמרים. אם משנים כיתות של מגמה או את מספרי החינוך המיוחד, רק המפקח.ת של אותו נושא מתבקש.ת לאשר מחדש.</p>';
+  }
+  /* למי שהחזיר.ה: שינוי ההחלטה בלי שהמנהל.ת צריך.ה לשלוח שוב */
+  function reopenCard() {
+    var s = S.sc, rt = s.ret;
+    if (!rt || !s.can.reopen) return '';
+    return '<div class="card now reopen"><h2>' + (S.me.admin ? esc(rt.name || 'המפקח.ת') + ' החזיר.ה את התכנון למנהל.ת' : 'החזרת את התכנון למנהל.ת') + '</h2>' +
+      '<p>אם בינתיים התברר שאפשר לאשר (למשל אחרי שיחה עם המנהל.ת), אפשר לשנות את ההחלטה. התכנון יחזור אליך לשלב "' + esc(rt.who) + '", והמנהל.ת יקבל.ו מייל. משם מאשרים כרגיל.</p>' +
+      '<label class="f"><span>הערה (חובה)</span><textarea id="roNote" rows="2" placeholder="למשל: אחרי שיחה עם המנהלת, הכיתה תאוחד"></textarea></label>' +
+      '<div class="btns"><button type="button" class="btn" id="roGo">שינוי ההחלטה · התכנון חוזר אליי</button></div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#roGo');
+    if (!b) return;
+    var note = $('#roNote').value.trim();
+    if (!note) { toast('כותבים הערה.'); $('#roNote').focus(); return; }
+    if (!confirm('לבטל את ההחזרה? התכנון יחזור אליך.')) return;
+    b.disabled = true;
+    api('reopen', { semel: S.sc.school.semel, note: note }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { toast(errText(r.error)); return; }
+      toast('ההחזרה בוטלה. התכנון חזר אליך.'); S.loadedAt = 0; S.board = null; route();
+    });
+  });
+  /* בראש כל לשונית, למנהל.ת אחרי החזרה: ההערה של המפקח.ת הפדגוגי.ת על הלשונית הזו */
+  function supNoteBar() {
+    var s = S.sc, sn = s && s.supNotes, k = location.hash.replace(/^#/, '').split('/')[2] || '';
+    if (!sn || !canEdit() || !sn.sec[k] || !sn.sec[k].note) return '';
+    return '<div class="bad supnote"><b>הערת המפקח.ת הפדגוגי.ת (' + esc(sn.sec[k].res) + '):</b> ' + esc(sn.sec[k].note) + '</div>';
+  }
   function tagsHtml(d) {
     var tags = [];
     if (d.tags.growing) tags.push('<span class="tag grow">בית ספר בצמיחה' + (d.tags.openYear ? ' · נפתח ב' + esc(d.tags.openYear) : '') + '</span>');
@@ -514,8 +555,9 @@
       h += s.can.act ? '<div class="card now"><h2>ממתין לחתימת הרשת</h2><p>עוברים על הסיכום, וחותמים או מחזירים למפקח.ת עם סיבה.</p><div class="btns"><a class="btn" href="#s/' + sch.semel + '/send">לסיכום ולחתימה</a></div></div>'
         : '<div class="card now"><h2>' + esc(stageText(s.status) || 'סיכום התכנון') + '</h2><div class="btns"><a class="btn ghost" href="#s/' + sch.semel + '/send">לסיכום</a></div></div>';
     } else if (canEdit()) {
+      h += reopenCard();
       h += '<div class="card now"><h2>' + (rej ? 'התכנון הוחזר לתיקון' : 'מה עכשיו') + '</h2>' +
-        (rej ? '<div class="bad"><b>' + esc(rej.name) + ':</b> ' + esc(rej.reason) + '</div>' : '') +
+        (rej ? '<div class="bad"><b>' + esc(rej.name) + ':</b> ' + esc(rej.reason) + '</div>' : '') + fixListHtml() +
         (s.missing.length ? '<p>ממלאים את החלקים לפי הסדר. כל שינוי נשמר לבד. בסוף שולחים לאישור המפקח.ת המקצועי.ת והטיפולי.ת.</p>' : '<p>הכול מולא. נשאר לעבור על הסיכום, לחתום על ההצהרה ולשלוח.</p>') +
         '<div class="btns"><a class="btn" href="#s/' + sch.semel + '/' + firstOpen() + '">' + (s.at ? 'להמשיך במילוי' : 'להתחיל') + '</a>' +
         '<a class="btn ghost" href="#s/' + sch.semel + '/send">סיכום ושליחה</a></div></div>';
@@ -540,6 +582,7 @@
     } else if (s.status !== 'draft') {
       h += '<div class="card now"><h2>בתהליך אישור</h2><p>' + esc(stageText(s.status)) + '. נשלח ב-' + esc(fmtAt(s.sentAt)) + '.</p>' + (rej ? '<div class="bad"><b>' + esc(rej.name) + ':</b> ' + esc(rej.act) + (rej.reason ? ' — ' + esc(rej.reason) : '') + '</div>' : '') + '</div>';
     } else {
+      h += reopenCard();
       h += '<div class="card now"><h2>' + (s.at ? 'בהכנה אצל המנהל.ת' : 'המנהל.ת עדיין לא התחיל.ה למלא') + '</h2>' + (rej ? '<div class="bad"><b>הוחזר על ידי ' + esc(rej.name) + ':</b> ' + esc(rej.reason) + '</div>' : '') + '</div>';
     }
     if (!s.netView) {
@@ -605,7 +648,7 @@
   }
   function pageHead(title, sub) {
     return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
-      (sub ? '<p class="lead">' + sub + '</p>' : '');
+      (sub ? '<p class="lead">' + sub + '</p>' : '') + supNoteBar();
   }
   /* ===== המפקח.ת הפדגוגי.ת: החלטה בכל לשונית + אישור חריגות (מיטל, 10.12.26) =====
      ההחלטות נשמרות בשרת ברגע שמסמנים (supSave), ונראות רק למפקח.ת עד האישור. */
@@ -1103,6 +1146,7 @@
         var on = d.acts[a[0]], k = a[0];
         return '<div class="act' + (on ? ' on' : '') + '" data-a="' + k + '"><label class="check"><input type="checkbox" class="actOn"' + (on ? ' checked' : '') + dis() + '><span><b>' + esc(a[1]) + ' <span class="muted">(' + k + ')</span></b><small>' + esc(a[2]) + (hint[k] && !on ? ' · סימנתם שבית הספר ' + (k === '110' ? 'בצמיחה' : k === '113' ? 'פנימייתי' : 'עם תוספת רב') : '') + '</small></span></label>' +
           '<div class="entBox">' + entHtml(k) + '</div>' + (on ? actDecLive(k) : '') +
+          (on && canEdit() && S.sc.supNotes && S.sc.supNotes.acts[k] ? '<div class="actdec no"><b>המפקח.ת הפדגוגי.ת לא אישר.ה את הפעילות</b>' + (S.sc.supNotes.acts[k].note ? ' · ' + esc(S.sc.supNotes.acts[k].note) : '') + '</div>' : '') +
           '<div class="more"' + (on ? '' : ' hidden') + '>' + (on ? actBody(k, on) : '') + '</div></div>';
       }).join('') + nextBtns('send');
     $$('.act').forEach(function (box) {
@@ -1377,15 +1421,22 @@
       c('a', 'הצעת התכנון נבנתה בהתאם להנחיות המינהל') + c('b', 'כל הנתונים נכונים ומבוססים על נתוני אמת') + c('c', 'התכנון עומד במסגרת התקציב והקריטריונים שנקבעו') +
       '<label class="f"><span>שם המנהל.ת</span><input id="declName" value="' + esc(dc.name) + '"></label></div>';
   }
+  /* כפתור השליחה: אחרי החזרה — לאן זה יחזור (מיטל, 10.12.26) */
+  function sendTxt() {
+    var rt = S.sc.ret;
+    if (!rt) return 'שליחה לאישור מפקח.ת מקצועי.ת וטיפולי.ת';
+    /* היעד נקבע בשרת לפי מה שהשתנה, אז בכפתור רק "שליחה חוזרת"; ההסבר מופיע מעליו */
+    return 'שליחה חוזרת';
+  }
   function sendView(M) {
     var s = S.sc, sch = s.school;
     if (canEdit()) {
       var miss = s.missing;
       M.innerHTML = pageHead('סיכום ושליחה', 'עוברים על התכנון. אחרי השליחה הוא ננעל ועובר לאישור המפקח.ת המקצועי.ת (לכל מגמה) והמפקח.ת הטיפולי.ת (חינוך מיוחד). כשכל האישורים מגיעים, מעבירים למפקח.ת הפדגוגי.ת.') +
         (miss.length ? '<div class="bad"><b>לפני השליחה חסר:</b><ul>' + miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '<div class="good">הכול מולא. נשאר לחתום על ההצהרה ולשלוח.</div>') +
-        reviewHtml('') + declHtml() +
+        reviewHtml('') + declHtml() + (s.ret ? '<div class="card now">' + fixListHtml() + '</div>' : '') +
         '<div class="card"><label class="f"><span>הערה (רשות)</span><textarea id="sNote"></textarea></label>' +
-        '<div class="btns"><button type="button" class="btn" id="sendBtn"' + (miss.length ? ' disabled' : '') + '>' + ic('send') + 'שליחה לאישור מפקח.ת מקצועי.ת וטיפולי.ת</button>' + printBtn() + '</div></div>';
+        '<div class="btns"><button type="button" class="btn" id="sendBtn"' + (miss.length ? ' disabled' : '') + '>' + ic('send') + sendTxt() + '</button>' + printBtn() + '</div></div>';
       bindPrint();
       $$('.decl').forEach(function (c) { c.onchange = function () { S.d.decl[c.dataset.k] = c.checked; changed(); }; });
       $('#declName').oninput = function () { S.d.decl.name = this.value; changed(); };
@@ -1397,7 +1448,9 @@
         flush().then(function () { return api('submit', { semel: sch.semel, data: S.d, note: $('#sNote').value }); }).then(function (r) {
           btn.disabled = false;
           if (!r.ok) { toast(r.error === 'missing' ? 'חסר: ' + r.missing.join(', ') : errText(r.error)); return; }
-          toast('התכנון נשלח לאישורי מקצועי וטיפולי'); S.loadedAt = 0; location.hash = '#s/' + sch.semel + '/signs';
+          S.loadedAt = 0; S.board = null;
+          if (r.status === 'sup') { toast('התכנון נשלח שוב למפקח.ת הפדגוגי.ת'); location.hash = '#s/' + sch.semel; return; }
+          toast(S.sc.ret ? 'התכנון נשלח שוב, רק למי שצריך לאשר' : 'התכנון נשלח לאישורי מקצועי וטיפולי'); location.hash = '#s/' + sch.semel + '/signs';
         });
       };
       return;
@@ -1593,6 +1646,10 @@
       M.innerHTML = pageHead(own.some(function (o) { return o.x.kind === 'ther'; }) ? 'אישור החינוך המיוחד' : 'הצהרת מפקח.ת מקצועי.ת', s.status === 'pro' ? 'ממלאים ומאשרים. אם משהו לא תקין, מחזירים למנהל.ת עם סיבה.' : '') +
         mine.map(function (o) { return signForm(o.x, o.i); }).join('') +
         (own.length && !mine.length ? '<div class="card now ok"><h2>האישור שלך נשמר</h2><p>תודה. אין עוד מה למלא בבית הספר הזה.</p></div>' : '') +
+        /* מיטל, 10.12.26: כל עוד התכנון בשלב הזה, אפשר לשנות את ההחלטה ואת ההערה */
+        own.filter(function (o) { return o.x.state === 'ok'; }).map(function (o) {
+          return '<details class="sdet card chg"><summary>אישרת' + (o.x.kind === 'prof' ? ' · ' + esc(o.x.megama) : ' · חינוך מיוחד') + (o.x.at ? ' · ' + esc(fmtAt(o.x.at)) : '') + ' · לשינוי ההחלטה או ההערה</summary>' + signForm(o.x, o.i) + '</details>';
+        }).join('') +
         (!own.length ? '<p class="muted">אין כאן טופס שממתין לך.</p>' : '');
     } else M.innerHTML = pageHead('אישורי מפקח.ת מקצועי.ת וטיפולי.ת', 'הצהרה לכל מגמה מקצועית (תקינות הסדנה ומצבת המורים) ואישור החינוך המיוחד. מגמה בלי מפקח.ת מקצועי.ת במערכת מסומנת ולא עוצרת.') +
       '<div class="card">' + signsList() + '</div>' +
@@ -1605,6 +1662,8 @@
     };
     $$('.signf').forEach(function (box) {
       var x = s.signs.items[Number(box.dataset.i)];
+      /* טופס של החלטה קיימת: ממולא במה שנשמר */
+      if (x.state === 'ok' && x.data) $$('[data-f]', box).forEach(function (el) { if (el.dataset.f !== 'reason' && x.data[el.dataset.f] != null) el.value = x.data[el.dataset.f]; });
       $$('[data-go]', box).forEach(function (b) {
         b.onclick = function () {
           var ok = b.dataset.go === '1', data = {};
