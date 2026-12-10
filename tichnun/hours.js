@@ -69,7 +69,7 @@
       case '110':
         if (c.growing) {
           var o = hebYear(c.openYear), y = hebYear(c.year);
-          if (!o || !y) { r.need = 'שנת הפתיחה של בית הספר (בפרטים וסימונים)'; return r; }
+          if (!o || !y) { r.need = 'שנת הפתיחה של בית הספר (בפרטי בית ספר)'; return r; }
           var nth = y - o + 1;
           if (nth >= 1 && nth <= 5) {
             r.val = nth === 1 ? 20 : nth === 2 ? 15 : 10;
@@ -82,7 +82,7 @@
         r.val = 0; r.why = 'לא בצמיחה (5 השנים הראשונות) ומעל 100 תלמידים';
         return r;
       case '113':
-        if (!c.boarding) { r.val = 0; r.why = 'רק לבית ספר עם פנימייה (מסמנים בפרטים וסימונים)'; return r; }
+        if (!c.boarding) { r.val = 0; r.why = 'רק לבית ספר עם פנימייה (מסמנים בפרטי בית ספר)'; return r; }
         if (!has) return needN();
         r.val = n <= 100 ? 10 : 15; r.why = n + ' תלמידים';
         return r;
@@ -106,7 +106,7 @@
         if (k === '118') r.note = 'רק לבתי ספר ברפורמת החינוך היוצר.';
         return r;
       case '114':
-        if (!c.rabbi) { r.val = 0; r.why = 'רק לבית ספר עם רב / ראש ישיבה (מסמנים בפרטים וסימונים)'; return r; }
+        if (!c.rabbi) { r.val = 0; r.why = 'רק לבית ספר עם רב / ראש ישיבה (מסמנים בפרטי בית ספר)'; return r; }
         r.val = 12; r.why = 'מסלול אוכלוסייה דתית / חרדית';
         r.note = 'מסלולים 45/55 או 47/57.';
         return r;
