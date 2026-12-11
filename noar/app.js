@@ -489,7 +489,7 @@
 
   /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====
      כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
-  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' }, menor: { title: 'מנור — הדרכות', icon: 'cap' } };
+  var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' }, menor: { title: 'מנור — הדרכות', icon: 'cap' }, nispach: { title: 'נספח בעלי התפקידים', icon: 'doc' } };
   var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap' };
   function dashView(sys) {
     sideMenu({ page: 'd/' + sys });
@@ -508,7 +508,7 @@
         /* תכנון: הפער לתשפ"ז מוצג גם כשהחיבור למערכת התכנון עוד לא דלוק (הנתון בנוער עצמו) */
         if (sys === 'tichnun') h += dashTichnun(list, r.on);
         else if (!r.on) h += stateBox('clock', 'המערכת עוד לא מחוברת לנוער', '');
-        else h += sys === 'chanichut' ? dashChan(list) : sys === 'menor' ? dashMenor(list) : dashVaada(list);
+        else h += sys === 'chanichut' ? dashChan(list) : sys === 'menor' ? dashMenor(list) : sys === 'nispach' ? dashNispach(list) : dashVaada(list);
         var u = sysUrl(sys);
         if (u) h += '<div class="src"><a href="' + esc(u) + '" target="_blank" rel="noopener">לפתיחת המערכת</a></div>';
         APP.innerHTML = h;
@@ -652,6 +652,29 @@
     }).join('') + '</tbody></table></div>';
     return h + dashTabs('רישום חלקי', miss.length, whoMissing('לא כל המורים נרשמו', miss), tbl) +
       '<p class="small muted">אחוז הדרכה = מורים שנכחו מתוך המורים שהיה להם מפגש הדרכה בחודש, באותו חישוב של הדוח החודשי למנהלים.</p>';
+  }
+  /* נספח בעלי התפקידים: תפקידים שלא אוישו, מרשימה סגורה (בלי שמות אנשים).
+     לא נספרים: רכז.ת צוות צעיר (השרת לא שולח), ורכז.ת חניכות בבית ספר שלא בחניכות */
+  function nispMiss(s, d) {
+    return ((d && d.missing) || []).map(function (r) { return r && r[0]; }).filter(function (r) { return r && !(s.noChanichut && r === 'רכז.ת חניכות'); });
+  }
+  var NISP_NOTE = 'לא נספרים רכז.ת צוות צעיר, ורכז.ת חניכות בבית ספר שלא בחניכות.';
+  function dashNispach(list) {
+    var rows = list.map(function (s) { return { s: s, d: s.data || null, m: s.data ? nispMiss(s, s.data) : [] }; });
+    var sent = rows.filter(function (x) { return x.d && x.d.sent; }), full = sent.filter(function (x) { return !x.m.length; });
+    var nRoles = 0; sent.forEach(function (x) { nRoles += x.m.length; });
+    var h = '<div class="pstats">' + kpi('הגישו נספח', sent.length, list.length) + kpi('כל תפקידי הליבה מאוישים', full.length, sent.length || null) +
+      kpiText('תפקידים שלא אוישו', '<span class="n">' + fmtN(nRoles) + '</span>', 'בכל בתי הספר יחד') + '</div>';
+    var miss = rows.filter(function (x) { return !x.d || !x.d.sent || x.m.length; }).map(function (x) {
+      return { s: x.s, note: !x.d || !x.d.sent ? 'טרם הוגש נספח' : x.m.join(' · ') };
+    });
+    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>נשלח</th><th>מאוישים</th><th>לא אוישו</th></tr></thead><tbody>' +
+      rows.slice().sort(function (a, b) { return b.m.length - a.m.length || (a.s.name < b.s.name ? -1 : 1); }).map(function (x) {
+        var d = x.d || {};
+        return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/nispach">' + esc(x.s.name) + '</a></th><td class="n">' + (d.sent ? fmtDate(d.sent) : '—') + '</td><td class="n">' + (isNum(d.filled) ? fmtN(d.filled) : '—') + '</td><td>' +
+          (!d.sent ? '<span class="muted small">טרם הוגש</span>' : x.m.length ? esc(x.m.join(' · ')) : '<span class="tag green">הכול מאויש</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h + dashTabs('חסר בנספח', miss.length, whoMissing('תפקידים שלא אוישו', miss), tbl) + '<p class="small muted">' + NISP_NOTE + '</p>';
   }
   function dashVaada(list) {
     var act = list.filter(function (s) { return !s.noVaada; }), k = DS.com === 'b' ? 'b' : 'a', name = k === 'a' ? 'ועדה א׳' : 'ועדה ב׳';
@@ -937,6 +960,12 @@
       h += '<div class="pstats">' + kpi('מורים נרשמו', d.registered, d.teachers, 'מתוך רשימת מנור') + (isNum(d.done) ? kpi('סיימו', d.done, d.teachers) : '') + '</div>';
       if (mm.length) h += '<h2 class="section-title">נוכחות בהדרכות לפי חודש</h2><div class="tscroll"><table class="mt"><thead><tr><th>חודש</th><th>היה מפגש</th><th>נכחו</th><th>אחוז</th></tr></thead><tbody>' +
         mm.map(function (k) { var r = d.months[k] || {}; return '<tr><td>' + heYm(k) + '</td><td class="n">' + (isNum(r.n) ? fmtN(r.n) : '—') + '</td><td class="n">' + (isNum(r.yes) ? fmtN(r.yes) : '—') + '</td><td class="n">' + (isNum(r.pct) ? r.pct + '%' : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    } else if (id === 'nispach') {
+      var nm = nispMiss(sc, d);
+      h += '<div class="pstats">' + kpiText('הנספח נשלח', d.sent ? fmtDate(d.sent) : '—', '') + kpi('בעלי תפקידים מאוישים', d.filled) + '</div>';
+      h += nm.length ? '<div class="card"><b>תפקידים שלא אוישו</b><ul class="list">' + nm.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>'
+        : '<div class="card"><span class="tag green">כל תפקידי הליבה מאוישים</span></div>';
+      h += '<p class="small muted">' + NISP_NOTE + '</p>';
     } else if (id === 'tichnun') {
       var idx = -1;
       TI_STEPS.forEach(function (s2, i) { if (s2[0] === d.stage) idx = i; });
