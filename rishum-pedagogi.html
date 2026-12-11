@@ -29,7 +29,14 @@ body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px
 @media (max-width:480px){.logo{height:46px}}
 .hero{text-align:center;padding:18px 0 0}
 .hero h1{font-family:'Rubik',sans-serif;font-size:clamp(26px,6vw,36px);line-height:1.2;margin:8px 0 10px;font-weight:700;color:var(--navy)}
+.hero h1 .when{display:block;width:max-content;margin:12px auto 0;padding:5px 16px;border-radius:999px;background:var(--blue-soft);
+  color:var(--blue);font-size:clamp(17px,4.4vw,21px);font-weight:600;direction:rtl}
+.hero h1 .when[hidden]{display:none}
 .hero p{font-size:17.5px;color:#3d4a70;max-width:52ch;margin:0 auto}
+.notes{display:grid;gap:10px;margin-top:20px}
+.note{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);
+  border-inline-start:4px solid var(--blue);font-size:16.5px;font-weight:600;color:var(--ink);line-height:1.5}
+.note svg{width:22px;height:22px;flex:none;margin-top:1px;fill:none;stroke:var(--blue);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:28px;margin-top:22px}
 @media (max-width:560px){.card{padding:22px 16px}}
 .q{margin-top:22px}
@@ -83,14 +90,19 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 <body>
 <div class="strip"></div>
 <header class="site"><div class="wrap">
-  <img class="logo" src="https://pedagogiamh.co.il/logo.png" alt="משרד העבודה — המנהל להכשרה מקצועית" onerror="this.style.display='none'">
+  <img class="logo" src="https://pedagogiamh.co.il/vaada/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם" onerror="this.style.display='none'">
 </div></header>
 
 <main class="wrap">
   <section class="hero">
-    <h1>השתלמות רכזים פדגוגיים</h1>
-    <p>רישום להשתלמות ונוכחות במפגש. מי שכבר נרשם.ה ממלא.ת שוב בכל מפגש, והפרטים לא יוכפלו.</p>
+    <h1>השתלמות רכזים פדגוגיים<span class="when" id="when" hidden></span></h1>
+    <p>רישום נוכחות במפגש</p>
   </section>
+
+  <div class="notes">
+    <div class="note"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/></svg><span>תזכורת: לעבור על החומרים לפני המפגש.</span></div>
+    <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>במידה ויש בעיה להגיע, נא להודיע למפקח.ת בית הספר ולקבל את אישורו.ה.</span></div>
+  </div>
 
   <form class="card" id="form" novalidate>
     <div class="present" id="c_present">
@@ -115,34 +127,6 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
         <div class="err" id="e_last">נא לכתוב שם משפחה</div>
       </div>
     </div>
-    <div class="q">
-      <label class="ql" for="f_tz">תעודת זהות <span class="req">*</span></label>
-      <div class="hint">נדרשת לאישור ההשתלמות</div>
-      <input type="text" id="f_tz" inputmode="numeric" autocomplete="off" maxlength="9" dir="ltr">
-      <div class="err" id="e_tz">מספר תעודת הזהות לא תקין. נא לבדוק את 9 הספרות, כולל ספרת הביקורת</div>
-    </div>
-    <div class="q">
-      <label class="ql" for="f_phone">טלפון נייד <span class="req">*</span></label>
-      <input type="tel" id="f_phone" inputmode="tel" autocomplete="tel" maxlength="15" dir="ltr">
-      <div class="err" id="e_phone">נא לכתוב מספר טלפון תקין</div>
-    </div>
-    <div class="q">
-      <label class="ql" for="f_email">מייל <span class="req">*</span></label>
-      <input type="email" id="f_email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
-      <div class="err" id="e_email">נא לכתוב כתובת מייל תקינה</div>
-    </div>
-    <div class="row2">
-      <div class="q">
-        <label class="ql" for="f_city">עיר מגורים <span class="req">*</span></label>
-        <input type="text" id="f_city" autocomplete="address-level2" maxlength="60">
-        <div class="err" id="e_city">נא לכתוב עיר מגורים</div>
-      </div>
-      <div class="q">
-        <label class="ql" for="f_addr">כתובת מלאה <span class="req">*</span></label>
-        <input type="text" id="f_addr" autocomplete="street-address" maxlength="120" placeholder="רחוב ומספר">
-        <div class="err" id="e_addr">נא לכתוב כתובת</div>
-      </div>
-    </div>
 
     <input type="text" class="hp" id="f_website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="actions">
@@ -164,7 +148,7 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 </main>
 
 <footer>
-  <div>המנהל להכשרה מקצועית · משרד העבודה</div>
+  <div>מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</div>
   <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
 </footer>
 
@@ -181,22 +165,15 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
   });
 
   // ביום מפגש — תיבת נוכחות (התאריך נקבע לפי הכותרות בגיליון של שני)
+  // התאריך בכותרת — המפגש הקרוב לפי הגיליון של שני (ביום המפגש: המפגש של היום)
   fetch(API + '?mode=info').then(function (r) { return r.json(); }).then(function (res) {
+    var w = res && (res.session || res.next);
+    if (w) { $('when').textContent = 'מפגש ' + w.n + ' · ' + w.date; $('when').hidden = false; document.title = 'רכזים פדגוגיים · מפגש ' + w.n + ' · ' + w.date; }
     if (!res || !res.session) return;
     session = res.session;
     $('presentText').textContent = 'אני נמצא.ת במפגש ' + session.n + ' היום (' + session.date + ')';
     $('c_present').classList.add('on');
   }).catch(function () {});
-
-  $('f_tz').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 9); });
-
-  function validId(id) {
-    if (!/^\d{5,9}$/.test(id)) return false;
-    id = ('000000000' + id).slice(-9);
-    var sum = 0;
-    for (var i = 0; i < 9; i++) { var n = +id[i] * ((i % 2) + 1); sum += n > 9 ? n - 9 : n; }
-    return sum % 10 === 0;
-  }
 
   document.querySelectorAll('#form input, #form select').forEach(function (el) {
     ['input', 'change'].forEach(function (ev) {
@@ -214,11 +191,6 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
       school: $('f_school').value,
       first: $('f_first').value.trim(),
       last: $('f_last').value.trim(),
-      tz: $('f_tz').value.trim(),
-      phone: $('f_phone').value.trim(),
-      email: $('f_email').value.trim(),
-      city: $('f_city').value.trim(),
-      addr: $('f_addr').value.trim(),
       present: !!(session && $('f_present').checked),
       website: $('f_website').value
     };
@@ -226,11 +198,6 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
     if (!d.school) fail('school', $('f_school'));
     if (!d.first) fail('first', $('f_first'));
     if (!d.last) fail('last', $('f_last'));
-    if (!validId(d.tz)) fail('tz', $('f_tz'));
-    if (d.phone.replace(/\D/g, '').length < 9) fail('phone', $('f_phone'));
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) fail('email', $('f_email'));
-    if (!d.city) fail('city', $('f_city'));
-    if (!d.addr) fail('addr', $('f_addr'));
     if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); return; }
 
     var btn = $('send');
@@ -247,7 +214,7 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
         $('okTitle').textContent = res.attended ? 'הנוכחות נרשמה' : (res.updated ? 'הפרטים עודכנו' : 'נרשמת בהצלחה');
         $('okText').textContent = res.attended
           ? 'תודה ' + d.first + '. נרשמת כנוכח.ת ב' + res.attended + '.'
-          : (res.updated ? 'תודה. כבר היית רשום.ה להשתלמות.' : 'תודה. נרשמת להשתלמות רכזים פדגוגיים.');
+          : 'תודה ' + d.first + '. הפרטים נשמרו.';
         $('okMsg').classList.add('on');
         $('okMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
       })
