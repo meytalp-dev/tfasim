@@ -1114,6 +1114,11 @@
     var t = kind === 'p' ? Math.round(v) + '%' : kind === 'd' ? v.toLocaleString('he-IL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : fmtN(Math.round(v));
     return '<td class="n">' + t + '</td>';
   }
+  function rsYears(have, from, to) {
+    var out = have.slice();
+    for (var y = from; y <= to; y++) if (out.indexOf(String(y)) < 0) out.push(String(y));
+    return out.sort();
+  }
   function rsTable(cols, rows) {
     return '<div class="tscroll"><table class="mt fit"><thead><tr><th>שנה</th>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
   }
@@ -1147,8 +1152,9 @@
     if (sc.noChanichut) h += stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.');
     else if (!cys.length && !lv) h += '<p class="small muted">אין נתוני חניכות בדוח המשרד.</p>';
     else {
-      var rows = cys.map(function (y) {
-        var d = by.chanichut[y].data;
+      /* שנים קבועות (תשפ"ג–תשפ"ו): שנה בלי נתון = שורה עם "—", לא נעלמת */
+      var rows = rsYears(cys, 5783, 5786).map(function (y) {
+        var d = by.chanichut[y] ? by.chanichut[y].data : {};
         return '<tr><th>' + hy(y) + '</th>' + rsCell(d.learners) + rsCell(d.emp) + rsCell(d.pct, 'p') + rsCell(d['in']) + rsCell(d.out) + '</tr>';
       });
       if (lv) rows.push('<tr class="live"><th>' + hy(lv.y) + ' <span class="tag green">חי</span></th>' + rsCell(lv.learners) + rsCell(lv.emp) + rsCell(lv.pct, 'p') + rsCell(lv.inn) + rsCell(lv.out) + '</tr>');
@@ -1168,7 +1174,7 @@
     h += hd('גמר לאורך השנים');
     if (!gys.length) h += '<p class="small muted">אין נתוני גמר בדוחות המשרד.</p>';
     else {
-      h += rsTable(['לומדים', 'נבחנים', 'זכאים', '% זכאות', 'ממוצע ציונים', '% ציון 60 ומעלה'], gys.map(function (y) {
+      h += rsTable(['לומדים', 'נבחנים', 'זכאים', '% זכאות', 'ממוצע ציונים', '% ציון 60 ומעלה'], rsYears(gys, 5782, 5786).map(function (y) {
         var z = by.zakaut[y] ? by.zakaut[y].data : {}, g = by.grades[y] ? by.grades[y].data : {};
         return '<tr><th>' + hy(y) + '</th>' + rsCell(z.lomdim) + rsCell(z.nivchanim) + rsCell(z.zakaim) + rsCell(z.pct, 'p') + rsCell(g.avg, 'd') + rsCell(g.p60, 'p') + '</tr>';
       }));
