@@ -323,6 +323,17 @@ ol.steps li.cur{border-color:var(--navy);background:var(--navy);color:#fff}
   a{color:inherit;text-decoration:none}
   .tscroll{overflow:visible}
 }
+/* 11.12.26: נתוני המשרד — טבלאות שנים צפופות שנכנסות ברוחב של טלפון */
+table.mt.fit{min-width:0}
+table.mt.fit th,table.mt.fit td{padding:8px 8px}
+table.mt.fit thead th{white-space:normal;line-height:1.25;font-size:.8rem;vertical-align:bottom}
+table.mt.fit tbody th{white-space:nowrap}
+table.mt.fit tbody th.mg{white-space:normal;font-weight:500}
+table.mt.fit tr.live>*{background:var(--ok-soft)}
+table.mt.fit tr.live .tag{font-size:.72rem;padding:1px 7px;margin-inline-start:4px}
+.src.rs-src{margin:-6px 0 14px}
+details.rs-meg{margin-bottom:14px}
+@media (max-width:640px){table.mt.fit{font-size:.86rem}table.mt.fit th,table.mt.fit td{padding:7px 5px}}
 .numc .v.ltr{direction:ltr;unicode-bidi:isolate}
 bdi.n{unicode-bidi:isolate}
 .ctrl select{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);min-height:46px;font-size:16px;max-width:100%;flex:0 1 240px}
