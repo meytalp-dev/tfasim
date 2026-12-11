@@ -355,7 +355,10 @@
       ST.noar = nz && nerr.indexOf('noar') < 0 ? 'ok' : 'err';
       ST.vaad = ST.noar;   /* חוסר הוועדה המלווה בא ממעגל דרך נוער */
       ST.tcn = nz && nerr.indexOf('tichnun') < 0 ? 'ok' : 'err';
-      SCHOOLS.forEach(function (s) { BY[s.name].noar = nz ? (nz[String(s.semel)] || { talmidim: {}, hatmada: {}, sys: {}, gaps: [] }) : null; });
+      SCHOOLS.forEach(function (s) { BY[s.name].noar = nz ? (nz[String(s.semel)] || { talmidim: {}, hatmada: {}, sys: {}, gaps: [], rasmi: {} }) : null; });
+      /* נתוני המשרד (11.12.26): בשער שלפני כן אין rasmi באף בית ספר — אז המקטע לא מוצג (old), לא "לא נטען" */
+      ST.rasmi = !nz || nerr.indexOf('noar') > -1 || nerr.indexOf('rasmi') > -1 ? 'err'
+        : (Object.keys(nz).some(function (k) { return nz[k] && nz[k].rasmi; }) || !Object.keys(nz).length ? 'ok' : 'old');
       (d.vaadot || []).forEach(function (row) { var r = at(row); if (r) r.vaad.push(row); });
       /* אקלים: בשער שלפני 7.10.26 אין את המפתח — אז "לא נטען", לא "לא התקבל דוח" */
       ST.akl = Array.isArray(d.aklim) && d.aklim.length ? 'ok' : 'err';
@@ -1842,7 +1845,7 @@
             .map(function (z) {
               var lbl = TABS.filter(function (t) { return t[0] === z[0]; })[0][1];
               return '<li><button type="button" data-tab="' + z[0] + '"><span class="st">' + z[1] + esc(lbl) + '</span><span class="sum">' + (z[2] || '') + '</span><span class="go">←</span></button></li>';
-            }).join('') + '</ul></div>' + noarSec(r) + schoolForms(s),
+            }).join('') + '</ul></div>' + noarSec(r) + rasmiSec(r) + schoolForms(s),
       ppl: P.contacts + P.roles + P.sherut,
       map: K.yaad + (K.ishit || '') + K.mipui,
       vaad: VD.body,
@@ -1945,6 +1948,72 @@
     }
     h += '<div class="small" style="margin-top:10px">המקור: נוער · יחידת הנוער ומערכת התכנון. מתעדכן לבד.</div>';
     return sec('noar', I.chart, 'מנוער ומהתכנון', esc(sum.join(' · ')) || 'אין נתונים', h);
+  }
+
+  /* ===== חניכות וגמר לאורך השנים · נתוני המשרד (מיטל, 11.12.26) =====
+     מהשער (pikuah-data → noar → rasmi) = לשונית "נתוני המשרד" בנוער. מספרים בלבד.
+     pct ו-p60 כבר באחוזים שלמים (לא pctOf). פירוט המגמות מאחורי בחירת שנה — בלי גלילה ארוכה.
+     אותו קוד בצוהר (pedagogia-mh/tzohar/app.js) — לשנות בשניהם */
+  var RSM_CH_Y = ['5783', '5784', '5785', '5786'], RSM_GM_Y = ['5782', '5783', '5784', '5785', '5786'];
+  var RSM_Y = {}, RSM_OPEN = false;   /* השנה שנבחרה בפירוט המגמות (לכל בית ספר) והאם הפירוט פתוח — נשמרים בין רינדורים */
+  function rsmTd(v, suf) { return typeof v === 'number' ? '<td>' + v + (suf || '') + '</td>' : '<td class="na">—</td>'; }
+  function rsmTable(head, rows) {
+    return '<div class="rsm-tw"><table class="rsm"><thead><tr>' + head.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+  function rasmiHtml(z, semel) {
+    z = z || {};
+    var ch = z.chanichut || {}, zk = z.zakaut || {}, gr = z.grades || {}, sum = [], h = '';
+    h += '<h4 class="subh">חניכות · ממוצע חודשי</h4>';
+    if (NO_CHANICHUT[semel]) { h += '<div class="empty">בית הספר לא בחניכות.</div>'; sum.push('לא בחניכות'); }
+    else if (!RSM_CH_Y.some(function (y) { return ch[y]; })) h += '<div class="empty">אין נתוני חניכות מהמשרד.</div>';
+    else {
+      h += rsmTable(['שנה', 'לומדים', 'מועסקים', '% מועסקים', 'בתוך ביה״ס', 'מחוץ לביה״ס'], RSM_CH_Y.map(function (y) {
+        var c = ch[y] || {};
+        return '<tr><th scope="row">' + HE_YEAR[y] + '</th>' + rsmTd(c.learners) + rsmTd(c.emp) + rsmTd(c.pct, '%') + rsmTd(c['in']) + rsmTd(c.out) + '</tr>';
+      }));
+      var my = RSM_CH_Y.filter(function (y) { return ch[y] && ch[y].megamot && ch[y].megamot.length; });
+      if (my.length) {
+        var sel = my.indexOf(RSM_Y[semel]) > -1 ? RSM_Y[semel] : my[my.length - 1];
+        h += '<details class="rsm-meg"' + (RSM_OPEN ? ' open' : '') + '><summary>פירוט לפי מגמה</summary>' +
+          '<div class="rsm-ys" role="group" aria-label="שנה">' + my.map(function (y) {
+            return '<button type="button" data-rsmy="' + y + '" data-rsms="' + esc(semel) + '" aria-pressed="' + (y === sel) + '">' + HE_YEAR[y] + '</button>';
+          }).join('') + '</div>' + my.map(function (y) {
+            return '<div data-rsmp="' + y + '"' + (y === sel ? '' : ' hidden') + '>' + rsmTable(['מגמה', 'לומדים', 'מועסקים', '% מועסקים'], ch[y].megamot.map(function (m) {
+              return '<tr><th scope="row" class="mg">' + esc(m[0]) + '</th>' + rsmTd(m[2]) + rsmTd(m[3]) + rsmTd(m[4], '%') + '</tr>';
+            })) + '</div>';
+          }).join('') + '</details>';
+      }
+      var lc = RSM_CH_Y.filter(function (y) { return ch[y] && typeof ch[y].pct === 'number'; }).pop();
+      if (lc) sum.push('חניכות ' + HE_YEAR[lc] + ': ' + ch[lc].pct + '% מועסקים');
+    }
+    h += '<h4 class="subh" style="margin-top:14px">גמר · זכאות וציונים</h4>';
+    if (!RSM_GM_Y.some(function (y) { return zk[y] || gr[y]; })) h += '<div class="empty">אין נתוני גמר מהמשרד.</div>';
+    else {
+      h += rsmTable(['שנה', 'לומדים', 'נבחנים', 'זכאים', '% זכאות', 'ממוצע ציונים', 'ציון <bdi dir="ltr">60+</bdi>'], RSM_GM_Y.map(function (y) {
+        var a = zk[y] || {}, g = gr[y] || {};
+        return '<tr><th scope="row">' + HE_YEAR[y] + '</th>' + rsmTd(a.lomdim) + rsmTd(a.nivchanim) + rsmTd(a.zakaim) + rsmTd(a.pct, '%') + rsmTd(g.avg) + rsmTd(g.p60, '%') + '</tr>';
+      }));
+      var lz = RSM_GM_Y.filter(function (y) { return zk[y] && typeof zk[y].pct === 'number'; }).pop();
+      if (lz) sum.push('זכאות ' + HE_YEAR[lz] + ': ' + zk[lz].pct + '%');
+    }
+    h += '<div class="small" style="margin-top:10px">המקור: נתוני המשרד · חניכות — ממוצע חודשי אוקטובר–יוני · גמר — זכאות במבחני הגמר וממוצע הציונים.</div>';
+    return { sum: sum.join(' · '), h: h };
+  }
+  function rsmPick(b) {
+    var y = b.getAttribute('data-rsmy'), box = b.closest('.rsm-meg');
+    RSM_Y[b.getAttribute('data-rsms')] = y;
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rsmy]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rsmp]'), function (p) { p.hidden = p.getAttribute('data-rsmp') !== y; });
+  }
+  function rasmiSec(r) {
+    var T = 'חניכות וגמר לאורך השנים · נתוני המשרד';
+    if (ST.rasmi === 'old') return '';
+    if (ST.noar === 'load') return sec('rasmi', I.chart, T, 'טוען…', '<div class="empty">טוען…</div>');
+    if (ST.rasmi !== 'ok' || !r.noar) return sec('rasmi', I.chart, T, 'לא נטען', '<div class="empty">נתוני המשרד לא נטענו כרגע. רענון הדף ינסה שוב.</div>');
+    var x = rasmiHtml(r.noar.rasmi, String(r.s.semel));
+    return sec('rasmi', I.chart, T, esc(x.sum) || 'אין נתונים', x.h);
   }
 
   /* ===== צ׳ק ליסט ביקור (מיטל, 8.10.26) =====
@@ -4421,10 +4490,13 @@
       var st = d.open && CUR !== 'U' && d.querySelector('summary .st');
       if (st && st.textContent.trim()) track('sec', pageLabel().split(' · ')[0] + ' › ' + st.textContent.trim().slice(0, 50));
     }
+    if (d && d.classList && d.classList.contains('rsm-meg')) RSM_OPEN = d.open;
   }, true);
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
+    var ry = t.closest('[data-rsmy]');
+    if (ry) { rsmPick(ry); return; }
     var cb = t.closest('[data-cal]');
     if (cb) {
       var ck = cb.getAttribute('data-cal');
