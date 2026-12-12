@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>חומרים ומילון · מפקחים מקצועיים</title>
+<meta name="theme-color" content="#F6F2E9">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="page.css?v=1">
+<style>
+.shell.solo{max-width:1040px}
+.row-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.row-act input{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;min-height:42px}
+.mine .d{grid-column:1/3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem}
+.grp{margin-top:14px}
+.grp h3{font-size:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who-list{list-style:none;margin:0;padding:0}
+.who-list li{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.who-list .nm{font-weight:700;color:var(--navy)}
+.who-list .rl{color:var(--muted);font-size:.86rem;flex-basis:100%}
+.who-list .act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.copyall{margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#">
+      <img class="top-minhal" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+      <span class="bname"><b>חומרים ומילון</b><small>מפקחים מקצועיים · חומרים ומילון</small></span>
+    </a>
+  </div>
+</header>
+<div class="shell solo"><main id="app" class="main" aria-live="polite"><div class="loading">טוען…</div></main></div>
+<footer class="foot"><div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="clip" contenteditable="true" dir="rtl" style="position:fixed;left:-9999px;top:0;background:#fff;color:#000;direction:rtl" aria-hidden="true"></div>
+<script src="https://pedagogiamh.co.il/api-route.js"></script>
+<script>
+/* דף האישור של מיטל (11.12.26). כניסה: admin.html#k=<ADMIN_KEY> (נשמר בדפדפן). השרת: רויטל\mefakchim-miktzoiim\gas */
+(function () {
+  'use strict';
+  var API = window.MEF_API || 'https://script.google.com/macros/s/AKfycbzk95_NH5p1Hcrj2IuCnJUI89LrygHUPYsYLZCthNbDLCLMy9jZd96uDp_9CQQTKEE/exec';
+  var PAGE = 'https://tfasim.pedagogiamh.co.il/mefakeach-miktzoi/';
+  var KEY = 'mefakeach_miktzoi_admin', APP = document.getElementById('app'), S = { k: '', d: null, open: 'live' };
+  var SIGN = 'המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה';
+  var MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && innerWidth < 900);
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function toast(t) { var el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 5000); }
+  function heDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Number(m[3]) + '.' + Number(m[2]) + '.' + m[1].slice(2) : ''; }
+  function api(a, data) {
+    var body = JSON.stringify(Object.assign({ action: a, k: S.k }, data || {}));
+    var route = window.ApiRoute ? window.ApiRoute.url(API) : Promise.resolve(API);
+    return route.then(function (u) { return fetch(u, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); })
+      .then(function (r) { return r.json(); })
+      .catch(function () { if (window.ApiRoute) window.ApiRoute.failed(); return { ok: false, error: 'network' }; });
+  }
+  function boot() {
+    var m = /[#&]k=([\w-]{10,})/.exec(location.hash);
+    if (m) { S.k = m[1]; try { localStorage.setItem(KEY, S.k); } catch (e) {} history.replaceState(null, '', location.pathname); }
+    else { try { S.k = localStorage.getItem(KEY) || ''; } catch (e) {} }
+    if (!S.k) { APP.innerHTML = '<div class="card">הדף נפתח מהקישור הפרטי של דף האישור.</div>'; return; }
+    load();
+  }
+  function load() {
+    return api('adminList').then(function (r) {
+      if (!r.ok) { APP.innerHTML = '<div class="card">' + (r.error === 'key' ? 'הקישור לא תקין.' : 'אין חיבור לשרת. מרעננים ומנסים שוב.') + '</div>'; return; }
+      S.d = r; render();
+    });
+  }
+  function tag(s) {
+    var c = { 'ממתין': 'amber', 'באתר': 'green', 'לא פורסם': 'red', 'הוסר': 'grey' }[s] || 'grey';
+    return '<span class="tag ' + c + '">' + esc(s) + '</span>';
+  }
+  function sec(id, title, sub, body) {
+    return '<details class="sec" id="sec-' + id + '"' + (S.open === id ? ' open' : '') + '><summary><span class="tt"><b>' + title + '</b><small>' + esc(sub) + '</small></span></summary><div class="in">' + body + '</div></details>';
+  }
+  function itemLi(x, ops) {
+    return '<li><span class="t">' + esc(x.title) + '</span>' + tag(x.status) +
+      '<span class="m">' + esc(x.sup) + ' · ' + esc(x.kindName) + ' · ' + esc(x.megamot.join(', ')) + ' · ' + esc(x.grades) + ' · ' + heDate(x.createdAt) + '</span>' +
+      (x.desc ? '<span class="d">' + esc(x.desc) + '</span>' : '') +
+      '<span class="a">' + (x.file ? '<a href="' + esc(x.file.url) + '" target="_blank" rel="noopener">' + esc(x.file.name) + '</a>' : '') +
+      (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener" dir="ltr">' + esc(x.link.slice(0, 60)) + '</a>' : '') + '</span>' +
+      '<div class="row-act" style="grid-column:1/3">' + ops.map(function (o) { return '<button type="button" class="btn ' + (o[0] === 'approve' ? '' : 'ghost ') + 'sm" data-op="' + o[0] + '" data-id="' + esc(x.id) + '">' + o[1] + '</button>'; }).join('') +
+      (ops.some(function (o) { return o[0] === 'reject'; }) ? '<input type="text" placeholder="הערה למפקח.ת (לא חובה, תופיע בדף שלו.ה)" data-note="' + esc(x.id) + '">' : '') + '</div></li>';
+  }
+  function render() {
+    /* מ-12.12.26 (רויטל): המפקח.ת הוא/היא המאשר.ת — הכול עולה מיד. כאן רואים מה עלה, מורידים אם צריך, ושולחים קישורים.
+       מקטעי "ממתינים" מופיעים רק אם REQUIRE_APPROVAL יחזור ל-true בשרת. */
+    var d = S.d;
+    var pend = d.items.filter(function (x) { return x.status === 'ממתין'; });
+    var live = d.items.filter(function (x) { return x.status === 'באתר' && x.kind !== 'wish'; });
+    var wish = d.items.filter(function (x) { return x.status === 'באתר' && x.kind === 'wish'; });
+    var tp = d.terms.filter(function (t) { return t.status === 'ממתין'; });
+    var tl = d.terms.filter(function (t) { return t.status === 'באתר'; });
+    function grp(list) { var g = {}; list.forEach(function (t) { var k = t.sup + ' · ' + t.megama + ' · ' + (t.subject === 'en' ? 'אנגלית' : 'מתמטיקה'); (g[k] = g[k] || []).push(t); }); return g; }
+    function termsHtml(groups, pending) {
+      return Object.keys(groups).length ? Object.keys(groups).map(function (g) {
+        var ids = groups[g].map(function (t) { return t.id; }).join(',');
+        return '<div class="grp"><h3>' + esc(g) + ' <span class="tag">' + groups[g].length + '</span></h3><table class="terms"><tbody>' +
+          groups[g].map(function (t) { return '<tr><td class="term"' + (t.subject === 'en' ? ' dir="ltr"' : '') + '>' + esc(t.term) + '</td><td>' + esc(t.explain) + '</td><td class="g">' + esc(t.grade) + '</td><td class="x"><button type="button" class="link" data-trej="' + esc(t.id) + '" data-top="' + (pending ? 'reject' : 'unpublish') + '">' + (pending ? 'לא' : 'הורדה') + '</button></td></tr>'; }).join('') +
+          '</tbody></table>' + (pending ? '<div class="row-act"><button type="button" class="btn sm" data-tall="' + esc(ids) + '">אישור כל ' + groups[g].length + ' המושגים</button></div>' : '') + '</div>';
+      }).join('') : '<p class="empty">' + (pending ? 'אין מושגים שממתינים.' : 'עוד אין מושגים באתר.') + '</p>';
+    }
+    var none = d.sups.filter(function (s) { return !s.items && !s.terms; });
+    if (!pend.length && !tp.length && (S.open === 'pend' || S.open === 'terms')) S.open = 'live';
+    APP.innerHTML = '<div class="page-head"><h1>חומרים ומילון</h1><p class="meta">' + live.length + ' חומרים ו-' + tl.length + ' מושגים באתר' + (wish.length ? ' · ' + wish.length + ' בקשות "שיעלה לאתר"' : '') + ' · ' + (d.sups.length - none.length) + ' מתוך ' + d.sups.length + ' מפקחים העלו' + (pend.length || tp.length ? ' · ' + (pend.length + tp.length) + ' ממתינים' : '') + '</p></div>' +
+      (pend.length ? sec('pend', 'ממתינים לאישור', pend.length + ' חומרים', '<ul class="mine">' + pend.map(function (x) { return itemLi(x, [['approve', 'אישור ועלייה לאתר'], ['reject', 'לא לפרסם']]); }).join('') + '</ul>') : '') +
+      (tp.length ? sec('terms', 'מושגים לאישור', tp.length + ' מושגים', termsHtml(grp(tp), true)) : '') +
+      sec('live', 'חומרים באתר', live.length + ' חומרים · מורידים מכאן מה שלא מתאים', live.length ? '<ul class="mine">' + live.map(function (x) { return itemLi(x, [['unpublish', 'הורדה מהאתר']]); }).join('') + '</ul>' : '<p class="empty">עוד אין חומרים באתר.</p>') +
+      sec('tlive', 'מילון באתר', tl.length + ' מושגים', termsHtml(grp(tl), false)) +
+      (wish.length ? sec('wish', 'בקשות "הייתי רוצה שיעלה לאתר"', wish.length + ' בקשות · לא מוצגות באתר', '<ul class="mine">' + wish.map(function (x) { return itemLi(x, [['unpublish', 'טופל, להסיר מהרשימה']]); }).join('') + '</ul>') : '') +
+      sec('sups', 'המפקחים והקישורים', none.length + ' עוד לא העלו', supsHtml(none));
+    $$('details.sec').forEach(function (el) { el.addEventListener('toggle', function () { if (el.open) { S.open = el.id.slice(4); $$('details.sec').forEach(function (o) { if (o !== el) o.open = false; }); } }); });
+    bind();
+  }
+  function mailParts(s) {
+    var first = s.name.split(' ')[0], url = PAGE + '#k=' + s.k;
+    var subject = 'הדף האישי שלך במרחב הפדגוגי: חומרים ומילון מושגים למקצועות';
+    var lines = ['שלום ' + first + ',', '',
+      'פתחנו לך דף אישי במרחב הפדגוגי, לחומרים מהמקצועות שלך (' + s.megamot.join(', ') + ').', '',
+      'מה אפשר להעלות: תוכניות לימודים, המלצות לקורסים עם תעודה נוספת, המלצות לסיורים מקצועיים, רעיונות לשדרוג המקצוע, מצגות, ודברים שהיית רוצה שיעלו לאתר.', '',
+      'בדף יש גם מילון מושגים: מילים ומושגים שהיית רוצה שהתלמידים ייצאו איתם באנגלית ובמתמטיקה, במקצוע שלך. עוזר בדף מציע מושגים, ומוסיפים בלחיצה.', '',
+      'ידוע לנו שכרגע התוכניות בבנייה. אפשר להעלות בכל שלב את התוכנית, או כל חומר אחר שתרצו, ולחזור לדף בכל פעם. מה שמעלים עולה לאתר המרחב הפדגוגי.', ''];
+    var text = lines.join('\n') + '\nהדף שלך: ' + url + '\n(הקישור אישי, לא להעביר)\n\nתודה רבה,\n' + SIGN;
+    var html = '<div dir="rtl" style="direction:rtl;text-align:right;font-family:Arial,sans-serif;font-size:15px;line-height:1.6">' +
+      lines.filter(function (l, i) { return l || i === 1; }).map(function (l) { return l ? '<p dir="rtl" style="direction:rtl;text-align:right;margin:0 0 10px">' + esc(l) + '</p>' : ''; }).join('') +
+      '<table dir="rtl" role="presentation" cellpadding="0" cellspacing="0" align="right" style="direction:rtl;margin:4px 0 12px"><tr><td bgcolor="#26505E" style="border-radius:8px;padding:12px 22px"><a href="' + esc(url) + '" style="color:#ffffff;font-weight:bold;text-decoration:none">לדף שלי</a></td></tr></table>' +
+      '<div style="clear:both"></div><p dir="rtl" style="direction:rtl;text-align:right;margin:0 0 10px;color:#6B7272;font-size:13px">הקישור אישי, לא להעביר.</p>' +
+      '<p dir="rtl" style="direction:rtl;text-align:right;margin:0">תודה רבה,<br>' + esc(SIGN) + '</p></div>';
+    /* בנייד הכול עובר בקישור mailto, ועברית מקודדת פי 6 — נוסח קצר כדי שאפליקציית המייל לא תחתוך */
+    var short = ['שלום ' + first + ',', '',
+      'פתחנו לך דף אישי במרחב הפדגוגי: מעלים בו חומרים מהמקצועות שלך (תוכניות לימודים, המלצות לקורסים עם תעודה נוספת, המלצות לסיורים מקצועיים, רעיונות לשדרוג המקצוע ומצגות) ובונים מילון מושגים לאנגלית ולמתמטיקה. ידוע לנו שהתוכניות בבנייה: אפשר להעלות בכל שלב, והחומר עולה לאתר.', '',
+      'הדף שלך: ' + url, '(קישור אישי)', '', 'תודה רבה,', SIGN].join('\n');
+    return { to: s.email, subject: subject, text: text, short: short, html: html, url: url };
+  }
+  function supsHtml(none) {
+    return '<p class="small muted" style="margin:10px 0 0">כל מפקח.ת מקבל.ת קישור אישי. ' + (MOBILE ? 'בטלפון "מייל" פותח טיוטה מוכנה.' : 'במחשב "מייל" מעתיק את הנוסח ופותח טיוטה ב-Gmail של המרחב. מדביקים בגוף המייל ב-Ctrl+V.') + '</p>' +
+      '<ul class="who-list">' + S.d.sups.map(function (s, i) {
+        var m = mailParts(s), href = 'mailto:' + (s.email || '') + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.short);
+        return '<li><span class="nm">' + esc(s.name) + '</span>' + (s.items || s.terms ? '<span class="tag green">' + s.items + ' חומרים · ' + s.terms + ' מושגים</span>' : '<span class="tag amber">עוד לא העלה.תה</span>') +
+          (s.email ? '' : '<span class="tag red">אין מייל</span>') +
+          '<span class="act"><button type="button" class="btn ghost sm" data-copy="' + i + '">העתקת הקישור</button>' +
+          (s.email ? '<a class="btn sm" data-mail="' + i + '" href="' + esc(href) + '">מייל</a>' : '') + '</span>' +
+          '<span class="rl">' + esc(s.megamot.join(' · ')) + (s.email ? ' · <span dir="ltr">' + esc(s.email) + '</span>' : '') + (s.alt ? ' · מייל נוסף ממקור אחר: <span dir="ltr">' + esc(s.alt) + '</span>' : '') + '</span></li>';
+      }).join('') + '</ul>' +
+      (none.length ? '<div class="copyall"><button type="button" class="btn ghost sm" id="copynone">העתקת רשימת מי שעוד לא העלה (' + none.length + ')</button></div>' : '');
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { toast('הועתק.'); }, function () { prompt('מעתיקים:', t); });
+    prompt('מעתיקים:', t);
+  }
+  function copyHtml(html) {
+    var c = $('#clip'); c.innerHTML = html;
+    var r = document.createRange(); r.selectNodeContents(c);
+    var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    sel.removeAllRanges(); c.innerHTML = '';
+    return ok;
+  }
+  function bind() {
+    $$('[data-op]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-id'), op = b.getAttribute('data-op'), n = $('[data-note="' + id + '"]');
+        b.disabled = true;
+        api('adminItem', { id: id, op: op, note: n ? n.value : '' }).then(function (r) {
+          if (!r.ok) { b.disabled = false; return toast('לא נשמר. מנסים שוב.'); }
+          toast(r.shareErrors && r.shareErrors.length ? 'נשמר, אבל הקובץ לא שותף לציבור: ' + r.shareErrors[0] : 'נשמר.');
+          load();
+        });
+      };
+    });
+    $$('[data-tall]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; api('adminTerms', { op: 'approve', ids: b.getAttribute('data-tall').split(',') }).then(function (r) { toast(r.ok ? 'אושרו ' + r.n + ' מושגים.' : 'לא נשמר.'); load(); }); };
+    });
+    $$('[data-trej]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; api('adminTerms', { op: b.getAttribute('data-top') || 'reject', ids: [b.getAttribute('data-trej')] }).then(function () { load(); }); };
+    });
+    $$('[data-copy]').forEach(function (b) { b.onclick = function () { copyText(mailParts(S.d.sups[Number(b.getAttribute('data-copy'))]).url); }; });
+    $$('[data-mail]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (MOBILE) return;                                   // בנייד: ה-mailto עצמו
+        e.preventDefault();
+        var m = mailParts(S.d.sups[Number(a.getAttribute('data-mail'))]);
+        var ok = copyHtml(m.html);
+        var u = 'https://mail.google.com/mail/?authuser=merhav@pedagogiamh.co.il&view=cm&fs=1&to=' + encodeURIComponent(m.to) + '&su=' + encodeURIComponent(m.subject) + (ok ? '' : '&body=' + encodeURIComponent(m.text));
+        window.open(u, '_blank', 'noopener');
+        toast(ok ? 'הנוסח הועתק. לחצי בגוף המייל ו-Ctrl+V.' : 'הנוסח נכנס לגוף המייל.');
+      });
+    });
+    var cn = $('#copynone');
+    if (cn) cn.onclick = function () { copyText(S.d.sups.filter(function (s) { return !s.items && !s.terms; }).map(function (s) { return s.name + (s.email ? ' <' + s.email + '>' : ''); }).join('\n')); };
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
