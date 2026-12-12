@@ -5,21 +5,21 @@ var GRADES = ['ט', 'י', 'יא', 'יב'];
 var GRADE_LABEL = { 'ט': 'ט׳', 'י': 'י׳', 'יא': 'י״א', 'יב': 'י״ב' };
 var KIND_NAME = {
   program: 'תוכנית לימודים',
-  tour: 'סיור מקצועי',
-  course: 'רעיון לקורס עם ערך מוסף',
+  course: 'המלצות לקורס עם תעודה נוספת',
+  tour: 'המלצות לסיורים מקצועיים',
+  idea: 'רעיונות לשדרוג המקצוע',
   deck: 'מצגת',
-  idea: 'רעיון / שיתוף',
   wish: 'הייתי רוצה שיעלה לאתר'
 };
-var KIND_ORDER = ['program', 'tour', 'course', 'deck', 'idea', 'wish'];
+var KIND_ORDER = ['program', 'course', 'tour', 'idea', 'deck', 'wish'];   /* השמות לפי רויטל 12.12.26 */
 var SUBJECT_NAME = { en: 'אנגלית', math: 'מתמטיקה' };
 var MAX_FILE = 20 * 1024 * 1024;
 var CHUNK_RAW = 3 * 699050;          // 2,097,150 בתים — כפולה של 3, כדי שחתיכות base64 יתחברו כמחרוזת אחת
 var FILE_EXT = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'odp', 'jpg', 'jpeg', 'png', 'zip', 'txt'];
 var TITLE_MAX = 140, DESC_MAX = 3000, LINK_MAX = 600;
 var TERM_MAX = 80, EXPLAIN_MAX = 300, TERMS_PER_CALL = 60;
-/* מ-11.12.26: חומר עולה לאתר רק אחרי אישור. false = מתפרסם מיד */
-var REQUIRE_APPROVAL = true;
+/* 12.12.26 (רויטל): המפקח.ת הוא/היא המאשר.ת — מה שמעלים עולה לאתר מיד. true = רק אחרי אישור בדף הניהול */
+var REQUIRE_APPROVAL = false;
 
 var ST = { draft: 'טיוטה', pending: 'ממתין', live: 'באתר', rejected: 'לא פורסם', removed: 'הוסר', deleted: 'נמחק' };
 
@@ -231,8 +231,8 @@ function cleanAsk(b, sup, MEG) {
            grades: normGrades(b.grades) || 'all', history: hist };
 }
 function askMessages(a) {
-  var ctx = 'מגמה: ' + a.megama + ' (סמל ' + a.code + ')\nשכבות: ' + gradesText(a.grades) + '\nמקצוע: ' + SUBJECT_NAME[a.subject];
-  var opening = ctx + '\n\nאני מפקח.ת מקצועי.ת של המגמה. הצע מושגים שהייתי רוצה שתלמידי המגמה יצאו איתם ב' +
+  var ctx = 'מקצוע: ' + a.megama + ' (סמל ' + a.code + ')\nשכבות: ' + gradesText(a.grades) + '\nמקצוע: ' + SUBJECT_NAME[a.subject];
+  var opening = ctx + '\n\nאני מפקח.ת מקצועי.ת של המקצוע. הצע מושגים שהייתי רוצה שתלמידי המקצוע יצאו איתם ב' +
     SUBJECT_NAME[a.subject] + ', מחוברים למקצוע.' +
     (a.grades !== 'all' ? ' רק לשכבות: ' + gradesText(a.grades) + '.' : '');
   var msgs = a.history.map(function (m) { return { role: m.role, content: m.text }; });

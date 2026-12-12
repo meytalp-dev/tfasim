@@ -1,7 +1,7 @@
 /* הדף האישי של המפקח.ת המקצועי.ת (11.12.26, לבקשת רויטל).
    השרת: Downloads\רויטל\mefakchim-miktzoiim\gas (merhav) — דרך ApiRoute ברשת המשרד.
    כניסה בקישור אישי: #k=<מפתח> (נשמר בדפדפן ונמחק מהכתובת).
-   ריפו ציבורי: אין כאן שמות, מיילים או מגמות — הכול מגיע מהשרת לפי המפתח.
+   ריפו ציבורי: אין כאן שמות, מיילים או מקצועות — הכול מגיע מהשרת לפי המפתח.
    קובץ עולה בחתיכות של ~2MB (התחנה מגבילה בקשה ל-4MB): start → chunk×N → done. */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
     'bot-off': 'העוזר עוד לא פעיל. אפשר להוסיף מושגים ידנית.', 'bot-fail': 'העוזר לא הצליח לענות. מנסים שוב.'
   };
   var FIELD = {
-    kind: 'בוחרים סוג חומר.', megamot: 'בוחרים מגמה אחת לפחות.', grades: 'בוחרים שכבה אחת לפחות.',
+    kind: 'בוחרים סוג חומר.', megamot: 'בוחרים מקצוע אחד לפחות.', grades: 'בוחרים שכבה אחת לפחות.',
     title: 'כותבים כותרת.', link: 'הקישור לא תקין. מעתיקים כתובת שמתחילה ב-https://',
     'file-type': 'סוג הקובץ לא נתמך. אפשר PDF, Word, PowerPoint, Excel, תמונה או ZIP.',
     'file-size': 'הקובץ גדול מ-20MB. מעלים אותו לדרייב ומדביקים כאן קישור.', 'file-empty': 'הקובץ ריק.',
@@ -109,8 +109,9 @@
     var pend = me.items.filter(function (x) { return x.status === 'ממתין'; }).length;
     APP.innerHTML =
       '<div class="page-head hello"><h1>שלום ' + esc(me.name.split(' ')[0]) + '</h1>' +
-      '<p class="meta">כאן מעלים חומרים מהמגמות שלך: תוכניות, סיורים, רעיונות לקורסים, מצגות ושיתופים, ובונים מילון מושגים לאנגלית ולמתמטיקה. ' +
-      (me.requireApproval ? 'כל מה שמעלים עובר אלינו, ואחרי אישור עולה לאתר המרחב הפדגוגי.' : 'מה שמעלים עולה לאתר המרחב הפדגוגי.') + '</p>' +
+      '<p class="meta">כאן מעלים חומרים מהמקצועות שלך: תוכניות לימודים, המלצות לקורסים עם תעודה נוספת, המלצות לסיורים מקצועיים, רעיונות לשדרוג המקצוע ומצגות, ובונים מילון מושגים לאנגלית ולמתמטיקה. ' +
+      (me.requireApproval ? 'אחרי אישור החומר עולה לאתר המרחב הפדגוגי.' : 'מה שמעלים עולה לאתר המרחב הפדגוגי.') + '</p>' +
+      '<p class="meta">ידוע לנו שכרגע התוכניות בבנייה. אפשר להעלות בכל שלב את התוכנית, או כל חומר אחר שתרצו, ולחזור לדף הזה בכל פעם.</p>' +
       '<div class="megs">' + me.megamot.map(function (m) { return '<span class="tag violet">' + esc(m.name) + '</span>'; }).join('') + '</div></div>' +
       sec('up', 'up', 'העלאת חומר', 'קובץ, קישור או כמה מילים', '', open === 'up' || !open) +
       sec('milon', 'book', 'מילון מושגים', 'מושגים שהתלמידים ייצאו איתם באנגלית ובמתמטיקה', me.terms.length ? '<span class="tag">' + me.terms.length + '</span>' : '', open === 'milon') +
@@ -132,7 +133,7 @@
   function chipsMeg(name, all) {
     var ms = S.me.megamot;
     if (ms.length === 1) return '<div class="chips"><label><input type="checkbox" name="' + name + '" value="' + esc(ms[0].code) + '" checked> ' + esc(ms[0].name) + '</label></div>';
-    return '<div class="chips">' + (all ? '<label><input type="checkbox" name="' + name + '" value="all"> כל המגמות שלי</label>' : '') +
+    return '<div class="chips">' + (all ? '<label><input type="checkbox" name="' + name + '" value="all"> כל המקצועות שלי</label>' : '') +
       ms.map(function (m) { return '<label><input type="checkbox" name="' + name + '" value="' + esc(m.code) + '"> ' + esc(m.name) + '</label>'; }).join('') + '</div>';
   }
   function chipsGrades(name) {
@@ -145,9 +146,9 @@
     return '<form id="upf" novalidate>' +
       '<div class="fld" data-f="kind"><span class="lb">מה מעלים?</span><div class="kinds">' +
       S.me.kinds.map(function (k) { return '<label><input type="radio" name="kind" value="' + k.id + '">' + ic(k.id) + '<span>' + esc(k.name) + '</span></label>'; }).join('') + '</div></div>' +
-      '<div class="fld" data-f="megamot"><span class="lb">לאיזו מגמה?</span>' + chipsMeg('meg', true) + '</div>' +
+      '<div class="fld" data-f="megamot"><span class="lb">לאיזה מקצוע?</span>' + chipsMeg('meg', true) + '</div>' +
       '<div class="fld" data-f="grades"><span class="lb">לאילו שכבות?</span>' + chipsGrades('gr') + '</div>' +
-      '<div class="fld" data-f="title"><label class="lb" for="ttl">כותרת</label><input type="text" id="ttl" maxlength="140" placeholder="למשל: סיור במפעל אלקטרוניקה בעכו"></div>' +
+      '<div class="fld" data-f="title"><label class="lb" for="ttl">כותרת</label><input type="text" id="ttl" maxlength="140" placeholder="למשל: קורס הסמכה לרתך בשיתוף מכללה"></div>' +
       '<div class="fld" data-f="desc"><label class="lb" for="dsc">כמה מילים <span class="opt" id="dsc-opt">(לא חובה)</span></label><textarea id="dsc" maxlength="3000" placeholder="מה זה, למי זה מתאים, ומה כדאי לדעת"></textarea></div>' +
       '<div class="fld" data-f="file"><span class="lb">קובץ <span class="opt">(עד 20MB)</span></span>' +
       '<label class="drop" id="drop"><input type="file" id="fl" accept=".' + EXT.join(',.') + '">' + ic('file') + '<span id="fl-t">בוחרים קובץ מהמחשב או מהטלפון</span></label>' +
@@ -266,7 +267,7 @@
   }
   function finished(status) {
     S.busy = false; S.file = null;
-    toast(status === 'באתר' ? 'נשלח ועלה לאתר. תודה!' : 'נשלח. תודה! אחרי אישור החומר יעלה לאתר.');
+    toast(status === 'באתר' ? 'נשלח ועלה לאתר. תודה!' : 'נשלח. תודה!');
     load('mine');
   }
 
@@ -305,7 +306,7 @@
   /* ===== מילון ===== */
   function milonHtml() {
     var ms = S.me.megamot;
-    var sel = ms.length > 1 ? '<div class="fld"><label class="lb" for="mcode">מגמה</label><select id="mcode">' +
+    var sel = ms.length > 1 ? '<div class="fld"><label class="lb" for="mcode">מקצוע</label><select id="mcode">' +
       ms.map(function (m) { return '<option value="' + esc(m.code) + '"' + (m.code === S.code ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</select></div>' : '';
     var list = S.me.terms.filter(function (t) { return t.code === S.code && t.subject === S.subj; });
     var en = S.subj === 'en';
@@ -319,7 +320,7 @@
       '</tbody><tbody id="newrows"></tbody></table>' +
       '<div class="btns"><button type="button" class="btn ghost sm" id="addrow">' + ic('plus') + 'עוד שורה</button><button type="button" class="btn" id="saveterms">' + ic('save') + 'שמירת המושגים</button></div>' +
       '<div class="bot"><h3>' + ic('spark') + 'רוצים הצעות?</h3>' +
-      '<p class="small muted" style="margin:4px 0 0">העוזר מציע מושגים למגמה, ומוסיפים בלחיצה את מה שמתאים.</p>' +
+      '<p class="small muted" style="margin:4px 0 0">העוזר מציע מושגים למקצוע, ומוסיפים בלחיצה את מה שמתאים.</p>' +
       '<div class="fld" style="margin-top:8px"><span class="lb" style="font-size:.9rem">לאילו שכבות?</span>' + chipsGrades('bgr') + '</div>' +
       '<div id="botout"></div>' +
       '<div class="btns"><button type="button" class="btn ghost" id="botgo">' + ic('spark') + (S.hist.length ? 'הצעות חדשות' : 'הצעות למושגים') + '</button></div></div>';
