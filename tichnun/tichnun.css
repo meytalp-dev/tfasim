@@ -90,7 +90,7 @@ input.num { width: 92px; text-align: center; direction: ltr; }
 
 /* ===== החצים (Salesforce Path) ===== */
 ol.track { display: flex; gap: 3px; padding: 0; margin: 0; overflow-x: auto; }
-.track li { list-style: none; flex: 1 1 0; min-width: 118px; height: 42px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+.track li { list-style: none; flex: 1 1 0; min-width: 118px; min-height: 42px; padding-block: 5px; display: flex; flex-direction: column; justify-content: center; text-align: center;
   background: #E2E7ED; color: var(--ink2); padding-inline: 20px 12px; font-size: .84rem;
   clip-path: polygon(100% 0, 100% 100%, 14px 100%, 0 50%, 14px 0); }
 .track li + li { clip-path: polygon(100% 0, calc(100% - 14px) 50%, 100% 100%, 14px 100%, 0 50%, 14px 0); }
