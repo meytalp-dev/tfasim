@@ -39,6 +39,11 @@
   /* 16.11.26: מפגש 4: מצגת (index.html) ודף מלווה (melave.html) נפרדים. התשובות נשמרות במכשיר של הרכז/ת, לא בשרת */
   EXT_PAGE[4] = "mifgash-04/";
   var LOCAL_PAGE = { 4: true };
+  /* 12.12.26: מפגש 6 בכלים (14.12, שימוש בטוח ומושכל): מצגת (index.html) ודף מלווה (melave.html).
+     רק במסלול הכלים. מפגש 6 בהובלה (23.12) הוא מפגש אחר, ולכן שם אין EXT_PAGE */
+  Object.defineProperty(EXT_PAGE, 6, { enumerable: true, get: function () {
+    return S.me && str(S.me.track) === "הובלה" ? undefined : "mifgash-06/";
+  } });
   /* משאבי המפגש שמובנים במערכת (3.10.26: "הכול במקום אחד"). נוספים לחומרים שבגיליון.
      [כותרת, שורת הסבר, כתובת]. אותה רשימה ב-admin.js (שם הקישורים במצב בדיקה). */
   function sessionRes(num) {
@@ -85,11 +90,26 @@
       ["Google AI Studio", "אתר או כלי לצוות", "https://aistudio.google.com/"],
       ["תיק ההטמעה הבית ספרי", "כל מה שכתבתם בדפים המלווים, פרק לכל מפגש", "#v=tik"]
     ];
+    /* 12.12.26: מפגש 6, מסלול הכלים בלבד: הנחיות משרד החינוך, הכלים המאושרים וסקילים ב-Gemini */
+    if (num === 6 && tr === "k") return [
+      ["Gemini", "התאמה אישית ← סקילים: כאן בונים את שומר-האמנה", "https://gemini.google.com/app"],
+      ["הנחיות משרד החינוך לשימוש ב-AI", "המסמך המלא (PDF). הקובץ שמצרפים לסקיל", "https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/Guidelines.pdf"],
+      ["תקציר ההנחיות", "שלושה עמודים, בנקודות", "https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/AI-Usage-Guidelines.pdf"],
+      ["הכלים המאושרים", "רשימת הכלים של משרד החינוך, ולאיזו כיתה כל כלי", "https://pop.education.gov.il/sherutey-tiksuv-bachinuch/international-digital-ai-tools/ai-tools/"],
+      ["NotebookLM", "שואלים את ההנחיות, עם מקור לכל תשובה", "https://notebooklm.google.com/"],
+      ["תיק ההטמעה הבית ספרי", "כל מה שכתבתם בדפים המלווים, פרק לכל מפגש", "#v=tik"]
+    ];
     return [];
   }
   function extPageUrl(num, view) {
     var u = EXT_PAGE[num];
     if (Number(num) === 4) return "mifgash-04/" + (view === "deck" ? "index.html" : "melave.html") + "#t=" + (str(S.me.track) === "הובלה" ? "h" : "k");
+    /* 12.12.26: מפגש 6 בכלים: הדף המלווה מקבל מפתח, שם ובית ספר אחרי # (לתיק ההטמעה) */
+    if (Number(num) === 6 && u) {
+      if (view === "deck") return "mifgash-06/index.html";
+      var tk6 = w.SH_auth && w.SH_auth.token ? w.SH_auth.token() : "";
+      return "mifgash-06/melave.html#k=" + encodeURIComponent(tk6) + "&n=" + encodeURIComponent(str(S.me.name)) + "&sc=" + encodeURIComponent(str(S.me.school)) + "&t=k";
+    }
     /* 1.11.26: מפגש 3, שני המסלולים: מפתח, שם, בית ספר ומסלול אחרי # */
     if (num === 3 || num === 5) {
       var tk3 = w.SH_auth && w.SH_auth.token ? w.SH_auth.token() : "";

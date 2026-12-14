@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דף מלווה · מפגש 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mut:#5b6170;--blue:#1f4fff;--soft:#eef1ff;--or:#e8590c;--line:#d8dae2;--bg:#f6f6f3;--ok:#1a9b5a;--cond:#e8890c;--no:#d6336c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,sans-serif;line-height:1.55;font-size:16px}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid var(--ink)}
+.top .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.top img{height:36px}
+.top .t{flex:1;min-width:0}
+.top .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .t span{font-size:13px;color:var(--mut)}
+.stations{max-width:760px;margin:0 auto;padding:0 16px 10px;display:flex;gap:4px;flex-wrap:wrap}
+.stations button{font:inherit;font-size:12px;font-weight:800;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;cursor:pointer;padding:0}
+.stations button.done{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.stations button.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.stations button.en{border-style:dashed}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:20px}
+.meta{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.meta .part{color:var(--blue);font-weight:800}
+.tag{font-size:12px;border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+h1{display:flex;gap:12px;align-items:flex-start;font-size:24px;line-height:1.25;margin:8px 0 12px;font-weight:900}
+h1 .n{color:var(--blue);font-size:44px;line-height:.9;font-weight:900;flex:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools a,.tools span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px}
+.tools span{border-style:dashed;color:var(--mut)}
+.tools svg{width:16px;height:16px;color:var(--blue)}
+.do{font-size:17px;margin:0 0 12px}
+.warnb{display:flex;gap:10px;align-items:flex-start;background:var(--blue);color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+.warnb svg{width:22px;height:22px;flex:none;color:#ffd43b}
+.prm{border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:15px;background:#fafbff;margin-bottom:6px}
+.prm mark{background:#fff3bf;padding:0 2px}
+.cp{font:inherit;font-size:14px;font-weight:600;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:6px 16px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:12px}
+.cp svg{width:16px;height:16px}
+.copies{display:grid;gap:8px;margin-bottom:12px}
+.copies div{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;background:#fafbff}
+.copies b{flex:none;min-width:52px;color:var(--blue)}
+.copies span{flex:1;min-width:0}
+.copies .cp{margin:0;padding:4px 12px;flex:none}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+textarea.tall{min-height:130px}
+input[dir=ltr]{text-align:left}
+textarea:focus,input:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+details{border-top:1px solid var(--line);padding:2px 0}
+details:first-of-type{margin-top:6px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600;padding:10px 0;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary svg{width:18px;height:18px;color:var(--blue);flex:none}
+summary .chev{margin-inline-start:auto;transition:transform .2s;color:var(--mut)}
+details[open] summary .chev{transform:rotate(-90deg)}
+details.how summary{color:var(--blue)}
+.inn{padding:0 0 12px;font-size:15px}
+.inn ul{margin:0;padding-inline-start:18px}
+.inn li{margin-bottom:6px}
+.shot{position:relative;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;max-width:100%;margin:6px 0}
+.shot img{display:block;width:100%;height:auto}
+.shot .hl{position:absolute;border:3px solid var(--or);border-radius:6px}
+.shot.pending{display:grid;place-items:center;border-style:dashed;color:var(--mut);text-align:center;font-size:13px;background:repeating-linear-gradient(45deg,#fff,#fff 8px,#f4f5f9 8px,#f4f5f9 16px);max-height:110px}
+.shot.pending small{display:block}
+.see{color:var(--mut);font-size:14px;margin:4px 0 0}
+/* טבלת הכלים */
+.ttbl{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px}
+.ttbl th{text-align:right;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1.5px solid var(--ink);padding:6px 8px}
+.ttbl td{border-bottom:1px solid var(--line);padding:8px}
+.ttbl td:first-child{font-weight:800;direction:ltr;text-align:right}
+.ttbl td.g{font-weight:800;color:var(--blue);white-space:nowrap}
+.ttbl small{color:var(--mut)}
+/* הצבעה */
+.dl{border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.dl p{margin:0 0 10px;font-weight:600}
+.dl p b{color:var(--blue);margin-left:6px}
+.vb{display:flex;gap:6px;flex-wrap:wrap}
+.vb button{font:inherit;font-size:14px;font-weight:800;border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.vb button[aria-pressed=true][data-v=ok]{background:var(--ok);border-color:var(--ok);color:#fff}
+.vb button[aria-pressed=true][data-v=cond]{background:var(--cond);border-color:var(--cond);color:#fff}
+.vb button[aria-pressed=true][data-v=no]{background:var(--no);border-color:var(--no);color:#fff}
+/* בנק רעיונות */
+.ig{font-size:13px;font-weight:800;color:var(--blue);margin:12px 0 2px}
+.idea summary{font-weight:800}
+.idea summary small{font-weight:400;color:var(--mut);margin-inline-start:6px}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{font:inherit;font-weight:800;font-size:16px;border-radius:999px;padding:10px 20px;cursor:pointer}
+.next{background:var(--blue);color:#fff;border:0;flex:1}
+.back{background:#fff;border:1.5px solid var(--ink)}
+.topnext{font:inherit;font-size:13px;font-weight:800;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;flex:none}
+.fb label{display:block;font-weight:600;margin:12px 0 6px}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale button{font:inherit;width:42px;height:42px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;font-weight:800}
+.scale button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.saved{font-size:13px;color:var(--mut);min-height:1.2em}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
+footer a{color:inherit}
+@media(max-width:480px){h1{font-size:21px}h1 .n{font-size:36px}.top .t span{display:none}.ttbl{font-size:14px}.ttbl td:nth-child(4),.ttbl th:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="in">
+    <img src="img/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+    <div class="t"><b>מפגש 6 · שימוש בטוח ומושכל</b><span id="sub"></span></div>
+    <button class="topnext" id="topnext">סיימתי</button>
+  </div>
+  <nav class="stations" id="stations" aria-label="שלבים"></nav>
+</div>
+<main id="main"></main>
+<footer>שגרירי חדשנות · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה<br>נבנה על ידי impactos · <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos.co.il</a></footer>
+
+<script src="content.js"></script>
+<script src="common.js"></script>
+<script>
+const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const T = 'k';
+const K = /^[A-Za-z0-9]{6,40}$/.test(H.k || '') ? H.k : '';
+let cur = Math.max(0, (+H.s || 1) - 1);
+let steps = [];
+const LS = 'm06_' + (K || 'local') + '_';
+const store = { get:k=>{ try{ return localStorage.getItem(LS+k) || ''; }catch(e){ return ''; } }, set:(k,v)=>{ try{ localStorage.setItem(LS+k,v); }catch(e){} } };
+const CID = (function(){ try{ let c = localStorage.getItem('shag-cid'); if(!c){ c = 'c' + Math.random().toString(36).slice(2,10); localStorage.setItem('shag-cid', c); } return c; }catch(e){ return 'c' + Date.now(); } })();
+/* מאדווה מגיעים שם ובית ספר: ממלאים מראש את שורת הבמה ואת שם בית הספר */
+if(H.n && !store.get('st_name')) store.set('st_name', H.n + (H.sc ? ', ' + H.sc : ''));
+if(H.sc && !store.get('school')) store.set('school', H.sc);
+
+/* כל השדות של הרכז/ת → תיק ההטמעה, פרק 6 (רק עם המפתח האישי מאדווה) */
+const ALL_KEYS = ['st_name','st_what','st_link','myq','school','clauses','test','second','trlink','f_who','f_what','f_clause','fb_clear','fb_pace','fb_useful','fb_stuck'].concat(DILEMMAS.map(d=>d.id));
+let tikTimer, liveTimer;
+function saveTik(){
+  if(!K) return;
+  clearTimeout(tikTimer);
+  tikTimer = setTimeout(() => {
+    const v = { track:'כלים' }; ALL_KEYS.forEach(k => { const x = store.get(k); if(x) v[k] = x; });
+    postLive({ kind:'tik', track:T, s:SNUM, k:K, name:H.n||'', school:H.sc||'', value:v });
+  }, 900);
+}
+/* במת תוצרים: שורה אחת לקיר (שם|מה|קישור), עד 300 תווים */
+function sendStage(){
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    const what = store.get('st_what').trim(); if(!what) return;
+    const val = [store.get('st_name').trim(), what, store.get('st_link').trim()].map(x=>x.replace(/\|/g,'/')).join('|').slice(0,300);
+    postLive({ kind:'answer', track:T, s:SNUM, cid:CID, key:'stage', value:val });
+  }, 1200);
+}
+function fillPrompt(p){
+  const sc = store.get('school').trim(), cl = store.get('clauses').trim();
+  return p.replace('{school}', sc || '[שם בית הספר]').replace('{clauses}', cl || '[הסעיפים שכתבתם בחדר המצבים]');
+}
+
+function help(st){
+  const h = st.help || {}; let out = '';
+  if(h.see){ const s = h.see.shot && !h.see.shot.startsWith('pending:') ? SHOTS[h.see.shot] : null;
+    out += `<details><summary>${ICON.eye}מה רואים על המסך${ICON.chev}</summary><div class="inn">${h.see.shot ? shotHTML(h.see.shot, 320) : ''}<p class="see">${bidi(h.see.text || (s && s.see) || '')}</p></div></details>`; }
+  if(h.ask){ out += `<details><summary>${ICON.spark}שאלו את Gemini${ICON.chev}</summary><div class="inn"><div class="prm">${esc(h.ask)}</div><button class="cp" data-copy="${esc(h.ask)}">${ICON.copy}העתקה</button></div></details>`; }
+  if(h.faq && h.faq.length){ out += `<details><summary>${ICON.wrench}תקלות נפוצות${ICON.chev}</summary><div class="inn"><ul>${h.faq.map(f=>`<li>${bidi(f)}</li>`).join('')}</ul></div></details>`; }
+  return out;
+}
+function fieldHTML(f){
+  if(f.short) return `<input type="text" data-k="${f.key}" placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)}" value="${esc(store.get(f.key))}"${f.ltr?' dir="ltr"':''}>`;
+  return `<textarea data-k="${f.key}" class="${f.tall?'tall':''}" placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)}">${esc(store.get(f.key))}</textarea>`;
+}
+function toolsHTML(st){
+  return (st.tools||[]).map(t => LINKS[t]
+    ? `<a href="${LINKS[t]}" target="_blank" rel="noopener">${ICON.ext}${TOOL_NAME[t]}</a>`
+    : `<span>${ICON.ext}${TOOL_NAME[t]}: הקישור על המסך</span>`).join('');
+}
+function tableHTML(){
+  return `<table class="ttbl"><thead><tr><th>כלי</th><th>למי</th><th>כיתות</th><th>הערה</th></tr></thead><tbody>${TOOLS_TABLE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="g">${esc(r[2])}</td><td><small>${esc(r[3])}</small></td></tr>`).join('')}</tbody></table>`;
+}
+function voteHTML(){
+  return DILEMMAS.map((d,i)=>`<div class="dl"><p><b>${i+1}</b>${esc(d.text)}</p><div class="vb" data-d="${d.id}">${Object.keys(VOTE).map(v=>`<button data-v="${v}" aria-pressed="${store.get(d.id)===v}">${VOTE[v]}</button>`).join('')}</div></div>`).join('');
+}
+function ideasHTML(){
+  let g = '', out = '';
+  IDEAS.forEach(x => {
+    if(x.g !== g){ g = x.g; out += `<div class="ig">${esc(g)}</div>`; }
+    out += `<details class="idea"><summary>${ICON.spark}<span dir="rtl">${esc(x.name)}<small>${esc(x.what)}</small></span>${ICON.chev}</summary><div class="inn"><div class="prm">${esc(x.p)}</div><button class="cp" data-copy="${esc(x.p)}">${ICON.copy}העתקת פרומפט הבסיס</button></div></details>`;
+  });
+  return out;
+}
+function fbHTML(){
+  return `<div class="fb">
+    <label>כמה ברורות היו ההוראות היום? (1 = לא ברורות, 5 = ברורות מאוד)</label><div class="scale" data-k="fb_clear">${[1,2,3,4,5].map(n=>`<button aria-pressed="${store.get('fb_clear')==n}">${n}</button>`).join('')}</div>
+    <label>הקצב</label><div class="scale" data-k="fb_pace">${['איטי','בדיוק','מהיר'].map(n=>`<button style="width:auto;padding:0 14px" aria-pressed="${store.get('fb_pace')==n}">${n}</button>`).join('')}</div>
+    <label>מה היה הכי שימושי?</label>${fieldHTML({key:'fb_useful', ph:'למשל: הפרומפט של שומר האמנה, עם הסעיפים שכבר בפנים'})}
+    <label>איפה נתקעתם?</label>${fieldHTML({key:'fb_stuck', ph:'שלב, ומה קרה'})}</div>`;
+}
+
+function render(){
+  const st = steps[cur], n = cur+1;
+  const tags = (st.enrich?'<span class="tag">למי שנשאר זמן</span>':'');
+  const shotList = st.shots || (st.shot ? [st.shot] : []);
+  const how = shotList.length ? `<details class="how"><summary>${ICON.book}איפה לוחצים, עם צילום${ICON.chev}</summary><div class="inn">${shotList.map(nm => { const sm = SHOTS[nm]; return shotHTML(nm, 340) + (sm&&sm.see?`<p class="see">${bidi(sm.see)}</p>`:''); }).join('')}</div></details>` : '';
+  const prompt = st.prompt ? (st.fill ? fillPrompt(st.prompt) : st.prompt) : '';
+  const promptView = st.fill ? esc(prompt).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`) : esc(prompt);
+  const hasFields = st.fields || st.fb;
+  const tools = toolsHTML(st);
+  document.getElementById('main').innerHTML = `<article class="card">
+    <div class="meta"><span>שלב ${n} מתוך ${steps.length}</span>${st.part?`<span class="part">${esc(st.part)}</span>`:''}${tags}</div>
+    <h1><span class="n">${n}</span><span>${bidi(st.title)}</span></h1>
+    ${tools?`<div class="tools">${tools}</div>`:''}
+    ${st.warn?`<div class="warnb">${ICON.warn}<span>${bidi(st.warn)}</span></div>`:''}
+    ${st.body?`<p class="do">${bidi(st.body)}</p>`:''}
+    ${st.table?tableHTML():''}
+    ${st.vote?voteHTML():''}
+    ${st.copies?`<div class="copies">${st.copies.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span><button class="cp" data-copy="${esc(c[1])}">${ICON.copy}העתקה</button></div>`).join('')}</div>`:''}
+    ${prompt?`<div class="prm">${promptView}</div><button class="cp" data-copy="${esc(prompt)}">${ICON.copy}העתקה</button>`:''}
+    ${st.ideas?ideasHTML():''}
+    ${(st.fields||[]).map(fieldHTML).join('')}
+    ${st.fb?fbHTML():''}
+    ${(hasFields||st.vote)?'<div class="saved" id="saved"></div>':''}
+    ${how}${help(st)}
+    <div class="nav">${cur>0?'<button class="back" id="back">הקודם</button>':''}<button class="next" id="next">${cur<steps.length-1?'סיימתי, לשלב הבא':'סיימתי'}</button></div>
+    ${st.live?'<p class="note">מה שכותבים כאן מופיע על המסך במפגש.</p>':(hasFields?`<p class="note">${K?'נשמר בתיק ההטמעה שלכם באדווה.':'נשמר במכשיר הזה. כדי שיישמר בתיק ההטמעה, פותחים את הדף מאדווה.'}</p>`:'')}
+    ${st.vote?'<p class="note">ההצבעות אנונימיות, ומופיעות על המסך כמספרים בלבד.</p>':''}
+  </article>`;
+  document.getElementById('stations').innerHTML = steps.map((s,i)=>`<button class="${i===cur?'cur':i<cur?'done':''} ${s.enrich?'en':''}" aria-label="שלב ${i+1}: ${esc(s.title)}" title="${esc(s.title)}" ${i===cur?'aria-current="step"':''}>${i+1}</button>`).join('');
+  document.getElementById('sub').textContent = (H.n ? H.n + ' · ' : '') + `מסלול ${SESSION[T].name} · ${SESSION[T].date}`;
+  document.getElementById('topnext').textContent = cur<steps.length-1 ? 'סיימתי, הבא' : 'סיימתי';
+  document.getElementById('next').onclick = () => go(1);
+  const bk = document.getElementById('back'); if(bk) bk.onclick = () => go(-1);
+  history.replaceState(null,'', '#' + new URLSearchParams(Object.assign({}, H, {s:n})).toString());
+}
+function go(d){ cur = Math.max(0, Math.min(steps.length-1, cur+d)); render(); scrollTo({top:0, behavior:'smooth'}); }
+function saved(){ const s=document.getElementById('saved'); if(s){ s.textContent='נשמר'; clearTimeout(saved.t); saved.t=setTimeout(()=>s.textContent='',1500); } }
+
+document.getElementById('topnext').onclick = () => go(1);
+document.getElementById('stations').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; cur = [...b.parentNode.children].indexOf(b); render(); });
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]'); if(c){ copyText(c.dataset.copy, c); return; }
+  const vb = e.target.closest('.vb button'); if(vb){
+    const g = vb.parentNode, id = g.dataset.d, v = vb.dataset.v;
+    g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b===vb));
+    store.set(id, v); postLive({ kind:'answer', track:T, s:SNUM, cid:CID, key:id, value:v }); saveTik(); saved(); return; }
+  const sb = e.target.closest('.scale button'); if(sb){
+    const g = sb.parentNode; g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b===sb));
+    store.set(g.dataset.k, sb.textContent); saveTik(); sendFeedback(); saved(); }
+});
+document.addEventListener('input', e => {
+  const f = e.target.closest('[data-k]'); if(!f || !('value' in f)) return;
+  store.set(f.dataset.k, f.value); saveTik(); saved();
+  if(f.dataset.k.startsWith('st_')) sendStage();
+  if(f.dataset.k.startsWith('fb_')) sendFeedback();
+});
+/* משוב: לשונית "משוב" בשרת (אנונימי), כשיש דירוג */
+let fbTimer;
+function sendFeedback(){
+  clearTimeout(fbTimer);
+  fbTimer = setTimeout(() => { const r = +store.get('fb_clear'); if(!(r>=1 && r<=5)) return;
+    postLive({ kind:'feedback', track:T, s:SNUM, cid:CID, value:{ rate:r, good:store.get('fb_useful'), change:[store.get('fb_pace') && 'קצב: '+store.get('fb_pace'), store.get('fb_stuck')].filter(Boolean).join(' · ') } }); }, 1200);
+}
+loadShots().then(() => { steps = stepsFor(T); cur = Math.min(cur, steps.length-1); render(); });
+</script>
+</body>
+</html>

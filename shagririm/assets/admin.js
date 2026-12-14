@@ -32,6 +32,10 @@
   EXT_PAGE[5] = "mifgash-05/";
   /* 16.11.26: מפגש 4 (כמו ב-shell.js): index.html = מצגת, melave.html = דף מלווה. התשובות לא נאספות בשרת */
   EXT_PAGE[4] = "mifgash-04/";
+  /* 12.12.26: מפגש 6 (כמו ב-shell.js): רק במסלול הכלים. בהובלה מפגש 6 (23.12) הוא מפגש אחר */
+  Object.defineProperty(EXT_PAGE, 6, { enumerable: true, get: function () {
+    return track() === "הובלה" ? undefined : "mifgash-06/";
+  } });
   /* משאבי המפגש — אותה רשימה כמו sessionRes ב-shell.js. אצל מיטל השאלון במצב בדיקה (לא נספר),
      ומיפוי הצוות נפתח במבט-העל שלה. */
   function sessionRes(tr, num) {
@@ -55,6 +59,14 @@
       ["NotebookLM", "נוטבוק חדש, מקורות ופרומפט מהדף המלווה, שלב 10", "https://notebooklm.google.com/"],
       ["מצגת הדרכה על NotebookLM", "מדריך מלא לכלי, ללמוד אחרי המפגש", "https://lerani.co.il/training/notebooklm/presentation.html"]
     ];
+    /* 12.12.26: מפגש 6, מסלול הכלים בלבד (אותה רשימה כמו ב-shell.js) */
+    if (Number(num) === 6 && t === "k") return [
+      ["Gemini", "התאמה אישית ← סקילים: כאן בונים את שומר-האמנה", "https://gemini.google.com/app"],
+      ["הנחיות משרד החינוך לשימוש ב-AI", "המסמך המלא (PDF). הקובץ שמצרפים לסקיל", "https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/Guidelines.pdf"],
+      ["תקציר ההנחיות", "שלושה עמודים, בנקודות", "https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/AI-Usage-Guidelines.pdf"],
+      ["הכלים המאושרים", "רשימת הכלים של משרד החינוך, ולאיזו כיתה כל כלי", "https://pop.education.gov.il/sherutey-tiksuv-bachinuch/international-digital-ai-tools/ai-tools/"],
+      ["NotebookLM", "שואלים את ההנחיות, עם מקור לכל תשובה", "https://notebooklm.google.com/"]
+    ];
     return [];
   }
   var LIVE_DASH = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec";
@@ -62,6 +74,7 @@
     if (Number(num) === 2 && tr === "הובלה") return "mifgash-02/" + (view === "deck" ? "h-deck.html" : "h.html");
     if (Number(num) === 3 || Number(num) === 5) return EXT_PAGE[num] + "#t=" + (tr === "הובלה" ? "h" : "k");
     if (Number(num) === 4) return "mifgash-04/" + (view === "deck" ? "index.html" : "melave.html") + "#t=" + (tr === "הובלה" ? "h" : "k");
+    if (Number(num) === 6 && tr !== "הובלה") return "mifgash-06/" + (view === "deck" ? "index.html" : "melave.html");
     return EXT_PAGE[num] ? EXT_PAGE[num] + "?v=" + (view || "comp") + "&t=" + (tr === "הובלה" ? "h" : "k") : "";
   }
   var TRACKS = ["כלים", "הובלה"];

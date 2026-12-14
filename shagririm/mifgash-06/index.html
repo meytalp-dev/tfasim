@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 6 · שימוש בטוח ומושכל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mut:#5b6170;--blue:#1f4fff;--blue2:#cfd9ff;--or:#e8590c;--line:#111;--bg:#e9eaee;--ok:#1a9b5a;--cond:#e8890c;--no:#d6336c;--open:#6741d9}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);font-family:Heebo,sans-serif;color:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;background:#fff;transform-origin:center;box-shadow:0 10px 40px rgba(0,0,0,.15);overflow:hidden}
+.sl{position:absolute;inset:0;padding:90px 110px;display:none;isolation:isolate}
+.sl.on{display:block}
+.logo{position:absolute;top:50px;left:64px;height:84px}
+.kicker{font-size:30px;letter-spacing:.06em;color:var(--blue);font-weight:600}
+.kicker::before{content:"";display:inline-block;width:20px;height:20px;background:currentColor;margin-left:16px;vertical-align:middle;border-radius:3px}
+h1{font-weight:900;font-size:128px;line-height:1.02;margin:16px 0 0;max-width:1300px}
+h2{font-weight:900;font-size:88px;line-height:1.05;margin:14px 0 0}
+.sub{font-size:38px;color:var(--mut);margin-top:24px;max-width:1300px}
+.ref{position:absolute;bottom:56px;right:110px;font-size:28px;color:var(--mut);display:flex;align-items:center;gap:12px}
+.ref svg{width:34px;height:34px;color:var(--blue)}
+.brand{position:absolute;bottom:40px;left:64px;font-size:22px;color:var(--mut)}
+.brand a{color:inherit}
+.parts{position:absolute;bottom:110px;right:110px;left:110px;display:flex;gap:36px}
+.part{flex:1;border:3px solid var(--line);border-radius:18px;padding:28px 32px;font-size:30px}
+.part i{font-style:normal;color:var(--blue);font-weight:800;font-size:26px}
+.part b{display:block;font-size:48px;font-weight:900;margin:4px 0}
+.num{position:absolute;top:56px;right:84px;font-weight:900;font-size:300px;line-height:1;color:var(--blue)}
+.step .kicker,.step h2{margin-right:260px}
+.step h2{font-size:80px;margin-top:30px;max-width:1500px}
+.call{position:absolute;bottom:200px;right:110px;width:560px;font-size:36px;border-top:3px solid var(--line);padding-top:20px}
+.frame{position:absolute;bottom:100px;left:110px}
+.shot{position:relative;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.shot .hl{position:absolute;border:7px solid var(--or);border-radius:10px;box-shadow:0 0 0 3000px rgba(255,255,255,.35)}
+.shot.pending{display:grid;place-items:center;border-style:dashed;color:var(--mut);font-size:30px;text-align:center;background:repeating-linear-gradient(45deg,#fff,#fff 16px,#f4f5f9 16px,#f4f5f9 32px)}
+.shot.pending small{font-size:22px;display:block}
+.sl.partd{background:var(--blue);color:#fff}
+.partd .big{font-size:400px;font-weight:900;line-height:.9;position:absolute;left:110px;bottom:60px;opacity:.95}
+.partd .kicker{color:var(--blue2)}
+.partd h1{font-size:150px}
+.partd .sub{color:var(--blue2)}
+.sl.warn{background:var(--blue);color:#fff}
+.warn .kicker{color:var(--blue2)}
+.warn h2{max-width:1000px}
+.warn .x{position:absolute;bottom:130px;right:110px;width:640px;font-size:40px;line-height:1.35}
+.warn .x svg{width:80px;height:80px;display:block;margin-bottom:18px;color:#ffd43b}
+.warn .shot{border-color:#fff}
+.warn .shot .hl{border-color:#ffd43b;box-shadow:none}
+.pbox{margin-top:46px;border:3px solid var(--line);border-radius:18px;padding:36px 44px;font-size:36px;line-height:1.5;white-space:pre-wrap;max-width:1560px;position:relative}
+.pbox.small{font-size:27px;padding:30px 40px;margin-top:34px}
+.pbox .cp{position:absolute;top:-30px;left:40px}
+.cp{font:inherit;font-size:26px;font-weight:600;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 26px;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.cp svg{width:26px;height:26px}
+.items{margin-top:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.item{padding-top:24px;font-size:34px;position:relative}
+.item b{display:block;font-size:50px;font-weight:900;margin-bottom:10px}
+.item::before{content:"";position:absolute;top:0;right:0;left:0;height:6px;background:var(--blue);transform-origin:right}
+.foot{position:absolute;bottom:120px;right:110px;left:110px;font-size:36px;font-weight:600;border-top:3px solid var(--line);padding-top:26px}
+.ol{margin-top:44px;display:grid;gap:18px;max-width:980px;counter-reset:s}
+.ol div{font-size:38px;display:flex;gap:24px;align-items:baseline}
+.ol div::before{counter-increment:s;content:counter(s);font-weight:900;color:var(--blue);font-size:56px;min-width:50px}
+.kit{position:absolute;top:280px;left:110px;width:640px;border:3px solid var(--line);border-radius:18px;padding:30px}
+.kit h3{margin:0 0 16px;font-size:30px}
+.kit a,.kit button,.kit span{display:flex;align-items:center;gap:12px;font:inherit;font-size:28px;color:var(--ink);background:none;border:0;border-bottom:2px solid #e3e4ea;padding:12px 0;width:100%;text-align:right;cursor:pointer;text-decoration:none}
+.kit span{color:var(--mut);cursor:default}
+.kit svg{width:28px;height:28px;color:var(--blue);flex:none}
+.fl{margin-top:50px;display:grid;gap:20px;max-width:1200px}
+.fl div{border:3px solid var(--line);border-radius:14px;padding:22px 30px;font-size:32px;color:var(--mut);white-space:pre-line}
+
+/* ---- קיר התוצרים ---- */
+.wallhd{display:flex;align-items:baseline;gap:30px}
+.wallhd .cnt{font-size:120px;font-weight:900;color:var(--blue);line-height:1}
+.wallhd .cnt small{font-size:34px;color:var(--mut);font-weight:600;margin-right:12px}
+.wall{position:absolute;top:270px;right:110px;left:110px;bottom:90px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:22px;align-content:start;overflow:hidden}
+.wcard{border:3px solid var(--line);border-radius:18px;padding:20px 24px;font-size:26px;line-height:1.35;background:#fff;position:relative;overflow:hidden}
+.wcard::before{content:"";position:absolute;top:0;right:0;width:10px;bottom:0;background:var(--blue)}
+.wcard b{display:block;font-size:24px;color:var(--blue);margin-bottom:6px}
+.wcard a{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:20px;margin-top:8px}
+.wcard a svg{width:20px;height:20px;color:var(--blue)}
+.wcard.new{animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
+.wempty{grid-column:1/-1;font-size:40px;color:var(--mut);border:3px dashed #c3c6d0;border-radius:18px;padding:60px;text-align:center}
+.live{position:absolute;top:66px;left:110px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--mut)}
+.live i{width:16px;height:16px;border-radius:50%;background:var(--no);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* ---- NotebookLM / מי ממציא ---- */
+.two{position:absolute;top:400px;right:110px;left:110px;display:grid;grid-template-columns:1fr 1fr;gap:50px}
+.two > div{border:3px solid var(--line);border-radius:22px;padding:36px 40px;font-size:34px}
+.two b{display:block;font-size:52px;font-weight:900;margin-bottom:12px}
+.two .bad b{color:var(--no)} .two .good b{color:var(--ok)}
+.two .cp{margin-top:20px;font-size:24px}
+
+/* ---- סולם הגילים ---- */
+.ladder{position:absolute;bottom:130px;right:110px;left:110px;height:640px;display:flex;align-items:flex-end;gap:26px}
+.rung{flex:1;border:3px solid var(--line);border-radius:22px 22px 0 0;padding:30px 30px;font-size:30px;line-height:1.35;background:#fff;position:relative;transform-origin:bottom}
+.rung b{display:block;font-size:70px;font-weight:900;line-height:1;margin-bottom:16px}
+.rung.ours{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rung.ours::after{content:"התלמידים שלנו";position:absolute;top:-70px;right:0;font-size:34px;font-weight:800;color:var(--blue)}
+
+/* ---- שבעה כללים ---- */
+.rules{margin-top:54px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.rule{border:3px solid var(--line);border-radius:18px;padding:26px 28px 22px;font-size:27px;line-height:1.35;position:relative}
+.rule b{display:block;font-size:40px;font-weight:900;margin-bottom:8px}
+.rule i{position:absolute;top:22px;left:24px;font-style:normal;font-size:22px;color:var(--blue);font-weight:800}
+.rule.src{background:var(--blue);color:#fff;border-color:var(--blue);display:flex;flex-direction:column;justify-content:center}
+.rule.src b{font-size:34px}
+
+/* ---- הכלים המאושרים ---- */
+.tgrid{margin-top:50px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.tc{border:3px solid var(--line);border-radius:18px;padding:24px 28px;font-size:26px;color:var(--mut)}
+.tc b{display:block;font-size:44px;font-weight:900;color:var(--ink);direction:ltr;text-align:right}
+.tc em{display:block;font-style:normal;font-size:54px;font-weight:900;color:var(--blue);margin:6px 0 2px}
+.tc.teach em{color:var(--mut);font-size:34px}
+.tc.teach{border-style:dashed}
+
+/* ---- דילמה ---- */
+.dil h2{font-size:64px;max-width:1700px;line-height:1.2;margin-top:24px}
+.dnum{position:absolute;top:60px;left:110px;font-size:200px;font-weight:900;color:var(--blue2);line-height:1}
+.bars{position:absolute;bottom:130px;right:110px;width:1000px;display:grid;gap:26px}
+.bar{display:grid;grid-template-columns:260px 1fr 120px;align-items:center;gap:24px;font-size:36px;font-weight:800}
+.bar .tr{height:64px;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#f4f5f9}
+.bar .fill{height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.ok .fill{background:var(--ok)} .bar.cond .fill{background:var(--cond)} .bar.no .fill{background:var(--no)}
+.bar .n{text-align:left;color:var(--mut)}
+.votes{position:absolute;bottom:60px;right:110px;font-size:26px;color:var(--mut)}
+.dil .live{top:auto;left:auto;bottom:58px;right:330px}
+.dil h2{max-width:1420px}
+.reveal{position:absolute;bottom:110px;left:110px;width:620px;font:inherit;font-size:34px;font-weight:800;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:22px 40px;cursor:pointer}
+.verdict{position:absolute;bottom:100px;left:110px;width:640px;border:5px solid currentColor;border-radius:26px;padding:30px 36px;font-size:30px;line-height:1.4;background:#fff;display:none}
+.verdict.on{display:block;animation:stamp .55s cubic-bezier(.2,.8,.2,1) both}
+.verdict b{display:block;font-size:64px;font-weight:900;margin-bottom:10px}
+.verdict p{color:var(--ink);margin:0 0 10px}
+.verdict small{display:block;font-size:24px;color:var(--mut)}
+.verdict.ok{color:var(--ok)} .verdict.cond{color:var(--cond)} .verdict.no{color:var(--no)} .verdict.open{color:var(--open)}
+@keyframes stamp{0%{opacity:0;transform:scale(1.6) rotate(-6deg)}60%{opacity:1;transform:scale(.96) rotate(1deg)}100%{transform:none}}
+
+/* ---- מחברים ---- */
+.ctab{margin-top:50px;display:grid;gap:18px;max-width:1700px}
+.crow{display:grid;grid-template-columns:420px 1fr 640px;gap:30px;align-items:center;border:3px solid var(--line);border-radius:16px;padding:24px 32px;font-size:30px}
+.crow b{font-size:38px;font-weight:900;color:var(--blue)}
+.crow span:last-child{color:var(--mut);font-size:26px}
+.crow.combo{border-style:dashed}
+
+/* ---- האמנה הופכת לסקיל ---- */
+.flow{position:absolute;top:330px;right:110px;left:110px;display:grid;grid-template-columns:1fr 90px 1fr 90px 1.2fr;align-items:center}
+.fbox{border:3px solid var(--line);border-radius:22px;padding:30px 32px;font-size:30px;line-height:1.35;min-height:330px}
+.fbox b{display:block;font-size:46px;font-weight:900;margin-bottom:12px}
+.fbox svg{width:60px;height:60px;color:var(--blue);display:block;margin-bottom:12px}
+.fbox.skill{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fbox.skill svg{color:#fff}
+.arrow{font-size:80px;color:var(--blue);text-align:center;font-weight:900}
+.lights{display:grid;gap:12px;margin-top:10px}
+.lights div{display:flex;gap:14px;align-items:center;font-size:26px}
+.lights i{width:30px;height:30px;border-radius:50%;flex:none}
+.flowfoot{position:absolute;bottom:110px;right:110px;left:110px;font-size:38px;font-weight:600;border-top:3px solid var(--line);padding-top:26px}
+
+/* ---- בנק רעיונות ---- */
+.igrid{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.icard{border:3px solid var(--line);border-radius:18px;padding:22px 26px;font-size:25px;color:var(--mut);display:flex;flex-direction:column}
+.icard i{font-style:normal;font-size:20px;color:var(--blue);font-weight:800}
+.icard b{display:block;font-size:36px;font-weight:900;color:var(--ink);margin:2px 0 6px}
+.icard button{margin-top:auto;align-self:flex-start;font:inherit;font-size:22px;font-weight:600;background:none;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--ink)}
+.icard button svg{width:20px;height:20px}
+
+/* ui */
+#ui{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(17,17,17,.88);color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;z-index:5;opacity:.25;transition:opacity .2s}
+#ui:hover,#ui:focus-within{opacity:1}
+#ui button{font:inherit;background:transparent;color:#fff;border:0;padding:6px 10px;cursor:pointer;border-radius:999px}
+#ui .cnt{min-width:64px;text-align:center}
+#prog{position:fixed;top:0;right:0;height:6px;background:linear-gradient(270deg,var(--blue),#7c9bff);box-shadow:0 0 18px rgba(31,79,255,.55);z-index:5;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ---- תנועה: כניסות קצרות, חד-פעמיות, מתייצבות תוך כשנייה ---- */
+.sl::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#c3ccea 2px,transparent 2.2px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse 75% 85% at 0% 100%,#000 0%,transparent 70%);mask-image:radial-gradient(ellipse 75% 85% at 0% 100%,#000 0%,transparent 70%)}
+.sl.partd::before,.sl.warn::before{background-image:linear-gradient(rgba(255,255,255,.13) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.13) 2px,transparent 2px);background-size:80px 80px}
+@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes wipe{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(40px)}to{opacity:1;clip-path:inset(-10% -5% -15% -5%);transform:none}}
+@keyframes fromR{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes fromL{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.55) rotate(-6deg)}70%{opacity:1;transform:scale(1.05) rotate(1deg)}100%{opacity:1;transform:none}}
+@keyframes shotIn{from{opacity:0;transform:perspective(1600px) rotateY(-14deg) translateX(-70px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes lock{0%{opacity:0;transform:scale(1.9)}55%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sl.on .kicker{animation:fromR .45s .05s cubic-bezier(.2,.8,.2,1) both}
+.sl.on h1,.sl.on h2{animation:wipe .6s .12s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .sub{animation:rise .5s .32s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .num,.sl.on .dnum{animation:pop .6s .05s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .call{animation:fromR .5s .45s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .frame{animation:shotIn .7s .3s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .shot .hl{animation:lock .65s 1.05s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .ref,.sl.on .foot,.sl.on .flowfoot{animation:rise .5s .8s both}
+.sl.on .kit{animation:shotIn .65s .35s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .pbox{animation:rise .5s .3s cubic-bezier(.2,.8,.2,1) both}
+.sl.on.partd .big{animation:fromL .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.sl.on.warn .x{animation:fromR .5s .35s cubic-bezier(.2,.8,.2,1) both}
+.sl.on .rung{animation:grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--i,0) * .18s)}
+.sl.on .item,.sl.on .part,.sl.on .ol div,.sl.on .fl div,.sl.on .rule,.sl.on .tc,.sl.on .crow,.sl.on .icard,.sl.on .two > div,.sl.on .bar,.sl.on .fbox,.sl.on .arrow,.sl.on .reveal{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i,0) * .12s)}
+.sl.on .item::before{animation:draw .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.45s + var(--i,0) * .13s)}
+.pbox .ln{display:block}
+.sl.on .pbox .ln{animation:fromR .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.5s + var(--i,0) * .12s)}
+@media (prefers-reduced-motion:reduce){ .sl.on *,.sl.on *::before,.sl.on *::after{animation:none !important} .bar .fill{transition:none} }
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="viewport"><div id="stage"></div></div>
+<div id="ui">
+  <button id="next" aria-label="הבא">&#8592;</button><span class="cnt" id="cnt"></span><button id="prev" aria-label="הקודם">&#8594;</button>
+  <span>|</span>
+  <a href="melave.html" id="melave" target="_blank" rel="noopener" style="color:#fff;padding:6px 10px">הדף המלווה</a>
+</div>
+<script src="content.js"></script>
+<script src="common.js"></script>
+<script>
+const params = new URLSearchParams(location.hash.slice(1));
+const T = 'k';
+let cur = Math.max(0, (+params.get('s') || 1) - 1);
+let list = [];
+const stepById = id => STEPS.find(s => s.id === id);
+const refLine = (id, light) => { const n = stepNo(id, T); return n ? `<div class="ref"${light?' style="color:#cfd9ff"':''}>${ICON.book}בדף המלווה: שלב ${n}</div>` : ''; };
+const LOGO = '<img class="logo" src="img/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">';
+const BRAND = '<div class="brand">נבנה על ידי impactos · <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos.co.il</a></div>';
+const I = i => `style="--i:${i}"`;
+const kitLink = l => LINKS[l] ? `<a href="${LINKS[l]}" target="_blank" rel="noopener">${ICON.ext}${TOOL_NAME[l]}</a>` : `<span>${ICON.ext}${TOOL_NAME[l]}: הקישור יתווסף</span>`;
+const promptLines = p => p.split('\n').map((l,i)=>`<span class="ln" style="--i:${i}">${esc(l) || '&nbsp;'}</span>`).join('');
+
+function render(sl){
+  const S = SESSION[T], st = sl.ref ? stepById(sl.ref) : null;
+  switch(sl.k){
+  case 'cover': return `<section class="sl">${LOGO}<div class="kicker">מפגש 6 · מסלול ${S.name} · ${S.date}</div><h1>${S.title}</h1>
+    <div class="sub">${S.sub}<br>שגרירי חדשנות · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</div>
+    <div class="parts">${S.tools.map((x,i)=>`<div class="part" ${I(i)}><i>חלק ${'אבגד'[i]}</i><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>${BRAND}</section>`;
+  case 'q': return `<section class="sl">${LOGO}<div class="kicker" style="margin-top:160px">${sl.kicker}</div><h2 style="font-size:130px">${sl.title}</h2><div class="sub">${sl.sub}</div>${refLine(sl.ref)}</section>`;
+  case 'wall': return `<section class="sl" data-live="wall"><div class="live"><i></i>מתעדכן חי</div><div class="wallhd"><h2 style="margin:0">${sl.title}</h2><div class="cnt" data-cnt>0<small>תוצרים</small></div></div>
+    <div class="wall" data-wall><div class="wempty">מחכים לתוצר הראשון…</div></div></section>`;
+  case 'part': return `<section class="sl partd"><div class="kicker">חלק ${sl.n}</div><h1>${sl.title}</h1><div class="sub">${sl.sub}</div><div class="big">${sl.n}</div></section>`;
+  case 'nb': return `<section class="sl"><div class="kicker">${sl.kicker}</div><h2 style="max-width:1000px">${sl.title}</h2><div class="sub" style="max-width:960px">${sl.sub}</div>
+    <div class="kit"><h3>ערכת הדגמה</h3>${['notebook','guide','takzir','notebooklm'].map(kitLink).join('')}</div>${refLine(sl.ref)}</section>`;
+  case 'prompt': { const p = st.fill ? st.prompt.replace('{school}','[שם בית הספר]').replace('{clauses}','[הסעיפים שכתבתם בחדר המצבים]') : st.prompt;
+    return `<section class="sl"><div class="kicker">${sl.kicker}</div><h2>${sl.title}</h2>
+    <div class="pbox${sl.small?' small':''}"><button class="cp" data-copy="${esc(p)}">${ICON.copy}העתקה</button>${promptLines(p)}</div>${refLine(sl.ref)}</section>`; }
+  case 'invent': return `<section class="sl"><div class="kicker">${sl.kicker}</div><h2>${sl.title}</h2><div class="sub">${sl.sub}</div>
+    <div class="two"><div class="bad" ${I(0)}><b>צ'אט פתוח</b>ממציא מספר סעיף, וגם "מצטט" אותו. נשמע משכנע.<br><button class="cp" data-copy="${esc(P.invent)}">${ICON.copy}העתקת השאלה</button></div>
+    <div class="good" ${I(1)}><b>המחברת</b>עונה רק מתוך המסמכים, ואומרת כשאין סעיף כזה. כל משפט עם מספר מקור.<br>${LINKS.notebook?`<a class="cp" style="text-decoration:none" href="${LINKS.notebook}" target="_blank" rel="noopener">${ICON.ext}פתיחת המחברת</a>`:''}</div></div></section>`;
+  case 'ages': return `<section class="sl"><div class="kicker">סעיף 4.2 · עודכן בינואר 2026</div><h2>${sl.title}</h2>
+    <div class="ladder">${AGES.map((a,i)=>`<div class="rung${i===3?' ours':''}" style="--i:${i};height:${34+i*22}%"><b>${a[0]}</b>${esc(a[1])}</div>`).join('')}</div></section>`;
+  case 'rules': return `<section class="sl"><h2>${sl.title}</h2><div class="rules">${RULES.map((r,i)=>`<div class="rule" ${I(i)}><i>${r[2]}</i><b>${r[0]}</b>${esc(r[1])}</div>`).join('')}
+    <div class="rule src" ${I(7)}><b>המקור</b>הנחיות שימוש בכלי בינה מלאכותית יוצרת במערכת החינוך, ינואר 2026</div></div></section>`;
+  case 'tools': return `<section class="sl"><h2>${sl.title}</h2><div class="tgrid">${TOOLS_TABLE.map((r,i)=>`<div class="tc${r[2]==='—'?' teach':''}" ${I(i)}><b>${esc(r[0])}</b><em>${r[2]==='—'?'מורים בלבד':esc(r[2])}</em>${esc(r[3]||r[1])}</div>`).join('')}
+    <div class="tc teach" ${I(7)}><b>AI Studio</b><em>לא ברשימה</em>להכנת חומרים בלבד, בלי מידע אישי, ולא בכיתה</div></div>
+    <div class="foot" style="bottom:96px">בכיתה רק כלים מהרשימה, ולפי הגיל. הרשימה מתעדכנת: בודקים בעמוד של משרד החינוך.</div>${refLine(sl.ref)}</section>`;
+  case 'dilemma': { const d = DILEMMAS[sl.d];
+    const lbl = { ok:'מותר', cond:'מותר בתנאי', no:'אסור', open:'האמנה מחליטה' };
+    return `<section class="sl dil" data-live="${d.id}"><div class="live"><i></i>הצבעה חיה</div><div class="dnum">${sl.d+1}</div><div class="kicker">חדר מצבים · מצב ${sl.d+1} מתוך ${DILEMMAS.length}</div><h2>${esc(d.text)}</h2>
+    <div class="bars">${Object.keys(VOTE).map((v,i)=>`<div class="bar ${v}" ${I(i)}><span>${VOTE[v]}</span><div class="tr"><div class="fill" data-f="${v}"></div></div><span class="n" data-n="${v}">0</span></div>`).join('')}</div>
+    <div class="votes" data-total>0 הצביעו</div>
+    <button class="reveal" data-reveal ${I(3)}>מה כתוב בהנחיות?</button>
+    <div class="verdict ${d.v}"><b>${lbl[d.v]}</b><p>${esc(d.why)}</p><p>${esc(d.fix)}</p><small>${esc(d.src)}</small></div></section>`; }
+  case 'field': { const f = st.fields || [];
+    return `<section class="sl"><h2>${sl.title}</h2><div class="sub">${sl.sub}</div><div class="fl">${f.map((x,i)=>`<div ${I(i)}>${esc(x.ph)}</div>`).join('')}</div>${refLine(sl.ref)}</section>`; }
+  case 'what': return `<section class="sl"><div class="kicker">הכלי של היום</div><h2>${sl.title}</h2><div class="items">${sl.items.map((x,i)=>`<div class="item" ${I(i)}><b>${x[0]}</b>${bidi(x[1])}</div>`).join('')}</div><div class="foot">${bidi(sl.foot)}</div></section>`;
+  case 'step': { const shot = sl.shot || (st && st.shot);
+    return `<section class="sl step"><div class="num">${sl.n}</div><div class="kicker">${sl.kicker}</div><h2>${bidi(sl.title)}</h2>
+    <div class="call">${bidi(sl.call)}</div><div class="frame">${shotHTML(shot, 1040, 600)}</div>${refLine(sl.ref)}</section>`; }
+  case 'connect': return `<section class="sl"><div class="kicker">מחברים</div><h2>${sl.title}</h2><div class="ctab">${CONNECT.map((c,i)=>`<div class="crow${i===3?' combo':''}" ${I(i)}><b>${bidi(c[0])}</b><span>${bidi(c[1])}</span><span>${bidi(c[2])}</span></div>`).join('')}</div>${refLine(sl.ref)}</section>`;
+  case 'warn': return `<section class="sl warn"><div class="kicker">${sl.kicker}</div><h2>${sl.title}</h2>
+    <div class="x">${ICON.warn}${bidi(sl.x)}</div><div class="frame">${shotHTML(sl.shot, 860, 560)}</div>${sl.ref?refLine(sl.ref, true):''}</section>`;
+  case 'concept': return `<section class="sl"><div class="kicker">הרעיון</div><h2>${sl.title}</h2>
+    <div class="flow">
+      <div class="fbox" ${I(0)}>${ICON.doc}<b>ההנחיות + האמנה</b>קובץ ההנחיות של משרד החינוך, ו-3 הסעיפים שכתבתם בחדר המצבים</div>
+      <div class="arrow" ${I(1)}>←</div>
+      <div class="fbox skill" ${I(2)}>${ICON.shield}<b>שומר-האמנה</b>סקיל אחד ב-Gemini, משותף עם כל הצוות</div>
+      <div class="arrow" ${I(3)}>←</div>
+      <div class="fbox" ${I(4)}>${ICON.at}<b>כל מורה, כל פעילות</b>@שומר-האמנה + מה מתכננים, ומקבלים:
+        <div class="lights"><div><i style="background:var(--ok)"></i>ירוק: אפשר להתחיל</div><div><i style="background:var(--cond)"></i>כתום: אחרי שינוי</div><div><i style="background:var(--no)"></i>אדום: לא, ומה במקום</div></div></div>
+    </div><div class="flowfoot">המורים לא צריכים לזכור את ההנחיות. הסקיל זוכר, ומצטט.</div></section>`;
+  case 'studio': return `<section class="sl"><h2 style="max-width:1050px">${sl.title}</h2><div class="ol">${sl.steps.map((s,i)=>`<div ${I(i)}>${bidi(s)}</div>`).join('')}</div>
+      <div class="kit"><h3>ערכת הדגמה</h3>${sl.kit.links.map(kitLink).join('')}
+      ${sl.kit.prompts.map(p=>{ const t = P[p[1]].replace('{school}','[שם בית הספר]').replace('{clauses}','[הסעיפים]'); return `<button data-copy="${esc(t)}">${ICON.copy}${p[0]}</button>`; }).join('')}</div>${refLine(sl.ref)}</section>`;
+  case 'ideas': return `<section class="sl"><h2>${sl.title}</h2><div class="igrid">${IDEAS.map((x,i)=>`<div class="icard" ${I(i)}><i>${esc(x.g)}</i><b>${esc(x.name)}</b>${esc(x.what)}<button data-copy="${esc(x.p)}">${ICON.copy}פרומפט בסיס</button></div>`).join('')}</div>${refLine(sl.ref)}</section>`;
+  case 'list': return `<section class="sl"><h2>${sl.title}</h2><div class="items">${sl.items.map((x,i)=>`<div class="item" ${I(i)}><b>${x[0]}</b>${bidi(x[1])}</div>`).join('')}</div><div class="foot">${bidi(sl.foot)}</div>${refLine(sl.ref)}</section>`;
+  case 'end': return `<section class="sl">${LOGO}<h2 style="margin-top:240px;font-size:130px">תודה!</h2><div class="sub">לפני שיוצאים: משוב קצר בדף המלווה. כמה ברורות היו ההוראות, ואיפה נתקעתם.</div>${refLine(sl.ref)}${BRAND}</section>`;
+  }
+  return '';
+}
+
+/* ---------- נתונים חיים: הקיר וההצבעות ---------- */
+let pollT = null, seen = new Set();
+function wallCard(v, isNew){
+  const [who, what, link] = String(v).split('|');
+  const safeLink = /^https?:\/\//.test(link||'') ? link : '';
+  return `<div class="wcard${isNew?' new':''}"><b>${esc(who||'')}</b>${esc(what||'')}${safeLink?`<br><a href="${esc(safeLink)}" target="_blank" rel="noopener">${ICON.ext}לתוצר</a>`:''}</div>`;
+}
+function paint(d, el){
+  const a = (d && d.a) || {}, kind = el.dataset.live;
+  if(kind === 'wall'){
+    const items = (a.stage || []).filter(Boolean);
+    el.querySelector('[data-cnt]').innerHTML = items.length + '<small>תוצרים</small>';
+    const box = el.querySelector('[data-wall]');
+    if(!items.length) return;
+    const fs = items.length > 16 ? 20 : items.length > 8 ? 23 : 26;
+    box.innerHTML = items.slice(-24).map(v => { const n = !seen.has(v); seen.add(v); return wallCard(v, n); }).join('');
+    box.querySelectorAll('.wcard').forEach(c => c.style.fontSize = fs + 'px');
+    return;
+  }
+  const votes = a[kind] || [], c = { ok:0, cond:0, no:0 };
+  votes.forEach(v => { if(c[v] != null) c[v]++; });
+  const tot = votes.length || 0;
+  Object.keys(c).forEach(v => {
+    el.querySelector(`[data-f="${v}"]`).style.width = (tot ? c[v]/tot*100 : 0) + '%';
+    el.querySelector(`[data-n="${v}"]`).textContent = c[v];
+  });
+  el.querySelector('[data-total]').textContent = tot + ' הצביעו';
+}
+function poll(){
+  clearTimeout(pollT);
+  const el = document.querySelectorAll('.sl')[cur];
+  if(!el || !el.dataset.live) return;
+  getLive().then(d => paint(d, el)).catch(()=>{}).finally(() => { pollT = setTimeout(poll, 6000); });
+}
+
+function build(){
+  list = SLIDES.filter(s => s.t.includes(T));
+  document.getElementById('stage').innerHTML = list.map(render).join('');
+  cur = Math.min(cur, list.length-1);
+  show();
+}
+function show(){
+  const els = document.querySelectorAll('.sl');
+  els.forEach((e,i)=>e.classList.toggle('on', i===cur));
+  document.getElementById('cnt').textContent = `${cur+1} / ${list.length}`;
+  document.getElementById('prog').style.width = ((cur+1)/list.length*100) + '%';
+  history.replaceState(null,'',`#s=${cur+1}`);
+  poll();
+}
+function go(d){ cur = Math.max(0, Math.min(list.length-1, cur+d)); show(); }
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+function revealCur(){ const el = document.querySelectorAll('.sl')[cur]; const v = el && el.querySelector('.verdict'); if(!v) return false; v.classList.add('on'); const b = el.querySelector('[data-reveal]'); if(b) b.style.display='none'; return true; }
+addEventListener('resize', fit);
+addEventListener('keydown', e => {
+  if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key)){
+    e.preventDefault();
+    /* בשקף דילמה: לחיצה ראשונה חושפת, השנייה מתקדמת */
+    const el = document.querySelectorAll('.sl')[cur], v = el && el.querySelector('.verdict');
+    if(v && !v.classList.contains('on')){ revealCur(); return; }
+    go(1);
+  }
+  if(['ArrowRight','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); go(-1); }
+  if(e.key==='Home'){ cur=0; show(); } if(e.key==='End'){ cur=list.length-1; show(); }
+});
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('prev').onclick = () => go(-1);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if(b){ e.stopPropagation(); copyText(b.dataset.copy, b); return; }
+  if(e.target.closest('[data-reveal]')) revealCur();
+});
+fit();
+loadShots().then(build);
+</script>
+</body>
+</html>
