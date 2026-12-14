@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>הדגמה · תכנון שנת הלימודים</title>
+<meta name="description" content="תכנון כיתות, תלמידים ופעילויות נוספות לבתי הספר בפיקוח המינהל להכשרה מקצועית, ושרשרת האישור.">
+<meta name="theme-color" content="#13315C">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tichnun.css?v=20261210f">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="22" width="7" height="14" rx="1" fill="#7FA9D6"/><rect x="16.5" y="14" width="7" height="22" rx="1" fill="#FFFFFF"/><rect x="29" y="6" width="7" height="30" rx="1" fill="#E07B24"/></svg><span><b>תכנון תשפ"ח</b><small id="yearLbl">שנת הלימודים</small></span></a>
+    <img class="top-minhal" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+    <span class="who" id="who" hidden></span>
+    <button type="button" class="link out" id="out" hidden>יציאה</button>
+  </div>
+</header>
+<div class="sbxbar" dir="rtl"><b>סביבת הדגמה</b><span>כל הנתונים בתכנונים מומצאים. שום מייל לא נשלח, ולא משנים כאן כלום במערכת האמיתית.</span><button type="button" id="sbxReset">איפוס ההדגמה</button></div>
+<style>.sbxbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FFF4D6;border-bottom:1px solid #E8C766;color:#5A4300;padding:8px 16px;font:500 14px/1.4 'IBM Plex Sans Hebrew',system-ui,sans-serif}.sbxbar b{font-weight:600}.sbxbar span{flex:1;min-width:200px}.sbxbar button{font:inherit;border:1px solid #B8922A;background:#fff;color:#5A4300;border-radius:6px;padding:4px 12px;cursor:pointer}.sbxbar button:disabled{opacity:.6;cursor:wait}</style>
+
+<div id="viewbar" class="viewbar" hidden></div>
+<main id="app" class="wrap" aria-live="polite"><div class="loading">טוען…</div></main>
+<footer class="foot">
+  <a id="help" class="helpbtn" href="mailto:merhav@pedagogiamh.co.il?subject=%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%9F%3A%20%D7%A0%D7%AA%D7%A7%D7%9C%D7%AA%D7%99%20%D7%91%D7%91%D7%A2%D7%99%D7%94&body=%D7%A9%D7%9C%D7%95%D7%9D%2C%0A%D7%91%D7%99%D7%AA%20%D7%94%D7%A1%D7%A4%D7%A8%3A%20%0A%D7%9E%D7%94%20%D7%A0%D7%99%D7%A1%D7%99%D7%AA%D7%99%20%D7%9C%D7%A2%D7%A9%D7%95%D7%AA%3A%20%0A%D7%9E%D7%94%20%D7%A7%D7%A8%D7%94%3A%20%0A">נתקלתם בבעיה?</a>
+  <div>המרחב הפדגוגי · המנהל להכשרה מקצועית · משרד העבודה</div>
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></div>
+</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="https://pedagogiamh.co.il/api-route.js"></script>
+<script src="hours.js?v=20261210f"></script>
+<script>(function(){var API='https://script.google.com/macros/s/AKfycbxYqljlX5_DF2hAGMPLGk4B3AJDn-nwwN92vbOkN09Xtto3mAnph-ERRO1pWV59z9l8/exec';var b=document.getElementById('sbxReset');b.addEventListener('click',function(){if(!confirm('להחזיר את כל ההדגמה למצב ההתחלה? כל מה ששונה בה יימחק.'))return;b.disabled=true;b.textContent='מאפס…';var go=function(u){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'sbxReset'})}).then(function(r){return r.json();});};(window.ApiRoute?ApiRoute.url(API):Promise.resolve(API)).then(go).then(function(j){if(!j||!j.ok)throw 0;try{localStorage.removeItem('tichnun_demo_session');}catch(e){}location.hash='';location.reload();}).catch(function(){b.disabled=false;b.textContent='איפוס ההדגמה';alert('האיפוס לא הצליח. מנסים שוב בעוד רגע.');});});})();</script>
+<script src="app.js?v=20261210f"></script>
+</body>
+</html>
