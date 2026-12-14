@@ -13,7 +13,7 @@ const LINKS = {
   gemini: 'https://gemini.google.com/app',
   notebooklm: 'https://notebooklm.google.com/',
   /* המחברת המשותפת "הנחיות AI של משרד החינוך": מיטל יוצרת בחשבון משרד החינוך ומדביקה כאן את הקישור */
-  notebook: '',
+  notebook: 'https://notebook.google.com/notebook/528e48db-03fc-47b3-b894-9d97bb1a97a0',
   guide: 'https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/Guidelines.pdf',
   takzir: 'https://meyda.education.gov.il/files/Pop/0files/lemida-metukshevet/AI/AI-Usage-Guidelines.pdf',
   tools: 'https://pop.education.gov.il/sherutey-tiksuv-bachinuch/international-digital-ai-tools/ai-tools/'
