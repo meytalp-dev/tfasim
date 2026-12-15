@@ -12,6 +12,11 @@
   var KEY = 'machollel-v1';
   var TOPICS = ['הפסקה פעילה', 'חג ומועד', 'טקס', 'היכרות וגיבוש', 'מוגנות ושייכות', 'שיח ערכי', 'יצירה'];
   var OPEN = 'נושא פתוח';
+  /* נושאים שחייבים פירוט: [כותרת השדה, דוגמה] */
+  var MUST = { 'חג ומועד': ['איזה חג או מועד?', 'למשל: חנוכה'], 'טקס': ['איזה טקס?', 'למשל: יום הזיכרון'], 'שיח ערכי': ['איזה ערך?', 'למשל: כבוד הדדי'] };
+  MUST[OPEN] = ['על מה הפעילות?', 'למשל: יום המשפחה'];
+  function tfLabel(t) { return MUST[t] ? MUST[t][0] : 'פרטו (רשות)'; }
+  function tfPh(t) { return MUST[t] ? MUST[t][1] : ''; }
   var GEMINI = 'https://gemini.google.com/app';
   var GUIDE = 'https://tfasim.pedagogiamh.co.il/shagririm/mifgash-04/';
   var Q = [
@@ -19,7 +24,7 @@
     { k: 'grade', t: 'כיתה', req: 1, o: ['ט׳', 'י׳', 'י״א', 'י״ב', 'י״ג–י״ד'] },
     { k: 'goal', t: 'מטרה', req: 1, o: ['גיבוש', 'היכרות', 'למידה', 'עבודת צוות', 'שיתוף פעולה', 'דיון'] },
     { k: 'desc', t: 'ספרו בקצרה על הכיתה', req: 1, text: 1, ph: 'למשל: 18 תלמידים, אנרגטיים, חלקם מתקשים בקריאה, עוד לא ממש מגובשים' },
-    { k: 'means', t: 'אמצעים', req: 1, o: ['כרטיסיות להדפסה', 'דף להדפסה', 'מצגת על המסך', 'הטלפונים של התלמידים', 'לוח וטושים', 'בלי ציוד'] },
+    { k: 'means', t: 'אילו אמצעים עומדים לרשותכן?', req: 1, o: ['כרטיסיות להדפסה', 'דף להדפסה', 'מצגת על המסך', 'הטלפונים של התלמידים', 'לוח וטושים', 'בלי ציוד'] },
     { k: 'dur', t: 'משך', req: 1, one: 1, o: ['10 דק׳', '15 דק׳', '20 דק׳', '30 דק׳', '45 דק׳'] },
     { k: 'ppl', t: 'כמה משתתפים', req: 1, one: 1, o: ['עד 10', 'חצי כיתה', 'כיתה שלמה', 'שכבה'] },
     { k: 'place', t: 'איפה', req: 1, one: 1, o: ['כיתה', 'חצר', 'אולם'] },
@@ -76,7 +81,7 @@
   /* הסדנה בכנס (sadna.js): מערך פעילות מלא + הצעה לארבעה תוצרים שנבנים בתחנה 2 */
   function buildSadna(a) {
     var L = [];
-    L.push('אני בת שירות לאומי בבית ספר תיכון מקצועי. בנה לי ב-Canvas מערך פעילות מלא לתלמידים, שאוכל להעביר בכיתה.');
+    L.push('אני בת שירות לאומי בבית ספר תיכון מקצועי. בנה לי ב-Canvas מערך פעילות מלא לתלמידים, שאוכל להעביר בכיתה. כתוב אותו כמסמך טקסט, לא כדף אינטרנט ולא כקוד.');
     L.push('');
     L.push('נושא: ' + topicText(a));
     L.push('כיתה: ' + val(a, 'grade'));
@@ -99,20 +104,19 @@
     L.push('6. טיפ אחד למי שמנחה, ומה עושים אם חלק מהכיתה לא משתף פעולה.');
     L.push('7. הצעה לתוצרים: בהמשך אבנה לפעילות הזו ארבעה תוצרים: כרטיסיות עבודה, חידון, משחק ופעילות סיכום קצרה. כתוב לכל אחד משפט אחד: מה יהיה בו ואיפה הוא נכנס במהלך הפעילות. עוד לא לבנות אותם.');
     L.push('');
-    L.push('כללים: עברית פשוטה שמתאימה לגיל. החוקים צריכים להיות קצרים, כך שאפשר להסביר אותם בדקה. אל תמציא עובדות, שמות או תאריכים. במקום שחסר מידע כתוב [להשלים].');
-    L.push('');
-    L.push('אחרי ה-Canvas, כתוב בצ׳אט עצמו (לא בתוך ה-Canvas) "בלוק למאגר", בטקסט רגיל בלי כוכביות ובלי טבלה, בדיוק בפורמט הזה:');
-    L.push('שם הפעילות: (עד 5 מילים)');
-    L.push('תקציר למאגר: (2–3 משפטים: מה עושים, למי זה מתאים, ומה התלמידים לוקחים מזה)');
-    L.push('שלבים:');
-    L.push('1. (שם השלב, כמה דקות, ומה עושים, במשפט או שניים)');
-    L.push('2. ...');
-    L.push('חומרים: (שורה אחת)');
-    L.push('טיפ: (משפט אחד או שניים למי שמנחה)');
-    L.push('הבלוק כולו עד 1,800 תווים. בכל פעם שאבקש שינוי במערך, כתוב שוב את הבלוק המעודכן.');
+    L.push('כללים: מותאם לגיל: בני נוער בתיכון מקצועי, לא ילדים. שפה, דוגמאות ורמת חשיבה של בני נוער, בלי משימות ברמת בית ספר יסודי. החוקים צריכים להיות קצרים, כך שאפשר להסביר אותם בדקה. אל תמציא עובדות, שמות או תאריכים. במקום שחסר מידע כתוב [להשלים].');
     return L.join('\n');
   }
-  /* הבלוק למאגר: שם, תקציר, ובמצב הסדנה גם שלבים, חומרים וטיפ */
+  /* פרטי הפעילות למאגר (מצב הסדנה): מבקשים מ-Gemini בסוף, אחרי הבדיקה, כדי שייכנסו התיקונים */
+  var REPO = ['כתוב את פרטי הפעילות למאגר, כולל כל התיקונים שעשינו. טקסט רגיל, בלי כוכביות ובלי טבלה, עד 1,800 תווים, בדיוק בפורמט הזה:',
+    'שם הפעילות: (עד 5 מילים)',
+    'תקציר למאגר: (2–3 משפטים: מה עושים, למי זה מתאים, ומה התלמידים לוקחים מזה)',
+    'שלבים:',
+    '1. (שם השלב, כמה דקות, ומה עושים, במשפט או שניים)',
+    '2. ...',
+    'חומרים: (שורה אחת)',
+    'טיפ: (משפט אחד או שניים למי שמנחה)'].join('\n');
+  /* פרטי הפעילות: שם, תקציר, ובמצב הסדנה גם שלבים, חומרים וטיפ */
   function parseTail(txt) {
     var t = String(txt || '').replace(/\*\*/g, '').replace(/\r/g, '');
     if (/^\s*שלבים\s*[:：]/m.test(t)) {
@@ -152,7 +156,7 @@
     }
     function okQ(q) {
       var v = S.a[q.k];
-      if (q.k === 'topic' && v === OPEN) return (S.a.topicFree || '').trim().length > 1;
+      if (q.k === 'topic' && MUST[v]) return (S.a.topicFree || '').trim().length > 1;
       return q.text ? (v || '').trim().length > 2 : q.one ? !!v : (v || []).length > 0;
     }
     function bind() {
@@ -162,7 +166,7 @@
           var b = e.target.closest('.chip'); if (!b) return; var v = b.getAttribute('data-v');
           if (q.one) { S.a[q.k] = S.a[q.k] === v && !q.req ? '' : v; g.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b && S.a[q.k] === v); }); }
           else { var l = S.a[q.k] || []; var i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else l.push(v); S.a[q.k] = l; b.setAttribute('aria-pressed', i < 0); }
-          if (q.k === 'topic') { $('tfw').hidden = !S.a.topic; $('tfl').textContent = S.a.topic === OPEN ? 'על מה הפעילות?' : 'פרטו (רשות)'; $('f_topicFree').placeholder = S.a.topic === OPEN ? 'למשל: יום המשפחה' : 'למשל: חנוכה, כבוד הדדי'; }
+          if (q.k === 'topic') { $('tfw').hidden = !S.a.topic; $('tfl').textContent = tfLabel(S.a.topic); $('f_topicFree').placeholder = tfPh(S.a.topic); }
           $('e_' + q.k).textContent = ''; save(S);
         };
       });
@@ -176,12 +180,12 @@
         '<div class="mc-acts">' + (i ? '<button class="btn ghost" id="pv" type="button">הקודמת</button>' : '') +
         '<button class="btn" id="mk" type="button">' + (last ? 'צרו לי פרומפט' : 'הבאה') + '</button></div>';
       bind();
-      if (!last && REQ[i].k === 'topic' && S.a.topic) { $('tfw').hidden = false; $('tfl').textContent = S.a.topic === OPEN ? 'על מה הפעילות?' : 'פרטו (רשות)'; }
+      if (!last && REQ[i].k === 'topic' && S.a.topic) { $('tfw').hidden = false; $('tfl').textContent = tfLabel(S.a.topic); $('f_topicFree').placeholder = tfPh(S.a.topic); }
       if ($('pv')) $('pv').onclick = function () { S.qi = i - 1; save(S); draw(); };
       $('mk').onclick = function () {
         if (!last) {
           var q = REQ[i];
-          if (!okQ(q)) { $('e_' + q.k).textContent = q.k === 'topic' && S.a.topic === OPEN ? 'כתבו על מה הפעילות.' : q.text ? 'כתבו משפט קצר.' : q.one ? 'בחרו אחת.' : 'בחרו לפחות אחת.'; return; }
+          if (!okQ(q)) { $('e_' + q.k).textContent = q.k === 'topic' && MUST[S.a.topic] ? 'מלאו את השדה: ' + tfLabel(S.a.topic) : q.text ? 'כתבו משפט קצר.' : q.one ? 'בחרו אחת.' : 'בחרו לפחות אחת.'; return; }
           S.qi = i + 1; save(S); draw(); return;
         }
         var miss = REQ.filter(function (q) { return !okQ(q); })[0];
@@ -213,13 +217,14 @@
     function vCard() {
       var c = S.c || (S.c = {}), a = S.a, full = o.mode === 'sadna';
       el.innerHTML = nav(3) + '<h2 style="margin-top:4px">כרטיס למאגר הפעילויות</h2>' +
-        (full ? '<p style="color:#7a6f60">ב-Gemini, מתחת למערך, יש <b>בלוק למאגר</b>. לוחצות על כפתור ההעתקה שמתחת לתשובה ומדביקות כאן, וכל השדות מתמלאים לבד. תיקנתן משהו בבדיקה? כותבות ל-Gemini: "כתוב שוב את הבלוק למאגר עם כל התיקונים", ומעתיקות את החדש.</p>' +
-          '<label class="mc-l" for="pt">הדביקו כאן את הבלוק למאגר</label><textarea class="inp" id="pt" placeholder="שם הפעילות: ...&#10;תקציר למאגר: ...&#10;שלבים: ...&#10;חומרים: ...&#10;טיפ: ..." style="min-height:110px"></textarea>'
+        (full ? '<ol class="mc-steps"><li>העתיקו את הפרומפט והדביקו ב-Gemini, באותו צ׳אט.</li><li>העתיקו את התשובה של Gemini והדביקו כאן. השדות יתמלאו לבד.</li></ol>' +
+          '<div class="mc-box">' + esc(REPO) + '</div><div class="mc-acts"><button class="btn" id="cpr" type="button">העתיקו את הפרומפט</button><a class="btn ghost" href="' + GEMINI + '" target="_blank" rel="noopener">פתחו את Gemini</a></div>' +
+          '<label class="mc-l" for="pt">הדביקו כאן את התשובה של Gemini</label><textarea class="inp" id="pt" style="min-height:110px"></textarea>'
         : '<p style="color:#7a6f60">בסוף התשובה של Gemini יש "שם הפעילות" ו"תקציר למאגר". מעתיקים את שתי השורות ומדביקים כאן.</p>' +
           '<label class="mc-l" for="pt">הדביקו כאן</label><textarea class="inp" id="pt" placeholder="שם הפעילות: ...&#10;תקציר למאגר: ..." style="min-height:80px"></textarea>') +
         '<label class="mc-l" for="ct">שם הפעילות</label><input class="inp" id="ct" maxlength="80" value="' + esc(c.title || '') + '"><div class="err" id="e_ct"></div>' +
         '<label class="mc-l" for="cs">תקציר</label><textarea class="inp" id="cs" maxlength="600" style="min-height:90px">' + esc(c.summary || '') + '</textarea><div class="err" id="e_cs"></div>' +
-        (full ? '<label class="mc-l" for="cst">שלבי הפעילות <small>(מה שיופיע במאגר תחת "איך עושים")</small></label><textarea class="inp" id="cst" maxlength="2000" style="min-height:160px">' + esc(c.steps || '') + '</textarea><div class="err" id="e_cst"></div>' +
+        (full ? '<label class="mc-l" for="cst">שלבי הפעילות</label><textarea class="inp" id="cst" maxlength="2000" style="min-height:160px">' + esc(c.steps || '') + '</textarea><div class="err" id="e_cst"></div>' +
           '<label class="mc-l" for="cm">חומרים</label><input class="inp" id="cm" maxlength="500" value="' + esc(c.materials != null ? c.materials : val(a, 'means')) + '">' +
           '<label class="mc-l" for="ctp">טיפ למי שמנחה</label><textarea class="inp" id="ctp" maxlength="300" style="min-height:60px">' + esc(c.tip || '') + '</textarea>' : '') +
         '<label class="mc-l" for="cl">' + (o.linkLabel || 'קישור לפעילות ב-Gemini <small>(רשות: שיתוף ← העתקת קישור)</small>') + '</label><input class="inp" id="cl" dir="ltr" inputmode="url" maxlength="400" placeholder="https://" value="' + esc(c.link || '') + '"><div class="err" id="e_cl"></div>' +
@@ -231,13 +236,14 @@
       function keep() { c.title = $('ct').value; c.summary = $('cs').value; c.link = $('cl').value; c.authors = $('ca').value; if ($('csc')) c.school = $('csc').value; if (full) { c.steps = $('cst').value; c.materials = $('cm').value; c.tip = $('ctp').value; } save(S); }
       ['ct', 'cs', 'cl', 'ca', 'csc', 'cst', 'cm', 'ctp'].forEach(function (id) { var x = $(id); if (x) x.oninput = x.onchange = keep; });
       $('pt').oninput = function () { var p = parseTail(this.value); [['title', 'ct'], ['summary', 'cs'], ['steps', 'cst'], ['materials', 'cm'], ['tip', 'ctp']].forEach(function (f) { if (p[f[0]] && $(f[1])) { $(f[1]).value = p[f[0]]; var e = $('e_' + f[1]); if (e) e.textContent = ''; } }); keep(); };
+      if ($('cpr')) $('cpr').onclick = function () { copy(REPO); };
       $('bk').onclick = function () { go(2); };
       $('sd').onclick = function () {
         keep();
         var link = (c.link || '').trim(), e = {
           ct: (c.title || '').trim() ? '' : 'חסר שם לפעילות.',
           cs: (c.summary || '').trim().length > 10 ? '' : 'חסר תקציר.',
-          cst: !full || (c.steps || '').trim().length > 10 ? '' : 'חסרים שלבי הפעילות. הדביקו את הבלוק למאגר מ-Gemini.',
+          cst: !full || (c.steps || '').trim().length > 10 ? '' : 'חסרים שלבי הפעילות.',
           cl: !link || /^https:\/\/\S+$/.test(link) ? '' : 'הקישור צריך להתחיל ב-https://',
           csc: o.askSchool && !c.school ? 'בחרו בית ספר.' : ''
         }, bad = null;

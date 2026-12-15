@@ -12,17 +12,17 @@
   var GEMINI = 'https://gemini.google.com/app';
   var QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   var ST = [
-    { t: 'המערך', out: 'מערך פעילות מלא ב-Gemini, עם הצעה לארבעה תוצרים. בסוף הסדנה הוא עולה למאגר באתר.' },
-    { t: 'ארבעת התוצרים', out: 'כרטיסיות עבודה, חידון, משחק ופעילות סיכום, וקישור לכל אחד מהם.' },
-    { t: 'ההזמנה', out: 'הזמנה מעוצבת לאירוע, עם ברקוד שמוביל לפעילות. מוכנה לשליחה בוואטסאפ.' },
-    { t: 'המצגת', out: 'מצגת אחת שמרכזת את הפעילות ואת כל הקישורים, כדי שגם בני ובנות שירות אחרים יוכלו להעביר אותה.' },
-    { t: 'בודקות את ה-AI', out: 'פעילות שבדקת בעיניים שלך, וכרטיס במאגר של בני ובנות השירות.' }
+    { t: 'המערך', out: 'מערך פעילות מלא ב-Gemini, עם הצעה לארבעה תוצרים.' },
+    { t: 'ארבעת התוצרים', out: 'כרטיסיות עבודה, חידון, משחק ופעילות סיכום, עם קישור לכל אחד.' },
+    { t: 'ההזמנה', out: 'הזמנה לאירוע עם ברקוד, מוכנה לשליחה בוואטסאפ.' },
+    { t: 'המצגת', out: 'מצגת שמרכזת את הפעילות ואת כל הקישורים, לשימוש כל בני ובנות השירות.' },
+    { t: 'בדיקה בזוגות', out: 'פעילות בדוקה, שעולה למאגר הפעילויות באתר.' }
   ];
   var PR = [
     { k: 'cards', t: 'כרטיסיות עבודה', d: 'כרטיסיות להדפסה, עם משימה אחת בכל כרטיסייה.' },
     { k: 'quiz', t: 'חידון', d: 'חידון שהתלמידים פותחים בטלפון, עם משוב וציון.' },
-    { k: 'game', t: 'משחק', d: 'משחק קצר לטלפון או למסך בכיתה.' },
-    { k: 'close', t: 'פעילות סיכום', d: 'סגירה של 5 דקות, עם שאלות ומה שנשאר בכיתה.' }
+    { k: 'game', t: 'משחק', d: 'משחק לכיתה, עם דף להדפסה כשצריך (למשל לוחות בינגו).' },
+    { k: 'close', t: 'פעילות סיכום', d: 'פעילות של 5 דקות שהתלמידים ממלאים בסוף, מוכנה לשימוש.' }
   ];
   var LINK_NAMES = { plan: 'מערך הפעילות', cards: 'כרטיסיות עבודה', quiz: 'חידון', game: 'משחק', close: 'פעילות סיכום', inv: 'ההזמנה', deck: 'המצגת' };
   var CHECKS = [
@@ -67,11 +67,26 @@
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fb); else fb();
       function fb() { var t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
     }
-    function go(n) { S.s = n; save(); draw(); el.scrollIntoView({ block: 'start' }); }
+    /* אי אפשר להתקדם בלי הקישור לתוצר של כל תחנה */
+    var NEED = { 1: ['plan'], 2: ['cards', 'quiz', 'game', 'close'], 3: ['inv'], 4: ['deck'] };
+    function missing(n) {
+      for (var i = 1; i < n; i++) { var ks = NEED[i].filter(function (k) { return !isUrl(S.L[k]); }); if (ks.length) return { i: i, keys: ks }; }
+      return null;
+    }
+    function showNeed(m) {
+      if (m.i !== S.s || (m.i === 2 && m.keys.indexOf(S.p) < 0)) { S.s = m.i; if (m.i === 2) S.p = m.keys[0]; save(); draw(); }
+      var box = $('sd_need'); if (box) box.textContent = 'חסר קישור ל' + m.keys.map(function (k) { return LINK_NAMES[k]; }).join(', ל') + '. הדביקו אותו כדי להמשיך.';
+      var f = $('ln_' + (m.i === 2 ? S.p : m.keys[0]));
+      if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); var er = $('er_' + f.getAttribute('data-link')); if (er) er.textContent = 'חובה להדביק כאן את הקישור.'; }
+    }
+    function go(n) {
+      if (n > 1) { var m = missing(n); if (m) { showNeed(m); return; } }
+      S.s = n; save(); draw(); el.scrollIntoView({ block: 'start' });
+    }
     function stDone(i) {
       if (i === 1) return !!S.L.plan || mk().step >= 2;
       if (i === 2) return PR.every(function (p) { return isUrl(S.L[p.k]); });
-      if (i === 3) return isUrl(S.L.inv) || !!S.invShot;
+      if (i === 3) return isUrl(S.L.inv);
       if (i === 4) return isUrl(S.L.deck);
       return !!S.sent;
     }
@@ -83,7 +98,7 @@
     }
     function head(i) {
       return tabs() + '<p class="kick">תחנה ' + i + ' מתוך 5</p><h2 style="margin-top:2px">' + esc(ST[i - 1].t) + '</h2>' +
-        '<div class="sd-out"><b>מה יוצא לך מהתחנה:</b> ' + esc(ST[i - 1].out) + '</div>';
+        '<div class="sd-out"><b>התוצר מהתחנה:</b> ' + esc(ST[i - 1].out) + '</div>';
     }
     function how(title, items, tip) {
       return '<div class="sd-how"><h3>' + title + '</h3><ol>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' + (tip ? '<p class="tip">' + tip + '</p>' : '') + '</div>';
@@ -100,15 +115,17 @@
     }
     function nav(i, nextLabel) {
       return '<div class="sd-nav">' + (i > 1 ? '<button class="btn ghost" type="button" data-go="' + (i - 1) + '">לתחנה הקודמת</button>' : '') +
-        (i < 5 ? '<button class="btn" type="button" data-go="' + (i + 1) + '">' + (nextLabel || 'לתחנה ' + (i + 1)) + '</button>' : '') + '</div>';
+        (i < 5 ? '<button class="btn" type="button" data-go="' + (i + 1) + '">' + (nextLabel || 'לתחנה ' + (i + 1)) + '</button>' : '') + '</div>' +
+        '<div class="err" id="sd_need" role="alert"></div>';
     }
     /* הסבר שחוזר בכל תחנה: איך מוציאים קישור מ-Gemini */
-    var SHARE = 'לוחצות על <b>שיתוף</b> בראש ה-Canvas (או על סמל השיתוף), בוחרות <b>יצירת קישור ציבורי</b>, ואז <b>העתקה</b>. מדביקות את הקישור כאן.';
-    var SAME_CHAT = 'כותבות <b>באותו צ׳אט</b> של המערך, ולא בצ׳אט חדש. כך Gemini זוכר את הפעילות שלך.';
+    var SHARE = 'בראש ה-Canvas לחצו <b>שיתוף</b> ← <b>יצירת קישור ציבורי</b> ← <b>העתקה</b>, והדביקו כאן.';
+    var CONT = 'נפתחה הודעה באנגלית: <span dir="ltr">This app was created by another person</span>? זו הודעה רגילה. לחצו <b>Continue</b>.';
+    var SAME_CHAT = 'עבדו <b>באותו צ׳אט</b> של המערך, כדי ש-Gemini יכיר את הפעילות.';
 
     function bindCommon(prompts) {
       [].forEach.call(el.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { go(+b.getAttribute('data-go')); }; });
-      [].forEach.call(el.querySelectorAll('[data-copy]'), function (b) { b.onclick = function () { copy(prompts[b.getAttribute('data-copy')], 'הפרומפט הועתק. עכשיו ב-Gemini: הדבקה ושליחה'); }; });
+      [].forEach.call(el.querySelectorAll('[data-copy]'), function (b) { b.onclick = function () { copy(prompts[b.getAttribute('data-copy')], 'הפרומפט הועתק'); }; });
       [].forEach.call(el.querySelectorAll('[data-link]'), function (x) {
         x.oninput = function () {
           var k = x.getAttribute('data-link'), v = x.value.trim(); S.L[k] = v; save();
@@ -122,77 +139,81 @@
     function v1() {
       var m = mk(); if (m.step > 2) { m.step = 2; store(MKEY, m); }
       el.innerHTML = head(1) +
-        '<p><b>עונות על השאלות</b>, אחת אחרי השנייה. בסוף לוחצות <b>צרו לי פרומפט</b>.</p>' +
+        '<p>ענו על השאלות. בסוף לחצו <b>צרו לי פרומפט</b>.</p>' +
         '<div class="note" id="mc"></div>' +
-        how('אחרי שיש פרומפט: איך עושים ב-Gemini', [
-          'לוחצות <b>העתיקו את הפרומפט</b>, ואז <b>פתחו את Gemini</b>.',
-          'ב-Gemini פותחות <b>צ׳אט חדש</b>. ליד שורת הכתיבה לוחצות על <b>כלים</b> (Tools) ובוחרות <b>Canvas</b>.',
-          'לוחצות לחיצה ארוכה בשורת הכתיבה, בוחרות <b>הדבקה</b>, ושולחות. מחכות עד ש-Gemini מסיים לכתוב.',
-          'קוראות את המערך. רוצות שינוי? כותבות ל-Gemini, למשל: "תקצר את הפתיחה" או "תוסיף שלב עם תנועה".',
-          'בסוף המערך יש <b>הצעה לתוצרים</b>: כרטיסיות, חידון, משחק וסיכום. אותם בונים בתחנה 2.',
-          'מתחת ל-Canvas, בצ׳אט, Gemini כותב <b>בלוק למאגר</b>: שם, תקציר, שלבים, חומרים וטיפ. הוא יעלה למאגר באתר בסוף תחנה 5, אחרי הבדיקה. בינתיים לא צריך לעשות איתו כלום.',
-          '<b>קישור למערך:</b> ' + SHARE
-        ], 'Gemini כותב שהגעת למגבלה? לוחצות על שם המודל למעלה, עוברות ל<b>מהיר</b> (Fast), וממשיכות.') +
-        linkField('plan', 'הקישור למערך <small>(שיתוף ← יצירת קישור ציבורי ← העתקה)</small>') +
-        nav(1, 'יש לי מערך. לתחנה 2');
+        how('שלבי העבודה ב-Gemini', [
+          'העתיקו את הפרומפט ופתחו את Gemini.',
+          'פתחו צ׳אט חדש. לחצו <b>כלים</b> (Tools) ← <b>Canvas</b>.',
+          'הדביקו את הפרומפט ושלחו.',
+          'כדי לשנות משהו, כתבו ל-Gemini. למשל: "קצר את הפתיחה".',
+          SHARE
+        ], 'הופיעה הודעה על מגבלה? לחצו על שם המודל למעלה ובחרו <b>מהיר</b> (Fast).') +
+        linkField('plan', 'הקישור למערך') +
+        nav(1);
       window.MACH.mount($('mc'), { post: o.post, school: (o.me || {}).school, authors: (o.me || {}).name, toast: o.toast, mode: 'sadna',
-        nextLabel: 'יש לי מערך ב-Gemini. לתחנה 2', onNext: function () { go(2); } });
+        nextLabel: 'לתחנה 2', onNext: function () { go(2); } });
       bindCommon({});
     }
 
     /* ---- תחנה 2: ארבעה תוצרים ---- */
     function prPrompt(k) {
       var a = A(), grade = Array.isArray(a.grade) ? a.grade.join(', ') : (a.grade || ''), kind = Array.isArray(a.kind) ? a.kind.join(', ') : (a.kind || ''), close = Array.isArray(a.close) ? a.close.join(', ') : (a.close || '');
+      var age = '- מותאם לגיל: תלמידי ' + (grade ? 'כיתה ' + grade : 'תיכון') + ' בבית ספר תיכון מקצועי, בני נוער ולא ילדים. שפה, דוגמאות ורמת חשיבה של בני נוער. בלי שאלות או משימות ברמת בית ספר יסודי.';
+      var print = '- אם צריך חומרים לכיתה (למשל לוחות בינגו, קלפים או כרטיסיות), צור גם דף להדפסה: לוח או קלף שונה לכל תלמיד, כמה בכל עמוד A4, וכפתור הדפסה בתוך הדף.';
       if (k === 'cards') return [
-        'על בסיס מערך הפעילות שבנית למעלה, צור ב-Canvas מסמך חדש: כרטיסיות עבודה לתלמידים, מוכנות להדפסה.',
-        '- 6 עד 8 כרטיסיות, שתיים בכל עמוד A4.',
+        'על בסיס מערך הפעילות שבנית למעלה, צור ב-Canvas כרטיסיות עבודה לתלמידים, מוכנות להדפסה.',
+        '- 6 עד 8 כרטיסיות, שתיים בכל עמוד A4, וכפתור הדפסה בתוך הדף.',
         '- בכל כרטיסייה: כותרת, משימה אחת ברורה, והוראה של משפט אחד.',
-        '- עברית פשוטה' + (grade ? ' שמתאימה לכיתה ' + grade : '') + '.',
+        age,
         '- אל תמציא עובדות. במקום שחסר מידע כתוב [להשלים].'].join('\n');
       if (k === 'quiz') return [
         'צור ב-Canvas חידון אינטראקטיבי לטלפון, על הנושא של הפעילות שבנית למעלה.',
         '- 8 שאלות אמריקאיות, עם 4 תשובות לכל שאלה.',
+        age,
+        '- שאלות שדורשות לחשוב ולהבין, לא רק לזכור עובדה פשוטה.',
         '- משוב מיד אחרי כל תשובה, וציון בסוף.',
-        '- כל הטקסט בעברית, מימין לשמאל.',
-        '- עיצוב צבעוני וכפתורים גדולים שנוחים ללחיצה באצבע.',
+        '- כל הטקסט בעברית, מימין לשמאל. כפתורים גדולים שנוחים ללחיצה באצבע.',
         '- רק עובדות שאתה בטוח בהן. אל תשאל על תאריכים או מספרים שאינך בטוח בהם.'].join('\n');
       if (k === 'game') return [
-        'צור ב-Canvas משחק קצר לטלפון או למסך בכיתה, שמתאים לפעילות שבנית למעלה.',
-        '- בחר את סוג המשחק שהכי מתאים, למשל זיכרון, התאמה, טאבו, גלגל משימות או נכון/לא נכון.' + (kind ? ' העדפה שלי: ' + kind + '.' : ''),
+        'צור ב-Canvas משחק לכיתה, שמתאים לפעילות שבנית למעלה.',
+        '- בחר את סוג המשחק שהכי מתאים, למשל בינגו, טאבו, זיכרון, התאמה או נכון/לא נכון.' + (kind ? ' העדפה שלי: ' + kind + '.' : ''),
+        age,
+        print,
         '- הוראות של משפט אחד בראש המסך.',
         '- כל הטקסט בעברית, מימין לשמאל.',
         '- משחק של 5 עד 10 דקות, שאפשר לשחק בקבוצות.'].join('\n');
       return [
-        'כתוב ב-Canvas מסמך חדש: פעילות סיכום קצרה, של 5 דקות, לסוף הפעילות שבנית למעלה.',
-        '- מה המנחה אומרת לכיתה, מילה במילה.',
-        '- 3 שאלות סגירה' + (close ? ', בסגנון: ' + close : '') + '.',
-        '- רעיון לתוצר קטן שנשאר בכיתה או על הקיר.',
-        '- עברית פשוטה' + (grade ? ' שמתאימה לכיתה ' + grade : '') + '.'].join('\n');
+        'צור ב-Canvas את פעילות הסיכום עצמה, מוכנה לשימוש בכיתה. לא מערך שיעור ולא הוראות למנחה: את התוצר שהתלמידים רואים וממלאים.',
+        '- פעילות של 5 דקות לסוף הפעילות שבנית למעלה' + (close ? ', בסגנון: ' + close : '') + '.',
+        '- למשל: כרטיס יציאה להדפסה, כרטיסיות לסבב, או מסך עם שאלות שמציגים בכיתה. בחר את מה שהכי מתאים.',
+        age,
+        print,
+        '- כל הטקסט בעברית, מימין לשמאל.'].join('\n');
     }
     function v2() {
       var p = PR.filter(function (x) { return x.k === S.p; })[0] || PR[0], pr = {};
       pr[p.k] = prPrompt(p.k);
       el.innerHTML = head(2) +
-        '<p>בונות את ארבעת התוצרים אחד אחרי השני. בוחרות תוצר:</p>' +
+        '<p>בחרו תוצר. את ארבעתם בונים אחד אחרי השני.</p>' +
         '<div class="sd-pr" role="group" aria-label="התוצרים">' + PR.map(function (x) {
           return '<button type="button" data-p="' + x.k + '" aria-pressed="' + (x.k === p.k) + '" class="' + (isUrl(S.L[x.k]) ? 'fin' : '') + '">' + esc(x.t) + '</button>';
         }).join('') + '</div>' +
         '<h2 style="margin-top:4px">' + esc(p.t) + '</h2><p class="mute" style="margin:0">' + esc(p.d) + '</p>' +
         promptBlock(p.k, pr[p.k]) +
-        how('איך עושים', [
-          'לוחצות <b>העתקת הפרומפט</b> וחוזרות ל-Gemini. ' + SAME_CHAT,
-          'מדביקות ושולחות. Gemini פותח <b>Canvas חדש</b> עם ' + esc(p.t) + '.',
+        how('שלבי העבודה ב-Gemini', [
+          'העתיקו את הפרומפט. ' + SAME_CHAT,
+          'הדביקו ושלחו. Gemini יבנה את ה' + esc(p.t) + ' ב-Canvas.',
           (p.k === 'quiz' || p.k === 'game')
-            ? 'לוחצות על <b>תצוגה מקדימה</b> (Preview) ומנסות בעצמכן. משהו לא עובד? כותבות ל-Gemini מה לא עובד, והוא מתקן.'
-            : 'קוראות. רוצות שינוי? כותבות ל-Gemini, למשל "תוסיף עוד 2 כרטיסיות" או "תפשט את השפה".',
-          SHARE + (p.k === 'quiz' ? ' בחלון השיתוף אפשר להפעיל <b>Add leaderboard</b>: טבלת מובילים שהתלמידים רואים.' : '')
-        ], p.k === 'cards' || p.k === 'close' ? 'להדפסה: בראש ה-Canvas, <b>ייצוא ל-Docs</b>, ומשם הדפסה.' : '') +
+            ? 'לחצו <b>תצוגה מקדימה</b> (Preview) ונסו. משהו לא עובד? כתבו ל-Gemini מה, והוא יתקן.'
+            : 'כדי לשנות משהו, כתבו ל-Gemini. למשל: "הוסף עוד 2 כרטיסיות".',
+          SHARE + (p.k === 'quiz' ? ' שם אפשר גם להפעיל <b>Add leaderboard</b> (טבלת מובילים).' : '')
+        ], p.k === 'cards' || p.k === 'close' ? 'להדפסה: <b>ייצוא ל-Docs</b> בראש ה-Canvas, ומשם הדפסה.' : '') +
         linkField(p.k, 'הקישור ל' + esc(p.t)) +
         '<div class="row"><button class="btn ghost" type="button" id="nextp">' + (PR.indexOf(p) < 3 ? 'לתוצר הבא: ' + esc(PR[PR.indexOf(p) + 1].t) : 'סיימתי את ארבעת התוצרים') + '</button></div>' +
         nav(2);
       bindCommon(pr);
       [].forEach.call(el.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { S.p = b.getAttribute('data-p'); save(); draw(); }; });
-      $('nextp').onclick = function () { var i = PR.indexOf(p); if (i < 3) { S.p = PR[i + 1].k; save(); draw(); } else go(3); };
+      $('nextp').onclick = function () { var i = PR.indexOf(p); if (!isUrl(S.L[p.k])) { showNeed({ i: 2, keys: [p.k] }); return; } if (i < 3) { S.p = PR[i + 1].k; save(); draw(); } else go(3); };
     }
 
     /* ---- תחנה 3: הזמנה ב-Gemini Canvas ---- */
@@ -207,7 +228,7 @@
         '- מקום: ' + ((e.place || '').trim() || '[להשלים]'),
         '- משפט הזמנה קצר וחם לתלמידים, שמתאים לפעילות שבנינו בצ׳אט הזה.',
         '- כל הטקסט בעברית, מימין לשמאל.',
-        '- עיצוב צבעוני וחגיגי שמתאים לאירוע, עם קישוטים מ-SVG ואימוג׳י. בלי תמונות מבחוץ.'
+        '- עיצוב צבעוני וחגיגי שמתאים לאירוע ולבני נוער בתיכון, לא ילדותי. קישוטים מ-SVG ואימוג׳י, בלי תמונות מבחוץ.'
       ];
       if (isUrl(link)) L.push('- בתחתית: ברקוד QR אמיתי שמוביל לכתובת ' + link.trim() + ' , ומתחתיו הכיתוב "' + cap + '". צור את הברקוד עם הספרייה qrcodejs מהכתובת ' + QR_LIB);
       L.push('- כל ההזמנה צריכה להיכנס במסך אחד, כדי שאפשר יהיה לצלם אותה ולשלוח בוואטסאפ.');
@@ -217,25 +238,24 @@
       var e = S.inv || (S.inv = {}), have = PR.filter(function (x) { return isUrl(S.L[x.k]); });
       if (!e.qr || !isUrl(S.L[e.qr])) e.qr = have.length ? (isUrl(S.L.quiz) ? 'quiz' : have[0].k) : 'quiz';
       el.innerHTML = head(3) +
-        '<p>ממלאות את פרטי האירוע. הם נכנסים לבד לפרומפט.</p>' +
+        '<p>מלאו את פרטי האירוע. הם ייכנסו לפרומפט.</p>' +
         '<label class="sd-l" for="iv_ev">שם האירוע</label><input class="inp" id="iv_ev" maxlength="60" value="' + esc(e.ev != null ? e.ev : evDefault()) + '" placeholder="למשל: ט״ו בשבט בשכבה ט׳">' +
         '<div class="row" style="margin-top:0"><div style="flex:1 1 140px"><label class="sd-l" for="iv_date">תאריך</label><input class="inp" id="iv_date" maxlength="30" value="' + esc(e.date || '') + '" placeholder="למשל: 3.2"></div>' +
         '<div style="flex:1 1 100px"><label class="sd-l" for="iv_time">שעה</label><input class="inp" id="iv_time" maxlength="20" value="' + esc(e.time || '') + '" placeholder="10:00"></div></div>' +
         '<label class="sd-l" for="iv_place">מקום</label><input class="inp" id="iv_place" maxlength="40" value="' + esc(e.place || '') + '" placeholder="למשל: האולם">' +
         '<label class="sd-l">לאן הברקוד מוביל?</label>' +
         (have.length ? '<div class="chips" id="iv_qr">' + have.map(function (x) { return '<button type="button" class="chip" data-q="' + x.k + '" aria-pressed="' + (x.k === e.qr) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>'
-          : '<p class="err" style="margin:0">עוד אין קישורים מתחנה 2. בלי קישור, ההזמנה תצא בלי ברקוד. אפשר לחזור לתחנה 2 ולהוסיף.</p>') +
+          : '<p class="err" style="margin:0">אין עדיין קישורים מתחנה 2, ולכן ההזמנה תהיה בלי ברקוד.</p>') +
         promptBlock('inv', invPrompt()) +
-        how('איך עושים', [
-          'לוחצות <b>העתקת הפרומפט</b> וחוזרות ל-Gemini. ' + SAME_CHAT,
-          'מדביקות ושולחות. לוחצות על <b>תצוגה מקדימה</b> (Preview) ורואות את ההזמנה.',
-          'רוצות שינוי? כותבות ל-Gemini, למשל "צבעים יותר רגועים", "כותרת גדולה יותר" או "תוסיף קישוטים של פרחים".',
-          'הברקוד לא מופיע? כותבות ל-Gemini: "הברקוד לא מופיע, תקן אותו".',
-          '<b>שומרות כתמונה:</b> צילום מסך של ההזמנה. באייפון: כפתור הצד ביחד עם הגברת עוצמה. באנדרואיד: כפתור ההפעלה ביחד עם החלשת עוצמה. אחר כך חותכות את התמונה, והיא מוכנה לוואטסאפ.',
-          '<b>בודקות את הברקוד:</b> מבקשות מהזוגית לסרוק אותו מהמסך שלך עם המצלמה שלה.',
-          'בסוף: ' + SHARE
-        ], 'עברית בתוך תמונה ש-Gemini מצייר יוצאת משובשת. לכן בונים את ההזמנה ב-Canvas, ושם העברית יוצאת נכונה.') +
-        '<label class="sd-ck"><input type="checkbox" id="iv_shot"' + (S.invShot ? ' checked' : '') + '><span>צילמתי את ההזמנה, והיא שמורה אצלי בטלפון</span></label>' +
+        how('שלבי העבודה ב-Gemini', [
+          'העתיקו את הפרומפט. ' + SAME_CHAT,
+          'הדביקו ושלחו. לחצו <b>תצוגה מקדימה</b> (Preview).',
+          'כדי לשנות משהו, כתבו ל-Gemini. למשל: "כותרת גדולה יותר". אין ברקוד? כתבו: "הברקוד לא מופיע, תקן".',
+          'צלמו את המסך. באייפון: כפתור הצד + הגברת עוצמה. באנדרואיד: כפתור ההפעלה + החלשת עוצמה.',
+          'בקשו מהזוגית לסרוק את הברקוד מהמסך שלכן.',
+          SHARE
+        ]) +
+        '<label class="sd-ck"><input type="checkbox" id="iv_shot"' + (S.invShot ? ' checked' : '') + '><span>צילמתי את ההזמנה</span></label>' +
         linkField('inv', 'הקישור להזמנה') +
         nav(3);
       var pr = { inv: invPrompt() };
@@ -270,16 +290,15 @@
       var missing = ['plan', 'cards', 'quiz', 'game', 'close', 'inv'].filter(function (k) { return !isUrl(S.L[k]); }).map(function (k) { return LINK_NAMES[k]; });
       var pr = { deck: deckPrompt() };
       el.innerHTML = head(4) +
-        '<p>המצגת מרכזת במקום אחד את הפעילות שלך ואת כל הקישורים. הקישור למצגת נכנס למאגר, וכל בני ובנות השירות יכולים להשתמש בפעילות שלך.</p>' +
-        (missing.length ? '<p class="mute" style="margin:6px 0">עוד אין קישור ל: ' + esc(missing.join(', ')) + '. אפשר להוסיף בתחנות הקודמות, והפרומפט יתעדכן לבד.</p>' : '<p class="sd-ok">כל הקישורים כבר בפנים.</p>') +
+        '<p>המצגת מרכזת את הפעילות ואת כל הקישורים. היא תעלה למאגר, וכל בני ובנות השירות יוכלו להשתמש בה.</p>' +
+        (missing.length ? '<p class="mute" style="margin:6px 0">חסר קישור ל: ' + esc(missing.join(', ')) + '. אפשר להוסיף בתחנות הקודמות, והפרומפט יתעדכן.</p>' : '<p class="sd-ok">כל הקישורים כבר בפנים.</p>') +
         promptBlock('deck', pr.deck) +
-        how('איך עושים', [
-          'לוחצות <b>העתקת הפרומפט</b> וחוזרות ל-Gemini. ' + SAME_CHAT,
-          'מדביקות ושולחות. Gemini בונה מצגת ב-Canvas. מדפדפות בחצים ובודקות.',
-          'רוצות שינוי? כותבות ל-Gemini, למשל "תוסיף שקף עם תמונה" או "פחות טקסט בכל שקף".',
-          'לוחצות על הקישורים במצגת ובודקות שהם נפתחים.',
-          SHARE,
-          'רוצות לערוך בעצמכן? בראש ה-Canvas: <b>ייצוא ל-Slides</b>. המצגת נשמרת ב-Google Drive שלך.'
+        how('שלבי העבודה ב-Gemini', [
+          'העתיקו את הפרומפט. ' + SAME_CHAT,
+          'הדביקו ושלחו. דפדפו במצגת ובדקו שהקישורים נפתחים.',
+          CONT,
+          'כדי לשנות משהו, כתבו ל-Gemini. למשל: "פחות טקסט בכל שקף".',
+          SHARE
         ]) +
         linkField('deck', 'הקישור למצגת') +
         nav(4, 'לבדיקה בזוגות');
@@ -290,21 +309,19 @@
     function v5() {
       var mine = ['plan', 'cards', 'quiz', 'game', 'close', 'inv', 'deck'].filter(function (k) { return isUrl(S.L[k]); });
       el.innerHTML = head(5) +
-        '<div class="note"><b>למה בודקות?</b> בינה מלאכותית כותבת בביטחון גם כשהיא טועה: ממציאה תאריך, מסמנת תשובה לא נכונה בחידון או מציעה זמנים לא מציאותיים. מי שמעבירה את הפעילות אחראית על כל מילה בה.</div>' +
-        how('איך עושים', [
-          'מתחלקות לזוגות ומחליפות טלפונים.',
-          'כל אחת פותחת את הקישורים של הזוגית (למטה) ועוברת על הרשימה. 5 דקות לכל אחת.',
-          'מסמנות מה בדקתן, ואומרות לזוגית מה מצאתן.',
-          'מתקנות ב-Gemini באותו צ׳אט, למשל: "בשאלה 3 בחידון התשובה הנכונה היא... תקן".',
-          'אחרי תיקון יוצרות שוב קישור ציבורי, ומחליפות את הקישור בתחנה הנכונה.',
-          'תיקנתן את המערך? כותבות ל-Gemini: "כתוב שוב את הבלוק למאגר עם כל התיקונים". את הבלוק החדש מדביקות בכרטיס למטה.'
+        '<div class="note"><b>למה בודקים?</b> בינה מלאכותית טועה בביטחון: ממציאה עובדות, מסמנת תשובה שגויה, מציעה זמנים לא מציאותיים. האחריות על הפעילות היא שלכן.</div>' +
+        how('שלבי העבודה בזוגות', [
+          'החליפו טלפונים עם הזוגית.',
+          'פתחו את הקישורים שלה ועברו על רשימת הבדיקה. 5 דקות לכל אחת.',
+          CONT,
+          'ספרו זו לזו מה מצאתן, ותקנו ב-Gemini באותו צ׳אט.',
+          'אחרי תיקון, צרו קישור ציבורי חדש והחליפו אותו בתחנה המתאימה.'
         ]) +
         '<h2>הקישורים שלי</h2>' +
-        (mine.length ? '<ul class="sd-links">' + mine.map(function (k) { return '<li><span>' + esc(LINK_NAMES[k]) + '</span><a href="' + esc(S.L[k].trim()) + '" target="_blank" rel="noopener">פתיחה</a></li>'; }).join('') + '</ul>' : '<p class="mute">עוד אין קישורים.</p>') +
+        (mine.length ? '<ul class="sd-links">' + mine.map(function (k) { return '<li><span>' + esc(LINK_NAMES[k]) + '</span><a href="' + esc(S.L[k].trim()) + '" target="_blank" rel="noopener">פתיחה</a></li>'; }).join('') + '</ul>' : '<p class="mute">אין עדיין קישורים.</p>') +
         '<h2>רשימת הבדיקה</h2>' +
         CHECKS.map(function (c, i) { return '<label class="sd-ck"><input type="checkbox" data-ck="' + i + '"' + (S.ck[i] ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('') +
         '<label class="sd-l" for="sd_fix">מה מצאנו ותיקנו <small>(נשאר רק אצלך)</small></label><textarea class="inp" id="sd_fix" maxlength="800">' + esc(S.fix || '') + '</textarea>' +
-        '<h2>הכרטיס למאגר</h2><p class="mute" style="margin:0">אחרי הבדיקה שולחות את הפעילות למאגר באתר. המערך המלא יופיע שם כתוב, והכפתור "לפעילות המלאה" יוביל למצגת עם כל התוצרים.</p>' +
         '<div class="note" id="mc"></div>' + nav(5);
       bindCommon({});
       [].forEach.call(el.querySelectorAll('[data-ck]'), function (x) { x.onchange = function () { S.ck[x.getAttribute('data-ck')] = x.checked; save(); }; });
@@ -314,7 +331,7 @@
       if (m.step < 3) m.step = 3;
       store(MKEY, m);
       window.MACH.mount($('mc'), { post: o.post, school: (o.me || {}).school, authors: (o.me || {}).name, toast: o.toast, mode: 'sadna',
-        linkLabel: 'הקישור למצגת <small>(מתחנה 4)</small>', onSent: function () { S.sent = true; save(); var t = el.querySelector('.sd-tabs button[data-go="5"]'); if (t) t.classList.add('fin'); } });
+        linkLabel: 'הקישור למצגת', onSent: function () { S.sent = true; save(); var t = el.querySelector('.sd-tabs button[data-go="5"]'); if (t) t.classList.add('fin'); } });
     }
 
     function draw() { ([v1, v2, v3, v4, v5][(S.s || 1) - 1] || v1)(); }
