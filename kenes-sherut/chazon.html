@@ -183,9 +183,19 @@ footer a{color:inherit}
   .top img{height:30px}
   main{padding:16px 14px 24px}
 }
+/* שפת המדבקות — פרטי ממשק (15.12.26) */
+body[data-t="d"] .chip,body[data-t="d"] .tab{border:0;background:#fff;font-family:"Fredoka","Heebo",sans-serif;font-weight:600;box-shadow:0 3px 0 rgba(36,22,77,.15)}
+body[data-t="d"] .chip[aria-pressed="true"],body[data-t="d"] .tab[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:none;transform:translateY(2px)}
+body[data-t="d"] .inp{border:2px solid var(--line);border-radius:16px;background:#fff}
+body[data-t="d"] .inp:focus{outline:0;border-color:var(--ink)}
+body[data-t="d"] .btn{font-family:"Fredoka","Heebo",sans-serif;box-shadow:0 4px 0 #C94468}
+body[data-t="d"] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #C94468}
+body[data-t="d"] .btn.ghost{background:#fff;border:0;box-shadow:inset 0 0 0 2px var(--ink)}
+body[data-t="d"] .card,body[data-t="d"] .side{border:2px solid var(--line)}
+body[data-t="d"] h1{font-weight:700}
 </style>
 </head>
-<body data-t="a">
+<body data-t="d">
 
 <header class="top"><div class="top-in">
   <img src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
@@ -229,10 +239,10 @@ var qs = new URLSearchParams(location.search);
 THEMES.d={ name:'דף מדבקות', board:'#DCD3FF', ink:'#24164D', mute:'#5C5280', cream:'#FBFAFF', card:'#FFFFFF', cardLine:'#E3DDF5',
   pal:['#FF6F91','#3FA9F5','#FFC83D','#2EC4A0','#24164D','#8A5CF6'], fd:'Fredoka', fb:'Heebo', fdW:700, deco:'sticker', note:'#FFF3C9', hand:'#24164D' };
 /* כל משתתפת בוחרת עיצוב (5.12.26): a מחברת השירות, d דף מדבקות. נשמר ב-S.theme. ?t=d רק ברירת מחדל ללוח חדש. */
-var PICK = ['a','d'];
-var TK = qs.get('t')==='d' ? 'd' : 'a', T = THEMES[TK];
+var PICK = ['d']; /* 15.12.26: רק דף מדבקות */
+var TK = 'd', T = THEMES[TK];
 function applyTheme(k){
-  if(PICK.indexOf(k)<0) k='a';
+  if(PICK.indexOf(k)<0) k='d';
   TK=k; T=THEMES[k]; document.body.setAttribute('data-t',k);
 }
 applyTheme(TK);
@@ -316,7 +326,7 @@ function setTheme(k){
   redrawAll();
 }
 function themeOpt(k){ return '<button type="button" class="thm" data-theme="'+k+'" aria-pressed="'+(TK===k)+'"><span class="thm-pv thm-'+k+'" aria-hidden="true"><i></i><i></i><i></i></span><span class="thm-n">'+THEMES[k].name+'</span></button>'; }
-function themeSwitch(){ return '<div class="tsw" role="group" aria-label="עיצוב הלוח"><span>עיצוב הלוח:</span>'+PICK.map(function(k){ return '<button type="button" data-theme="'+k+'" aria-pressed="'+(TK===k)+'">'+THEMES[k].name+'</button>'; }).join('')+'</div>'; }
+function themeSwitch(){ if(PICK.length<2) return ''; return '<div class="tsw" role="group" aria-label="עיצוב הלוח"><span>עיצוב הלוח:</span>'+PICK.map(function(k){ return '<button type="button" data-theme="'+k+'" aria-pressed="'+(TK===k)+'">'+THEMES[k].name+'</button>'; }).join('')+'</div>'; }
 document.addEventListener('click',function(e){ var b=e.target.closest('[data-theme]'); if(b) setTheme(b.getAttribute('data-theme')); });
 /* חיבור לשרת ולדף המלווה: מזהה ופרופיל משותפים לכל דפי הכנס */
 var API = (qs.get('api') || window.SHERUT_API || '').trim();
@@ -797,7 +807,7 @@ function step1(m){
   '<label class="l" for="sc">בית ספר</label><select class="inp" id="sc"><option value="" disabled '+(p.school?'':'selected')+'>בחרו בית ספר</option>'+
     SCHOOLS.map(function(s){return '<option'+(p.school===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'<option value="other"'+(p.school==='other'?' selected':'')+'>אחר</option></select>'+
   '<div id="otherW" '+(p.school==='other'?'':'hidden')+'><label class="l" for="ot">שם בית הספר</label><input class="inp" id="ot" maxlength="40" value="'+esc(p.other)+'"></div>'+
-  '<div class="l">עיצוב הלוח</div><div class="thms" role="group" aria-label="עיצוב הלוח">'+PICK.map(themeOpt).join('')+'</div><p class="thm-hint">אפשר להחליף גם תוך כדי בנייה.</p>'+
+  (PICK.length>1?'<div class="l">עיצוב הלוח</div><div class="thms" role="group" aria-label="עיצוב הלוח">'+PICK.map(themeOpt).join('')+'</div><p class="thm-hint">אפשר להחליף גם תוך כדי בנייה.</p>':'')+
   '<div class="err" id="err" role="alert"></div>'+
   '<div class="row" style="margin-top:8px"><button class="btn" type="submit">לבניית הלוח '+icon('next')+'</button></div></form>';
   $('roles').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b) return; p.role=b.textContent; this.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b);}); });
