@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מערכת התכנון תשפ"ח · השלבים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* מצגת השלבים לאורית (14.12.26): שלב בכל שקופית — מי, מה רואה, מה מחליט.ה, לאן זה הולך — וצילום מהמבט של התפקיד */
+  :root { --navy: #13315C; --navyBg: #EAF0F7; --amber: #E07B24; --amberBg: #FDF1E6; --ok: #2E844A; --okBg: #E7F4EB; --brick: #C23934; --brickBg: #FCEBEA;
+    --ink: #0F1E2E; --ink2: #33445A; --mute: #6B7887; --line: #E1E5EA; --f: 'IBM Plex Sans Hebrew', Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d1a2b; font-family: var(--f); color: var(--ink); direction: rtl; }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); background: #fff;
+    display: none; flex-direction: column; padding: 2.8% 4% 2.4%; overflow: hidden; }
+  .slide.on { display: flex; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 3%; margin-bottom: 2.2vmin; }
+  .top img { height: 5vmin; flex: none; }
+  .kicker { font-size: 2.3vmin; font-weight: 600; color: var(--amber); margin: 0 0 .6vmin; }
+  h1 { font-size: 7.4vmin; line-height: 1.1; margin: .2em 0 .3em; color: #fff; font-weight: 700; }
+  h2 { font-size: 5vmin; line-height: 1.12; margin: 0; color: var(--navy); font-weight: 700; }
+  .sub { font-size: 3vmin; line-height: 1.4; color: var(--ink2); margin: 1vmin 0 0; }
+  .sub b { color: var(--ink); }
+  .stage { flex: 1; min-height: 0; display: flex; gap: 2.4vmin; align-items: flex-start; justify-content: center; }
+  .stage figure { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1vmin; max-height: 100%; }
+  .stage img { display: block; object-fit: contain; border: 1px solid var(--line); border-radius: .7vmin; box-shadow: 0 .8vmin 2.4vmin rgba(19,49,92,.14); }
+  .stage figcaption { font-size: 2.4vmin; color: var(--mute); text-align: center; }
+  .col { display: flex; flex-direction: column; gap: 2vmin; min-width: 0; }
+  /* שער */
+  .cover { background: var(--navy); color: #fff; justify-content: space-between; }
+  .cover .logo { background: #fff; align-self: flex-start; padding: 1.4vmin 2vmin; border-radius: .6vmin; }
+  .cover .logo img { height: 6.5vmin; display: block; }
+  .cover p { color: #D3DEEC; font-size: 3.6vmin; margin: 0; line-height: 1.4; }
+  .cover .kicker { color: #F2A45C; font-size: 2.6vmin; }
+  footer { display: flex; justify-content: space-between; font-size: 2vmin; color: #9FB3CE; padding-inline-end: 24vmin; }
+  footer a { color: inherit; }
+  /* שלוש אבני הבניין */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4vmin; margin-top: 3vmin; }
+  .three div { background: var(--navyBg); border-radius: .8vmin; padding: 3vmin 2.6vmin; }
+  .three b { display: block; font-size: 3.6vmin; color: var(--navy); margin-bottom: 1vmin; }
+  .three span { font-size: 2.8vmin; color: var(--ink2); line-height: 1.4; }
+  /* שרשרת */
+  .chain { display: flex; gap: 1.1vmin; margin: 3vmin 0 3vmin; }
+  .chain div { flex: 1 1 0; min-width: 0; background: var(--navyBg); color: var(--navy); border-radius: .8vmin; padding: 3vmin .8vmin 2.6vmin; text-align: center; position: relative; }
+  .chain div b { display: block; font-size: 2.9vmin; line-height: 1.2; }
+  .chain div small { display: block; font-size: 2.2vmin; color: var(--ink2); margin-top: .9vmin; line-height: 1.3; }
+  .chain div i { position: absolute; top: .6vmin; inset-inline-start: .9vmin; font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 1.9vmin; color: var(--mute); }
+  .chain div.done { background: var(--okBg); color: #1D5B33; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vmin; }
+  .note { border-radius: .8vmin; padding: 2.2vmin 2.6vmin; font-size: 2.9vmin; line-height: 1.4; margin: 0; }
+  .note.back { background: var(--brickBg); color: #84211D; }
+  .note.ok { background: var(--okBg); color: #1D5B33; }
+  .note.amber { background: var(--amberBg); color: #7A400B; }
+  .opts { display: flex; flex-direction: column; gap: 1.6vmin; flex: 0 0 34%; }
+  .opt { border: 1px solid var(--line); border-radius: .8vmin; padding: 2vmin 2.4vmin; }
+  .opt b { display: block; font-size: 3.2vmin; }
+  .opt span { font-size: 2.6vmin; color: var(--ink2); }
+  .opt.g b { color: var(--ok); } .opt.a b { color: var(--amber); } .opt.r b { color: var(--brick); }
+  .url { font-size: 4vmin; font-weight: 700; color: var(--navy); margin: 3vmin 0; }
+  /* ניווט */
+  .nav { position: fixed; bottom: 1.6vmin; left: 1.6vmin; display: flex; gap: .8vmin; align-items: center; z-index: 5; }
+  .nav button { width: 5.4vmin; height: 5.4vmin; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); color: var(--navy); cursor: pointer; box-shadow: 0 .4vmin 1.2vmin rgba(0,0,0,.25); display: grid; place-items: center; }
+  .nav button svg { width: 2.8vmin; height: 2.8vmin; }
+  .nav span { font: 600 1.9vmin 'IBM Plex Mono', monospace; color: #fff; background: rgba(13,26,43,.72); padding: .4vmin 1.1vmin; border-radius: 2vmin; }
+  .bar { position: fixed; top: 0; right: 0; height: .6vmin; background: var(--amber); z-index: 5; transition: width .25s; }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: #fff; height: auto; }
+    .deck { height: auto; overflow: visible; }
+    .slide { display: flex !important; position: relative; width: 1920px; height: 1080px; page-break-after: always; break-after: page; margin: 0; }
+    .nav, .bar { display: none; }
+    footer { padding-inline-end: 0; }
+  }
+
+  /* שקופית שלב: טקסט מימין, צילום משמאל */
+  .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto; gap: 3.2vmin; align-items: start; }
+  .rows { display: flex; flex-direction: column; gap: 1.8vmin; }
+  .row { display: grid; grid-template-columns: 5vmin 1fr; gap: 1.6vmin; align-items: start; }
+  .row svg { width: 4.4vmin; height: 4.4vmin; color: var(--navy); background: var(--navyBg); border-radius: 50%; padding: .9vmin; box-sizing: border-box; }
+  .row b { display: block; font-size: 2.3vmin; color: var(--mute); font-weight: 600; margin-bottom: .2vmin; }
+  .row span { display: block; font-size: 3vmin; line-height: 1.32; color: var(--ink); }
+  .shots { display: flex; flex-direction: column; gap: 1.8vmin; align-items: center; min-height: 0; max-height: 100%; }
+  .shots img, .stage img { display: block; max-width: none; height: auto; max-height: none; object-fit: contain; border: 1px solid var(--line); border-radius: .7vmin; box-shadow: 0 .8vmin 2.4vmin rgba(19,49,92,.14); }
+  .note.back { font-size: 2.7vmin; padding: 1.8vmin 2.2vmin; }
+  .chain7 { display: flex; align-items: stretch; margin: 7vmin 0 6vmin; }
+  .chain7 .st { flex: 1 1 0; min-width: 0; background: var(--navyBg); color: var(--navy); padding: 4.4vmin 1vmin 2.6vmin 3vmin; text-align: center; position: relative;
+    clip-path: polygon(100% 0, calc(100% - 0px) 50%, 100% 100%, 2.4vmin 100%, 0 50%, 2.4vmin 0); margin-inline-start: -1.2vmin; }
+  .chain7 .st:first-child { margin-inline-start: 0; }
+  .chain7 .st:not(:first-child) { clip-path: polygon(100% 0, calc(100% - 2.4vmin) 50%, 100% 100%, 2.4vmin 100%, 0 50%, 2.4vmin 0); padding-inline-start: 3.4vmin; }
+  .chain7 .st b { display: block; font-size: 3.3vmin; line-height: 1.2; }
+  .chain7 .st small { display: block; font-size: 2.5vmin; color: var(--ink2); margin-top: .9vmin; line-height: 1.3; }
+  .chain7 .st i { display: block; font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 2vmin; color: var(--mute); margin-bottom: .6vmin; }
+  .chain7 .st.me { background: var(--navy); color: #fff; } .chain7 .st.me small, .chain7 .st.me i { color: #C9D6E8; }
+  .chain7 .st.done { background: var(--okBg); color: #1D5B33; }
+  .mails { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vmin 2.4vmin; margin: 0; padding: 0; list-style: none; }
+  .mails li { font-size: 2.5vmin; line-height: 1.3; border-inline-start: .5vmin solid var(--navy); padding: .6vmin 1.4vmin; background: #F6F8FB; }
+  .mails li b { display: block; font-size: 2vmin; color: var(--mute); font-weight: 600; }
+  .mails li.r { border-color: var(--brick); } .mails li.g { border-color: var(--ok); }
+  .cover .bignext { font-size: 9vmin; color: #fff; font-weight: 700; margin: 0; }
+  .cover .sub2 { color: #D3DEEC; font-size: 3.4vmin; margin: 1vmin 0 0; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="deck" id="deck">
+<section class="slide cover">
+  <div class="logo"><img src="img/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"></div>
+  <div>
+    <p class="kicker">מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</p>
+    <h1>מערכת התכנון תשפ"ח</h1>
+    <p class="sub2">השלבים, מהמנהל.ת ועד אישור סופי</p>
+  </div>
+  <footer><span>המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</span><span></span></footer>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">הזרימה</p><h2>השרשרת במבט אחד</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="chain7"><div class="st"><i>1</i><b>מנהל.ת</b><small>ממלא.ת ושולח.ת</small></div><div class="st"><i>2</i><b>מקצועי.ת + טיפולי.ת</b><small>הצהרה לכל מגמה · חנ"מ</small></div><div class="st"><i>3</i><b>מפקח.ת פדגוגי.ת</b><small>החלטה לכל חלק</small></div><div class="st"><i>4</i><b>רשת</b><small>רואה סיכום · חותמת</small></div><div class="st"><i>5</i><b>רכזת הוועדה</b><small>תחיה / פיני</small></div><div class="st"><i>6</i><b>ועדת התכנון</b><small>אורית, יו"ר</small></div><div class="st done"><i>7</i><b>אושר סופית</b><small>תחיה · עדכון לדורית</small></div></div>
+  <div class="pair">
+    <p class="note ok"><b>בכל מעבר:</b> מייל למי שהתכנון הגיע אליו, עם קישור ישר לפעולה.</p>
+    <p class="note back"><b>החזרה:</b> תמיד עם סיבה בכתב. השליחה מחדש חוזרת רק למי שהחזיר.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 1 · המנהל.ת</p><h2>ממלא.ת את התכנון</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>רואה</b><span>התכנון לפי הנוסחה, מדדים, נוכחות נובמבר</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>ממלא.ת</b><span>שכבות, כיתות ומגמות, חנ"מ, פעילויות נוספות</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>לאן</b><span>הצהרה ושליחה ← מקצועי.ת וטיפולי.ת</span></div></div></div><div class="shots"><img src="img/01-home.png" alt="כרטיס בית הספר" style="width:96.0vmin"><img src="img/02-totbox.png" alt="תחזית מול הנוסחה" style="width:96.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 2 · מפקח.ת מקצועי.ת ומפקח.ת טיפולי.ת</p><h2>הצהרה לכל מגמה, וחינוך מיוחד</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><div><b>מי</b><span>מפקח.ת מקצועי.ת לכל מגמה · מפקח.ת טיפולי.ת</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>רואה</b><span>רק את הטופס שלו.ה</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>מחליט.ה</b><span>תקינות הסדנה ומצבת המורים · אישור החנ"מ</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>לאן</b><span>כשכולם אישרו ← המנהל.ת מעביר.ה לפדגוגי.ת</span></div></div></div><div class="shots"><img src="img/04-prof.png" alt="טופס המפקח.ת המקצועי.ת" style="width:73.4vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">החזרה</p><h2>מה קורה כשמחזירים</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>המנהל.ת רואה</b><span>מי החזיר, למה, ומה לתקן</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>שליחה מחדש</b><span>חוזרת רק למי שהחזיר. האישורים שכבר ניתנו נשמרים</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>ביטול החזרה</b><span>מי שהחזיר יכול לבטל, עם הערה</span></div></div></div><div class="shots"><img src="img/03-returned.png" alt="הוחזר לתיקון" style="width:96.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 3 · מפקח.ת פדגוגי.ת</p><h2>החלטה לכל חלק בתכנון</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>רואה</b><span>תחזית, נוסחה, פער, כיתות, חנ"מ</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>מחליט.ה</b><span>בכל לשונית: מאשר.ת / עם הערה / לא · אישור כל חריגה · החלטה לכל פעילות · המלצה לוועדה</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>לאן</b><span>← הרשת, או החזרה למנהל.ת</span></div></div></div><div class="shots"><img src="img/06-supdec.png" alt="ההחלטה" style="width:73.0vmin"><img src="img/07-sup-tab.png" alt="לשונית" style="width:73.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 4 · הרשת</p><h2>רואה סיכום וחותמת</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>רואה</b><span>סיכום: תחזית, מדדים, שכבות ואישור המפקח.ת</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>מחליט.ה</b><span>מאשר.ת את הפער · חתימה דיגיטלית</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>לאן</b><span>← רכזת הוועדה, או החזרה למפקח.ת</span></div></div></div><div class="shots"><img src="img/08-net.png" alt="עמוד החתימה" style="width:67.5vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 5 · רכזת הוועדה</p><h2>תחיה / פיני</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>רואה</b><span>את כל התכנון וכל ההחלטות בשרשרת</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>מחליט.ה</b><span>בודק.ת, ואפשר לעדכן את מספר התלמידים המאושר</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>לאן</b><span>← ועדת התכנון, או החזרה למפקח.ת</span></div></div></div><div class="shots"><img src="img/09-mateh.png" alt="רכזת הוועדה" style="width:96.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 6 · ועדת התכנון</p><h2>מה מגיע לוועדה</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>המספרים</b><span>תחזית המנהל.ת, התכנון לפי הנוסחה והפער</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>השרשרת</b><span>המלצת המפקח.ת הפדגוגי.ת וחתימת הרשת</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>לפרטים</b><span>כל לשונית עם ההחלטה של המפקח.ת</span></div></div></div><div class="shots"><img src="img/10-vaada-nums.png" alt="המספרים" style="width:96.0vmin"><img src="img/12-vaada-chain.png" alt="החלטות בשרשרת" style="width:96.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 6 · ועדת התכנון · אורית, יו"ר</p><h2>ההחלטה</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split">
+    <div class="rows">
+      <div class="opts" style="flex:none">
+        <div class="opt g"><b>מאושר</b><span>← רכזת הוועדה לסיום</span></div>
+        <div class="opt a"><b>מאושר בתנאים</b><span>התנאים בהערות ← רכזת הוועדה לסיום</span></div>
+        <div class="opt r"><b>לא מאושר</b><span>ההערות חובה ← חוזר לרכזת הוועדה</span></div>
+      </div>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>רושמים</b><span>מועד הוועדה · מי ישבו בוועדה · מספר התלמידים המאושר</span></div></div>
+    </div>
+    <div class="shots"><img src="img/11-vaada-form.png" alt="טופס החלטת הוועדה" style="width:96.0vmin"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">שלב 7 · אושר סופית</p><h2>סיום</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split"><div class="rows"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><div><b>מי</b><span>רכזת הוועדה, אחרי החלטת הוועדה</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>מחליט.ה</b><span>אישור סופי עם המספר המאושר</span></div></div><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><div><b>מי מקבל</b><span>מייל "אושר סופית": המנהל.ת, המפקח.ת הפדגוגי.ת, הרשת ודורית (ספיאנס)</span></div></div></div><div class="shots"><img src="img/13-fin.png" alt="סיום" style="width:96.0vmin"></div></div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">מיילים</p><h2>לכל שלב מייל, עם קישור ישר לפעולה</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <div class="split">
+    <ul class="mails">
+      <li><b>מקצועי.ת וטיפולי.ת</b>ממתין לאישורך</li>
+      <li class="g"><b>המנהל.ת</b>האישורים התקבלו</li>
+      <li><b>מפקח.ת פדגוגי.ת</b>ממתין לאישורך</li>
+      <li><b>רשת</b>ממתין לחתימתך</li>
+      <li><b>רכזת הוועדה</b>ממתין לבדיקתך</li>
+      <li><b>ועדת התכנון</b>ממתין להחלטת הוועדה</li>
+      <li class="r"><b>בכל החזרה</b>הוחזר אליך, על ידי מי ולמה</li>
+      <li class="g"><b>בסיום · כולל דורית</b>אושר סופית</li>
+    </ul>
+    <div class="shots"><img src="img/15-mail.png" alt="המייל לוועדה" style="width:100.0vmin"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top"><div><p class="kicker">הלוח</p><h2>כל בתי הספר במקום אחד</h2></div><img src="img/logo-minhal.png" alt=""></div>
+  <p class="sub" style="margin:-1vmin 0 2vmin">סינון לפי שלב · "ממתין לי" · ייצוא לאקסל · PDF לכל בית ספר</p>
+  <div class="stage"><figure><img src="img/14-board.png" alt="הלוח" style="width:105.6vmin"></figure></div>
+</section>
+
+<section class="slide cover">
+  <div class="logo"><img src="img/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"></div>
+  <div><p class="bignext">עכשיו: הדגמה חיה</p><p class="demourl"><a href="https://tfasim.pedagogiamh.co.il/tichnun-demo/" dir="ltr">tfasim.pedagogiamh.co.il/tichnun-demo</a></p></div>
+  <style>.demourl{margin-top:3vmin;font-size:3.4vmin;text-align:right}.demourl a{color:#fff;font-family:'IBM Plex Mono',monospace;text-decoration:none;border-bottom:2px solid #E07B24}</style>
+  <footer><span>המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</span><span>נבנה על ידי <a href="https://impactos.co.il/">impactos</a></span></footer>
+</section>
+
+</div>
+<div class="nav"><button id="next" aria-label="הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><span id="num"></span><button id="prev" aria-label="הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+<script>
+  var S = Array.prototype.slice.call(document.querySelectorAll('.slide')), i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(S.length - 1, n));
+    S.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    document.getElementById('num').textContent = (i + 1) + ' / ' + S.length;
+    document.getElementById('bar').style.width = ((i + 1) / S.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'PageDown', ' ', 'Enter'].indexOf(e.key) > -1) { e.preventDefault(); show(i + 1); }
+    if (['ArrowRight', 'PageUp', 'Backspace'].indexOf(e.key) > -1) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0); if (e.key === 'End') show(S.length - 1);
+  });
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) show(d > 0 ? i + 1 : i - 1); x0 = null; });
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
