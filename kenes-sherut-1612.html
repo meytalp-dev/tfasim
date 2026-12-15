@@ -323,6 +323,13 @@ ul.st li small{color:var(--muted);font-size:13.5px}
     "עמל אשדוד": "סיגלית דאי", "עתיד פלמחים": "סיגלית דאי", "עתיד באר שבע": "סיגלית דאי", "אורט תעשייה אווירית": "סיגלית דאי", "אורט אורמת": "סיגלית דאי",
     "קמ\"ג דימונה": "סיגלית דאי", "אורט תל נוף": "סיגלית דאי", "צור ברק": "סיגלית דאי", "עמל טק אין": "סיגלית דאי", "דן גורמה": "סיגלית דאי",
     "תיכון החממה": "סיגלית דאי + רויטל אמיר", "אורט בית הערבה": "רויטל אמיר", "חוש\"ן": "רויטל אמיר", "עתיד בת עמי": "יששכר חפץ", "הדר": "יששכר חפץ" };
+  /* חלוקה לסדנאות — אותה חלוקה כמו בדף המלווה (kenes-sherut/melave.html) */
+  var GROUPS = { 1: ["עתיד פלמחים", "התיכון החברתי חיפה", "אורט בית הערבה", "אורט תל נוף", "צור ים", "הדר", "דרור גליל", "אורט אורמת", "אנרג'י טק"],
+    2: ["עתיד באר שבע", "אורט תעשייה אווירית", "עמל טק אין", "עמל אשדוד", "קמ\"ג דימונה", "תיכון חברתי ת\"א", "חוש\"ן", "צור ברק", "תיכון החממה", "עתיד בת עמי", "דן גורמה"] };
+  var GROUP_AMUTA = { 1: ["יעל הראל", "טלי זריהן", "נלי קורן", "אביבית מימרן", "אסתר ימיני"], 2: ["עינבל לוי", "מוריה שמעון", "דקלה טל", "דיקלה טל", "תמר פורר", "שני דמתי"] };
+  var LEAD = { 1: "סבב 1: אביגיל בריל · סבב 2: מיטל פלג", 2: "סבב 1: מיטל פלג · סבב 2: אביגיל בריל" };
+  function groupOfSchool(n) { for (var g in GROUPS) if (GROUPS[g].indexOf(n) > -1) return g; return ""; }
+  function groupOfAmuta(n) { for (var g in GROUP_AMUTA) if (GROUP_AMUTA[g].some(function (x) { return sameName(x, n); })) return g; return ""; }
   var REG = null, ATT = null, TAB = "reg";
   function isTest(p) { return /בדיקה|ניסיון|טסט|test/i.test(String(p.name || "") + " " + String(p.school || "")); }
   function loadAtt() {
@@ -394,7 +401,27 @@ ul.st li small{color:var(--muted);font-size:13.5px}
         amYes.map(function (r) { return li("ok", "הגיעה", r.name); }).join("") +
         amExtra.map(function (c) { return li("ex", "בלי הרשמה", c.name); }).join("") + "</ul>");
 
-    LISTS.notCame = ["שם\tתפקיד\tבית ספר\tמפקח.ת"].concat(notCame.map(function (m) { return m.join("\t"); })).join("\n");
+    h += '<h2 class="sec">לפי קבוצה בסדנאות</h2>';
+    ["1", "2", ""].forEach(function (g) {
+      var list = Object.keys(sc).filter(function (k) { return groupOfSchool(k) === g; }).map(function (k) { return sc[k]; }).sort(function (a, b) { return byHe(a.name, b.name); });
+      var aY = amYes.filter(function (r) { return groupOfAmuta(r.name) === g; }), aN = amNo.filter(function (r) { return groupOfAmuta(r.name) === g; }),
+        aE = amExtra.filter(function (c) { return groupOfAmuta(c.name) === g; });
+      if (!g && !list.length && !aY.length && !aN.length && !aE.length) return;
+      var y = aY.length, t = aY.length + aN.length, e = aE.length;
+      list.forEach(function (s) { y += s.yes.length; t += s.regs.length; e += s.extra.length; });
+      var b = (g ? '<div class="sub">' + LEAD[g] + "</div>" : '<div class="sub">בית ספר שלא בחלוקה: לשבץ ידנית.</div>') +
+        list.map(function (s) {
+          return '<div class="grp">' + esc(s.name) + ' <span class="supn">' + s.yes.length + "/" + s.regs.length + (s.extra.length ? " +" + s.extra.length : "") + "</span></div><ul class=\"st\">" +
+            s.yes.map(function (r) { return li("ok", "הגיע/ה", r.name, r.role); }).join("") +
+            s.extra.map(function (c) { return li("ex", "בלי הרשמה", c.name, c.role); }).join("") +
+            s.no.map(function (r) { return li("no", "לא הגיע/ה", r.name, r.role); }).join("") + "</ul>";
+        }).join("") +
+        (t + e ? '<div class="grp">רכזות העמותה</div><ul class="st">' + aY.map(function (r) { return li("ok", "הגיעה", r.name); }).join("") +
+          aE.map(function (c) { return li("ex", "בלי הרשמה", c.name); }).join("") + aN.map(function (r) { return li("no", "לא הגיעה", r.name); }).join("") + "</ul>" : "");
+      h += fold(g ? "קבוצה " + g : "בלי קבוצה", tag(y < t ? "warn" : "ok", y + "/" + t + " הגיעו") + (e ? " " + tag("", "+" + e + " בלי הרשמה") : ""), b);
+    });
+
+    LISTS.notCame =["שם\tתפקיד\tבית ספר\tמפקח.ת"].concat(notCame.map(function (m) { return m.join("\t"); })).join("\n");
     LISTS.came = ["שם\tתפקיד\tבית ספר"].concat(came.slice().sort(function (a, b) { return byHe(a.school, b.school) || byHe(a.name, b.name); })
       .map(function (c) { return [c.name, c.role, c.school].join("\t"); })).join("\n");
     h += '<h2 class="sec">רשימות</h2>' +

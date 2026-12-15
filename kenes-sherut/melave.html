@@ -19,6 +19,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .top div{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top img{height:32px}
 .me{font-size:.82rem;color:var(--mute);text-align:left}
+.me b{color:#fff;background:#224292;border-radius:99px;padding:1px 9px;font-weight:700;white-space:nowrap}
+.grpbox{background:#eef3ff;border:2px solid #224292;border-radius:16px;padding:14px 16px;margin:0 0 16px;color:#16203c}
+.grpbox .gn{font-size:1.6rem;font-weight:800;color:#224292;line-height:1.2}
+.grpbox ul{list-style:none;margin:8px 0 0;padding:0}
+.grpbox li{padding:5px 0;border-top:1px solid #d6e0f7}
+.grpbox li small{display:block;color:#5d6782}
 main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:18px 14px 30px}
 .sheetpaper{background:var(--paper);border-radius:6px;box-shadow:0 14px 34px -24px rgba(0,0,0,.45);padding:24px 20px 26px;position:relative;overflow:hidden}
 .flw{position:absolute;width:42px;height:42px;top:12px;left:12px}
@@ -192,6 +198,26 @@ var QUIZ=[
   ['השיר שתמיד מקפיץ אותי לרקוד...',['מזרחי','פופ','ישראלי ישן','אני לא רוקדת']],
   ['החופשה החלומית שלי...',['ים','הרים וטבע','עיר גדולה בחו״ל','בבית על הספה']]
 ];
+/* חלוקה לקבוצות בסדנאות (מיטל, 15.12.26): כל בית ספר כולו באותה קבוצה (בנות השירות + רכזת בית הספר);
+   רכזות העמותה לפי בתי הספר שהן מלוות. סבב 1: קבוצה 1 אצל אביגיל, קבוצה 2 אצל מיטל; בסבב 2 מתחלפים. */
+var GROUPS={1:['עתיד פלמחים','התיכון החברתי חיפה','אורט בית הערבה','אורט תל נוף','צור ים','הדר','דרור גליל','אורט אורמת',"אנרג'י טק"],
+  2:['עתיד באר שבע','אורט תעשייה אווירית','עמל טק אין','עמל אשדוד','קמ"ג דימונה','תיכון חברתי ת"א','חוש"ן','צור ברק','תיכון החממה','עתיד בת עמי','דן גורמה']};
+var GROUP_AMUTA={1:['יעל הראל','טלי זריהן','נלי קורן','אביבית מימרן','אסתר ימיני'],2:['עינבל לוי','מוריה שמעון','דקלה טל','דיקלה טל','תמר פורר','שני דמתי']};
+var ROUNDS=[['סבב 1','10:15–11:35'],['סבב 2','11:50–13:10']];
+var LEAD={1:['אביגיל בריל','מיטל פלג'],2:['מיטל פלג','אביגיל בריל']}; /* לפי קבוצה: מי מעבירה בסבב 1, בסבב 2 */
+function nameWords(s){ return String(s||'').replace(/[״"׳'.\-־]/g,' ').split(/\s+/).filter(function(w){return w.length>1;}); }
+function myGroup(){
+  if(!ME) return 0; var g;
+  if(ME.role==='רכזת עמותה'){ var mw=nameWords(ME.name);
+    for(g in GROUP_AMUTA) if(GROUP_AMUTA[g].some(function(n){ var nw=nameWords(n), s=mw.length<=nw.length?mw:nw, l=s===mw?nw:mw; return s.length&&s.every(function(w){return l.indexOf(w)>-1;}); })) return +g; }
+  for(g in GROUPS) if(GROUPS[g].indexOf(ME.school)>-1) return +g;
+  return 0;
+}
+function groupBox(){
+  var g=myGroup();
+  if(!g) return '<div class="grpbox"><div class="gn">הקבוצה שלכם בסדנאות</div><p style="margin:6px 0 0">לא מצאנו את בית הספר שלכם בחלוקה. פנו לצוות, ונגיד לכם לאיזו קבוצה להצטרף.</p></div>';
+  return '<div class="grpbox"><div class="gn">קבוצה '+g+'</div><ul>'+ROUNDS.map(function(r,i){ return '<li><b>'+r[0]+'</b> <span class="ltr">'+r[1]+'</span> · הסדנה של '+LEAD[g][i]+'</li>'; }).join('')+'</ul></div>';
+}
 var OPENERS=['השנה אני אדאג ש','את יכולה לסמוך עליי ש','אני מבטיחה ל'];
 
 function $(id){ return document.getElementById(id); }
@@ -248,7 +274,8 @@ function join(){ if(!API||!ME) return Promise.resolve(); return postJSON({a:'joi
 
 /* ---------- שלבים ---------- */
 function render(){
-  $('me').textContent=ME? ME.name+' · '+ME.school : '';
+  var gr=myGroup();
+  $('me').innerHTML=ME? esc(ME.name+' · '+ME.school)+(gr?' <b>קבוצה '+gr+'</b>':'') : '';
   document.body.classList.remove('br-on');
   if(!ME) return profileForm();
   var s=VIEW||STAGE;
@@ -391,7 +418,7 @@ function stickerHTML(a){ var c=STK_COL[a.topic]||STK_COL['אחר'];
   return '<div class="stkv'+(c[1]?' dark':'')+'" style="background:'+c[0]+'"><b>'+esc(a.title)+'</b><small>'+esc([a.duration?a.duration+' דק׳':a.topic,a.ages].filter(Boolean).join(' · '))+'</small></div>'; }
 /* הסדנה של מיטל: 5 תחנות ו-4 תוצרים ב-Gemini (sadna.js), שבתחנה 1 שלה המחולל */
 function vCard(){
-  shell('הפעילות שלי: 4 תוצרים','הסדנה של מיטל · הכול ב-Gemini החינמי','<div id="sdm"></div>');
+  shell('הפעילות שלי: 4 תוצרים','הסדנה של מיטל · הכול ב-Gemini החינמי',groupBox()+'<div id="sdm"></div>');
   document.body.classList.add('stk');
   SADNA.mount($('sdm'),{post:postJSON,me:ME,toast:toast});
 }
