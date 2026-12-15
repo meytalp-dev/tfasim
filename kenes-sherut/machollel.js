@@ -1,7 +1,8 @@
 /* מחולל פרומפטים לפעילות + כרטיס למאגר (7.12.26).
    קובץ אחד משותף: הדף המלווה של הכנס (tfasim/kenes-sherut/) ומדור בני ובנות השירות באתר (pedagogiamh.co.il/sherut/).
    שינוי כאן = להעתיק לשני המקומות.
-   MACH.mount(el, {post, school, authors, askSchool, schools, toast, onSent})
+   MACH.mount(el, {post, school, authors, askSchool, schools, toast, onSent, onNext, nextLabel})
+   - onNext (רשות): בשלב הפרומפט, הכפתור "הלאה" קורא לה במקום לעבור לכרטיס (חדר הבריחה בכנס).
    - post(obj) → Promise<{ok}> ששולחת {a:'card',...} לשרת kenes-sherut-gas
    - askSchool=true: הכרטיס מבקש בית ספר ושמות (באתר). בדף המלווה הם מגיעים מהכניסה.
    המצב נשמר ב-localStorage, כי בטלפון יוצאים ל-Gemini וחוזרים. */
@@ -147,7 +148,12 @@
         '<div class="mc-acts"><button class="btn ghost" id="bk" type="button">לשנות תשובות</button><button class="btn" id="nx" type="button">קיבלנו פעילות, לכרטיס</button></div>';
       $('cp').onclick = function () { copy(S.prompt); };
       $('bk').onclick = function () { go(1); };
-      $('nx').onclick = function () { go(3); };
+      if (o.onNext) {
+        /* בחדר הבריחה ההוראות כבר כתובות מעל המחולל */
+        el.querySelectorAll('.mc-steps,.mc-guide').forEach(function (x) { x.remove(); });
+        $('nx').textContent = o.nextLabel || 'הלאה'; $('nx').onclick = function () { o.onNext(); };
+      }
+      else $('nx').onclick = function () { go(3); };
     }
     function vCard() {
       var c = S.c || (S.c = {}), a = S.a;
