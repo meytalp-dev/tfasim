@@ -318,6 +318,9 @@ ol.steps li.cur{border-color:var(--navy);background:var(--navy);color:#fff}
 .deck-nav .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .deck-nav .dots button{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
 .deck-nav .dots button.on{background:var(--navy);width:26px;border-radius:999px}
+.kn .v svg.cmp{width:18px;height:18px;vertical-align:middle;margin-inline-start:6px}
+svg.cmp.up{fill:var(--ok)}svg.cmp.down{fill:var(--bad)}
+.kn .v .of{font-size:.8rem;font-weight:500;color:var(--muted)}
 @media (min-width:760px){.nums.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.deck .slide{padding:14px 12px 6px;min-height:0}.deck-nav .btn{padding-inline:12px}}
 @media print{.deck .slide{display:block!important;border:0;padding:0;min-height:0;break-after:page}.deck .slide:last-child{break-after:auto}}
