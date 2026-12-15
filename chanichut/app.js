@@ -890,7 +890,9 @@ window.startApp = function (R) {
       if (!s && pv.name) s = STU.find(y => !used.has(y.id) && !y.tz && normName(y.name) === normName(pv.name));
       if (s) { used.add(s.id); olds.push({ s, x }); } else news.push(x);
     });
-    return { news, olds, miss: STU.filter(s => !used.has(s.id) && s.status !== 'עזב') };
+    /* מעבר מגמה (15.12.26): רק כשלשניהם קוד מגמה והוא שונה — תלמיד.ה שנוסף.ה ידנית בלי קוד לא מוזז.ת */
+    const mgMoves = olds.filter(({ s, x }) => s.mgc && x.p.mgc && String(s.mgc) !== String(x.p.mgc) && x.p.mg);
+    return { news, olds, mgMoves, miss: STU.filter(s => !used.has(s.id) && s.status !== 'עזב') };
   }
   function updApply(d) {
     d.news.forEach(({ p, pv }) => addStu({ name: pv.name, phone: pv.phone, phone2: pv.phone2, tz: pv.tz, birth: pv.birth, sex: pv.sex, act: pv.act, mg: p.mg || '', mgc: p.mgc, cls: p.cls || '', track: p.track, statusSrc: 'list' }, true));
@@ -898,14 +900,18 @@ window.startApp = function (R) {
       ['phone', 'phone2', 'birth', 'tz'].forEach(k => { if (!s[k] && pv[k]) s[k] = pv[k]; });
       if (!s.cls && p.cls) s.cls = p.cls; if (!s.mgc && p.mgc) s.mgc = p.mgc;
       if (s.statusSrc === 'list-missing') s.statusSrc = 'list'; });
+    (d.mgMoves || []).forEach(({ s, x }) => { const from = s.mg || '—';
+      s.mg = x.p.mg; s.mgc = x.p.mgc;
+      s.log = s.log || []; s.log.unshift({ d: TODAY, t: 'הועבר.ה ממגמה ' + from + ' ל' + x.p.mg + ' (מהרשימה המעודכנת)' }); });
     d.miss.forEach(s => { s.statusSrc = 'list-missing'; });
     syncGroups(); renderMain();
   }
   function updSpec() {
     let diff = null;
     const names = l => l.map(n => `<li>${esc(n)}</li>`).join('') || '<li class="hint">אין</li>';
-    return { title: 'רשימה מעודכנת · הקוד מהמייל', html: () => diff ? `<div class="sub-card"><h3>${ic('user')}מה ישתנה</h3><ul class="chk-items"><li><b>${diff.news.length} חדשים</b> ייתווספו</li><li><b>${diff.olds.length} קיימים</b> יישארו כפי שמילאת (רק טלפון, שנת לידה וקבוצה ריקים יושלמו)</li><li><b>${diff.miss.length} לא ברשימה</b> יסומנו "לא ברשימה · לבדיקה" ולא יימחקו</li></ul>
+    return { title: 'רשימה מעודכנת · הקוד מהמייל', html: () => diff ? `<div class="sub-card"><h3>${ic('user')}מה ישתנה</h3><ul class="chk-items"><li><b>${diff.news.length} חדשים</b> ייתווספו</li><li><b>${diff.olds.length} קיימים</b> יישארו כפי שמילאת (רק טלפון, שנת לידה וקבוצה ריקים יושלמו)</li>${diff.mgMoves.length ? `<li><b>${diff.mgMoves.length} יעברו מגמה</b> לפי הרשימה המעודכנת (יירשם ביומן)</li>` : ''}<li><b>${diff.miss.length} לא ברשימה</b> יסומנו "לא ברשימה · לבדיקה" ולא יימחקו</li></ul>
         <details class="hist"><summary>חדשים<small>${diff.news.length}</small></summary><ul class="chk-items">${names(diff.news.map(x => x.pv.name + ' · ' + (x.p.cls || '')))}</ul></details>
+        ${diff.mgMoves.length ? `<details class="hist"><summary>עוברים מגמה<small>${diff.mgMoves.length}</small></summary><ul class="chk-items">${names(diff.mgMoves.map(({ s, x }) => s.name + ' · ' + (s.mg || '—') + ' ← ' + x.p.mg))}</ul></details>` : ''}
         <details class="hist"><summary>לא ברשימה<small>${diff.miss.length}</small></summary><ul class="chk-items">${names(diff.miss.map(s => s.name + ' · ' + s.cls))}</ul></details>
         <div class="emp-b mf-b"><button class="btn primary" id="updGo">${ic('check')}אישור ומיזוג</button><button class="btn quiet" id="updNo">ביטול</button></div></div>`
       : `<div class="sub-card newform"><p class="hint">הרשימה המעודכנת מוצפנת בקוד חד-פעמי ששלח המרחב הפדגוגי במייל. הקוד פותח אותה כאן בדפדפן בלבד, ואחרי המיזוג הוא לא נחוץ עוד.</p>
