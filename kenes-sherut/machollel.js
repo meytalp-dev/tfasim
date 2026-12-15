@@ -285,7 +285,7 @@
       };
     }
     function vDone() {
-      el.innerHTML = '<h2 style="margin-top:4px">הכרטיס נשלח</h2><p>"' + esc(S.lastTitle || '') + '" יופיע במאגר הפעילויות אחרי אישור.</p>' +
+      el.innerHTML = '<h2 style="margin-top:4px">הכרטיס נשלח</h2><p>"' + esc(S.lastTitle || '') + '" עלה למאגר הפעילויות.</p>' +
         '<div class="mc-acts"><button class="btn" id="nw" type="button">פעילות חדשה</button><a class="btn ghost" href="https://pedagogiamh.co.il/sherut/maagar.html" target="_blank" rel="noopener">למאגר הפעילויות</a></div>';
       $('nw').onclick = function () { S = { step: 1, qi: 0, a: {}, sent: S.sent }; save(S); draw(); };
     }
