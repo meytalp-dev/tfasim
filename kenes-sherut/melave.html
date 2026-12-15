@@ -98,6 +98,37 @@ footer a{color:inherit}
 .help{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;margin-bottom:8px;font-size:.82rem}
 .help svg{width:16px;height:16px}
 .ltr{direction:ltr;unicode-bidi:isolate}
+/* הסדנה בשפת המדבקות של המאגר (sherut.css) — רק במסך הסדנה */
+body.stk{--bg:#DCD3FF;--paper:#FBFAFF;--card:#fff;--ink:#24164D;--mute:#5C5280;--line:#E3DDF5;--red:#FF6F91;--gold:#8A5CF6;--blue:#2F6FB5;--ok:#1F9E80;--mc-acc:#8A5CF6}
+body.stk .sheetpaper{border-radius:28px;box-shadow:0 30px 50px -36px rgba(36,22,77,.7)}
+body.stk .sheetpaper::before{content:"";position:absolute;inset:10px;border:2px dashed var(--line);border-radius:20px;pointer-events:none}
+body.stk .flw{display:none}
+body.stk h1{font-family:"Fredoka","Heebo",sans-serif;font-weight:700;color:var(--ink);padding-left:0;letter-spacing:-.3px}
+body.stk h1::after{content:"";display:block;width:64px;height:8px;border-radius:9px;margin-top:8px;background:linear-gradient(90deg,#FFC83D 0 33%,#FF6F91 33% 66%,#3FA9F5 66%)}
+body.stk h2,body.stk h3{font-family:"Fredoka","Heebo",sans-serif;font-weight:700}
+body.stk .btn{font-family:"Fredoka","Heebo",sans-serif;font-weight:700;background:var(--red);box-shadow:0 4px 0 #C94468}
+body.stk .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #C94468}
+body.stk .btn.ghost{background:#fff;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ink)}
+body.stk .btn.ghost:active{transform:translateY(2px)}
+body.stk .chip{border:0;font-family:"Fredoka","Heebo",sans-serif;font-weight:600;box-shadow:0 3px 0 rgba(36,22,77,.15)}
+body.stk .chip[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none;transform:translateY(2px)}
+body.stk .inp{border:2px solid var(--line);border-radius:16px}
+body.stk .inp:focus{outline:0;border-color:var(--ink)}
+body.stk .err{color:#D6336C}
+body.stk .sd-tabs button{border:0;border-radius:14px;box-shadow:0 3px 0 rgba(36,22,77,.15);font-family:"Fredoka","Heebo",sans-serif}
+body.stk .sd-tabs button[aria-current="step"]{background:var(--ink);color:#fff;box-shadow:none;transform:translateY(2px)}
+body.stk .sd-tabs button.fin:not([aria-current]){background:#DDF6EE;color:#1F7A63}
+body.stk .sd-out{background:#FFF3C9;border:0;border-radius:16px;transform:rotate(-.6deg)}
+body.stk .sd-out b{color:var(--ink)}
+body.stk .sd-how,body.stk .sd-ck,body.stk .sd-links li,body.stk .mc-card,body.stk .mc-tags span{border:2px solid var(--line);border-radius:16px}
+body.stk .sd-box,body.stk .mc-box{border:2px dashed #C9BEF2;border-radius:16px}
+body.stk .sd-pr button{border:0;border-radius:14px;box-shadow:0 3px 0 rgba(36,22,77,.15);font-family:"Fredoka","Heebo",sans-serif}
+body.stk .sd-pr button[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 3px 0 #C94468}
+body.stk .sd-pr button.fin::before{color:inherit}
+body.stk .mc-kick,body.stk .mc-l small{color:var(--mute)}
+body.stk .mc-more{border-top-color:var(--line)}
+body.stk .mc-guide{color:var(--blue)}body.stk .mc-nav i{background:var(--line)}
+body.stk .stages .chip.now{color:#fff;background:var(--red);border:0}
 </style>
 </head>
 <body>
@@ -162,6 +193,7 @@ function stageIdx(s){ for(var i=0;i<STAGES.length;i++) if(STAGES[i][0]===s) retu
 function people(school){ return getJSON('mode=people'+(school?'&school='+encodeURIComponent(school):'')).then(function(r){ return (r.people||[]).filter(function(p){return p.pid!==PID;}); }); }
 
 function shell(title,kick,body){
+  document.body.classList.remove('stk');
   $('main').innerHTML='<article class="sheetpaper"><svg class="flw"><use href="#anemone"/></svg><p class="kick">'+esc(kick||'כנס בני ובנות השירות · 16.12')+'</p><h1>'+esc(title)+'</h1><div id="body">'+body+'</div></article>'+stagesNav();
   var sn=$('stagesNav'); if(sn) sn.onclick=function(e){ var b=e.target.closest('.chip'); if(!b) return; VIEW=b.getAttribute('data-s'); render(); window.scrollTo(0,0); };
 }
@@ -338,6 +370,7 @@ function stickerHTML(a){ var c=STK_COL[a.topic]||STK_COL['אחר'];
 /* הסדנה של מיטל: 5 תחנות ו-4 תוצרים ב-Gemini (sadna.js), שבתחנה 1 שלה המחולל */
 function vCard(){
   shell('הפעילות שלי: 4 תוצרים','הסדנה של מיטל · הכול ב-Gemini החינמי','<div id="sdm"></div>');
+  document.body.classList.add('stk');
   SADNA.mount($('sdm'),{post:postJSON,me:ME,toast:toast});
 }
 
