@@ -309,6 +309,18 @@ ol.steps li.cur{border-color:var(--navy);background:var(--navy);color:#fff}
 .sum-part{margin-top:18px;break-inside:avoid-page}
 .sum-sub{font-size:1rem;margin:14px 0 6px;color:var(--navy)}
 .summary .page-head .btns{margin-top:10px}
+/* 15.12.26: סיכום בית הספר כמצגת — שקף אחד בכל פעם */
+.deck .slide{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;min-height:340px}
+.deck .slide .section-title{display:flex;align-items:baseline;gap:10px;margin-top:0}
+.deck .slide .sn{margin-inline-start:auto;font-size:.85rem;font-weight:500;color:var(--muted)}
+.deck-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.deck-nav .btn:disabled{opacity:.4;cursor:default}
+.deck-nav .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.deck-nav .dots button{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.deck-nav .dots button.on{background:var(--navy);width:26px;border-radius:999px}
+@media (min-width:760px){.nums.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.deck .slide{padding:14px 12px 6px;min-height:0}.deck-nav .btn{padding-inline:12px}}
+@media print{.deck .slide{display:block!important;border:0;padding:0;min-height:0;break-after:page}.deck .slide:last-child{break-after:auto}}
 @media print{
   .top,#side,#scrim,.noprint,.foot,footer{display:none!important}
   .shell{display:block!important;padding:0!important}
