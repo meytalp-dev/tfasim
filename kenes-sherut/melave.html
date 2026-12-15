@@ -120,7 +120,7 @@ footer a{color:inherit}
 
 <script src="config.js"></script>
 <script src="machollel.js"></script>
-<script src="bricha.js"></script>
+<script src="sadna.js"></script>
 <script>
 (function(){
 'use strict';
@@ -129,7 +129,7 @@ var API=(qs.get('api')||window.SHERUT_API||'').trim();
 var APIQ=qs.get('api')?'?api='+encodeURIComponent(qs.get('api')):'';
 var SCHOOLS=['אורט אורמת','אורט בית הערבה','אורט תל נוף','אורט תעשייה אווירית',"אנרג'י טק",'בית אל','בית דוד','דן גורמה','דרור גליל','הדר','התיכון החברתי חיפה','חוש"ן','מצפה רמון','עמל אשדוד','עמל טק אין','עתיד באר שבע','עתיד בת עמי','עתיד כרמיאל','עתיד פלמחים','צור ברק','צור ים','קמ"ג דימונה','רימונים','רמת דוד','תיכון החממה','תיכון חברתי ת"א','עתיד זוקו','תיכון שיח','תפן ליזמות'];
 var ROLES=['בן/בת שירות','רכזת בית ספר','רכזת עמותה'];
-var STAGES=[['sagur','לפני הכנס'],['chazon','לוח החזון שלי'],['tachbivim','מי בתחביבים שלי'],['makira','כמה את מכירה אותי?'],['havtacha','ההבטחה ההדדית'],['kartis','המסע לפעילות'],['sikum','סיכום היום'],['sof','סוף היום']];
+var STAGES=[['sagur','לפני הכנס'],['chazon','לוח החזון שלי'],['tachbivim','מי בתחביבים שלי'],['makira','כמה את מכירה אותי?'],['havtacha','ההבטחה ההדדית'],['kartis','הסדנה: 4 תוצרים'],['sikum','סיכום היום'],['sof','סוף היום']];
 var TOPICS=['הפסקה פעילה','חג ומועד','טקס','היכרות וגיבוש','מוגנות ושייכות','שיח ערכי','יצירה'];
 var QUIZ=[
   ['הבוקר שלי מתחיל עם...',['קפה','תה','שוקו','רק מים']],
@@ -335,11 +335,10 @@ function postcardPNG(g){
 var STK_COL={'הפסקה פעילה':['#2EC4A0'],'חג ומועד':['#FFC83D',1],'טקס':['#24164D'],'היכרות וגיבוש':['#FF6F91'],'מוגנות ושייכות':['#3FA9F5'],'שיח ערכי':['#8A5CF6'],'יצירה':['#FF8A3D'],'אחר':['#9AA3B5']};
 function stickerHTML(a){ var c=STK_COL[a.topic]||STK_COL['אחר'];
   return '<div class="stkv'+(c[1]?' dark':'')+'" style="background:'+c[0]+'"><b>'+esc(a.title)+'</b><small>'+esc([a.duration?a.duration+' דק׳':a.topic,a.ages].filter(Boolean).join(' · '))+'</small></div>'; }
-/* הסדנה של מיטל: המסע לפעילות המושלמת (bricha.js), שבתוכו המחולל */
+/* הסדנה של מיטל: 5 תחנות ו-4 תוצרים ב-Gemini (sadna.js), שבתחנה 1 שלה המחולל */
 function vCard(){
-  document.body.classList.add('br-on');
-  $('main').innerHTML='<div id="brm"></div>';
-  BRICHA.mount($('brm'),{post:postJSON,pid:PID,me:ME,toast:toast});
+  shell('הפעילות שלי: 4 תוצרים','הסדנה של מיטל · הכול ב-Gemini החינמי','<div id="sdm"></div>');
+  SADNA.mount($('sdm'),{post:postJSON,me:ME,toast:toast});
 }
 
 /* סיכום */
