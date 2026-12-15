@@ -60,6 +60,10 @@ ul.st li .m.ok{background:var(--ok-soft);color:var(--ok)}
 ul.st li .m.no{background:#fdecec;color:#b42318}
 ul.st li .m.ex{background:var(--soft);color:var(--blue)}
 ul.st li small{color:var(--muted);font-size:13.5px}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 12px;font:700 16px Rubik,Assistant,sans-serif;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--blue);color:#fff}
+.supn{font-weight:600;color:var(--muted);font-size:14.5px}
 @media (max-width:620px){h1{font-size:22px}ul.list{columns:1}.logo{height:42px}}
 </style>
 </head>
@@ -73,8 +77,15 @@ ul.st li small{color:var(--muted);font-size:13.5px}
     <button type="button" class="btn" data-copy="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>העתקת הקישור לטופס</button>
     <button type="button" class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>רענון</button>
   </div>
-  <div id="main"><div class="loading">טוען…</div></div>
-  <div id="people"></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabReg" aria-selected="true">הרשמה</button>
+    <button type="button" role="tab" id="tabAtt" aria-selected="false">נוכחות</button>
+  </div>
+  <div id="regView">
+    <div id="main"><div class="loading">טוען…</div></div>
+    <div id="people"></div>
+  </div>
+  <div id="att" hidden></div>
 </div>
 <div id="toast" hidden></div>
 <div class="credit">המנהל להכשרה מקצועית · משרד העבודה · נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></div>
@@ -197,6 +208,9 @@ ul.st li small{color:var(--muted);font-size:13.5px}
       if (first) dups.push({ dup: x, keep: first }); else rows.push(x);
     });
 
+    REG = { rows: rows, known: known, sherut: sherut };
+    if (TAB === "att") showAtt();
+
     var miss = [];  /* לרשימת ההעתקה */
     var h = "";
     var roleN = {};
@@ -300,7 +314,109 @@ ul.st li small{color:var(--muted);font-size:13.5px}
     $("people").innerHTML = h;
   }
 
-  $("refresh").onclick = function () { people(); };
+  /* ---- נוכחות (16.12.26): מי שנכנס/ה לדף המלווה של הכנס, מול ההרשמה ----
+     מקור: kenes-sherut-gas ?mode=people (שם, תפקיד, בית ספר שמולאו בכניסה לדף המלווה).
+     מי שלא פתח/ה את הדף המלווה לא נספר/ת. */
+  var MELAVE = "https://script.google.com/macros/s/AKfycbzsCFEdB3DDekZmA-qpKGKd0bDL4qjBCKva_HUPq0GoO2FLJWEvlyePKRUszGsJh0m7lg/exec";
+  /* מפקח.ת פדגוגי.ת לפי פריסת הפיקוח 05.10.2026 */
+  var SUP = { "תיכון חברתי ת\"א": "ליאת צבר", "דרור גליל": "ליאת צבר", "התיכון החברתי חיפה": "ליאת צבר", "צור ים": "ליאת צבר", "אנרג'י טק": "ליאת צבר",
+    "עמל אשדוד": "סיגלית דאי", "עתיד פלמחים": "סיגלית דאי", "עתיד באר שבע": "סיגלית דאי", "אורט תעשייה אווירית": "סיגלית דאי", "אורט אורמת": "סיגלית דאי",
+    "קמ\"ג דימונה": "סיגלית דאי", "אורט תל נוף": "סיגלית דאי", "צור ברק": "סיגלית דאי", "עמל טק אין": "סיגלית דאי", "דן גורמה": "סיגלית דאי",
+    "תיכון החממה": "סיגלית דאי + רויטל אמיר", "אורט בית הערבה": "רויטל אמיר", "חוש\"ן": "רויטל אמיר", "עתיד בת עמי": "יששכר חפץ", "הדר": "יששכר חפץ" };
+  var REG = null, ATT = null, TAB = "reg";
+  function isTest(p) { return /בדיקה|ניסיון|טסט|test/i.test(String(p.name || "") + " " + String(p.school || "")); }
+  function loadAtt() {
+    ATT = null;
+    $("att").innerHTML = '<div class="loading">טוען…</div>';
+    fetch(MELAVE + "?mode=people").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.err) || "fail");
+      ATT = d.people || []; showAtt();
+    }).catch(function (err) {
+      $("att").innerHTML = '<div class="card empty err">לא הצלחתי לטעון את הנוכחות (' + esc(err.message) + '). נסו "רענון".</div>';
+    });
+  }
+  function showAtt() {
+    if (!ATT || !REG) return;
+    var known = REG.known;
+    /* מי שהגיע/ה, בלי בדיקות ובלי כפילויות (אותו אדם מכמה מכשירים) */
+    var came = [];
+    ATT.filter(function (p) { return String(p.name || "").trim() && !isTest(p); }).forEach(function (p) {
+      var x = { name: String(p.name).trim(), role: p.role, school: p.role === "רכזת עמותה" ? "" : schoolOf(p, known) };
+      if (!came.some(function (y) { return y.role === x.role && y.school === x.school && sameName(y.name, x.name); })) came.push(x);
+    });
+    var regs = REG.rows;
+    /* בתי ספר: נרשמים (שירות + רכזת בית ספר) מול מי שהגיע/ה, לפי שם */
+    var sc = {};
+    function S(n) { return sc[n] || (sc[n] = { name: n, regs: [], came: [] }); }
+    regs.forEach(function (r) { if (r.role !== "רכזת עמותה" && r.school) S(r.school).regs.push(r); });
+    came.forEach(function (c) { if (c.role !== "רכזת עמותה") S(c.school || "בלי בית ספר").came.push(c); });
+    var nReg = 0, nYes = 0, nExtra = 0, notCame = [];
+    var bySup = {};
+    Object.keys(sc).forEach(function (k) {
+      var s = sc[k], p = pair(s.regs, s.came, function (r) { return r.name; });
+      s.yes = s.regs.filter(function (r, i) { return p.byList[i] != null; });
+      s.no = s.regs.filter(function (r, i) { return p.byList[i] == null; });
+      s.extra = s.came.filter(function (c, j) { return p.byReg[j] == null; });
+      nReg += s.regs.length; nYes += s.yes.length; nExtra += s.extra.length;
+      var sup = SUP[k] || "בלי מפקח.ת משויך.ת";
+      (bySup[sup] = bySup[sup] || []).push(s);
+      s.no.forEach(function (r) { notCame.push([r.name, r.role, k, sup]); });
+    });
+    var amR = regs.filter(function (r) { return r.role === "רכזת עמותה"; }), amC = came.filter(function (c) { return c.role === "רכזת עמותה"; });
+    var p2 = pair(amR, amC, function (r) { return r.name; });
+    var amYes = amR.filter(function (r, i) { return p2.byList[i] != null; }), amNo = amR.filter(function (r, i) { return p2.byList[i] == null; }),
+      amExtra = amC.filter(function (c, j) { return p2.byReg[j] == null; });
+    nReg += amR.length; nYes += amYes.length; nExtra += amExtra.length;
+    amNo.forEach(function (r) { notCame.push([r.name, r.role, "", ""]); });
+
+    var pct = nReg ? Math.round(nYes / nReg * 100) : 0;
+    var h = '<div class="card"><div class="big">' + came.length + ' <small>הגיעו (נכנסו לדף המלווה)</small></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="sub">' + nYes + " מתוך " + nReg + " הנרשמים הגיעו" + (nExtra ? " · " + nExtra + " הגיעו בלי הרשמה" : "") +
+      '. נספר רק מי שנכנס/ה לדף המלווה בטלפון. ההצלבה לפי בית ספר ושם.</div></div>';
+
+    function li(cls, label, name, extra) { return '<li><span class="m ' + cls + '">' + label + "</span>" + esc(name) + (extra ? " <small>" + esc(extra) + "</small>" : "") + "</li>"; }
+    h += '<h2 class="sec">לפי מפקח.ת</h2>';
+    Object.keys(bySup).sort(byHe).forEach(function (sup) {
+      var list = bySup[sup].sort(function (a, b) { return byHe(a.name, b.name); });
+      var y = 0, t = 0, e = 0;
+      list.forEach(function (s) { y += s.yes.length; t += s.regs.length; e += s.extra.length; });
+      var b = list.map(function (s) {
+        return '<div class="grp">' + esc(s.name) + ' <span class="supn">' + s.yes.length + "/" + s.regs.length + "</span></div><ul class=\"st\">" +
+          s.no.map(function (r) { return li("no", "לא הגיע/ה", r.name, r.role); }).join("") +
+          s.yes.map(function (r) { return li("ok", "הגיע/ה", r.name, r.role); }).join("") +
+          s.extra.map(function (c) { return li("ex", "בלי הרשמה", c.name, c.role); }).join("") + "</ul>";
+      }).join("");
+      h += fold(esc(sup), tag(y < t ? "warn" : "ok", y + "/" + t + " הגיעו") + (e ? " " + tag("", "+" + e + " בלי הרשמה") : ""), b);
+    });
+    h += fold("רכזות העמותה", tag(amNo.length ? "warn" : "ok", amYes.length + "/" + amR.length + " הגיעו") + (amExtra.length ? " " + tag("", "+" + amExtra.length + " בלי הרשמה") : ""),
+      '<ul class="st">' + amNo.map(function (r) { return li("no", "לא הגיעה", r.name); }).join("") +
+        amYes.map(function (r) { return li("ok", "הגיעה", r.name); }).join("") +
+        amExtra.map(function (c) { return li("ex", "בלי הרשמה", c.name); }).join("") + "</ul>");
+
+    LISTS.notCame = ["שם\tתפקיד\tבית ספר\tמפקח.ת"].concat(notCame.map(function (m) { return m.join("\t"); })).join("\n");
+    LISTS.came = ["שם\tתפקיד\tבית ספר"].concat(came.slice().sort(function (a, b) { return byHe(a.school, b.school) || byHe(a.name, b.name); })
+      .map(function (c) { return [c.name, c.role, c.school].join("\t"); })).join("\n");
+    h += '<h2 class="sec">רשימות</h2>' +
+      fold("נרשמו ולא הגיעו", tag(notCame.length ? "warn" : "ok", notCame.length),
+        notCame.length ? '<div class="acts">' + copyBtn("notCame", "העתקה לאקסל") + '</div><ul class="list">' +
+          notCame.map(function (m) { return "<li>" + esc(m[0]) + "<span>" + esc(m[1] + (m[2] ? " · " + m[2] : "")) + "</span></li>"; }).join("") + "</ul>"
+          : '<div class="empty">כל הנרשמים הגיעו.</div>') +
+      fold("כל מי שהגיע/ה", tag("ok", came.length),
+        came.length ? '<div class="acts">' + copyBtn("came", "העתקה לאקסל") + '</div><ul class="list">' +
+          came.map(function (c) { return "<li>" + esc(c.name) + "<span>" + esc(c.role + (c.school ? " · " + c.school : "")) + "</span></li>"; }).join("") + "</ul>" :'<div class="empty">עוד לא נכנס אף אחד לדף המלווה.</div>');
+    $("att").innerHTML = h;
+  }
+  function setTab(t) {
+    TAB = t;
+    $("tabReg").setAttribute("aria-selected", t === "reg"); $("tabAtt").setAttribute("aria-selected", t === "att");
+    $("regView").hidden = t !== "reg"; $("att").hidden = t !== "att";
+    if (t === "att" && !ATT) loadAtt(); else if (t === "att") showAtt();
+  }
+  $("tabReg").onclick = function () { setTab("reg"); };
+  $("tabAtt").onclick = function () { setTab("att"); };
+
+  $("refresh").onclick = function () { people(); if (TAB === "att") loadAtt(); else ATT = null; };
   people();
 })();
 </script>
