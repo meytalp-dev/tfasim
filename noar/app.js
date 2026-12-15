@@ -977,6 +977,16 @@
     return '<div class="pstat"><span class="t">' + esc(t) + '</span><span class="v n">' + (isNum(v) ? fmtN(v) : '—') + (isNum(of) ? ' <em>מתוך ' + fmtN(of) + '</em>' : '') + '</span>' +
       (pct != null ? '<span class="bar"><i style="width:' + pct + '%"></i></span>' : '') + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
   }
+  /* חלוקה לפי מגמות בכל חודש בחניכות (מיטל, 15.12.26). mg = [מגמה, לומדים, בחוץ, בבית הספר] מתוך הזנת החניכות */
+  function chanMgTable(r, hasEmp) {
+    var mg = Array.isArray(r.mg) ? r.mg.filter(function (x) { return Array.isArray(x) && x[1] > 0; }) : null;
+    if (mg === null) return hasEmp ? '<p class="small muted">החלוקה לפי מגמות תופיע אחרי המשיכה הבאה ממערכת החניכות.</p>' : '';
+    if (!mg.length || !hasEmp) return '';
+    var pc = function (x) { return x[1] ? Math.round(100 * ((x[2] || 0) + (x[3] || 0)) / x[1]) + '%' : '—'; };
+    return '<h3 class="sum-sub">לפי מגמות</h3><div class="tscroll"><table class="mt fit"><thead><tr><th>מגמה</th><th>לומדים</th><th>אחוז תעסוקה</th><th>מחוץ לבית הספר</th><th>בבית הספר</th></tr></thead><tbody>' +
+      mg.map(function (x) { return '<tr><th class="mg">' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + pc(x) + '</td><td class="n">' + fmtN(x[2] || 0) + '</td><td class="n">' + fmtN(x[3] || 0) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
   /* קישורים למצגת ולסיכום של הוועדה המלווה במעגל (מיטל, 15.12.26). מזהה הוועדה קבוע: v<סמל>-5787-a/b (vaada-gas noarSchools_).
      מצגת: מרגע שהוועדה בהכנה. סיכום: רק אחרי שהתקיימה. הכניסה עצמה לפי ההרשאות של מעגל */
   var VAADA_URL = 'https://pedagogiamh.co.il/vaada/';
@@ -1022,6 +1032,7 @@
               '<div class="numc"><div class="t">אחוז תעסוקה</div><div class="v n">' + pct + '</div></div>' +
               '<div class="numc"><div class="t">מועסקים מחוץ לבית הספר</div><div class="v n">' + (isNum(r.out) ? fmtN(r.out) : '—') + '</div></div>' +
               '<div class="numc"><div class="t">מועסקים בבית הספר</div><div class="v n">' + (isNum(r['in']) ? fmtN(r['in']) : '—') + '</div></div></div>' +
+              chanMgTable(r, hasEmp) +
               '<p class="small muted">נוכחות: ' + att + (lock ? ' · ' + lock : '') + '</p></div></details>';
           }).join('');
       }
@@ -1454,12 +1465,12 @@
       var sc = r.school, S2 = r.sections || {};
       sideMenu({ semel: semel, school: sc, menu: r.menu, sec: '' });
       /* מיטל 15.12.26: הסיכום כמצגת — שקף לכל נושא, מעבר בחיצים. בהדפסה כל שקף בעמוד משלו */
-      var hs = homeSchool(semel), slides = [], part = function (sec, title, body) { if (S2[sec]) slides.push({ t: title, b: body }); };
+      var hs = homeSchool(semel), slides = [], part = function (sec, title, body, k) { if (S2[sec]) slides.push({ t: title, b: body, k: k || sec }); };
       var z = (S2.zehut && S2.zehut.rows && S2.zehut.rows[0] && S2.zehut.rows[0].data) || {};
       var h = '<div class="noprint">' + backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '</div>';
       h += '<article class="summary deck"><div class="page-head"><h1>סיכום בית הספר · ' + esc(sc.name) + '</h1><div class="meta"><span class="n">' + esc(sc.semel) + '</span> · הופק ' + fmtDate(ymd(new Date())) + '</div>' +
         '<div class="btns noprint"><button type="button" class="btn" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
-      slides.push({ t: 'תמונת מצב', b: (hs && hs.red ? '<div class="tags">' + redTags(hs.red) + '</div>' : '') + dashRow(sc, S2) });
+      slides.push({ k: 'matzav', t: 'תמונת מצב', b: (hs && hs.red ? '<div class="tags">' + redTags(hs.red) + '</div>' : '') + dashRow(sc, S2) });
       part('zehut', 'תעודת זהות', '<div class="card"><dl class="kv">' +
         '<dt>מנהל/ת</dt><dd>' + val(z.principal) + '</dd><dt>מועד מינוי</dt><dd>' + val(z.principalSince) + '</dd><dt>שנת הקמה</dt><dd>' + val(z.founded) + '</dd>' +
         '<dt>גוף מפעיל</dt><dd>' + val(sc.network) + '</dd><dt>מחוז</dt><dd>' + val(sc.district) + '</dd><dt>מגזר</dt><dd>' + val(sc.sector) + '</dd>' +
@@ -1467,16 +1478,16 @@
         '<dt>מגמות</dt><dd>' + ((sc.megamot || []).length ? esc(sc.megamot.map(function (m) { return m.name; }).join(' · ')) : empty()) + '</dd></dl></div>');
       part('talmidim', 'מספר תלמידים · 5 שנים', renderTalmidim(S2.talmidim || {}, sc));
       var mz = metricsSlide(S2.hatmada);
-      if (mz) slides.push({ t: 'מדדי צמיחה והתמדה', b: mz });
+      if (mz) slides.push({ k: 'metrics', t: 'מדדי צמיחה והתמדה', b: mz });
       part('aklim', 'אקלים', aklimTable(S2.aklim));
-      if (S2.chanichut || S2.rasmi) slides.push({ t: 'חניכות', b: chanBottom(sc, S2.chanichut, S2.rasmi) });
-      part('rasmi', 'גמר לאורך השנים', renderRasmi(S2.rasmi, sc, S2.chanichut, false, true));
+      if (S2.chanichut || S2.rasmi) slides.push({ k: 'chanichut', t: 'חניכות', b: chanBottom(sc, S2.chanichut, S2.rasmi) });
+      part('rasmi', 'גמר לאורך השנים', renderRasmi(S2.rasmi, sc, S2.chanichut, false, true), 'gmar');
       var pe = S2.pearim && S2.pearim.rows && S2.pearim.rows.length ? renderGeneric(S2.pearim) : '';
       var tp = S2.tuvaPearim && S2.tuvaPearim.rows && S2.tuvaPearim.rows.length ? renderTuvaPearim(S2.tuvaPearim) : '';
-      if (S2.pearim || S2.tuvaPearim) slides.push({ t: 'פערים פדגוגיים', b: pe + tp || stateBox('info', 'טרם מולא', '') });
-      var N = slides.length;
+      if (S2.pearim || S2.tuvaPearim) slides.push({ k: 'pearim', t: 'פערים פדגוגיים', b: pe + tp || stateBox('info', 'טרם מולא', '') });
+      var N = slides.length, canNote = NOTE_ROLES.indexOf(curRole()) > -1;
       h += '<div class="slides">' + slides.map(function (s, i) {
-        return '<section class="slide sum-part" data-i="' + i + '"' + (i ? ' hidden' : '') + '><h2 class="section-title">' + esc(s.t) + '<span class="sn n">' + (i + 1) + ' / ' + N + '</span></h2>' + s.b + '</section>';
+        return '<section class="slide sum-part" data-i="' + i + '"' + (i ? ' hidden' : '') + '><h2 class="section-title">' + esc(s.t) + '<span class="sn n">' + (i + 1) + ' / ' + N + '</span></h2>' + s.b + (canNote ? '<div class="notes" data-k="' + esc(s.k) + '"></div>' : '') + '</section>';
       }).join('') + '</div>';
       h += '<div class="deck-nav noprint"><button type="button" class="btn ghost" id="dPrev" aria-label="השקף הקודם">' + ic('back') + 'הקודם</button>' +
         '<div class="dots" role="tablist">' + slides.map(function (s, i) { return '<button type="button" data-go="' + i + '" aria-label="' + esc(s.t) + '" title="' + esc(s.t) + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
@@ -1496,8 +1507,50 @@
       document.onkeydown = function (e) { if (!$('.deck')) { document.onkeydown = null; return; } if (e.key === 'ArrowLeft') go(cur + 1); else if (e.key === 'ArrowRight') go(cur - 1); };
       go(0);
       $('#printBtn').onclick = function () { window.print(); };
+      if (canNote) loadNotes(semel);
       window.scrollTo(0, 0);
     });
+  }
+  /* הערות המפקחים על מצגת הסיכום (מיטל, 15.12.26). מטה ומפקחים בלבד, בהיקף שלהם (Notes.js בשרת). הערה לכל שקף */
+  var NOTE_ROLES = ['mateh', 'mefakeach'], NOTE_MAX = 1500;
+  function loadNotes(semel) {
+    var N = [], paint = function () {
+      $$('.deck .notes').forEach(function (box) {
+        var k = box.dataset.k, mine = N.filter(function (n) { return n.slide === k; });
+        box.innerHTML = '<h3 class="sum-sub">' + ic('doc') + 'הערות' + (mine.length ? ' <span class="cnt n">' + mine.length + '</span>' : '') + '</h3>' +
+          (mine.length ? '<ul class="nlist">' + mine.map(function (n) {
+            return '<li><div class="nh small muted"><b>' + esc(n.name) + '</b>' + (n.role ? ' · ' + esc(n.role) : '') + ' · <span class="n">' + esc(fmtDate(String(n.at).slice(0, 10))) + '</span>' +
+              (n.canDel ? '<button type="button" class="lnk noprint" data-del="' + esc(n.id) + '">מחיקה</button>' : '') + '</div><div class="nt">' + esc(n.text) + '</div></li>';
+          }).join('') + '</ul>' : '<p class="small muted noprint">אין עדיין הערות על השקף הזה.</p>') +
+          '<form class="nform noprint"><label class="small" for="nt-' + esc(k) + '">הערה חדשה על השקף</label><textarea id="nt-' + esc(k) + '" rows="3" maxlength="' + NOTE_MAX + '"></textarea>' +
+          '<div class="btns"><button class="btn" type="submit">שמירת הערה</button></div></form>';
+        box.querySelector('form').onsubmit = function (e) {
+          e.preventDefault();
+          var ta = box.querySelector('textarea'), t = ta.value.trim(), b = box.querySelector('button[type=submit]');
+          if (!t) { ta.focus(); return; }
+          b.disabled = true;
+          api('noteSave', Object.assign({ semel: semel, slide: k, text: t }, asArg())).then(function (r) {
+            b.disabled = false;
+            if (!r.ok) { toast(r.error === 'full' ? 'הגעתם למספר ההערות המרבי לבית הספר.' : 'ההערה לא נשמרה. נסו שוב.'); return; }
+            N.push(r.note); paint(); toast('ההערה נשמרה');
+          }).catch(function () { b.disabled = false; });
+        };
+        Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (d) {
+          d.onclick = function () {
+            if (!confirm('למחוק את ההערה?')) return;
+            api('noteDel', Object.assign({ semel: semel, id: d.dataset.del }, asArg())).then(function (r) {
+              if (!r.ok) { toast('ההערה לא נמחקה. נסו שוב.'); return; }
+              N = N.filter(function (n) { return n.id !== d.dataset.del; }); paint();
+            }).catch(function () {});
+          };
+        });
+      });
+    };
+    api('notesGet', Object.assign({ semel: semel }, asArg())).then(function (r) {
+      if (!$('.deck')) return;
+      if (!r.ok) { $$('.deck .notes').forEach(function (b) { b.innerHTML = '<p class="small muted noprint">לא הצלחנו לטעון את ההערות.</p>'; }); return; }
+      N = r.notes || []; paint();
+    }).catch(function () {});
   }
   /* אקלים בסיכום: טבלה לכל קהל, ממד × שנה. ציון לכל ממד בלבד: בקבצי המקור אין ציון כולל */
   function aklimTable(s) {

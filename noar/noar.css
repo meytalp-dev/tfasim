@@ -352,3 +352,16 @@ details.rs-meg{margin-bottom:14px}
 .numc .v.ltr{direction:ltr;unicode-bidi:isolate}
 bdi.n{unicode-bidi:isolate}
 .ctrl select{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);min-height:46px;font-size:16px;max-width:100%;flex:0 1 240px}
+/* הערות המפקחים על מצגת הסיכום (15.12.26) */
+.deck .notes{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.deck .notes h3{display:flex;align-items:center;gap:6px}
+.deck .notes h3 svg{width:18px;height:18px}
+.deck .notes .cnt{font-size:.8rem;background:var(--blue-soft);color:var(--navy);border-radius:999px;padding:1px 8px}
+.nlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.nlist li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.nlist .nh{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nlist .nt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.lnk{margin-inline-start:auto;background:none;border:0;padding:6px 4px;min-height:36px;color:var(--bad);text-decoration:underline;cursor:pointer;font-size:.88rem}
+.nform{margin-top:10px;display:grid;gap:6px}
+.nform textarea{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:var(--r);padding:10px;background:#fff;resize:vertical;min-height:80px}
+.nform .btns{margin-top:0}
