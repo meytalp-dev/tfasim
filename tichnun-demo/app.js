@@ -528,6 +528,7 @@
     if (!sn || !canEdit() || !sn.sec[k] || !sn.sec[k].note) return '';
     return '<div class="bad supnote"><b>הערת המפקח.ת הפדגוגי.ת (' + esc(sn.sec[k].res) + '):</b> ' + esc(sn.sec[k].note) + '</div>';
   }
+  function prinOnly() { var m = S.me || {}; return !m.all && !m.admin && !(m.supOf || []).length && (m.principalOf || []).length > 0; }
   function tagsHtml(d) {
     var tags = [];
     if (d.tags.growing) tags.push('<span class="tag grow">בית ספר בצמיחה' + (d.tags.openYear ? ' · נפתח ב' + esc(d.tags.openYear) : '') + '</span>');
@@ -535,7 +536,7 @@
     if (d.tags.rabbi) tags.push('<span class="tag rabbi">תוספת רב</span>');
     if (d.tags.mifal) tags.push('<span class="tag mifal">צמוד מפעל</span>');
     if (d.tags.basis) tags.push('<span class="tag basis">צמוד בסיס</span>');
-    if (d.tags.q) tags.push('<span class="tag q" title="סימן שאלה">?</span>');
+    if (d.tags.q && !prinOnly()) tags.push('<span class="tag q" title="סימן שאלה">?</span>');   /* סימון פנימי — לא למנהל.ת */
     return tags;
   }
 
@@ -607,7 +608,7 @@
   function firstOpen() { if (!S.sc.at) return 'info'; var o = ['info', 'grades', 'classes', 'tracks', 'acts'].filter(function (k) { return secState(k) !== 'full'; }); return o[0] || 'send'; }
   function tileText(k) {
     var d = S.d, sum = S.sc.summary, s = S.sc;
-    if (k === 'info') { var t = tagsHtml(d).length; return t ? t + ' סימונים' : 'בצמיחה, פנימייתי, תוספת רב, צמוד מפעל או בסיס'; }
+    if (k === 'info') { var t = tagsHtml(d).length; return t ? t + ' סימונים' : 'פרטים והערות כלליות'; }
     if (k === 'grades') return secState('grades') === 'full' ? 'תחזית המנהל.ת: ' + fmtN(sum.fcTotal) + ' תלמידים' : 'מדדי בית הספר, וכמה יהיו בכל שכבה';
     if (k === 'classes') return d.classes.length ? d.classes.length + ' כיתות · ' + fmtN(sum.total) + ' תלמידים' : 'כיתה, מגמות ומספר תלמידים';
     if (k === 'tracks') return d.tracks.length ? d.tracks.length + ' כיתות במסלול 64' : 'מסלול 64 וחינוך מיוחד';
@@ -843,24 +844,15 @@
   /* ===== פרטי בית ספר ===== */
   function infoView(M) {
     var d = S.d, sch = S.sc.school;
-    var box = function (id, on, title, sub) { return '<label class="check"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + dis() + '><span><b>' + title + '</b><small>' + sub + '</small></span></label>'; };
+    /* הסימונים לפי הרשימות של המרחב, לקריאה בלבד (מיטל, 15.12.26). בית ספר בלי סימון — אין כרטיס */
+    var tg = tagsHtml(d);
     M.innerHTML = pageHead('פרטי בית ספר', 'הסימונים מופיעים בכרטיס בית הספר ובלוח של כל בתי הספר.') +
       '<div class="card"><dl class="kv"><dt>בית הספר</dt><dd>' + esc(sch.name) + '</dd><dt>סמל מוסד</dt><dd class="ltr" style="text-align:right">' + esc(sch.semel) + '</dd>' +
       '<dt>רשת</dt><dd>' + esc(sch.network) + '</dd><dt>מפקח.ת פדגוגי.ת</dt><dd>' + esc(sch.sups.join(', ') || '—') + '</dd>' +
       '<dt>מפקח.ת טיפולי.ת</dt><dd>' + esc(S.sc.ther || '—') + '</dd>' +
       '<dt>' + esc(S.sc.prevLabel) + '</dt><dd>' + fmtN(sch.prev) + ' תלמידים</dd></dl></div>' +
-      '<div class="card"><h2>סימונים</h2>' +
-      box('tGrow', d.tags.growing, 'בית ספר בצמיחה', 'בית ספר חדש, עד 5 שנים מהפתיחה') +
-      '<div id="growMore" style="padding:0 12px 10px"' + (d.tags.growing ? '' : ' hidden') + '><label class="f"><span>שנת הפתיחה</span><input type="text" id="tYear" placeholder="למשל: תשפ&quot;ג" value="' + esc(d.tags.openYear) + '"' + dis() + '></label></div>' +
-      box('tBoard', d.tags.boarding, 'בית ספר פנימייתי', 'עם פנימייה') +
-      box('tRabbi', d.tags.rabbi, 'תוספת רב', 'רב / ראש ישיבה · אוכלוסיית תלמידים דתית או חרדית') +
-      box('tMifal', d.tags.mifal, 'צמוד מפעל', 'בית ספר שצמוד למפעל') +
-      box('tBasis', d.tags.basis, 'צמוד בסיס', 'בית ספר שצמוד לבסיס צבאי') +
-      box('tQ', d.tags.q, 'סימן שאלה', 'סימון בלבד') +
-      '</div><div class="card"><label class="f"><span>הערות כלליות לתכנון</span><textarea id="note"' + dis() + '>' + esc(d.note) + '</textarea></label></div>' + nextBtns('grades');
-    $('#tGrow').onchange = function () { d.tags.growing = this.checked; $('#growMore').hidden = !this.checked; changed(); };
-    $('#tYear').oninput = function () { d.tags.openYear = this.value; changed(); };
-    [['tBoard', 'boarding'], ['tRabbi', 'rabbi'], ['tMifal', 'mifal'], ['tBasis', 'basis'], ['tQ', 'q']].forEach(function (x) { $('#' + x[0]).onchange = function () { d.tags[x[1]] = this.checked; changed(); }; });
+      (tg.length ? '<div class="card"><h2>סימונים</h2><span class="tags">' + tg.join('') + '</span><p class="muted">הסימונים נקבעים לפי הנתונים של המרחב הפדגוגי. אם יש טעות, פונים למרחב.</p></div>' : '') +
+      '<div class="card"><label class="f"><span>הערות כלליות לתכנון</span><textarea id="note"' + dis() + '>' + esc(d.note) + '</textarea></label></div>' + nextBtns('grades');
     $('#note').oninput = function () { d.note = this.value; changed(); };
   }
 
@@ -1144,7 +1136,7 @@
     M.innerHTML = pageHead('פעילויות נוספות', 'מסמנים את הפעילויות המבוקשות, ולכל אחת ממלאים את הטבלה שלה (נספח ג\'). ליד כל פעילות מופיעה הזכאות לפי מסמך ההיערכות, לפי ' + fmtN(ctx.n) + ' תלמידים' + ((S.sc.metrics || {}).novHas ? ' (התכנון לפי הנוסחה)' : '') + '.') +
       ACTS.filter(function (a) { return actShown(a[0]); }).map(function (a) {
         var on = d.acts[a[0]], k = a[0];
-        return '<div class="act' + (on ? ' on' : '') + '" data-a="' + k + '"><label class="check"><input type="checkbox" class="actOn"' + (on ? ' checked' : '') + dis() + '><span><b>' + esc(a[1]) + ' <span class="muted">(' + k + ')</span></b><small>' + esc(a[2]) + (hint[k] && !on ? ' · סימנתם שבית הספר ' + (k === '110' ? 'בצמיחה' : k === '113' ? 'פנימייתי' : 'עם תוספת רב') : '') + '</small></span></label>' +
+        return '<div class="act' + (on ? ' on' : '') + '" data-a="' + k + '"><label class="check"><input type="checkbox" class="actOn"' + (on ? ' checked' : '') + dis() + '><span><b>' + esc(a[1]) + ' <span class="muted">(' + k + ')</span></b><small>' + esc(a[2]) + (hint[k] && !on ? ' · בית הספר מסומן כ' + (k === '110' ? 'בית ספר בצמיחה' : k === '113' ? 'פנימייתי' : 'בית ספר עם תוספת רב') : '') + '</small></span></label>' +
           '<div class="entBox">' + entHtml(k) + '</div>' + (on ? actDecLive(k) : '') +
           (on && canEdit() && S.sc.supNotes && S.sc.supNotes.acts[k] ? '<div class="actdec no"><b>המפקח.ת הפדגוגי.ת לא אישר.ה את הפעילות</b>' + (S.sc.supNotes.acts[k].note ? ' · ' + esc(S.sc.supNotes.acts[k].note) : '') + '</div>' : '') +
           '<div class="more"' + (on ? '' : ' hidden') + '>' + (on ? actBody(k, on) : '') + '</div></div>';
