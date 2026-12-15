@@ -977,6 +977,20 @@
     return '<div class="pstat"><span class="t">' + esc(t) + '</span><span class="v n">' + (isNum(v) ? fmtN(v) : '—') + (isNum(of) ? ' <em>מתוך ' + fmtN(of) + '</em>' : '') + '</span>' +
       (pct != null ? '<span class="bar"><i style="width:' + pct + '%"></i></span>' : '') + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
   }
+  /* קישורים למצגת ולסיכום של הוועדה המלווה במעגל (מיטל, 15.12.26). מזהה הוועדה קבוע: v<סמל>-5787-a/b (vaada-gas noarSchools_).
+     מצגת: מרגע שהוועדה בהכנה. סיכום: רק אחרי שהתקיימה. הכניסה עצמה לפי ההרשאות של מעגל */
+  var VAADA_URL = 'https://pedagogiamh.co.il/vaada/';
+  function vaadaLinks(sc, d) {
+    var out = [];
+    [['a', 'ועדה א׳'], ['b', 'ועדה ב׳']].forEach(function (x) {
+      var c = d && d[x[0]];
+      if (!c || c.status === 'none') return;
+      var base = VAADA_URL + '#v/v' + encodeURIComponent(sc.semel) + '-5787-' + x[0] + '/';
+      out.push('<a class="btn ghost" href="' + esc(base + 'deck') + '" target="_blank" rel="noopener">' + ic('external') + 'מצגת ' + x[1] + '</a>');
+      if (c.status === 'closed') out.push('<a class="btn ghost" href="' + esc(base + 'sum') + '" target="_blank" rel="noopener">' + ic('doc') + 'סיכום ' + x[1] + '</a>');
+    });
+    return out.length ? '<div class="btns">' + out.join('') + '</div>' : '<p class="small muted">המצגת תופיע כאן כשהוועדה תיפתח במעגל, והסיכום אחרי שהוועדה תתקיים.</p>';
+  }
   function kpiText(t, v, hint, cls) { return '<div class="pstat' + (cls ? ' ' + cls : '') + '"><span class="t">' + esc(t) + '</span><span class="v vt">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>'; }
   function msBody(id, X, sc) {
     var x = X[id] || { on: false };
@@ -1020,6 +1034,7 @@
       };
       h += '<div class="pstats">' + com('a', 'ועדה א׳') + com('b', 'ועדה ב׳') +
         kpi('תלמידים בנובמבר', d.studentsNov, null, d.studentsSrc === 'plan' ? 'לפי התכנון, טרם אושר בטופס' : d.studentsSrc === 'school' ? 'כפי שבית הספר דיווח' : '') + '</div>';
+      h += vaadaLinks(sc, d);
       h += '<p class="small muted">טבלאות הגמר, הבגרות והתעסוקה מוצגות במקטע "גמר, בגרות ותעסוקה".</p>';
     } else if (id === 'menor') {
       var mm = Object.keys(d.months || {}).sort().reverse();
