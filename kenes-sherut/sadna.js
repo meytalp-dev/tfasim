@@ -3,8 +3,8 @@
    תחנה 1: המחולל (machollel.js, mode:'sadna') → פרומפט → מערך פעילות ב-Gemini Canvas + הצעה לתוצרים
    תחנה 2: ארבעה תוצרים: כרטיסיות עבודה, חידון, משחק, פעילות סיכום
    תחנה 3: הזמנה ב-Gemini Canvas, עם ברקוד לאחד התוצרים
-   תחנה 4: מצגת שמרכזת את הפעילות ואת כל הקישורים, לטובת שאר בני ובנות השירות
-   תחנה 5: בדיקה בזוגות של מה שה-AI כתב, ואז שליחת הכרטיס למאגר (הקישור = המצגת)
+   תחנה 4: מצגת לכיתה, מוכנה להקרנה, עם ברקודים לתוצרים
+   תחנה 5: הארות בזוגות על המערך, ואז כרטיס למאגר: פרטי המערך מ-Gemini + כל הקישורים (links)
    הקישורים שהמשתתפת מדביקה נשמרים ב-localStorage ונכנסים לבד לפרומפטים של תחנות 3 ו-4. */
 (function () {
   'use strict';
@@ -15,8 +15,8 @@
     { t: 'המערך', out: 'מערך פעילות מלא ב-Gemini, עם הצעה לארבעה תוצרים.' },
     { t: 'ארבעת התוצרים', out: 'כרטיסיות עבודה, חידון, משחק ופעילות סיכום, עם קישור לכל אחד.' },
     { t: 'ההזמנה', out: 'הזמנה לאירוע עם ברקוד, מוכנה לשליחה בוואטסאפ.' },
-    { t: 'המצגת', out: 'מצגת שמרכזת את הפעילות ואת כל הקישורים, לשימוש כל בני ובנות השירות.' },
-    { t: 'בדיקה בזוגות', out: 'פעילות בדוקה, שעולה למאגר הפעילויות באתר.' }
+    { t: 'המצגת', out: 'מצגת לכיתה, מוכנה להקרנה בזמן הפעילות.' },
+    { t: 'הארות בזוגות', out: 'הארות מהזוגית, וכרטיס במאגר עם מערך השיעור וכל הקישורים.' }
   ];
   var PR = [
     { k: 'cards', t: 'כרטיסיות עבודה', d: 'כרטיסיות להדפסה, עם משימה אחת בכל כרטיסייה.' },
@@ -24,17 +24,7 @@
     { k: 'game', t: 'משחק', d: 'משחק לכיתה, עם דף להדפסה כשצריך (למשל לוחות בינגו).' },
     { k: 'close', t: 'פעילות סיכום', d: 'פעילות של 5 דקות שהתלמידים ממלאים בסוף, מוכנה לשימוש.' }
   ];
-  var LINK_NAMES = { plan: 'מערך הפעילות', cards: 'כרטיסיות עבודה', quiz: 'חידון', game: 'משחק', close: 'פעילות סיכום', inv: 'ההזמנה', deck: 'המצגת' };
-  var CHECKS = [
-    'עובדות: כל תאריך, מספר, שם או ציטוט נבדק בחיפוש בגוגל.',
-    'החידון: בכל שאלה, התשובה שמסומנת כנכונה באמת נכונה.',
-    'לא נשאר [להשלים], ואין פרט שלא מתאים לבית הספר שלנו.',
-    'הזמנים מציאותיים. אפשר באמת להספיק את זה בכיתה.',
-    'מתאים לגיל ולכיתה, ולא פוגע באף אחד.',
-    'ההוראות ברורות. אפשר להסביר כל חלק בדקה.',
-    'כל הקישורים נפתחים בטלפון של הזוגית, בלי להתחבר.',
-    'ההזמנה: התאריך, השעה והמקום נכונים, והברקוד נסרק.'
-  ];
+  var LINK_NAMES = { plan: 'מערך הפעילות', cards: 'כרטיסיות עבודה', quiz: 'חידון', game: 'משחק', close: 'פעילות סיכום', inv: 'ההזמנה', deck: 'המצגת לכיתה' };
   var CSS =
     '.sd-tabs{display:flex;gap:6px;margin:0 0 14px}.sd-tabs button{flex:1;border:1.5px solid var(--line,#E3D9C6);background:#fff;border-radius:12px;padding:7px 2px;font:inherit;font-size:.78rem;line-height:1.25;cursor:pointer;color:var(--ink,#2b2722)}' +
     '.sd-tabs button b{display:block;font-size:1.05rem}.sd-tabs button[aria-current="step"]{background:var(--ink,#2b2722);color:#fff;border-color:var(--ink,#2b2722)}.sd-tabs button.fin:not([aria-current]){border-color:var(--ok,#2E7D4F);color:var(--ok,#2E7D4F)}' +
@@ -222,10 +212,9 @@
       var e = S.inv || {}, tgt = e.qr || 'quiz', link = S.L[tgt], cap = { quiz: 'סורקים ומשחקים בחידון', game: 'סורקים ומשחקים', cards: 'סורקים לכרטיסיות', close: 'סורקים לפעילות' }[tgt];
       var L = [
         'צור ב-Canvas הזמנה מעוצבת לאירוע בבית הספר, כדף אינטרנט שמותאם למסך טלפון לאורך.',
-        '- שם האירוע: ' + ((e.ev || evDefault()).trim() || '[להשלים]'),
+        '- שם האירוע: ' + (evDefault() || '[להשלים]'),
         '- תאריך: ' + ((e.date || '').trim() || '[להשלים]'),
         '- שעה: ' + ((e.time || '').trim() || '[להשלים]'),
-        '- מקום: ' + ((e.place || '').trim() || '[להשלים]'),
         '- משפט הזמנה קצר וחם לתלמידים, שמתאים לפעילות שבנינו בצ׳אט הזה.',
         '- כל הטקסט בעברית, מימין לשמאל.',
         '- עיצוב צבעוני וחגיגי שמתאים לאירוע ולבני נוער בתיכון, לא ילדותי. קישוטים מ-SVG ואימוג׳י, בלי תמונות מבחוץ.'
@@ -238,12 +227,10 @@
       var e = S.inv || (S.inv = {}), have = PR.filter(function (x) { return isUrl(S.L[x.k]); });
       if (!e.qr || !isUrl(S.L[e.qr])) e.qr = have.length ? (isUrl(S.L.quiz) ? 'quiz' : have[0].k) : 'quiz';
       el.innerHTML = head(3) +
-        '<p>מלאו את פרטי האירוע. הם ייכנסו לפרומפט.</p>' +
-        '<label class="sd-l" for="iv_ev">שם האירוע</label><input class="inp" id="iv_ev" maxlength="60" value="' + esc(e.ev != null ? e.ev : evDefault()) + '" placeholder="למשל: ט״ו בשבט בשכבה ט׳">' +
+        '<p>האירוע: <b>' + esc(evDefault() || 'הפעילות שבניתן') + '</b>. מלאו תאריך ושעה, והם ייכנסו לפרומפט.</p>' +
         '<div class="row" style="margin-top:0"><div style="flex:1 1 140px"><label class="sd-l" for="iv_date">תאריך</label><input class="inp" id="iv_date" maxlength="30" value="' + esc(e.date || '') + '" placeholder="למשל: 3.2"></div>' +
         '<div style="flex:1 1 100px"><label class="sd-l" for="iv_time">שעה</label><input class="inp" id="iv_time" maxlength="20" value="' + esc(e.time || '') + '" placeholder="10:00"></div></div>' +
-        '<label class="sd-l" for="iv_place">מקום</label><input class="inp" id="iv_place" maxlength="40" value="' + esc(e.place || '') + '" placeholder="למשל: האולם">' +
-        '<label class="sd-l">לאן הברקוד מוביל?</label>' +
+        '<label class="sd-l">בהזמנה יהיה ברקוד. מה ייפתח לתלמידים כשיסרקו אותו?</label>' +
         (have.length ? '<div class="chips" id="iv_qr">' + have.map(function (x) { return '<button type="button" class="chip" data-q="' + x.k + '" aria-pressed="' + (x.k === e.qr) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>'
           : '<p class="err" style="margin:0">אין עדיין קישורים מתחנה 2, ולכן ההזמנה תהיה בלי ברקוד.</p>') +
         promptBlock('inv', invPrompt()) +
@@ -252,86 +239,71 @@
           'הדביקו ושלחו. לחצו <b>תצוגה מקדימה</b> (Preview).',
           'כדי לשנות משהו, כתבו ל-Gemini. למשל: "כותרת גדולה יותר". אין ברקוד? כתבו: "הברקוד לא מופיע, תקן".',
           'צלמו את המסך. באייפון: כפתור הצד + הגברת עוצמה. באנדרואיד: כפתור ההפעלה + החלשת עוצמה.',
-          'בקשו מהזוגית לסרוק את הברקוד מהמסך שלכן.',
           SHARE
         ]) +
-        '<label class="sd-ck"><input type="checkbox" id="iv_shot"' + (S.invShot ? ' checked' : '') + '><span>צילמתי את ההזמנה</span></label>' +
         linkField('inv', 'הקישור להזמנה') +
         nav(3);
       var pr = { inv: invPrompt() };
       bindCommon(pr);
       function upd() { pr.inv = invPrompt(); $('bx_inv').textContent = pr.inv; save(); }
-      ['ev', 'date', 'time', 'place'].forEach(function (k) { $('iv_' + k).oninput = function () { e[k] = this.value; upd(); }; });
+      ['date', 'time'].forEach(function (k) { $('iv_' + k).oninput = function () { e[k] = this.value; upd(); }; });
       if ($('iv_qr')) $('iv_qr').onclick = function (ev) { var b = ev.target.closest('.chip'); if (!b) return; e.qr = b.getAttribute('data-q'); this.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); upd(); };
-      $('iv_shot').onchange = function () { S.invShot = this.checked; save(); };
     }
 
-    /* ---- תחנה 4: מצגת עם כל הקישורים ---- */
+    /* ---- תחנה 4: מצגת לכיתה ---- */
     function deckPrompt() {
       var L = [
-        'צור ב-Canvas מצגת בעברית, מימין לשמאל, שמציגה את הפעילות שבנינו בצ׳אט הזה לבני ובנות שירות אחרים, כדי שיוכלו להעביר אותה בעצמם.',
-        'השקפים:',
-        '1. שם הפעילות, לאיזו כיתה ולאיזה אירוע.',
-        '2. המטרה, ומה צריך להכין מראש.',
-        '3. מהלך הפעילות בקצרה, עם זמנים.',
-        '4. שקף לכל אחד מהתוצרים, עם משפט אחד שמתאר אותו, ומתי משתמשים בו במהלך הפעילות.',
-        '5. טיפים למי שמעבירה את הפעילות.'
+        'צור ב-Canvas מצגת לכיתה, שאני מקרינה לתלמידים בזמן הפעילות שבנית למעלה. היא צריכה להיות מוכנה להעברה, בלי עריכה נוספת.',
+        '- כל הטקסט בעברית, מימין לשמאל. טקסט קצר וגדול שקורא היטב מסוף הכיתה, מתאים לבני נוער בתיכון.',
+        '- שקף פתיחה: שם הפעילות ומשפט שמסקרן את התלמידים.',
+        '- שקף לכל שלב במהלך הפעילות, לפי הסדר: מה התלמידים עושים עכשיו, בהוראה קצרה אליהם, וכמה זמן.',
+        '- שקף סיכום שסוגר את הפעילות.',
+        '- בלי הערות למנחה בשקפים. השקפים פונים לתלמידים.'
       ];
-      var ks = ['plan', 'cards', 'quiz', 'game', 'close', 'inv'].filter(function (k) { return isUrl(S.L[k]); });
+      var ks = ['quiz', 'game', 'cards', 'close'].filter(function (k) { return isUrl(S.L[k]); });
       if (ks.length) {
-        L.push('');
-        L.push('בשקף של כל תוצר, כתוב את הקישור שלו במלואו, כך שאפשר ללחוץ עליו:');
-        ks.forEach(function (k) { L.push('- ' + LINK_NAMES[k] + ': ' + S.L[k].trim()); });
-        L.push('בשקף האחרון: רשימה של כל הקישורים יחד.');
+        L.push('- בשלב שבו משתמשים בתוצר, הוסף לשקף ברקוד QR אמיתי שמוביל אליו, כדי שהתלמידים יסרקו מהטלפון. צור את הברקודים עם הספרייה qrcodejs מהכתובת ' + QR_LIB + '. הקישורים:');
+        ks.forEach(function (k) { L.push('  ' + LINK_NAMES[k] + ': ' + S.L[k].trim()); });
       }
       return L.join('\n');
     }
     function v4() {
-      var missing = ['plan', 'cards', 'quiz', 'game', 'close', 'inv'].filter(function (k) { return !isUrl(S.L[k]); }).map(function (k) { return LINK_NAMES[k]; });
       var pr = { deck: deckPrompt() };
       el.innerHTML = head(4) +
-        '<p>המצגת מרכזת את הפעילות ואת כל הקישורים. היא תעלה למאגר, וכל בני ובנות השירות יוכלו להשתמש בה.</p>' +
-        (missing.length ? '<p class="mute" style="margin:6px 0">חסר קישור ל: ' + esc(missing.join(', ')) + '. אפשר להוסיף בתחנות הקודמות, והפרומפט יתעדכן.</p>' : '<p class="sd-ok">כל הקישורים כבר בפנים.</p>') +
+        '<p>מצגת שמקרינים לתלמידים בזמן הפעילות, עם ברקוד לחידון ולמשחק.</p>' +
         promptBlock('deck', pr.deck) +
         how('שלבי העבודה ב-Gemini', [
           'העתיקו את הפרומפט. ' + SAME_CHAT,
-          'הדביקו ושלחו. דפדפו במצגת ובדקו שהקישורים נפתחים.',
-          CONT,
+          'הדביקו ושלחו. דפדפו במצגת ובדקו שהברקודים נסרקים.',
           'כדי לשנות משהו, כתבו ל-Gemini. למשל: "פחות טקסט בכל שקף".',
+          CONT,
           SHARE
         ]) +
-        linkField('deck', 'הקישור למצגת') +
-        nav(4, 'לבדיקה בזוגות');
+        linkField('deck', 'הקישור למצגת לכיתה') +
+        nav(4, 'לתחנה 5');
       bindCommon(pr);
     }
 
-    /* ---- תחנה 5: בדיקה בזוגות + כרטיס למאגר ---- */
+    /* ---- תחנה 5: הארות בזוגות + כרטיס למאגר ---- */
+    function cardLinks() {
+      return ['plan', 'deck', 'cards', 'quiz', 'game', 'close', 'inv'].filter(function (k) { return isUrl(S.L[k]); }).map(function (k) { return { n: LINK_NAMES[k], u: S.L[k].trim() }; });
+    }
     function v5() {
-      var mine = ['plan', 'cards', 'quiz', 'game', 'close', 'inv', 'deck'].filter(function (k) { return isUrl(S.L[k]); });
       el.innerHTML = head(5) +
-        '<div class="note"><b>למה בודקים?</b> בינה מלאכותית טועה בביטחון: ממציאה עובדות, מסמנת תשובה שגויה, מציעה זמנים לא מציאותיים. האחריות על הפעילות היא שלכן.</div>' +
         how('שלבי העבודה בזוגות', [
-          'החליפו טלפונים עם הזוגית.',
-          'פתחו את הקישורים שלה ועברו על רשימת הבדיקה. 5 דקות לכל אחת.',
-          CONT,
-          'ספרו זו לזו מה מצאתן, ותקנו ב-Gemini באותו צ׳אט.',
-          'אחרי תיקון, צרו קישור ציבורי חדש והחליפו אותו בתחנה המתאימה.'
+          'התחלקו לזוגות.',
+          'כל אחת מראה לשנייה את מערך השיעור שלה.',
+          'הזוגית נותנת הארות: מה טוב, מה לא ברור, מה כדאי לשנות.',
+          'תקנו ב-Gemini לפי ההארות, באותו צ׳אט.'
         ]) +
-        '<h2>הקישורים שלי</h2>' +
-        (mine.length ? '<ul class="sd-links">' + mine.map(function (k) { return '<li><span>' + esc(LINK_NAMES[k]) + '</span><a href="' + esc(S.L[k].trim()) + '" target="_blank" rel="noopener">פתיחה</a></li>'; }).join('') + '</ul>' : '<p class="mute">אין עדיין קישורים.</p>') +
-        '<h2>רשימת הבדיקה</h2>' +
-        CHECKS.map(function (c, i) { return '<label class="sd-ck"><input type="checkbox" data-ck="' + i + '"' + (S.ck[i] ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('') +
-        '<label class="sd-l" for="sd_fix">מה מצאנו ותיקנו <small>(נשאר רק אצלך)</small></label><textarea class="inp" id="sd_fix" maxlength="800">' + esc(S.fix || '') + '</textarea>' +
         '<div class="note" id="mc"></div>' + nav(5);
       bindCommon({});
-      [].forEach.call(el.querySelectorAll('[data-ck]'), function (x) { x.onchange = function () { S.ck[x.getAttribute('data-ck')] = x.checked; save(); }; });
-      $('sd_fix').oninput = function () { S.fix = this.value; save(); };
       var m = mk(); m.c = m.c || {};
-      var lk = (S.L.deck || S.L.plan || '').trim(); if (isUrl(lk)) m.c.link = lk;
+      if (isUrl(S.L.deck)) m.c.link = S.L.deck.trim();
       if (m.step < 3) m.step = 3;
       store(MKEY, m);
       window.MACH.mount($('mc'), { post: o.post, school: (o.me || {}).school, authors: (o.me || {}).name, toast: o.toast, mode: 'sadna',
-        linkLabel: 'הקישור למצגת', onSent: function () { S.sent = true; save(); var t = el.querySelector('.sd-tabs button[data-go="5"]'); if (t) t.classList.add('fin'); } });
+        links: cardLinks(), onSent: function () { S.sent = true; save(); var t = el.querySelector('.sd-tabs button[data-go="5"]'); if (t) t.classList.add('fin'); } });
     }
 
     function draw() { ([v1, v2, v3, v4, v5][(S.s || 1) - 1] || v1)(); }
