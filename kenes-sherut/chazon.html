@@ -874,7 +874,7 @@ function bindDrawer(d){
       function upf(ev){
         if(dragging){ var r=boardEl.getBoundingClientRect();
           if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){ useTile(j,(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.width); }
-        } else if(!decided){ useTile(j); if(window.matchMedia('(max-width:900px)').matches) toast('נוסף ללוח'); }
+        } else if(!decided){ useTile(j); if(!j.add&&!j.song&&window.matchMedia('(max-width:900px)').matches) toast('נוסף ללוח'); }
         cleanup();
       }
       function cleanup(){ if(ghost) ghost.remove(); t.removeEventListener('pointermove',mv); t.removeEventListener('pointerup',upf); t.removeEventListener('pointercancel',cleanup); }
@@ -925,6 +925,7 @@ function openSearch(x,y){
 }
 function openAdd(kind,x,y){
   if(kind==='search') return openSearch(x,y);
+  if(kind==='song') return openSong(null,x,y);
   if(kind==='photo'){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
     inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){
       var mx=900, sc=Math.min(1,mx/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
@@ -942,8 +943,8 @@ function openAdd(kind,x,y){
 function openSong(s,x,y){
   sheet('<h2>השיר שלי</h2>'+
     (s?'<p class="sub" style="margin:0 0 6px"><b>'+esc(s[0])+'</b> · '+esc(s[1])+'</p>':'<label class="l" for="sN">שם השיר</label><input class="inp" id="sN" maxlength="40"><label class="l" for="sA">מבצע/ת</label><input class="inp" id="sA" maxlength="30">')+
-    '<label class="l" for="sY">קישור לשיר ביוטיוב</label><input class="inp" id="sY" dir="ltr" inputmode="url" placeholder="https://youtu.be/..." maxlength="200">'+
-    '<div class="row" style="margin-top:8px"><a class="btn ghost" id="sFind" target="_blank" rel="noopener" style="padding:8px 14px;font-size:.9rem">'+icon('music')+'חיפוש ביוטיוב</a><span style="color:var(--mute);font-size:.82rem">מוצאים, מעתיקים את הקישור ומדביקים כאן. מכל השירים נבנה פלייליסט.</span></div>'+
+    '<label class="l" for="sY">קישור לשיר ביוטיוב (חובה)</label><input class="inp" id="sY" dir="ltr" inputmode="url" placeholder="https://youtu.be/..." maxlength="200">'+
+    '<div class="row" style="margin-top:8px"><a class="btn ghost" id="sFind" target="_blank" rel="noopener" style="padding:8px 14px;font-size:.9rem">'+icon('music')+'חיפוש ביוטיוב</a><span style="color:var(--mute);font-size:.82rem">מוצאים, מעתיקים את הקישור ומדביקים כאן. השיר יתנגן בפלייליסט של הכנס רק אם יש לו קישור.</span></div>'+
     '<div class="err" id="sYe"></div>'+
     '<label class="l" for="sL">שורה מהשיר שמדברת אליכם (לא חובה)</label><input class="inp" id="sL" maxlength="70">'+sheetBtns(),function(){
     function q(){ return s? s[0]+' '+s[1] : (($('sN').value||'')+' '+($('sA').value||'')).trim(); }
@@ -952,7 +953,8 @@ function openSong(s,x,y){
     $('sNo').onclick=closeSheet;
     $('sOk').onclick=function(){ var n=s?s[0]:$('sN').value.trim(), a=s?s[1]:$('sA').value.trim(); if(!n){ $('sN').focus(); return; }
       var link=$('sY').value.trim(), id=ytId(link);
-      if(link && !id){ $('sYe').textContent='זה לא נראה כמו קישור ליוטיוב. העתיקו את הקישור משורת הכתובת או מכפתור "שיתוף".'; return; }
+      if(!link){ $('sYe').textContent='צריך להוסיף קישור לשיר ביוטיוב, כדי שיתנגן בפלייליסט של הכנס. אפשר ללחוץ על "חיפוש ביוטיוב", להעתיק את הקישור ולהדביק כאן.'; $('sY').focus(); return; }
+      if(!id){ $('sYe').textContent='זה לא נראה כמו קישור ליוטיוב. העתיקו את הקישור משורת הכתובת או מכפתור "שיתוף".'; return; }
       closeSheet();
       addItem({type:'song',cat:'song',text:n,by:a,line:$('sL').value.trim(),yt:id,link:id?'https://youtu.be/'+id:''},x,y); };
   });
