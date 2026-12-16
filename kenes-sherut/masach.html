@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer}
 .mos.few .tile{padding:2.4vmin 4vmin}
 .mos.few .tile b{font-size:8vmin}
 .pl{display:grid;grid-template-columns:1.6fr 1fr;gap:4vmin;align-items:center;width:100%;height:100%}
-.pl iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:1.4vmin;background:#000}
+.pl iframe{width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:1.4vmin;background:#000}
 .pl h2{font-family:"Frank Ruhl Libre",serif;font-size:5.4vmin;margin:0;line-height:1.1}
 .pl .by{font-size:3vmin;color:var(--mute);margin:.6vmin 0 2vmin}
 .pl .line{font-family:"Amatic SC",cursive;color:var(--blue);font-size:6vmin;line-height:1.1}
@@ -199,18 +199,65 @@ function mosaic(){
   }
   load();
 }
+/* נגן יוטיוב דרך ה-IFrame API: סרטון חסום להטמעה (שגיאה 101/150) או שלא נטען מדולג לבד */
+var ytApi=null;
+function loadYT(){
+  if(ytApi) return ytApi;
+  ytApi=new Promise(function(res){
+    if(window.YT&&YT.Player) return res(true);
+    var done=false, prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=function(){ if(prev) try{prev();}catch(e){} if(!done){ done=true; res(true); } };
+    var sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api';
+    sc.onerror=function(){ if(!done){ done=true; res(false); } };
+    document.head.appendChild(sc);
+    setTimeout(function(){ if(!done){ done=true; res(false); } },8000);
+  });
+  return ytApi;
+}
 function playlist(){
-  var songs=[], i=0;
+  var songs=[], i=0, bad={}, fails=0, player=null, myTok={};
+  function next(delay){ clearTimeout(timer); timer=setTimeout(play,delay); }
+  function skip(s,tok){
+    if(tok!==myTok||MODE!=='playlist') return;
+    bad[s.yt]=1; fails++;
+    var good=songs.filter(function(x){ return !bad[x.yt]; }).length;
+    next(good?1500:10000);
+  }
   function play(){
     if(MODE!=='playlist') return;
-    getJSON('mode=songs').then(function(r){ songs=r.songs||[];
-      if(!songs.length){ $('st').innerHTML='<div class="empty">השירים מלוחות החזון יתנגנו כאן.</div>'; timer=setTimeout(play,10000); return; }
-      var s=songs[i%songs.length]; i++;
-      if(!ytStarted){ $('st').innerHTML='<button class="startbtn" id="go">התחלת הפלייליסט ('+songs.length+' שירים)</button>'; $('go').onclick=function(){ ytStarted=true; i--; play(); }; return; }
-      $('st').innerHTML='<div class="pl"><iframe src="https://www.youtube.com/embed/'+s.yt+'?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen title="'+esc(s.title)+'"></iframe>'+
+    getJSON('mode=songs').then(function(r){
+      if(MODE!=='playlist') return;
+      songs=r.songs||[];
+      var ok=songs.filter(function(x){ return !bad[x.yt]; });
+      if(!songs.length||!ok.length){
+        $('st').innerHTML='<div class="empty">'+(songs.length?'השירים שנשלחו חסומים לניגון באתר אחר. שירים חדשים מלוחות החזון יתנגנו כאן.':'השירים מלוחות החזון יתנגנו כאן.')+'</div>';
+        if(songs.length&&fails>=songs.length*3){ bad={}; fails=0; }
+        next(10000); return;
+      }
+      if(!ytStarted){ $('st').innerHTML='<button class="startbtn" id="go">התחלת הפלייליסט ('+ok.length+' שירים)</button>'; $('go').onclick=function(){ ytStarted=true; play(); }; return; }
+      var s=ok[i%ok.length]; i++;
+      var tok={}; myTok=tok;
+      $('st').innerHTML='<div class="pl"><div class="plv"><div id="plv"></div></div>'+
         '<div><h2>'+esc(s.title)+'</h2><div class="by">'+esc(s.by)+'</div>'+(s.line?'<div class="line">"'+esc(s.line)+'"</div>':'')+'<div class="who">השיר של <b>'+esc(s.name)+'</b> · '+esc(s.school)+'</div></div></div>';
-      timer=setTimeout(play,120000);
-    }).catch(function(){ timer=setTimeout(play,10000); });
+      next(120000);
+      loadYT().then(function(has){
+        if(tok!==myTok||MODE!=='playlist') return;
+        if(!has){ /* בלי ה-API: נגן רגיל, בלי דילוג */
+          $('plv').outerHTML='<iframe src="https://www.youtube.com/embed/'+s.yt+'?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen title="'+esc(s.title)+'"></iframe>';
+          return;
+        }
+        var started=false;
+        player=new YT.Player('plv',{videoId:s.yt,width:'100%',height:'100%',
+          playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1},
+          events:{
+            onReady:function(e){ try{ e.target.playVideo(); }catch(x){} },
+            onError:function(){ skip(s,tok); },
+            onStateChange:function(e){ if(tok!==myTok) return; if(e.data===1){ started=true; fails=0; } if(e.data===0) next(500); }
+          }});
+        /* לא התחיל לנגן תוך 20 שניות (נתקע/לא זמין) → הבא */
+        setTimeout(function(){ if(tok===myTok&&!started&&MODE==='playlist') next(500); },20000);
+      });
+    }).catch(function(){ next(10000); });
   }
   play();
 }
