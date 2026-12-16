@@ -67,6 +67,26 @@ button{font:inherit;cursor:pointer}
 .sk-st.sh0{border-radius:50%;aspect-ratio:1}.sk-st.sh1{border-radius:3vmin}.sk-st.sh2{border-radius:5vmin 5vmin 5vmin 1vmin}.sk-st.sh3{border-radius:99px;aspect-ratio:1.5}
 .sk-url{text-align:center;font-size:2.4vmin;color:#5C5280;direction:ltr}
 .empty{font-size:3.4vmin;color:var(--mute);text-align:center}
+/* מי בתחביבים שלי (16.12.26) */
+.hb{width:100%;height:100%;display:flex;flex-direction:column;gap:2.4vmin}
+.hb-h{font-family:"Fredoka","Heebo",sans-serif;font-weight:700;font-size:5vmin;text-align:center;color:#24164D;line-height:1.1}
+.hb-h small{display:block;font-family:"Heebo",sans-serif;font-weight:500;font-size:2.8vmin;color:#5C5280;margin-top:.8vmin}
+.hb-h b{display:inline-block;background:#24164D;color:#fff;border-radius:99px;padding:.02em .5em}
+.hb-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:3vmin;min-height:0}
+.hb-body.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hb-cloud{background:#fff;border-radius:4vmin;padding:3vmin;display:flex;flex-wrap:wrap;gap:1.6vmin;align-content:center;justify-content:center;overflow:hidden}
+.hb-c{display:inline-flex;align-items:center;gap:1vmin;border-radius:99px;padding:.8vmin 2.4vmin;color:#fff;font-family:"Fredoka","Heebo",sans-serif;font-weight:700;animation:pop .5s ease both;--r:0deg}
+.hb-c i{font-style:normal;background:rgba(255,255,255,.28);border-radius:99px;padding:0 .6em;font-size:.7em}
+.hb-c.dark{color:#24164D}.hb-c.dark i{background:rgba(36,22,77,.14)}
+.hb-list{background:#24164D;border-radius:4vmin;padding:3vmin;color:#fff;overflow:hidden;display:flex;flex-direction:column;gap:1.2vmin}
+.hb-list h3{margin:0 0 .6vmin;font-family:"Fredoka","Heebo",sans-serif;font-size:3.4vmin}
+.hb-p{display:flex;align-items:center;gap:1.6vmin;background:rgba(255,255,255,.08);border-radius:2vmin;padding:1vmin 2vmin;font-size:2.8vmin;animation:in .5s ease both}
+.hb-p .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-p .nm small{color:#C9C0EE;font-size:.75em;margin-right:.6em}
+.hb-p .f{font-family:"Fredoka",sans-serif;font-weight:700;background:#2EC4A0;border-radius:99px;padding:.1em .7em;white-space:nowrap}
+.hb-p.bg{background:#FFC83D;color:#24164D}
+.hb-p.bg .nm small{color:#5C5280}
+.hb-p.bg .f{background:#FF6F91;color:#fff}
 /* לוח בקרה */
 #admin{max-width:640px;margin:0 auto;padding:16px 14px 40px;font-size:16px}
 #admin h1{font-family:"Frank Ruhl Libre",serif;color:var(--gold);margin:6px 0 4px;font-size:1.7rem}
@@ -122,7 +142,7 @@ function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|
 var FLW='<svg viewBox="0 0 40 40"><g fill="#C8453A"><ellipse cx="20" cy="9" rx="6.5" ry="9"/><ellipse cx="20" cy="31" rx="6.5" ry="9"/><ellipse cx="9" cy="20" rx="9" ry="6.5"/><ellipse cx="31" cy="20" rx="9" ry="6.5"/></g><g fill="#D9574A" transform="rotate(45 20 20)"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/><ellipse cx="30" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="5.5" fill="#2b2240"/></svg>';
 
 var STAGES=[['sagur','לפני הכנס','הדף המלווה סגור'],['chazon','לוח החזון','פתיחה 9:30'],['tachbivim','מי בתחביבים שלי','בינגו'],['makira','כמה את מכירה אותי?','זוגות'],['havtacha','ההבטחה ההדדית','זוגות'],['kartis','מחולל פעילות','בקבוצות'],['sikum','סיכום היום','ערך + גלויה'],['sof','סוף היום','תודה וקישורים']];
-var SCREENS=[['qr','ברקוד לדף המלווה','סריקה בכניסה'],['gallery','גלריית לוחות','הלוחות מתחלפים'],['mosaic','פסיפס הערכים','הסיכום'],['playlist','הפלייליסט','השירים מהלוחות'],['cards','מאגר הפעילויות','דף מדבקות כמו באתר']];
+var SCREENS=[['qr','ברקוד לדף המלווה','סריקה בכניסה'],['gallery','גלריית לוחות','הלוחות מתחלפים'],['mosaic','פסיפס הערכים','הסיכום'],['playlist','הפלייליסט','השירים מהלוחות'],['cards','מאגר הפעילויות','דף מדבקות כמו באתר'],['hobbies','מי בתחביבים שלי','תחביבים, התאמות ובינגו']];
 
 /* ================= לוח בקרה ================= */
 if(qs.get('v')==='admin'){
@@ -165,7 +185,7 @@ if(qs.get('v')==='admin'){
 var S=$('screen'); S.hidden=false;
 S.innerHTML='<span class="flw" style="bottom:3vmin;left:3vmin">'+FLW+'</span><div class="sh"><img src="logo-minhal.png" alt=""><div class="t">כנס בני ובנות השירות ורכזות</div></div><div class="stage" id="st"></div>';
 var MODE=null, timer=null, ytStarted=false;
-function setMode(m){ if(m===MODE) return; MODE=m; clearTimeout(timer); ({qr:qr,gallery:gallery,mosaic:mosaic,playlist:playlist,cards:cards}[m]||qr)(); }
+function setMode(m){ if(m===MODE) return; MODE=m; clearTimeout(timer); ({qr:qr,gallery:gallery,mosaic:mosaic,playlist:playlist,cards:cards,hobbies:hobbies}[m]||qr)(); }
 function qr(){
   var url='tfasim.pedagogiamh.co.il/kenes-sherut/melave.html';
   $('st').innerHTML='<div class="qr"><div><h1>הדף המלווה</h1><p>סורקים, כותבים שם ובית ספר,</p><p>וכל פעילות של היום נפתחת בטלפון.</p><div class="u">'+url+'</div></div><div class="box"><img src="qr-melave.svg" alt="ברקוד לדף המלווה"></div></div>';
@@ -271,6 +291,26 @@ function cards(){
         show.map(function(x,i){ var k=STK[x.topic]||STK['אחר']; return '<div class="sk-st sh'+(i%4)+(k[1]?' dark':'')+'" style="background:'+k[0]+';--r:'+ROT[i%6]+'deg;animation-delay:'+(i*90)+'ms"><b>'+esc(x.title)+'</b><small>'+esc(x.duration?x.duration+' דק׳':x.topic)+'</small></div>'; }).join('')+
         '</div><div class="sk-url">pedagogiamh.co.il/sherut</div></div>';
     }).catch(function(){}).then(function(){ timer=setTimeout(load,15000); });
+  }
+  load();
+}
+/* מי בתחביבים שלי: קודם ענן התחביבים שנבחרו, ואחרי ההתאמות הראשונות גם רשימת מי מצאה ומי עשתה בינגו */
+function hobbies(){
+  var HC=['#2EC4A0','#FFC83D','#FF6F91','#3FA9F5','#8A5CF6','#FF8A3D','#24164D'], DARK={'#FFC83D':1};
+  function load(){
+    if(MODE!=='hobbies') return;
+    getJSON('mode=hobbyboard').then(function(r){
+      if(MODE!=='hobbies') return;
+      var cnt=r.counts||{}, keys=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}), pl=(r.players||[]), act=pl.filter(function(p){return p.found>0;}), bingo=pl.filter(function(p){return p.bingo;}).length;
+      if(!keys.length){ $('st').innerHTML='<div class="hb"><div class="hb-h">מי בתחביבים שלי?<small>בוחרים בטלפון 3 עד 6 תחביבים. הם יופיעו כאן.</small></div></div>'; return; }
+      var max=cnt[keys[0]]||1, two=act.length>0;
+      var cloud='<div class="hb-cloud">'+keys.map(function(k,i){ var c=HC[hash(k)%HC.length], s=(two?2.6:3.4)+(cnt[k]/max)*(two?3.4:5.2);
+        return '<span class="hb-c'+(DARK[c]?' dark':'')+'" style="background:'+c+';font-size:'+s.toFixed(1)+'vmin;animation-delay:'+Math.min(i,30)*40+'ms">'+esc(k)+'<i>'+cnt[k]+'</i></span>'; }).join('')+'</div>';
+      var list=two?'<div class="hb-list"><h3>'+(bingo?'בינגו! ונמצאו התאמות':'מצאו התאמות')+'</h3>'+act.slice(0,9).map(function(p){
+        return '<div class="hb-p'+(p.bingo?' bg':'')+'"><span class="nm">'+esc(p.name)+(p.school?'<small>'+esc(p.school)+'</small>':'')+'</span><span class="f">'+(p.bingo?'בינגו! · ':'')+(p.found===1?'התאמה אחת':p.found+' התאמות')+'</span></div>'; }).join('')+
+        (act.length>9?'<div style="text-align:center;font-size:2.4vmin;opacity:.8">ועוד '+(act.length-9)+'</div>':'')+'</div>':'';
+      $('st').innerHTML='<div class="hb"><div class="hb-h">מי בתחביבים שלי? <b>'+(r.chose||0)+'</b> בחרו תחביבים'+(two?'<small>'+act.length+' מצאו התאמות'+(bingo?' · '+bingo+' בינגו':'')+'</small>':'<small>מוצאים בחדר מי שאוהבת את מה שכתוב במשבצת</small>')+'</div><div class="hb-body'+(two?' two':'')+'">'+cloud+list+'</div></div>';
+    }).catch(function(){}).then(function(){ timer=setTimeout(load,6000); });
   }
   load();
 }

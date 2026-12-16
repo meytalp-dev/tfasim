@@ -79,7 +79,7 @@ function postJSON(o){ return fetch(API,{method:'POST',credentials:'omit',headers
 var STEPS=[
   {name:'הגעה',time:'9:00',stage:'sagur',screen:'qr',say:'על המסך ברקוד. כל משתתפת סורקת ונרשמת. הדף המלווה מחכה.'},
   {name:'לוח החזון שלי',time:'9:30',stage:'chazon',screen:'gallery',say:'בונים לוח חזון בטלפון, ואחר כך משתפים בקבוצת בית הספר ושולחים מדבקות מחמאה. על המסך: גלריית הלוחות.'},
-  {name:'מי בתחביבים שלי',time:'',stage:'tachbivim',screen:'qr',say:'בינגו בטלפון: מוצאות בחדר מישהי עם אותו תחביב, והמשבצת נצבעת רק אם היא באמת בחרה בו.'},
+  {name:'מי בתחביבים שלי',time:'',stage:'tachbivim',screen:'hobbies',say:'בינגו בטלפון: מוצאות בחדר מישהי עם אותו תחביב, והמשבצת נצבעת רק אם היא באמת בחרה בו. על המסך: התחביבים שנבחרו, ואחר כך מי מצאה התאמות ובינגו.'},
   {name:'כמה את מכירה אותי?',time:'',stage:'makira',screen:'qr',say:'רכזת ובת השירות בזוגות: כל אחת עונה על 5 שאלות ומנחשת את השנייה. הברקוד על המסך למי שהגיעה מאוחר.'},
   {name:'הפסקה',time:'',stage:null,screen:'playlist',say:'השלב בטלפונים לא משתנה. על המסך: הפלייליסט מהשירים שבחרו.'},
   {name:'סדנה: בונים את מאגר הפעילויות',time:'',stage:'kartis',screen:'cards',say:'עבודה בקבוצות לפי התחנות. כרטיס שנשלח עולה למאגר מיד ומופיע על המסך.'},
@@ -87,7 +87,7 @@ var STEPS=[
   {name:'סיום',time:'',stage:'sof',screen:'mosaic',say:'תודה וקישורים בטלפונים. הפסיפס נשאר על המסך.'}
 ];
 var STAGE_NAME={sagur:'לפני הכנס',chazon:'לוח החזון',tachbivim:'מי בתחביבים שלי',makira:'כמה את מכירה אותי?',havtacha:'ההבטחה ההדדית',kartis:'הסדנה',sikum:'סיכום',sof:'סוף היום'};
-var SCREENS=[['qr','ברקוד'],['gallery','גלריית לוחות'],['playlist','פלייליסט'],['cards','מאגר הפעילויות'],['mosaic','פסיפס הערכים']];
+var SCREENS=[['qr','ברקוד'],['gallery','גלריית לוחות'],['playlist','פלייליסט'],['cards','מאגר הפעילויות'],['mosaic','פסיפס הערכים'],['hobbies','תחביבים ובינגו']];
 var SCREEN_NAME={}; SCREENS.forEach(function(s){ SCREEN_NAME[s[0]]=s[1]; });
 
 var K=localStorage.getItem(KEY_LS)||'', data=null, busy=false, last=-1, poll=null;
