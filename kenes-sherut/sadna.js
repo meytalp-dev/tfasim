@@ -13,7 +13,7 @@
   var QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   var ST = [
     { t: 'המערך', out: 'מערך פעילות מלא ב-Gemini, עם הצעה לארבעה תוצרים.' },
-    { t: 'ארבעת התוצרים', out: 'כרטיסיות עבודה, חידון, משחק ופעילות סיכום, עם קישור לכל אחד.' },
+    { t: 'התוצרים', out: 'כרטיסיות עבודה, חידון, משחק או פעילות סיכום: תוצר אחד או יותר, עם קישור לכל תוצר.' },
     { t: 'ההזמנה', out: 'הזמנה לאירוע עם ברקוד, מוכנה לשליחה בוואטסאפ.' },
     { t: 'המצגת', out: 'מצגת לכיתה, מוכנה להקרנה בזמן הפעילות.' },
     { t: 'הארות בזוגות', out: 'הארות מהזוגית, וכרטיס במאגר עם מערך השיעור וכל הקישורים.' }
@@ -60,12 +60,17 @@
     /* אי אפשר להתקדם בלי הקישור לתוצר של כל תחנה */
     var NEED = { 1: ['plan'], 2: ['cards', 'quiz', 'game', 'close'], 3: ['inv'], 4: ['deck'] };
     function missing(n) {
-      for (var i = 1; i < n; i++) { var ks = NEED[i].filter(function (k) { return !isUrl(S.L[k]); }); if (ks.length) return { i: i, keys: ks }; }
+      for (var i = 1; i < n; i++) {
+        var ks = NEED[i].filter(function (k) { return !isUrl(S.L[k]); });
+        /* בתחנה 2 מספיק תוצר אחד עם קישור */
+        if (i === 2) { if (ks.length < NEED[2].length) continue; return { i: 2, keys: [NEED[2].indexOf(S.p) >= 0 ? S.p : NEED[2][0]], any: true }; }
+        if (ks.length) return { i: i, keys: ks };
+      }
       return null;
     }
     function showNeed(m) {
       if (m.i !== S.s || (m.i === 2 && m.keys.indexOf(S.p) < 0)) { S.s = m.i; if (m.i === 2) S.p = m.keys[0]; save(); draw(); }
-      var box = $('sd_need'); if (box) box.textContent = 'חסר קישור ל' + m.keys.map(function (k) { return LINK_NAMES[k]; }).join(', ל') + '. הדביקו אותו כדי להמשיך.';
+      var box = $('sd_need'); if (box) box.textContent = m.any ? 'חסר קישור לתוצר. הדביקו קישור לתוצר אחד לפחות כדי להמשיך.' : 'חסר קישור ל' +m.keys.map(function (k) { return LINK_NAMES[k]; }).join(', ל') + '. הדביקו אותו כדי להמשיך.';
       var f = $('ln_' + (m.i === 2 ? S.p : m.keys[0]));
       if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); var er = $('er_' + f.getAttribute('data-link')); if (er) er.textContent = 'חובה להדביק כאן את הקישור.'; }
     }
@@ -75,7 +80,7 @@
     }
     function stDone(i) {
       if (i === 1) return !!S.L.plan || mk().step >= 2;
-      if (i === 2) return PR.every(function (p) { return isUrl(S.L[p.k]); });
+      if (i === 2) return PR.some(function (p) { return isUrl(S.L[p.k]); });
       if (i === 3) return isUrl(S.L.inv);
       if (i === 4) return isUrl(S.L.deck);
       return !!S.sent;
@@ -184,7 +189,7 @@
       var p = PR.filter(function (x) { return x.k === S.p; })[0] || PR[0], pr = {};
       pr[p.k] = prPrompt(p.k);
       el.innerHTML = head(2) +
-        '<p>בחרו תוצר. את ארבעתם בונים אחד אחרי השני.</p>' +
+        '<p>בחרו תוצר אחד או יותר. כדי להמשיך לתחנה 3 מספיק קישור לתוצר אחד.</p>' +
         '<div class="sd-pr" role="group" aria-label="התוצרים">' + PR.map(function (x) {
           return '<button type="button" data-p="' + x.k + '" aria-pressed="' + (x.k === p.k) + '" class="' + (isUrl(S.L[x.k]) ? 'fin' : '') + '">' + esc(x.t) + '</button>';
         }).join('') + '</div>' +
@@ -199,11 +204,11 @@
           SHARE + (p.k === 'quiz' ? ' שם אפשר גם להפעיל <b>Add leaderboard</b> (טבלת מובילים).' : '')
         ], p.k === 'cards' || p.k === 'close' ? 'להדפסה: <b>ייצוא ל-Docs</b> בראש ה-Canvas, ומשם הדפסה.' : '') +
         linkField(p.k, 'הקישור ל' + esc(p.t)) +
-        '<div class="row"><button class="btn ghost" type="button" id="nextp">' + (PR.indexOf(p) < 3 ? 'לתוצר הבא: ' + esc(PR[PR.indexOf(p) + 1].t) : 'סיימתי את ארבעת התוצרים') + '</button></div>' +
+        '<div class="row"><button class="btn ghost" type="button" id="nextp">' + (PR.indexOf(p) < 3 ? 'לתוצר הבא: ' + esc(PR[PR.indexOf(p) + 1].t) : 'סיימתי את התוצרים') + '</button></div>' +
         nav(2);
       bindCommon(pr);
       [].forEach.call(el.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { S.p = b.getAttribute('data-p'); save(); draw(); }; });
-      $('nextp').onclick = function () { var i = PR.indexOf(p); if (!isUrl(S.L[p.k])) { showNeed({ i: 2, keys: [p.k] }); return; } if (i < 3) { S.p = PR[i + 1].k; save(); draw(); } else go(3); };
+      $('nextp').onclick = function () { var i = PR.indexOf(p); if (i < 3) { S.p = PR[i + 1].k; save(); draw(); } else go(3); };
     }
 
     /* ---- תחנה 3: הזמנה ב-Gemini Canvas ---- */
