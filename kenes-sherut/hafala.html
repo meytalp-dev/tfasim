@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>דף הפעלה · כנס בני ובנות השירות 16.12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCD3FF;--ink:#24164D;--mute:#5b5280;--card:#fff;--on:#2EC4A0;--pink:#FF6F91;--yel:#FFC83D;--blue:#3FA9F5}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Heebo",sans-serif;line-height:1.45;padding-bottom:40px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-family:"Fredoka","Heebo",sans-serif;font-size:1.7rem;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.now{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;box-shadow:0 6px 0 rgba(36,22,77,.18);margin-bottom:16px}
+.now div{min-width:0}
+.now small{display:block;opacity:.75;font-size:.78rem}
+.now b{font-family:"Fredoka","Heebo",sans-serif;font-size:1.05rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{display:flex;flex-direction:column;gap:12px}
+.st{background:var(--card);border:3px solid #fff;border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 4px 0 rgba(36,22,77,.12)}
+.st .n{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-size:1.2rem}
+.st h2{margin:0;font-size:1.1rem;font-family:"Fredoka","Heebo",sans-serif}
+.st .t{color:var(--mute);font-size:.85rem;font-weight:500}
+.st p{margin:4px 0 0;font-size:.92rem}
+.st .what{margin-top:6px;font-size:.8rem;color:var(--mute)}
+.st.on{border-color:var(--on);background:#E9FBF5}
+.st.on .n{background:var(--on);color:#fff}
+.go{background:var(--ink);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-weight:700;min-width:96px}
+.st.on .go{background:var(--on)}
+.go:disabled{opacity:.5;cursor:wait}
+.next{display:block;width:100%;margin:16px 0 0;background:var(--pink);color:#fff;border:0;border-radius:18px;padding:16px;font-family:"Fredoka","Heebo",sans-serif;font-size:1.25rem;box-shadow:0 4px 0 rgba(36,22,77,.15)}
+h3{font-family:"Fredoka","Heebo",sans-serif;margin:26px 0 8px;font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:2px solid #fff;border-radius:999px;padding:8px 14px;font-weight:500}
+.chip.on{border-color:var(--on);background:#E9FBF5}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{background:#fff;color:var(--ink);text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.links svg{width:18px;height:18px}
+.login{background:#fff;border-radius:20px;padding:20px;margin-top:20px}
+.login input{width:100%;padding:12px;border:2px solid var(--bg);border-radius:12px;font:inherit;margin:8px 0}
+.login button{width:100%}
+.msg{color:#B3261E;margin-top:8px;min-height:1.2em}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--mute);font-size:.8rem;margin-top:30px}
+footer a{color:inherit}
+@media (max-width:520px){
+  .st{grid-template-columns:auto minmax(0,1fr)}
+  .st .go{grid-column:1 / -1;width:100%;padding:14px}
+  .now{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .now .cnt{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>דף הפעלה</h1>
+  <p class="sub">כנס בני ובנות השירות ורכזות · 16.12 · לחיצה על "הפעלה" מעבירה את הטלפונים ואת המסך הגדול יחד</p>
+  <div id="app"></div>
+  <footer>נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var qs=new URLSearchParams(location.search), API=(qs.get('api')||window.SHERUT_API||'').trim();
+var KEY_LS='sherut-admin-key';
+function $(id){ return document.getElementById(id); }
+function postJSON(o){ return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json();}); }
+
+/* stage=null → לא משנים את השלב בטלפונים */
+var STEPS=[
+  {name:'הגעה',time:'9:00',stage:'sagur',screen:'qr',say:'על המסך ברקוד. כל משתתפת סורקת ונרשמת. הדף המלווה מחכה.'},
+  {name:'לוח החזון שלי',time:'9:30',stage:'chazon',screen:'gallery',say:'בונים לוח חזון בטלפון, ואחר כך משתפים בקבוצת בית הספר ושולחים מדבקות מחמאה. על המסך: גלריית הלוחות.'},
+  {name:'כמה את מכירה אותי?',time:'',stage:'makira',screen:'qr',say:'רכזת ובת השירות בזוגות: כל אחת עונה על 5 שאלות ומנחשת את השנייה. הברקוד על המסך למי שהגיעה מאוחר.'},
+  {name:'הפסקה',time:'',stage:null,screen:'playlist',say:'השלב בטלפונים לא משתנה. על המסך: הפלייליסט מהשירים שבחרו.'},
+  {name:'סדנה: בונים את מאגר הפעילויות',time:'',stage:'kartis',screen:'cards',say:'עבודה בקבוצות לפי התחנות. כרטיס שנשלח עולה למאגר מיד ומופיע על המסך.'},
+  {name:'סיכום: פסיפס וגלויה לעצמי',time:'',stage:'sikum',screen:'mosaic',say:'כל משתתפת כותבת משפט לעצמה. על המסך: פסיפס הערכים.'},
+  {name:'סיום',time:'',stage:'sof',screen:'mosaic',say:'תודה וקישורים בטלפונים. הפסיפס נשאר על המסך.'}
+];
+var STAGE_NAME={sagur:'לפני הכנס',chazon:'לוח החזון',tachbivim:'מי בתחביבים שלי',makira:'כמה את מכירה אותי?',havtacha:'ההבטחה ההדדית',kartis:'הסדנה',sikum:'סיכום',sof:'סוף היום'};
+var SCREENS=[['qr','ברקוד'],['gallery','גלריית לוחות'],['playlist','פלייליסט'],['cards','מאגר הפעילויות'],['mosaic','פסיפס הערכים']];
+var SCREEN_NAME={}; SCREENS.forEach(function(s){ SCREEN_NAME[s[0]]=s[1]; });
+
+var K=localStorage.getItem(KEY_LS)||'', data=null, busy=false, last=-1, poll=null;
+var A=$('app');
+
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ e.classList.remove('show'); },2200); }
+function op(o){ o.a='admin'; o.k=K; return postJSON(o).then(function(r){ if(!r||!r.ok){ throw r||{}; } data=r; return r; }); }
+function fail(e){ busy=false; if(e&&e.err==='key'){ K=''; localStorage.removeItem(KEY_LS); return login('המפתח לא תקף. הזינו שוב.'); } draw(); toast('לא עבר. בדקו חיבור ונסו שוב.'); }
+
+function login(msg){
+  if(poll){ clearInterval(poll); poll=null; }
+  A.innerHTML='<div class="login"><label for="kk"><b>מפתח ניהול</b></label><input id="kk" autocomplete="off" inputmode="text"><button class="go" id="kg">כניסה</button><div class="msg" id="km">'+(msg||'')+'</div></div>';
+  $('kg').onclick=function(){ K=$('kk').value.trim(); if(!K) return; $('km').textContent='בודקים...';
+    op({op:'list'}).then(function(){ localStorage.setItem(KEY_LS,K); start(); }).catch(function(e){ K=''; $('km').textContent=(e&&e.err==='key')?'המפתח לא נכון.':'אין חיבור לשרת. נסו שוב.'; });
+  };
+  $('kk').onkeydown=function(e){ if(e.key==='Enter') $('kg').click(); };
+}
+
+/* השלב הפעיל: האחרון שנלחץ, ואם אין — הראשון שתואם לשלב ולמסך בשרת */
+function activeIdx(){
+  if(!data) return -1;
+  if(last>=0){ var s=STEPS[last]; if((s.stage===null||s.stage===data.stage)&&s.screen===data.screen) return last; }
+  for(var i=0;i<STEPS.length;i++){ if(STEPS[i].stage===data.stage&&STEPS[i].screen===data.screen) return i; }
+  if(data.screen==='playlist') return 3;
+  return -1;
+}
+
+function draw(){
+  if(!data) return;
+  var a=activeIdx(), c=data.counts||{};
+  var scr='masach.html'+(qs.get('api')?'?api='+encodeURIComponent(qs.get('api')):'');
+  var adm='masach.html?v=admin'+(qs.get('api')?'&api='+encodeURIComponent(qs.get('api')):'');
+  var ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  A.innerHTML=
+    '<div class="now"><div><small>בטלפונים</small><b>'+(STAGE_NAME[data.stage]||data.stage||'—')+'</b></div>'+
+    '<div><small>על המסך</small><b>'+(SCREEN_NAME[data.screen]||data.screen||'—')+'</b></div>'+
+    '<div class="cnt"><small>נרשמו · לוחות · כרטיסים</small><b>'+(c.people||0)+' · '+(c.boards||0)+' · '+((data.cards||[]).length)+'</b></div></div>'+
+    '<div class="steps" id="steps">'+STEPS.map(function(s,i){
+      return '<div class="st'+(i===a?' on':'')+'"><div class="n">'+(i+1)+'</div><div><h2>'+s.name+(s.time?' <span class="t">'+s.time+'</span>':'')+'</h2><p>'+s.say+'</p>'+
+        '<div class="what">טלפונים: '+(s.stage?STAGE_NAME[s.stage]:'ללא שינוי')+' · מסך: '+SCREEN_NAME[s.screen]+'</div></div>'+
+        '<button class="go" data-i="'+i+'"'+(busy?' disabled':'')+'>'+(i===a?'פעיל עכשיו':'הפעלה')+'</button></div>';
+    }).join('')+'</div>'+
+    (a>=0&&a<STEPS.length-1?'<button class="next" id="nx"'+(busy?' disabled':'')+'>הבא › '+STEPS[a+1].name+'</button>':'')+
+    '<h3>רק המסך הגדול</h3><div class="chips" id="sc">'+SCREENS.map(function(s){ return '<button class="chip'+(data.screen===s[0]?' on':'')+'" data-v="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</div>'+
+    '<h3>קישורים</h3><div class="links"><a href="'+scr+'" target="_blank" rel="noopener">'+ic+'המסך הגדול</a><a href="'+adm+'" target="_blank" rel="noopener">'+ic+'לוח הבקרה המלא</a><a href="tzalmu.html" target="_blank" rel="noopener">'+ic+'דף הצילום</a></div>';
+  $('steps').onclick=function(e){ var b=e.target.closest('.go'); if(b&&!busy) run(+b.getAttribute('data-i')); };
+  if($('nx')) $('nx').onclick=function(){ if(!busy) run(a+1); };
+  $('sc').onclick=function(e){ var b=e.target.closest('.chip'); if(!b||busy) return; busy=true; draw();
+    op({op:'screen',screen:b.getAttribute('data-v')}).then(function(){ busy=false; last=-1; draw(); toast('המסך עודכן'); }).catch(fail); };
+}
+
+function run(i){
+  var s=STEPS[i]; if(!s) return;
+  busy=true; draw();
+  var p=s.stage?op({op:'stage',stage:s.stage}):Promise.resolve();
+  p.then(function(){ return op({op:'screen',screen:s.screen}); })
+   .then(function(){ busy=false; last=i; draw(); toast('הופעל: '+s.name); })
+   .catch(fail);
+}
+
+function refresh(){ if(busy||document.hidden) return; op({op:'list'}).then(draw).catch(function(e){ if(e&&e.err==='key') fail(e); }); }
+function start(){ draw(); if(!poll) poll=setInterval(refresh,20000); }
+
+if(!API){ A.innerHTML='<div class="login">עוד אין כתובת שרת ב-config.js.</div>'; return; }
+if(K){ A.innerHTML='<div class="login">טוענים...</div>'; op({op:'list'}).then(start).catch(function(e){ if(e&&e.err==='key'){ K=''; localStorage.removeItem(KEY_LS); } login(e&&e.err==='key'?'':'אין חיבור לשרת. נסו שוב.'); }); }
+else login();
+})();
+</script>
+</body>
+</html>
