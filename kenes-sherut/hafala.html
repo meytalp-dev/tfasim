@@ -79,6 +79,7 @@ function postJSON(o){ return fetch(API,{method:'POST',credentials:'omit',headers
 var STEPS=[
   {name:'הגעה',time:'9:00',stage:'sagur',screen:'qr',say:'על המסך ברקוד. כל משתתפת סורקת ונרשמת. הדף המלווה מחכה.'},
   {name:'לוח החזון שלי',time:'9:30',stage:'chazon',screen:'gallery',say:'בונים לוח חזון בטלפון, ואחר כך משתפים בקבוצת בית הספר ושולחים מדבקות מחמאה. על המסך: גלריית הלוחות.'},
+  {name:'מי בתחביבים שלי',time:'',stage:'tachbivim',screen:'qr',say:'בינגו בטלפון: מוצאות בחדר מישהי עם אותו תחביב, והמשבצת נצבעת רק אם היא באמת בחרה בו.'},
   {name:'כמה את מכירה אותי?',time:'',stage:'makira',screen:'qr',say:'רכזת ובת השירות בזוגות: כל אחת עונה על 5 שאלות ומנחשת את השנייה. הברקוד על המסך למי שהגיעה מאוחר.'},
   {name:'הפסקה',time:'',stage:null,screen:'playlist',say:'השלב בטלפונים לא משתנה. על המסך: הפלייליסט מהשירים שבחרו.'},
   {name:'סדנה: בונים את מאגר הפעילויות',time:'',stage:'kartis',screen:'cards',say:'עבודה בקבוצות לפי התחנות. כרטיס שנשלח עולה למאגר מיד ומופיע על המסך.'},
@@ -110,7 +111,7 @@ function activeIdx(){
   if(!data) return -1;
   if(last>=0){ var s=STEPS[last]; if((s.stage===null||s.stage===data.stage)&&s.screen===data.screen) return last; }
   for(var i=0;i<STEPS.length;i++){ if(STEPS[i].stage===data.stage&&STEPS[i].screen===data.screen) return i; }
-  if(data.screen==='playlist') return 3;
+  if(data.screen==='playlist'){ for(var j=0;j<STEPS.length;j++){ if(STEPS[j].screen==='playlist') return j; } }
   return -1;
 }
 
