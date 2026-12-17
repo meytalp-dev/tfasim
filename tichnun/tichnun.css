@@ -482,3 +482,25 @@ table.cls tr.ro.small td:first-child { box-shadow: inset -3px 0 0 var(--brick); 
 .card.now.reopen { background: var(--amberBg); border-color: #F2D2B3; }
 .chg { padding: 10px 14px; }
 .chg > .card { margin: 6px 0 0; }
+/* סלים (17.12.26) */
+.salt td { vertical-align: top; }
+.salt .salS { width: 9em; }
+.salt .salD { width: 100%; min-width: 14em; font: inherit; }
+.salt tr.salchg > td { background: var(--amberBg); }
+.salt .was { color: var(--mute); font-size: 14px; margin-top: 4px; text-decoration: line-through; }
+.salt details.was { text-decoration: none; }
+.salt details.was summary { cursor: pointer; color: var(--navy); }
+table.grid tr.tot td { font-weight: 600; border-top: 2px solid var(--line2); }
+.salsign { margin: 0 0 12px; }
+@media (max-width: 700px) {
+  /* סל התוכניות → כרטיס לכל פרק */
+  table.salt thead { display: none; }
+  table.salt, table.salt tbody, table.salt tfoot, table.salt tr, table.salt td { display: block; width: 100%; }
+  table.salt { border: 0; background: none; }
+  table.salt tr { border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 8px; padding: 6px 8px; background: #fff; }
+  table.salt td { padding: 3px 0; border: 0; text-align: right !important; }
+  table.salt tr.salchg > td { background: none; }
+  table.salt tr.salchg { background: var(--amberBg); }
+  table.salt td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
+  .salt .salS { width: 100%; text-align: right; direction: rtl; } .salt .salD { min-width: 0; }
+}
