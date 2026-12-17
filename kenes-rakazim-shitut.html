@@ -78,6 +78,12 @@ textarea:focus,input:focus{outline:none;border-color:var(--blue);background:#fff
 .saved{font-size:14px;color:var(--muted);text-align:center;margin-top:10px}
 .msg{text-align:center;padding:10px 0}
 .msg svg{width:46px;height:46px;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.all{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.topicrow{padding:12px 0;border-bottom:1px solid var(--line)}
+.topicrow:last-child{border-bottom:0}
+.topicrow b{display:block;font-family:'Rubik',sans-serif;color:var(--navy);font-size:17.5px;margin-bottom:6px}
+.topicrow a{display:inline-block;margin:0 0 6px 8px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:#fbfcff;color:var(--navy);text-decoration:none;font-size:15.5px}
+.topicrow a:hover{border-color:#c9d5ee}
 .hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
 .helpbtn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:#fff}
 .helpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -136,6 +142,11 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
       <p style="margin:0 0 16px">במליאה כל קבוצה תציג ממצא אחד ורעיון אחד.</p>
       <button class="btn ghost" id="again">מילוי נוסף</button>
     </div>
+    <div class="all">
+      <span class="ql">כל הנושאים פתוחים לכם</span>
+      <p style="margin:0 0 12px;color:#3d4a70">אפשר להמשיך לשוטט גם בנושאים של הקבוצות האחרות, עכשיו או אחרי הכנס.</p>
+      <div id="all"></div>
+    </div>
   </section>
 
   <div style="text-align:center">
@@ -155,8 +166,8 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   var STORE = 'pmh:kenes-shitut:v1';
 
   var LOGIN = {
-    menor: 'נכנסים עם המייל שרשום אצלנו כרכז/ת פדגוגי/ת. אם המייל לא עובר, נסו את המייל הבית ספרי.',
-    neta: 'נכנסים עם המייל שרשום אצלנו כרכז/ת פדגוגי/ת. אם המייל לא עובר, נסו את המייל הבית ספרי.'
+    menor: 'בכניסה מקלידים את השם ובוחרים אותו מהרשימה. קוד כניסה נשלח למייל ששמור אצלנו, ופותחים את תיבת הדואר כדי להקליד אותו.',
+    neta: 'בכניסה מקלידים את השם ובוחרים אותו מהרשימה. קוד כניסה נשלח למייל ששמור אצלנו, ופותחים את תיבת הדואר כדי להקליד אותו.'
   };
 
   var TOPICS = {
@@ -357,6 +368,14 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
     $('done').hidden = !sent;
     if (run) renderScreen(); else if (!sent) renderPick();
   }
+
+  // אחרי השליחה: כל הנושאים, עם קישורים לעמודים (בלי כפילויות)
+  $('all').innerHTML = Object.keys(TOPICS).map(function (k) {
+    var seen = {}, links = TOPICS[k].tasks.filter(function (t) { if (seen[t.url]) return false; seen[t.url] = 1; return true; });
+    return '<div class="topicrow"><b>' + esc(TOPICS[k].name) + '</b>' + links.map(function (t) {
+      return '<a href="' + SITE + t.url + '" target="_blank" rel="noopener">' + esc(links.length > 1 ? t.t : 'פתיחה באתר') + '</a>';
+    }).join('') + '</div>';
+  }).join('');
 
   // קישור ישיר לקבוצה: ?s=klali&g=2
   var p = new URLSearchParams(location.search);
