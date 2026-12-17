@@ -27,6 +27,23 @@
   var HY = { 5780: 'תש"פ', 5781: 'תשפ"א', 5782: 'תשפ"ב', 5783: 'תשפ"ג', 5784: 'תשפ"ד', 5785: 'תשפ"ה', 5786: 'תשפ"ו', 5787: 'תשפ"ז', 5788: 'תשפ"ח', 5789: 'תשפ"ט', 5790: 'תש"צ' };
   function hy(y) { return HY[Number(y)] || esc(y); }
   var NEW_TEXT = 'בית ספר חדש — אין נתוני עבר';
+  /* ממוצעי צמיחה והתמדה להשוואה — כמו בוועדה המלווה (מיטל, 17.12.26: "תעשה אותו דבר"). ארצי, רשת, מגזר מתוך oz6r1.
+     נוצר ב-רויטל/vaada-gas/data/pavg-gen.cjs (node pavg-gen.cjs <mosdot.json> <app.js>) — לא לערוך ידנית. AVG: התמדה לכל מחזור [ממוצע, בתי ספר] · GAVG: צמיחה · SCH: סמל → [רשת, מגזר] */
+  var PAVG = {"AVG":{"nat":[[0.703,55],[0.677,61]],"net:סכנין":[[0.758,14],[0.777,15]],"sec:ערבי":[[0.734,20],[0.718,24]],"net:עמל":[[0.732,10],[0.673,10]],"net:אורט":[[0.757,7],[0.745,7]],"net:עתיד":[[0.654,12],[0.604,16]],"sec:יהודי":[[0.723,26],[0.695,27]],"sec:חרדי":[[0.495,9],[0.466,10]],"net:דרור":[[0.614,5],[0.638,6]]},"GAVG":{"nat":[-0.082,61],"net:סכנין":[-0.076,15],"sec:ערבי":[-0.135,24],"net:עמל":[-0.186,10],"net:אורט":[-0.066,7],"net:עתיד":[-0.08,16],"sec:יהודי":[-0.055,27],"sec:חרדי":[0.027,10],"net:דרור":[-0.018,6]},"SCH":{"42919":["עתיד","יהודי"],"42924":["עתיד","חרדי"],"42925":["עתיד","חרדי"],"43403":["דרור","יהודי"],"44008":["עמל","יהודי"],"44011":["עמל","ערבי"],"44050":["עמל","יהודי"],"45001":["אורט","יהודי"],"45002":["אורט","יהודי"],"45005":["אורט","יהודי"],"45007":["אורט","יהודי"],"46101":["נחלים","חרדי"],"51511":["רימונים","יהודי"],"52901":["עתיד","יהודי"],"52909":["עתיד","ערבי"],"52916":["עתיד","ערבי"],"52918":["עתיד","ערבי"],"52919":["עתיד","יהודי"],"52920":["עתיד","יהודי"],"52921":["עתיד","יהודי"],"52922":["עתיד","ערבי"],"52923":["עתיד","חרדי"],"53403":["דרור","יהודי"],"53405":["דרור","יהודי"],"54008":["עמל","ערבי"],"54009":["עמל","חרדי"],"54017":["עמל","יהודי"],"54021":["עמל","יהודי"],"54040":["עמל","יהודי"],"54100":["סכנין","ערבי"],"54101":["סכנין","ערבי"],"54102":["סכנין","ערבי"],"54105":["סכנין","ערבי"],"54106":["סכנין","ערבי"],"54107":["סכנין","ערבי"],"54108":["סכנין","ערבי"],"54109":["סכנין","ערבי"],"54112":["סכנין","ערבי"],"54113":["סכנין","ערבי"],"55003":["אורט","ערבי"],"55400":["ישיבת חנוך לנער","חרדי"],"55501":["כפר זיתים","חרדי"],"55621":["בית אל","יהודי"],"58801":["טל חרמון","חרדי"],"61902":["בית שולמית","חרדי"],"62903":["עתיד","חרדי"],"63401":["דרור","יהודי"],"64001":["עמל","יהודי"],"64100":["סכנין","ערבי"],"64101":["סכנין","ערבי"],"64102":["סכנין","ערבי"],"64103":["סכנין","ערבי"],"65007":["אורט","יהודי"],"65079":["אורט","יהודי"],"82918":["עתיד","יהודי"],"82921":["עתיד","יהודי"],"82922":["עתיד","חרדי"],"82923":["עתיד","יהודי"],"83424":["דרור","יהודי"],"83425":["דרור","ערבי"],"84003":["עמל","ערבי"],"84101":["סכנין","ערבי"],"84102":["סכנין","ערבי"],"84104":["סכנין","ערבי"]}};
+  function avgWho(semel, net) { return (PAVG.SCH && PAVG.SCH[String(semel)]) || [net || '', '']; }
+  /* צמיחה במילים (עלייה/ירידה), כי היחס עצמו מוצג בערך מוחלט */
+  function gWords(x) { var n = Math.round(Math.abs(x) * 100); return n === 0 ? 'יציב (0%)' : (x > 0 ? 'עלייה ' : 'ירידה ') + n + '%'; }
+  /* ממוצע אחד מול הערך של בית הספר: הטקסט, ▲/▼ בכמה נקודות, וצבע — ירוק כשבית הספר מעל, אדום כשמתחת */
+  function avgCmp(val, avg, words) {
+    if (!isNum(val) || !isNum(avg)) return { t: '—', c: '' };
+    var d = Math.round((val - avg) * 100);
+    return { t: (words ? gWords(avg) : Math.round(avg * 100) + '%') + (d ? (d > 0 ? ' ▲ ' : ' ▼ ') + Math.abs(d) : ''), c: d > 0 ? 'mk-good' : d < 0 ? 'mk-bad' : '' };
+  }
+  /* key: 'nat' · 'net:<רשת>' · 'sec:<מגזר>'. c: מחזור 0/1 בהתמדה; null = יחס ההתמדה (ממוצע שני המחזורים). רשת עם בית ספר אחד — אין ממוצע */
+  function pAvg(key, c) { var a = PAVG.AVG && PAVG.AVG[key]; if (!a) return null; if (c != null) return a[c] && a[c][1] > 1 ? a[c][0] : null; return a[0] && a[1] && a[0][1] > 1 && a[1][1] > 1 ? (a[0][0] + a[1][0]) / 2 : null; }
+  function gAvg(key) { var a = PAVG.GAVG && PAVG.GAVG[key]; return a && a[1] > 1 ? a[0] : null; }
+  function avgHeads(who) { return '<th>ממוצע ארצי</th><th>ממוצע רשת' + (who[0] ? ' ' + esc(who[0]) : '') + '</th><th>ממוצע מגזר' + (who[1] ? ' ' + esc(who[1]) : '') + '</th>'; }
+  function avgTds(val, who, get, words) { return ['nat', 'net:' + who[0], 'sec:' + who[1]].map(function (k) { var x = avgCmp(val, get(k), words); return '<td class="n ' + x.c + '">' + x.t + '</td>'; }).join(''); }
 
   var ERR = {
     network: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', server: 'משהו השתבש בשרת. מנסים שוב בעוד רגע.',
@@ -481,7 +498,7 @@
     h += '<p class="small muted">יעד הצמיחה: ירידה של עד 15% ממוצע שלוש השנים הקודמות. יעד ההתמדה: לפחות 50%. מתוך קובץ מדדי ההתמדה והיציבות.</p>';
     list.sort(function (a, b) { return b.red.fails.length - a.red.fails.length || (a.red.ratio || 0) - (b.red.ratio || 0); });
     h += '<div class="grid">' + list.map(function (s) {
-      return '<a class="stile" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s.red) + '</span></a>';
+      return '<a class="stile" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s.red, s.semel, s.network) + '</span></a>';
     }).join('') + '</div>';
     APP.innerHTML = h;
     window.scrollTo(0, 0);
@@ -805,11 +822,21 @@
   /* מיטל 15.12.26: בלי מינוס לפני האחוזים (ירידה/עלייה במילים), והיעד שהושג מוצג בירוק ליד היעד שלא הושג */
   /* ערך מוחלט, כמו בשקף של הוועדה המלווה ("המינוס בטעות") */
   function growthText(g) { return isNum(g) ? '<span class="n">' + fmtPct(Math.abs(g)) + '</span>' : ''; }
-  function redTags(red) {
+  function redTags(red, semel, net) {
     if (!red) return '';
     var t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
     if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? 'red' : 'green') + '">צמיחה ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
     if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? 'red' : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
+    /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר — ירוק כשבית הספר מעל, אדום כשמתחת */
+    if (semel) {
+      var who = avgWho(semel, net), line = function (label, val, get, words) {
+        if (!isNum(val)) return '';
+        return '<span class="avgline"><b>' + label + ' מול הממוצע:</b> ' + [['ארצי', 'nat'], ['רשת', 'net:' + who[0]], ['מגזר', 'sec:' + who[1]]].map(function (k) {
+          var x = avgCmp(val, get(k[1]), words); return x.t === '—' ? '' : '<span class="' + x.c + '">' + k[0] + ' ' + x.t + '</span>';
+        }).filter(Boolean).join(' · ') + '</span>';
+      };
+      t.push(line('צמיחה', red.growth, gAvg, true) + line('התמדה', red.ratio, function (k) { return pAvg(k, null); }));
+    }
     return t.join('');
   }
   function homeSchool(semel) { return (S.home && S.home.schools || []).filter(function (x) { return x.semel === semel; })[0] || null; }
@@ -838,7 +865,7 @@
     if (sc.isNew) fl.push('<span class="tag violet">' + NEW_TEXT + '</span>');
     if (sc.noChanichut) fl.push('<span class="tag grey">לא בחניכות</span>');
     var hs = homeSchool(sc.semel);
-    if (hs) { if (hs.red) fl.push(redTags(hs.red)); realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); }); }
+    if (hs) { if (hs.red) fl.push(redTags(hs.red, sc.semel, sc.network)); realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); }); }
     return '<div class="card school-head"><h1>' + esc(sc.name) + '</h1><div class="facts">' +
       '<span><b>סמל</b><span class="n">' + esc(sc.semel) + '</span></span>' +
       (sc.network ? '<span><b>רשת</b>' + esc(sc.network) + '</span>' : '') +
@@ -1297,7 +1324,7 @@
   /* שקף "מדדי צמיחה והתמדה" (מיטל, 15.12.26) — כמו בשקף של הוועדה המלווה (pedagogia vaada/deck.js metricsSlide), מאותם נתונים (oz6r1).
      g: לומדים תשפ"ז, תשפ"ו, תשפ"ה, תשפ"ד, ממוצע 3 שנים שקדמו, יחס צמיחה. p: מתחילים/מסיימים/שיעור לשני מחזורים, יחס התמדה.
      יחס הצמיחה כערך מוחלט ("המינוס בטעות"). 0 = בית הספר עוד לא פעל, תא ריק. יחס התמדה רק כשיש שני מחזורים */
-  function metricsSlide(s) {
+  function metricsSlide(s, semel, net) {
     var r = ((s && s.rows) || []).filter(function (x) { return x.sub === 'oz6r1' && x.data; })[0];
     if (!r || (!r.data.g && !r.data.p)) return '';
     var n0 = function (x) { return isNum(x) && x !== 0 ? fmtN(x) : ''; };
@@ -1305,14 +1332,17 @@
     var g = r.data.g, p = r.data.p, h = '';
     if (g) h += '<h3 class="sum-sub">מדד צמיחה / יציבות</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>תשפ"ד</th><th>תשפ"ה</th><th>תשפ"ו</th><th>תשפ"ז</th><th>ממוצע 3 שנים שקדמו</th><th>יחס צמיחה / יציבות</th></tr></thead><tbody>' +
       '<tr><th>מספר לומדים</th><td class="n">' + n0(g[3]) + '</td><td class="n">' + n0(g[2]) + '</td><td class="n">' + n0(g[1]) + '</td><td class="n">' + n0(g[0]) + '</td><td class="n">' + n0(g[4]) + '</td><td class="n"><b>' + (g[4] ? pc(g[5]) : '') + '</b></td></tr></tbody></table></div>';
+    var who = avgWho(semel, net);
+    if (g && g[4] && isNum(g[5])) h += '<h3 class="sum-sub">צמיחה / יציבות מול הממוצע</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>בית הספר</th>' + avgHeads(who) + '</tr></thead><tbody>' +
+      '<tr><th>תשפ"ז מול ממוצע 3 השנים שקדמו</th><td class="n"><b>' + gWords(g[5]) + '</b></td>' + avgTds(g[5], who, gAvg, true) + '</tr></tbody></table></div>';
     if (p) {
       var rows = [];
-      if (p[0]) rows.push(['מחזור תשפ"ג (מסיימים תשפ"ה)', p[0], p[1], p[2]]);
-      if (p[3]) rows.push(['מחזור תשפ"ד (מסיימים תשפ"ו)', p[3], p[4], p[5]]);
+      if (p[0]) rows.push(['מחזור תשפ"ג (מסיימים תשפ"ה)', p[0], p[1], p[2], 0]);
+      if (p[3]) rows.push(['מחזור תשפ"ד (מסיימים תשפ"ו)', p[3], p[4], p[5], 1]);
       if (rows.length) {
-        h += '<h3 class="sum-sub">מדד התמדה</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>מספר מתחילים</th><th>מספר מסיימים</th><th>שיעור התמדה</th></tr></thead><tbody>' +
-          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td><td class="n">' + pc(x[3]) + '</td></tr>'; }).join('') +
-          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td><td class="n"><b>' + pc(p[6]) + '</b></td></tr>' : '') + '</tbody></table></div>';
+        h += '<h3 class="sum-sub">מדד התמדה</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>מספר מתחילים</th><th>מספר מסיימים</th><th>שיעור התמדה</th>' + avgHeads(who) + '</tr></thead><tbody>' +
+          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td><td class="n">' + pc(x[3]) + '</td>' + avgTds(x[3], who, function (k) { return pAvg(k, x[4]); }) + '</tr>'; }).join('') +
+          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td><td class="n"><b>' + pc(p[6]) + '</b></td>' + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>';
       }
     }
     return h ? h + '<p class="src rs-src">מקור: ' + esc(r.src || 'מדדי צמיחה והתמדה') + ' · כמו בשקף של הוועדה המלווה.</p>' : '';
@@ -1470,14 +1500,14 @@
       var h = '<div class="noprint">' + backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '</div>';
       h += '<article class="summary deck"><div class="page-head"><h1>סיכום בית הספר · ' + esc(sc.name) + '</h1><div class="meta"><span class="n">' + esc(sc.semel) + '</span> · הופק ' + fmtDate(ymd(new Date())) + '</div>' +
         '<div class="btns noprint"><button type="button" class="btn" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
-      slides.push({ k: 'matzav', t: 'תמונת מצב', b: (hs && hs.red ? '<div class="tags">' + redTags(hs.red) + '</div>' : '') + dashRow(sc, S2) });
+      slides.push({ k: 'matzav', t: 'תמונת מצב', b: (hs && hs.red ? '<div class="tags">' + redTags(hs.red, semel, sc.network) + '</div>' : '') + dashRow(sc, S2) });
       part('zehut', 'תעודת זהות', '<div class="card"><dl class="kv">' +
         '<dt>מנהל/ת</dt><dd>' + val(z.principal) + '</dd><dt>מועד מינוי</dt><dd>' + val(z.principalSince) + '</dd><dt>שנת הקמה</dt><dd>' + val(z.founded) + '</dd>' +
         '<dt>גוף מפעיל</dt><dd>' + val(sc.network) + '</dd><dt>מחוז</dt><dd>' + val(sc.district) + '</dd><dt>מגזר</dt><dd>' + val(sc.sector) + '</dd>' +
         '<dt>מפקח/ת</dt><dd>' + (sc.sups && sc.sups.length ? esc(sc.sups.join(', ')) : empty()) + '</dd>' +
         '<dt>מגמות</dt><dd>' + ((sc.megamot || []).length ? esc(sc.megamot.map(function (m) { return m.name; }).join(' · ')) : empty()) + '</dd></dl></div>');
       part('talmidim', 'מספר תלמידים · 5 שנים', renderTalmidim(S2.talmidim || {}, sc));
-      var mz = metricsSlide(S2.hatmada);
+      var mz = metricsSlide(S2.hatmada, semel, sc.network);
       if (mz) slides.push({ k: 'metrics', t: 'מדדי צמיחה והתמדה', b: mz });
       part('aklim', 'אקלים', aklimTable(S2.aklim));
       if (S2.chanichut || S2.rasmi) slides.push({ k: 'chanichut', t: 'חניכות', b: chanBottom(sc, S2.chanichut, S2.rasmi) });

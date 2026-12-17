@@ -121,6 +121,11 @@ svg{flex:none}
 .tag.amber{background:var(--warn-soft);color:var(--warn)}
 .tag.red{background:var(--bad-soft);color:var(--bad)}
 .tag.green{background:var(--ok-soft);color:var(--ok)}
+/* ממוצעים להשוואה (17.12.26): ירוק כשבית הספר מעל הממוצע, אדום כשמתחת */
+table.mt td.mk-good{background:var(--ok-soft);color:var(--ok);font-weight:600}
+table.mt td.mk-bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.avgline{display:block;flex-basis:100%;font-size:.82rem;color:var(--muted,#555);line-height:1.5;margin-top:2px}
+.avgline .mk-good{color:var(--ok);font-weight:600}.avgline .mk-bad{color:var(--bad);font-weight:600}
 .tag.violet{background:var(--blue-soft);color:var(--navy)}
 .tag.grey{background:var(--paper);color:var(--muted)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
