@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>שיטוט באתר המרחב הפדגוגי · כנס רכזים פדגוגיים</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23224292' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='m15.5 8.5-2 5-5 2 2-5z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- כנס רכזים פדגוגיים 17.12.26 — משימות שיטוט באתר לפי קבוצות + משוב.
+     השרת: רויטל\kenes-pedagogiim-gas (merhav), action 'shitut' → לשונית "שיטוט באתר 17.12" בגיליון הרישום לכנס. -->
+<style>
+:root{
+  --navy:#224292; --blue:#185CFF; --sky:#74C3ED; --blue-soft:#eaf0ff;
+  --ink:#16203c; --muted:#65739a; --line:#e3e9f5; --bg:#f6f8fd; --mint:#12b39f; --danger:#d64550;
+  --amber:#b7791f; --amber-soft:#fff6e5; --amber-line:#f3d9a4;
+  --ease:cubic-bezier(.22,.9,.3,1);
+  --shadow-s:0 1px 2px rgba(34,66,146,.05), 0 4px 14px rgba(34,66,146,.06);
+  --shadow-m:0 2px 6px rgba(34,66,146,.06), 0 18px 44px rgba(34,66,146,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.6;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.strip{height:6px;background:linear-gradient(90deg,var(--navy),var(--blue) 38%,var(--sky) 68%,var(--navy))}
+.site{padding:22px 0 0;display:flex;justify-content:center}
+.logo{height:52px;width:auto;display:block}
+@media (max-width:480px){.logo{height:40px}}
+.hero{text-align:center;padding:14px 0 0}
+.hero h1{font-family:'Rubik',sans-serif;font-size:clamp(24px,5.6vw,34px);line-height:1.2;margin:6px 0 8px;font-weight:700;color:var(--navy)}
+.hero p{color:#3d4a70;max-width:54ch;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:26px;margin-top:20px}
+@media (max-width:560px){.card{padding:20px 15px}}
+.ql{display:block;font-family:'Rubik',sans-serif;font-size:18px;color:var(--navy);font-weight:600;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{flex:1 1 150px;padding:14px 12px;border:2px solid var(--line);border-radius:16px;background:#fbfcff;cursor:pointer;
+  font-family:'Rubik',sans-serif;font-size:17px;font-weight:600;color:var(--navy);text-align:center;transition:all .16s var(--ease)}
+.chip:hover{border-color:#c9d5ee}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 4px rgba(24,92,255,.10)}
+.chip small{display:block;font-family:'Assistant',sans-serif;font-weight:500;color:var(--muted);font-size:14px;margin-top:2px}
+.step2{margin-top:22px;display:none}
+.step2.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border:0;border-radius:16px;cursor:pointer;
+  font-family:'Rubik',sans-serif;font-size:18px;font-weight:600;color:#fff;background:linear-gradient(100deg,var(--navy),var(--blue) 70%);
+  box-shadow:0 8px 22px rgba(24,92,255,.24);transition:transform .16s var(--ease);text-decoration:none}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:none}
+.btn.wide{width:100%}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* שלב אחד בכל פעם */
+.bar{display:flex;gap:6px;margin:4px 0 18px}
+.bar i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.bar i.done{background:var(--sky)} .bar i.now{background:var(--blue)}
+.kicker{font-size:14.5px;font-weight:700;color:var(--blue);letter-spacing:.2px}
+.screen h2{font-family:'Rubik',sans-serif;font-size:23px;line-height:1.3;color:var(--navy);margin:4px 0 10px}
+.screen p{margin:0 0 14px}
+.open{margin:4px 0 18px}
+.login{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--amber-soft);border:1px solid var(--amber-line);color:#6b4a12;font-size:16px;margin:0 0 16px}
+.login svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--amber);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.linkbtn{background:none;border:0;padding:4px;font-family:inherit;font-size:15.5px;color:var(--navy);text-decoration:underline;cursor:pointer}
+textarea,input[type=text],input[type=email]{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+.q{margin-top:18px}
+.q:first-child{margin-top:0}
+.rate{display:flex;gap:8px}
+.rate button{flex:1;padding:12px 0;border:2px solid var(--line);border-radius:14px;background:#fbfcff;font-family:'Rubik',sans-serif;font-size:19px;font-weight:600;color:var(--navy);cursor:pointer}
+.rate button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
+.rate-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:4px}
+.nav{display:flex;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.nav .btn{flex:1}
+.err{display:none;color:var(--danger);font-size:15px;font-weight:600;margin-top:10px}
+.err.on{display:block}
+.bad{border-color:var(--danger)!important}
+.saved{font-size:14px;color:var(--muted);text-align:center;margin-top:10px}
+.msg{text-align:center;padding:10px 0}
+.msg svg{width:46px;height:46px;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.helpbtn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:#fff}
+.helpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.5px}
+.credit{margin-top:8px;font-size:.72rem;color:#8A97A6}
+.credit a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<header class="site"><img class="logo" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>שיטוט באתר המרחב הפדגוגי</h1>
+    <p>כתבו את המייל שאיתו נרשמתם לכנס, ותגיעו למשימות של הקבוצה שלכם. בסוף נשמח למשוב ולרעיונות לתכנים חדשים.</p>
+  </section>
+
+  <!-- זיהוי לפי מייל → הקבוצה מהחלוקה (השרת) -->
+  <section class="card" id="who">
+    <label class="ql" for="email">המייל שאיתו נרשמתם לכנס</label>
+    <input type="email" id="email" dir="ltr" style="text-align:right" autocomplete="email" inputmode="email" placeholder="name@example.com">
+    <div class="err" id="werr"></div>
+    <div class="q"><button class="btn wide" id="find">לקבוצה שלי</button></div>
+    <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" id="manual">בחירת קבוצה בלי מייל</button></p>
+  </section>
+
+  <!-- בחירת קבוצה ידנית -->
+  <section class="card" id="pick" hidden>
+    <span class="ql">המגזר</span>
+    <div class="chips" id="sectors"></div>
+    <div class="step2" id="step2">
+      <span class="ql">הקבוצה</span>
+      <div class="chips" id="groups"></div>
+      <div class="q" style="margin-top:22px"><button class="btn wide" id="start" disabled>מתחילים</button></div>
+    </div>
+  </section>
+
+  <!-- המשימות והמשוב — מסך אחד בכל פעם -->
+  <section class="card" id="run" hidden>
+    <div class="bar" id="bar"></div>
+    <div class="screen" id="screen"></div>
+    <div class="err" id="err"></div>
+    <div class="nav" id="nav">
+      <button class="btn ghost" id="back"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>הקודם</button>
+      <button class="btn" id="next">הבא<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    </div>
+    <p class="saved">התשובות נשמרות במכשיר עד השליחה.</p>
+  </section>
+
+  <section class="card" id="done" hidden>
+    <div class="msg">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>
+      <h2 style="font-family:'Rubik',sans-serif;color:var(--navy);margin:10px 0 6px">תודה, התשובות נשלחו</h2>
+      <p style="margin:0 0 16px">במליאה כל קבוצה תציג ממצא אחד ורעיון אחד.</p>
+      <button class="btn ghost" id="again">מילוי נוסף</button>
+    </div>
+  </section>
+
+  <div style="text-align:center">
+    <a class="helpbtn" href="https://wa.me/972536256653" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>נתקלתם בבעיה? שלחו הודעה</a>
+  </div>
+</main>
+
+<footer>
+  המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה
+  <div class="credit">פותח ע"י <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></div>
+</footer>
+
+<script>
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxrd-_m43VQcJXR183BmiiG0D6mAX-NTcoA9DAA5778_FD7Ij6ZED_Y_uoPeHe3MTPKAw/exec';
+  var SITE = 'https://pedagogiamh.co.il/';
+  var STORE = 'pmh:kenes-shitut:v1';
+
+  var LOGIN = {
+    menor: 'נכנסים עם המייל שרשום אצלנו כרכז/ת פדגוגי/ת. אם המייל לא עובר, נסו את המייל הבית ספרי.',
+    neta: 'נכנסים עם המייל שרשום אצלנו כרכז/ת פדגוגי/ת. אם המייל לא עובר, נסו את המייל הבית ספרי.'
+  };
+
+  var TOPICS = {
+    gmar: { name: 'גמר', tasks: [
+      { t: 'נתיב הגמר', url: 'gmar.html', q: 'בחרו את המקצוע שהכי רלוונטי לבית הספר שלכם. מה מצאתם בעמוד שיעזור למורה שמכין/ה לגמר?' },
+      { t: 'מאגר מבחני הגמר', url: 'gmar-bank.html', q: 'מצאו מבחן לדוגמה במקצוע שנלמד אצלכם. כמה זמן לקח להגיע אליו, והאם הייתם שולחים אותו למורה כמו שהוא?' },
+      { t: 'תעודות, זכאות ומבנה ההיבחנות', url: 'gmar.html', q: 'בעמוד נתיב הגמר, קראו את החלק על תעודות וזכאות. מה חסר כדי להסביר לתלמיד/ה ולהורים מה צריך כדי לקבל תעודה?' }
+    ]},
+    bagrut: { name: 'בגרות', tasks: [
+      { t: 'נתיב הבגרות', url: 'bagrut.html', q: 'בחרו מקצוע אחד. מה מצאתם בעמוד שתשתמשו בו השנה?' },
+      { t: 'מאגר שאלוני הבגרות', url: 'bagrut-bank.html', q: 'מצאו את השאלון האחרון (קיץ תשפ״ו) במקצוע שנבחן אצלכם. האם הגעתם אליו בקלות? מה היה מקל?' },
+      { t: 'לוח המבחנים', url: 'luach-mivchanim.html', q: 'מצאו את מועד הבחינה הקרוב במקצוע שנבחן אצלכם. איך הייתם רוצים לקבל את הלוח: ביומן, במייל או להדפסה?' }
+    ]},
+    mecholel: { name: 'מחולל שיעורים', login: 'menor', tasks: [
+      { t: 'בונים שיעור', url: 'mecholel.html', q: 'היכנסו למחולל ובנו שיעור אמיתי לשבוע הבא. איזה תחום דעת ונושא בחרתם, ומה ביקשתם לבנות?' },
+      { t: 'בודקים את מה שנבנה', url: 'mecholel.html', q: 'עברו על השיעור שהמחולל בנה. מה הייתם משאירים כמו שהוא, ומה הייתם משנים לפני שמעבירים בכיתה?' },
+      { t: 'המורים שלכם', url: 'mecholel.html', q: 'למי בצוות הייתם ממליצים על המחולל, ולמה? מה עלול לעצור מורים מלהשתמש בו?' }
+    ]},
+    rakaz: { name: 'תפקיד הרכז/ת הפדגוגי/ת', tasks: [
+      { t: 'ארגז הכלים של הרכז/ת', url: 'rakaz-pedagogi-klim.html', q: 'עברו על ארגז הכלים ובחרו כלי אחד שתשתמשו בו כבר החודש. איזה כלי, ולמה?' },
+      { t: 'תוכנית העבודה השנתית', url: 'rakaz-tochnit-avoda.html', q: 'פתחו את תבנית תוכנית העבודה. מה מתאים למה שאתם עושים בפועל, ומה לא?' },
+      { t: 'מפת התפקידים', url: 'tafkidim.html', q: 'פתחו את מפת התפקידים. האם ההגדרה של תפקיד הרכז/ת הפדגוגי/ת משקפת את העבודה שלכם? מה הייתם מוסיפים או משנים?' }
+    ]},
+    neta: { name: 'נטע', login: 'neta', tasks: [
+      { t: 'הכניסה לנטע', url: 'neta/', q: 'היכנסו לנטע ופתחו את "בית הספר שלי". מה מהנתונים שם נכון לבית הספר שלכם, ומה חסר או לא מדויק?' },
+      { t: 'ארגז הכלים בנטע', url: 'neta/', q: 'פתחו את "ארגז הכלים" ונסו כלי אחד: תצפית, ישיבת צוות או פריסת בחינות. מה ניסיתם, ואיך היה?' },
+      { t: 'ניצה, העוזרת של נטע', url: 'neta/', q: 'שאלו את ניצה שאלה אמיתית מהעבודה שלכם. מה שאלתם, והאם התשובה עזרה?' }
+    ]},
+    menor: { name: 'מנור', login: 'menor', tasks: [
+      { t: 'מבט בית הספר', url: 'hadrachot/', q: 'היכנסו למנור דרך "כניסה לבעלי תפקידים". מה רואים במבט בית הספר, ומה מזה שימושי לכם?' },
+      { t: 'מי טרם נרשם/ה', url: 'hadrachot/', q: 'פתחו את הלשונית "טרם נרשמו למנור". כמה מורים מבית הספר שלכם עוד לא נרשמו? מה יעזור לכם להביא אותם?' },
+      { t: 'שאלות ותשובות', url: 'menor.html', q: 'קראו את "שאלות של מנהלים ורכזים פדגוגיים". איזו שאלה שלכם חסרה שם?' }
+    ]}
+  };
+
+  // בחרדי — שני נושאים בכל קבוצה, שתי משימות מכל נושא
+  var SECTORS = [
+    { id: 'klali', name: 'כללי', groups: [['gmar'], ['bagrut'], ['mecholel'], ['rakaz'], ['neta'], ['menor']] },
+    { id: 'aravi', name: 'ערבי', groups: [['gmar'], ['bagrut'], ['mecholel'], ['rakaz'], ['neta'], ['menor']] },
+    { id: 'haredi', name: 'חרדי', groups: [['gmar', 'bagrut'], ['mecholel', 'rakaz'], ['neta', 'menor']] }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var st = load() || { s: null, g: null, i: 0, a: {} };
+
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function sector() { return SECTORS.filter(function (x) { return x.id === st.s; })[0]; }
+  function groupKeys() { var s = sector(); return s && st.g != null ? s.groups[st.g] : null; }
+  function groupName(keys) { return keys.map(function (k) { return TOPICS[k].name; }).join(' + '); }
+  function tasks() {
+    var keys = groupKeys(); if (!keys) return [];
+    var out = [];
+    keys.forEach(function (k) {
+      var list = TOPICS[k].tasks.slice(0, keys.length > 1 ? 2 : 3);
+      list.forEach(function (t) { out.push({ topic: k, t: t.t, url: t.url, q: t.q, login: TOPICS[k].login }); });
+    });
+    return out;
+  }
+  // מסכים: משימות → משוב → פרטים ושליחה
+  function screens() { return tasks().length + 2; }
+
+  // ---- בחירה ----
+  function renderPick() {
+    $('sectors').innerHTML = SECTORS.map(function (s) {
+      return '<button class="chip" data-s="' + s.id + '" aria-pressed="' + (st.s === s.id) + '">' + s.name + '</button>';
+    }).join('');
+    var s = sector();
+    $('step2').classList.toggle('on', !!s);
+    $('groups').innerHTML = s ? s.groups.map(function (keys, i) {
+      return '<button class="chip" data-g="' + i + '" aria-pressed="' + (st.g === i) + '">' + groupName(keys) + '</button>';
+    }).join('') : '';
+    $('start').disabled = !(s && st.g != null);
+  }
+  $('sectors').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'); if (!b) return;
+    if (st.s !== b.dataset.s) { st.s = b.dataset.s; st.g = null; st.i = 0; st.a = {}; }
+    save(); renderPick();
+  });
+  $('groups').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g]'); if (!b) return;
+    var g = +b.dataset.g;
+    if (st.g !== g) { st.g = g; st.i = 0; st.a = {}; }
+    save(); renderPick();
+  });
+  $('start').addEventListener('click', function () { st.run = true; save(); show(); });
+
+  // ---- מסך אחד בכל פעם ----
+  function field(key, ph, rows) {
+    return '<textarea data-k="' + key + '" rows="' + (rows || 4) + '" placeholder="' + esc(ph || '') + '">' + esc(st.a[key] || '') + '</textarea>';
+  }
+  function renderScreen() {
+    var T = tasks(), n = screens(), i = st.i, html = '';
+    $('bar').innerHTML = Array.apply(null, Array(n)).map(function (_, k) {
+      return '<i class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"></i>';
+    }).join('');
+    if (i < T.length) {
+      var t = T[i];
+      html = '<div class="kicker">' + esc(groupName(groupKeys())) + ' · משימה ' + (i + 1) + ' מתוך ' + T.length + '</div>' +
+        '<h2>' + esc(t.t) + '</h2>' +
+        (t.login ? '<div class="login"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>' + esc(LOGIN[t.login]) + '</div></div>' : '') +
+        '<div class="open"><a class="btn ghost" href="' + SITE + t.url + '" target="_blank" rel="noopener">פתיחת העמוד באתר<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
+        '<p>' + esc(t.q) + '</p>' + field('t' + i, 'כתבו כאן מה מצאתם', 4);
+    } else if (i === T.length) {
+      var r = st.a.rate;
+      html = '<div class="kicker">משוב</div><h2>מה דעתכם על מה שראיתם?</h2>' +
+        '<div class="q"><span class="ql">כמה זה שימושי לעבודה שלכם?</span><div class="rate" id="rate">' +
+        [1, 2, 3, 4, 5].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (r === v) + '">' + v + '</button>'; }).join('') +
+        '</div><div class="rate-ends"><span>בכלל לא</span><span>מאוד</span></div></div>' +
+        '<div class="q"><span class="ql">מה היה הכי שימושי?</span>' + field('good', '', 3) + '</div>' +
+        '<div class="q"><span class="ql">מה לא היה ברור או לא עבד?</span>' + field('bad', '', 3) + '</div>';
+    } else {
+      html = '<div class="kicker">רעיונות ושליחה</div><h2>מה כדאי להוסיף לאתר?</h2>' +
+        '<div class="q"><span class="ql">איזה תוכן הייתם רוצים שיהיה באתר?</span>' + field('add', 'נושא, כלי, מסמך, דוגמה…', 3) + '</div>' +
+        '<div class="q"><span class="ql">רעיון לשיפור (לא חובה)</span>' + field('idea', '', 3) + '</div>' +
+        '<div class="q"><span class="ql">שמות חברי הקבוצה</span><input type="text" data-k="names" value="' + esc(st.a.names || '') + '" placeholder="שם ושם משפחה, מופרדים בפסיק"></div>' +
+        '<input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">';
+    }
+    $('screen').innerHTML = html;
+    $('err').classList.remove('on');
+    $('back').textContent = i === 0 ? 'החלפת קבוצה' : 'הקודם';
+    $('next').innerHTML = i === n - 1 ? 'שליחה' : 'הבא<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
+    window.scrollTo({ top: $('run').offsetTop - 12, behavior: 'smooth' });
+  }
+  $('screen').addEventListener('input', function (e) {
+    var k = e.target.dataset.k; if (!k) return;
+    st.a[k] = e.target.value; e.target.classList.remove('bad'); save();
+  });
+  $('screen').addEventListener('click', function (e) {
+    var b = e.target.closest('#rate [data-v]'); if (!b) return;
+    st.a.rate = +b.dataset.v; save();
+    [].forEach.call(document.querySelectorAll('#rate button'), function (x) { x.setAttribute('aria-pressed', x === b); });
+  });
+  function fail(msg, el) { $('err').textContent = msg; $('err').classList.add('on'); if (el) { el.classList.add('bad'); el.focus(); } }
+
+  $('back').addEventListener('click', function () {
+    if (st.i === 0) { st.run = false; st.manual = false; save(); show(); return; }
+    st.i--; save(); renderScreen();
+  });
+  $('next').addEventListener('click', function () {
+    var T = tasks();
+    if (st.i < T.length && !String(st.a['t' + st.i] || '').trim()) return fail('כתבו כמה מילים על מה שמצאתם.', document.querySelector('[data-k=t' + st.i + ']'));
+    if (st.i === T.length && !st.a.rate) return fail('בחרו מספר מ-1 עד 5.');
+    if (st.i < screens() - 1) { st.i++; save(); renderScreen(); return; }
+    if (!String(st.a.names || '').trim()) return fail('כתבו את שמות חברי הקבוצה.', document.querySelector('[data-k=names]'));
+    send();
+  });
+
+  function send() {
+    var b = $('next'); b.disabled = true; b.textContent = 'שולחים…';
+    var T = tasks(), s = sector();
+    var body = {
+      action: 'shitut', website: ($('hp') || {}).value || '',
+      sector: s.name, group: groupName(groupKeys()), names: st.a.names,
+      tasks: T.map(function (t, i) { return t.t + ': ' + (st.a['t' + i] || ''); }),
+      rate: st.a.rate, good: st.a.good || '', bad: st.a.bad || '', add: st.a.add || '', idea: st.a.idea || ''
+    };
+    fetch(EXEC, { method: 'POST', body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || 'x');
+        st = { s: st.s, g: st.g, i: 0, a: {}, sent: true, run: false }; save(); show();
+      })
+      .catch(function () {
+        b.disabled = false; b.textContent = 'שליחה';
+        fail('השליחה לא הצליחה. התשובות שמורות במכשיר. בדקו את החיבור ונסו שוב.');
+      });
+  }
+  $('again').addEventListener('click', function () { st.sent = false; st.run = true; st.manual = false; save(); show(); });
+
+  // מייל → הקבוצה מהחלוקה
+  function werr(m) { $('werr').textContent = m; $('werr').classList.toggle('on', !!m); }
+  $('find').addEventListener('click', function () {
+    var e = $('email').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $('email').classList.add('bad'); return werr('כתבו כתובת מייל מלאה.'); }
+    var b = $('find'); b.disabled = true; b.textContent = 'מחפשים…'; werr('');
+    fetch(EXEC, { method: 'POST', body: JSON.stringify({ action: 'mygroup', email: e }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        b.disabled = false; b.textContent = 'לקבוצה שלי';
+        if (!d.ok) return werr('לא מצאנו את המייל הזה ברשימת הנרשמים. נסו מייל אחר, או בחרו קבוצה בלי מייל.');
+        if (st.s !== d.s || st.g !== d.g) st = { s: d.s, g: d.g, i: 0, a: {} };
+        st.run = true; save(); show();
+      })
+      .catch(function () { b.disabled = false; b.textContent = 'לקבוצה שלי'; werr('אין חיבור כרגע. נסו שוב, או בחרו קבוצה בלי מייל.'); });
+  });
+  $('email').addEventListener('input', function () { this.classList.remove('bad'); werr(''); });
+  $('email').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('find').click(); });
+  $('manual').addEventListener('click', function () { st.manual = true; save(); show(); });
+
+  function show() {
+    var sent = !!st.sent, run = !sent && !!st.run && st.g != null;
+    $('who').hidden = run || sent || !!st.manual;
+    $('pick').hidden = run || sent || !st.manual;
+    $('run').hidden = !run;
+    $('done').hidden = !sent;
+    if (run) renderScreen(); else if (!sent) renderPick();
+  }
+
+  // קישור ישיר לקבוצה: ?s=klali&g=2
+  var p = new URLSearchParams(location.search);
+  if (p.get('s') && SECTORS.some(function (x) { return x.id === p.get('s'); })) {
+    var g = parseInt(p.get('g'), 10);
+    var sx = SECTORS.filter(function (x) { return x.id === p.get('s'); })[0];
+    if (isNaN(g) || g < 0 || g >= sx.groups.length) g = NaN;
+    if (st.s !== p.get('s') || st.g !== g) st = { s: p.get('s'), g: isNaN(g) ? null : g, i: 0, a: {} };
+    st.manual = true;
+    save();
+  }
+  show();
+})();
+</script>
+</body>
+</html>

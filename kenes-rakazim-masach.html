@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>המשובים מהשיטוט · כנס רכזים פדגוגיים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- מסך גדול לכנס רכזים 17.12.26 — משובי השיטוט באתר, בלי שמות. מתעדכן כל 15 שניות מ-kenes-pedagogiim-gas ?mode=shitut -->
+<style>
+:root{--navy:#224292;--blue:#185CFF;--sky:#74C3ED;--ink:#16203c;--muted:#65739a;--line:#e3e9f5;--bg:#f3f6fc;--mint:#12b39f;--amber:#b7791f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;
+  display:flex;flex-direction:column}
+.strip{height:8px;flex:none;background:linear-gradient(90deg,var(--navy),var(--blue) 38%,var(--sky) 68%,var(--navy))}
+header{display:flex;align-items:center;gap:2vw;padding:1.6vh 3vw 0;flex:none}
+header img{height:6vh;width:auto}
+header h1{font-family:'Rubik',sans-serif;font-size:3.6vh;color:var(--navy);margin:0;flex:1}
+.kpi{display:flex;gap:1.2vw}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:1.6vh;padding:1vh 1.4vw;text-align:center;min-width:9vw}
+.kpi b{display:block;font-family:'Rubik',sans-serif;font-size:4.4vh;line-height:1.1;color:var(--blue)}
+.kpi span{font-size:1.9vh;color:var(--muted)}
+.topics{display:grid;grid-template-columns:repeat(6,1fr);gap:1vw;padding:2vh 3vw 0;flex:none}
+.topic{background:#fff;border:1px solid var(--line);border-radius:1.6vh;padding:1.2vh 1vw}
+.topic h3{font-family:'Rubik',sans-serif;font-size:2.2vh;margin:0 0 .6vh;color:var(--navy)}
+.topic .avg{font-family:'Rubik',sans-serif;font-size:3.4vh;font-weight:700;color:var(--ink)}
+.topic .avg small{font-size:1.8vh;color:var(--muted);font-weight:500}
+.meter{height:.9vh;border-radius:1vh;background:var(--line);margin-top:.6vh;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:1vh;transition:width .8s}
+.wall{flex:1;display:flex;flex-direction:column;padding:2.2vh 3vw 0;min-height:0}
+.wall h2{font-family:'Rubik',sans-serif;font-size:3.2vh;margin:0 0 1.4vh;color:var(--navy);display:flex;align-items:center;gap:1vw}
+.tabs{display:flex;gap:.6vw;margin-inline-start:auto}
+.tabs i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--line)}
+.tabs i.on{background:var(--blue)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:1.4vh 1.2vw;min-height:0;padding-bottom:2vh}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.8vh;padding:1.6vh 1.2vw;box-shadow:0 1vh 3vh rgba(34,66,146,.07);
+  display:flex;flex-direction:column;overflow:hidden;animation:in .6s both}
+.card p{margin:0;font-size:2.5vh;line-height:1.4;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.card span{margin-top:.8vh;font-size:1.8vh;color:var(--muted);font-weight:600}
+@keyframes in{from{opacity:0;transform:translateY(1.5vh)}to{opacity:1;transform:none}}
+.empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:3vh;color:var(--muted)}
+footer{flex:none;text-align:center;padding:0 0 1.2vh;font-size:1.5vh;color:#8A97A6}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<header>
+  <img src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+  <h1>מה מצאתם באתר המרחב הפדגוגי</h1>
+  <div class="kpi"><div><b id="n">0</b><span>משובים</span></div><div><b id="avg">–</b><span>שימושי (1–5)</span></div></div>
+</header>
+<section class="topics" id="topics"></section>
+<section class="wall">
+  <h2><span id="wtitle"></span><span class="tabs" id="tabs"></span></h2>
+  <div class="cards" id="cards"></div>
+</section>
+<footer>המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה · impactos</footer>
+<script>
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxrd-_m43VQcJXR183BmiiG0D6mAX-NTcoA9DAA5778_FD7Ij6ZED_Y_uoPeHe3MTPKAw/exec';
+  var TOPICS = ['גמר', 'בגרות', 'מחולל שיעורים', 'תפקיד הרכז/ת הפדגוגי/ת', 'נטע', 'מנור'];
+  var SHORT = { 'תפקיד הרכז/ת הפדגוגי/ת': 'תפקיד הרכז/ת' };
+  var WALLS = [
+    { k: 'add', t: 'מה כדאי להוסיף לאתר' },
+    { k: 'good', t: 'מה היה הכי שימושי' },
+    { k: 'idea', t: 'רעיונות לשיפור' },
+    { k: 'bad', t: 'מה לא היה ברור או לא עבד' }
+  ];
+  var rows = [], wi = 0, page = 0, PER = 9;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderTop() {
+    $('n').textContent = rows.length;
+    var rs = rows.map(function (r) { return +r.rate; }).filter(Boolean);
+    $('avg').textContent = rs.length ? (rs.reduce(function (a, b) { return a + b; }, 0) / rs.length).toFixed(1) : '–';
+    $('topics').innerHTML = TOPICS.map(function (t) {
+      var mine = rows.filter(function (r) { return String(r.group).split(' + ').indexOf(t) > -1 && +r.rate; });
+      var a = mine.length ? mine.reduce(function (s, r) { return s + (+r.rate); }, 0) / mine.length : 0;
+      return '<div class="topic"><h3>' + esc(SHORT[t] || t) + '</h3><div class="avg">' + (a ? a.toFixed(1) : '–') +
+        ' <small>' + mine.length + ' קבוצות</small></div><div class="meter"><i style="width:' + (a / 5 * 100) + '%"></i></div></div>';
+    }).join('');
+  }
+  function renderWall() {
+    var w = WALLS[wi];
+    var list = rows.filter(function (r) { return String(r[w.k] || '').trim(); }).slice().reverse();
+    var pages = Math.max(1, Math.ceil(list.length / PER));
+    if (page >= pages) page = 0;
+    var show = list.slice(page * PER, page * PER + PER);
+    $('wtitle').textContent = w.t;
+    $('tabs').innerHTML = WALLS.map(function (_, i) { return '<i class="' + (i === wi ? 'on' : '') + '"></i>'; }).join('');
+    $('cards').innerHTML = show.length ? show.map(function (r, i) {
+      return '<div class="card" style="animation-delay:' + (i * 70) + 'ms"><p>' + esc(r[w.k]) + '</p><span>' + esc(r.group) + ' · ' + esc(r.sector) + '</span></div>';
+    }).join('') : '<div class="empty">המשובים יופיעו כאן ברגע שהקבוצות ישלחו</div>';
+    return pages;
+  }
+  function next() {
+    var pages = renderWall();
+    page++;
+    if (page >= pages) { page = 0; wi = (wi + 1) % WALLS.length; }
+  }
+  function load() {
+    fetch(EXEC + '?mode=shitut&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && Array.isArray(d.rows)) { var first = !rows.length && d.rows.length; rows = d.rows; renderTop(); if (first) { page = 0; renderWall(); } }
+    }).catch(function () {});
+  }
+  renderTop(); next();
+  load();
+  setInterval(load, 15000);
+  setInterval(next, 12000);
+})();
+</script>
+</body>
+</html>
