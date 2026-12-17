@@ -71,11 +71,16 @@
     return { cnt: l.length, rep: R.length, n: l.some(x => x.n != null) ? sum(l.filter(x => x.n != null), 'n') : null, nRep: R.length ? sum(R, 'n') : null,
       w: R.length ? sum(R, 'w') : null, out: io ? sum(R, 'out') : null, inn: io ? sum(R, 'inn') : null, none: R.length ? sum(R, 'none') : null, noData: R.some(x => x.noData != null) ? sum(R, 'noData') : null,
       places: R.length && R.some(x => x.places != null) ? sum(R, 'places') : null, att: T ? Math.round(sum(R, 'attP') / T * 100) : null, attT: T, attP: sum(R, 'attP'), attS: R.filter(x => x.attT).length, rep1: R.length > 0, ext: l.some(x => x.ext),
-      hrs: hrsSum(R), hrsExp: (R.find(x => x.hrsExp != null) || {}).hrsExp ?? null };
+      hrs: hrsSum(R), hrsExp: (R.find(x => x.hrsExp != null) || {}).hrsExp ?? null, ...h15Agg(R) };
   }
   /* 150 שעות בשנה: ממוצע השעות למועסק.ת מתוך 150, סימון של הצפי עד עכשיו, וכמה בקצב */
   const HRS_GOAL = 150;
-  const hrsSum = l => { const H = l.filter(x => x.hrs).map(x => x.hrs); return H.length ? { n: sum(H, 'n'), sum: Math.round(sum(H, 'sum') * 10) / 10, ok: sum(H, 'ok') } : null; };
+  const hrsSum = l => { const H = l.filter(x => x.hrs).map(x => x.hrs); return H.length ? { n: sum(H, 'n'), sum: Math.round(sum(H, 'sum') * 10) / 10, ok: sum(H, 'ok'), mrep: sum(H, 'mrep'), m15: sum(H, 'm15') } : null; };
+  /* 15 שעות ומעלה בחודש (מיטל 17.12.26): רק בבתי ספר שדיווחו שעות באותו חודש. בלי mrep = "לא דיווח שעות" */
+  const hasH15 = x => !!(x && x.hrs && x.hrs.mrep > 0);
+  const h15Of = x => x && x.h15n !== undefined ? (x.h15n ? { n: x.h15n, m: x.h15m } : null) : hasH15(x) ? { n: x.n || 0, m: x.hrs.m15 } : null;
+  const h15Pct = x => { const h = h15Of(x); return h && h.n ? Math.round(h.m / h.n * 100) : null; };
+  const h15Agg = R => { const H = R.filter(hasH15); return { h15n: sum(H, 'n'), h15m: H.reduce((a, x) => a + (x.hrs.m15 || 0), 0), h15s: H.length, h15no: R.length - H.length }; };
   const hrsAvg = x => { const h = x && x.hrs; return h && h.n && h.sum ? h.sum / h.n : null; };
   const hrsGap = x => { const a = hrsAvg(x); return a == null || x.hrsExp == null ? null : x.hrsExp - a; };
   function hrsBar(x) {
@@ -262,7 +267,7 @@
       x.w = (+st.out || 0) + (+st.in || 0); x.out = +st.out || 0; x.inn = +st.in || 0; x.none = (x.n || 0) - x.w; x.noData = st.noData == null ? null : +st.noData; x.places = st.places == null ? null : +st.places;
       x.att = st.attPct == null ? null : +st.attPct; x.attP = st.att ? +st.att.p || 0 : 0; x.attT = st.att ? +st.att.t || 0 : 0; x.stage = st.stage || null; x.why = st.why || null;
       /* שעות: תמונת מצב ישנה בלי hrs → null ("טרם דווחו שעות") */
-      const hr = h => h ? { n: +h.n || 0, sum: +h.sum || 0, ok: +h.ok || 0 } : null;
+      const hr = h => h ? { n: +h.n || 0, sum: +h.sum || 0, ok: +h.ok || 0, mrep: +h.mrep || 0, m15: +h.m15 || 0 } : null;
       x.hrs = hr(st.hrs); x.hrsExp = st.hrsExp == null ? null : +st.hrsExp;
       x.mgs = Object.keys(st.mg || {}).map(k => { const m = st.mg[k], w = (+m.out || 0) + (+m.in || 0), code = m.code ? String(m.code) : ''; return { mg: k, code, key: code || nkey(k), label: code && MG_NAME[code] || k, ps: psOf(x.semel, code, k) || NO_PS, rep: true, n: +m.n || 0, w, out: +m.out || 0, inn: +m.in || 0, none: (+m.n || 0) - w, noData: m.noData == null ? null : +m.noData, places: m.places == null ? null : +m.places, att: m.attPct == null ? null : +m.attPct, attP: m.att ? +m.att.p || 0 : 0, attT: m.att ? +m.att.t || 0 : 0, sub: !!m.sub, sch: x, hrs: hr(m.hrs), hrsExp: x.hrsExp }; });
       return x;
@@ -281,7 +286,7 @@
     }
     async function loadMonth(ym) { if (DATA[ym]) return DATA[ym]; const r = await api('natStats', ym ? { ym } : {}); const rows = (r.schools || []).map(rowOf); DATA[r.ym || ym] = rows; return { ym: r.ym || ym, months: r.months || [], rows }; }
     const rows = ym => DATA[ym] || [];
-    const NOF = () => ({ lv: [], s: [], d: [], net: [], sup: [], io: [], mg: '' });
+    const NOF = () => ({ lv: [], s: [], d: [], net: [], sup: [], io: [], hr: [], mg: '' });
     const F = { mon: '', cmp: '', slice: 'school', q: '', f: NOF(), sort: 'pct' };
     const hrsCols = () => F.mon === EXT ? [] : [hrsCol];   /* בחודש החיצוני אין שעות */
     const mLbl = ym => monName(ym) + (YEARS > 1 ? ' ' + String(ym).slice(0, 4) : '');
@@ -297,6 +302,7 @@
     const NOT_IN = ['צור באהר', 'סור באהר', 'כפר עקב', 'אור דניאל'], notIn = x => NOT_IN.includes(x.name);
     /* סוג התעסוקה של בית ספר */
     const IO_T = ['רק חוץ', 'בעיקר חוץ', 'בעיקר עסק בית-ספרי', 'רק עסק בית-ספרי', 'אין מועסקים'];
+    const HR_T = { y: 'דיווחו שעות', n: 'לא דיווחו שעות' };
     const ioType = x => !x.rep || x.out == null ? null : !x.w ? 4 : !x.inn ? 0 : !x.out ? 3 : x.out >= x.inn ? 1 : 2;
     /* הסינון לפי בית ספר (בלי הרמזור, שמסנן את השורות אחרי החיתוך) */
     function pass(x, f, q) {
@@ -306,11 +312,12 @@
       if (f.net.length && !f.net.includes(x.net)) return false;
       if (f.sup.length && !f.sup.includes(x.sup)) return false;
       if (f.io.length && !f.io.includes(String(ioType(x)))) return false;
+      if (f.hr && f.hr.length && !f.hr.includes(hasH15(x) ? 'y' : x.rep ? 'n' : '-')) return false;
       if (f.mg && !x.mgs.some(m => m.label === f.mg)) return false;
       return true;
     }
     function filt(f) { const q = (f && f.q || '').trim(); return rows(F.mon).filter(x => !notIn(x) && pass(x, F.f, q)); }
-    const nActive = f => f.lv.length + f.s.length + f.d.length + f.net.length + f.sup.length + f.io.length + (f.mg ? 1 : 0);
+    const nActive = f => f.lv.length + f.s.length + f.d.length + f.net.length + f.sup.length + f.io.length + (f.hr ? f.hr.length : 0) + (f.mg ? 1 : 0);
     const allMgs = L => L.flatMap(x => x.mgs);
     const KF = { sector: x => x.s || 'אחר', net: x => x.net || 'אחר', sup: x => x.sup || 'ללא מפקח.ת' };
     /* קבוצה: המספרים מהמדווחים, ולצידם כמה דיווחו מתוך כמה */
@@ -416,7 +423,7 @@
     let NAT_ITEMS = [];
     const LV_T = { r: 'מתחת ל-40%', o: '40%–70%', g: 'מעל 70%', x: 'טרם דיווחו' }, LV_K = ['r', 'o', 'g', 'x'];
     const bandOf = x => x.rep ? lvl(empPct(x)) : 'x';
-    const SORTS = sl => [['pct', 'אחוז תעסוקה · מהנמוך'], ['pctd', 'אחוז תעסוקה · מהגבוה'], ...(sl === 'io' ? [['inn', 'חלק תעסוקת הפנים']] : []), ['chg', 'השינוי מהחודש הקודם'], ['none', 'מספר הלא מועסקים'], ...(F.mon === EXT ? [] : [['hrs', 'הפער בשעות']]), ['n', 'מספר התלמידים'], ['name', 'שם']];
+    const SORTS = sl => [['pct', 'אחוז תעסוקה · מהנמוך'], ['pctd', 'אחוז תעסוקה · מהגבוה'], ...(sl === 'io' ? [['inn', 'חלק תעסוקת הפנים']] : []), ['chg', 'השינוי מהחודש הקודם'], ['none', 'מספר הלא מועסקים'], ...(F.mon === EXT ? [] : [['hrs', 'הפער בשעות'], ['h15', 'תעסוקה לפי שעות (15+)']]), ['n', 'מספר התלמידים'], ['name', 'שם']];
     const nOf = x => x.nRep != null ? x.nRep : x.n;
     const chgOf = x => !x.prev || !x.rep || !x.prev.rep ? null : empPct(x) - empPct(x.prev);
     /* החיתוך: בתי הספר אחרי הסינון, והשורות (בית ספר או קבוצה) */
@@ -428,7 +435,7 @@
       const items = groupRows(L, sl).filter(g => !q || g.label.includes(q)).map(g => Object.assign(g, { prev: pg[g.k] && pg[g.k].rep ? pg[g.k] : null }));
       return { L, items };
     }
-    const fTags = f => [...f.s.map(v => ['s', v, 'מגזר ' + v]), ...f.d.map(v => ['d', v, 'מחוז ' + v]), ...f.net.map(v => ['net', v, 'רשת ' + v]), ...f.sup.map(v => ['sup', v, v]), ...f.io.map(v => ['io', v, IO_T[v]]), ...(f.mg ? [['mg', f.mg, 'מגמת ' + f.mg]] : []), ...f.lv.map(v => ['lv', v, LV_T[v]])];
+    const fTags = f => [...f.s.map(v => ['s', v, 'מגזר ' + v]), ...f.d.map(v => ['d', v, 'מחוז ' + v]), ...f.net.map(v => ['net', v, 'רשת ' + v]), ...f.sup.map(v => ['sup', v, v]), ...f.io.map(v => ['io', v, IO_T[v]]), ...(f.hr || []).map(v => ['hr', v, HR_T[v]]), ...(f.mg ? [['mg', f.mg, 'מגמת ' + f.mg]] : []), ...f.lv.map(v => ['lv', v, LV_T[v]])];
     let SHOWN = [];
     function renderNational() {
       const sl = F.slice, q = F.q.trim(), bySch = sl === 'school' || sl === 'io';
@@ -448,6 +455,8 @@
       const att = x => bySch ? `data-natsch="${esc(x.name)}"` : `data-grp="${sl}" data-k="${esc(x.k)}"`;
       const who = x => `<button class="nx-fl" ${att(x)}>${esc(x.label)}</button> ${pc(empPct(x))}`;
       const hav = hrsAvg(A);
+      /* תעסוקה לפי שעות: הערה בולטת שזה רק מבתי הספר שדיווחו שעות */
+      const h15Box = F.mon === EXT || !A.rep ? '' : `<div class="nx-h15"><div class="nx-h15-t"><b>לפי שעות: ${A.h15n ? Math.round(A.h15m / A.h15n * 100) + '%' : '—'}</b>${A.h15n ? ` · <b>${heb(A.h15m)}</b> מתוך <b>${heb(A.h15n)}</b> לומדים עבדו 15 שעות ומעלה ב${esc(mLbl(F.mon))}` : ''}</div><p class="nx-warn">שימו לב: רק לפי ${A.h15s} בתי הספר שדיווחו שעות ב${esc(mLbl(F.mon))}. מועסק.ת = עבד.ה לפחות 15 שעות בחודש.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button>` : ''}${F.mon === NOW ? ' החודש עוד פתוח, והשעות מתעדכנות.' : ''}</p></div>`;
       const facts = [
         R.length > 1 && ['הכי גבוה', who(hi)],
         R.length > 1 && ['הכי נמוך', who(lo)],
@@ -461,7 +470,7 @@
       ].filter(Boolean);
       $('natSum').innerHTML = `<h3 class="nx-gt">${esc(grpT)} <small>${items.length} ${UNIT[sl]}${bySch ? '' : ` · ${L.length} בתי ספר`}</small></h3>
         <div class="nx-big">${p == null ? '—' : p + '%'}${pp != null && p != null ? `<small>${dl(p, pp, ' נק׳')}</small>` : ''}</div>
-        <p class="nx-line">${A.w == null ? `${NOREP()}: אין נתונים ל${esc(mLbl(F.mon))}` : `<b>${heb(A.w)}</b> מועסקים מתוך <b>${heb(A.nRep)}</b> לומדים`} · ${covTxt(A)}</p>
+        <p class="nx-line">${A.w == null ? `${NOREP()}: אין נתונים ל${esc(mLbl(F.mon))}` : `<b>${heb(A.w)}</b> מועסקים מתוך <b>${heb(A.nRep)}</b> לומדים`} · ${covTxt(A)}</p>${h15Box}
         <div class="nx-tl ${F.f.lv.length ? 'has' : ''}">${LV_K.map(k => cnt(k) ? `<button class="${k} ${F.f.lv.includes(k) ? 'on' : ''}" data-lv="${k}" style="flex:${cnt(k)} 1 0" title="${LV_T[k]}" aria-pressed="${F.f.lv.includes(k)}">${cnt(k)}</button>` : '').join('')}</div>
         <div class="nx-key">${LV_K.map(k => `<span><i class="${k}"></i>${k === 'x' ? NOREP() : LV_T[k]}</span>`).join('')}<span class="nx-u">${UNIT[sl]}</span></div>
         <dl class="nx-facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
@@ -478,7 +487,7 @@
       /* השורות */
       const gap = x => hrsGap(x);
       const BY = { pct: (a, b) => empPct(a) - empPct(b), pctd: (a, b) => empPct(b) - empPct(a), inn: (a, b) => (b.w ? b.inn / b.w : -1) - (a.w ? a.inn / a.w : -1) || (b.w || 0) - (a.w || 0),
-        chg: (a, b) => (chgOf(a) ?? 999) - (chgOf(b) ?? 999), none: (a, b) => (b.none || 0) - (a.none || 0), hrs: (a, b) => (gap(b) ?? -999) - (gap(a) ?? -999), n: (a, b) => nOf(b) - nOf(a), name: (a, b) => String(a.label).localeCompare(String(b.label), 'he') }[F.sort];
+        chg: (a, b) => (chgOf(a) ?? 999) - (chgOf(b) ?? 999), none: (a, b) => (b.none || 0) - (a.none || 0), hrs: (a, b) => (gap(b) ?? -999) - (gap(a) ?? -999), h15: (a, b) => (h15Pct(a) ?? 999) - (h15Pct(b) ?? 999), n: (a, b) => nOf(b) - nOf(a), name: (a, b) => String(a.label).localeCompare(String(b.label), 'he') }[F.sort];
       const lvOk = x => !F.f.lv.length || F.f.lv.includes(bandOf(x));
       const rep = items.filter(x => x.rep && lvOk(x)).sort((a, b) => BY(a, b) || String(a.label).localeCompare(String(b.label), 'he'));
       const un = items.filter(x => !x.rep && lvOk(x));
@@ -486,6 +495,7 @@
       $('natCount').textContent = `${rep.length} ${UNIT[sl]} · ${mLbl(F.mon)}${F.cmp ? ' מול ' + mLbl(F.cmp) : ''}`;
       const side = x => {
         if (F.sort === 'hrs') { const g = gap(x); return `<span class="nx-aux">${g == null ? 'אין שעות' : g > 0 ? 'חסרות ' + Math.round(g) + ' ש׳' : 'בקצב'}</span>`; }
+        if (F.sort === 'h15') { const p = h15Pct(x); return `<span class="nx-aux">${p == null ? 'לא דיווח שעות' : 'לפי שעות ' + p + '%'}</span>`; }
         if (F.sort === 'none') return `<span class="nx-aux">${heb(x.none)} לא מועסקים</span>`;
         if (sl === 'io') return `<span class="nx-aux">חוץ ${heb(x.out)} · פנים ${heb(x.inn)}</span>`;
         if (F.cmp) return chgOf(x) == null ? '<span class="nx-aux">—</span>' : dl(empPct(x), empPct(x.prev), '');
@@ -494,15 +504,18 @@
       const meta = x => bySch ? `${esc(x.s)} · ${esc(x.d)}${x.net ? ' · ' + esc(x.net) : ''} · ${heb(x.n)} תלמידים` : `${x.sc === 1 ? 'בית ספר אחד' : x.sc + ' בתי ספר'}${x.mgc ? ` · ${x.mgc} מגמות` : ''}${x.rep < x.cnt && KF[sl] ? ` · דיווחו ${x.rep}` : ''} · ${heb(x.nRep)} לומדים`;
       /* פס 150 השעות (15.11.26) נשאר בכל שורה של בית ספר ומגמה */
       const hrsRow = x => F.mon === EXT || !(bySch || sl === 'mg') ? '' : `<span class="nx-hrs">${hrsBar(x)}</span>`;
+      const h15Line = x => { if (F.mon === EXT || !x.rep) return ''; const p = h15Pct(x), h = h15Of(x); return `<small class="nx-h15l">${p == null ? (bySch ? 'לא דיווח שעות ב' + esc(mLbl(F.mon)) : 'אין דיווח שעות') : `לפי שעות (15+): <b>${p}%</b> · ${heb(h.m)} מתוך ${heb(h.n)}${!bySch && x.h15no ? ` · ${x.h15no} בלי דיווח שעות` : ''}`}</small>`; };
       const mgLine = x => { if (!bySch || !F.f.mg) return ''; const m = x.mgs.find(y => y.label === F.f.mg); return m ? `<small class="nx-mgl">מגמת ${esc(m.label)}: ${m.w} מתוך ${m.n} מועסקים</small>` : ''; };
       const track = x => { const pc_ = empPct(x), l = lvl(pc_), pv = x.prev && x.prev.rep ? empPct(x.prev) : null;
         const fill = sl === 'io' && x.w ? `<i class="io-o" style="width:${x.out / x.n * 100}%"></i><i class="io-i" style="width:${x.inn / x.n * 100}%"></i>` : `<i class="${l}" style="width:${pc_ ? Math.max(pc_, 1) : 0}%"></i>`;
         return `<span class="nx-bar"><span class="nx-track">${fill}${F.cmp && pv != null ? `<u style="inset-inline-start:${Math.min(100, pv)}%" title="${esc(mLbl(F.cmp))}"></u>` : ''}</span><b class="nx-pct ${l}">${pc_}%</b></span>`; };
-      $('natTable').innerHTML = rep.length ? rep.map(x => `<button class="nx-row" ${att(x)}><span class="nx-nm"><b>${esc(x.label)}</b><small>${meta(x)}</small>${mgLine(x)}${hrsRow(x)}</span>${track(x)}<span class="nx-side">${side(x)}${chev}</span></button>`).join('')
+      $('natTable').innerHTML = rep.length ? rep.map(x => `<button class="nx-row" ${att(x)}><span class="nx-nm"><b>${esc(x.label)}</b><small>${meta(x)}</small>${mgLine(x)}${hrsRow(x)}${h15Line(x)}</span>${track(x)}<span class="nx-side">${side(x)}${chev}</span></button>`).join('')
         : `<div class="nx-empty">${items.length ? 'אין שורות שמתאימות לסינון.' : `אין ${UNIT[sl]} שמתאימים לסינון.`}</div>`;
       /* טרם דיווחו + לא בחניכות, מקופלים */
+      const nh = bySch && F.mon !== EXT ? items.filter(x => x.rep && !hasH15(x)) : [];
       const ni = bySch && !F.f.lv.length ? rows(F.mon).filter(x => notIn(x) && pass(x, F.f, q)) : [];
       $('natUnrep').innerHTML = (un.length ? `<details class="nx-un" ${F.f.lv.includes('x') ? 'open' : ''}><summary>${NOREP()} ב${esc(mLbl(F.mon))} <small>${un.length} ${UNIT[sl]}</small></summary>${un.map(x => `<button class="nx-ur" ${att(x)}><b>${esc(x.label)}</b><span>${bySch ? STATE_T[x.state] || 'טרם דיווח' : `${x.sc} בתי ספר`}</span></button>`).join('')}<div class="nx-after noprint"><button class="lnk" data-act="copy-unrep">${ic('copy')}העתקת הרשימה</button></div></details>` : '') +
+        (nh.length ? `<details class="nx-un" ${F.f.hr.includes('n') ? 'open' : ''}><summary>לא דיווחו שעות ב${esc(mLbl(F.mon))} <small>${nh.length} בתי ספר</small></summary>${nh.map(x => `<button class="nx-ur" ${att(x)}><b>${esc(x.label)}</b><span>${heb(x.n)} תלמידים</span></button>`).join('')}<div class="nx-after noprint"><button class="lnk" data-act="copy-nohrs">${ic('copy')}העתקת הרשימה</button></div></details>` : '') +
         (ni.length ? `<details class="nx-un"><summary>לא בחניכות <small>${ni.length} בתי ספר</small></summary>${ni.map(x => `<div class="nx-ur"><b>${esc(x.name)}</b><span>לא בחניכות</span></div>`).join('')}</details>` : '');
       $('natPrintMeta').textContent = [mLbl(F.mon), F.cmp && 'מול ' + mLbl(F.cmp), CAT_NAME[sl], grpT, ...F.f.lv.map(v => LV_T[v]), rep.length + ' ' + UNIT[sl], covTxt(A)].filter(Boolean).join(' · ');
     }
@@ -520,7 +533,7 @@
         grp('מגזר', 's', vals('s'), null, v => nSch('s', v)) + grp('מחוז', 'd', vals('d'), null, v => nSch('d', v)) + grp('רשת', 'net', vals('net'), null, v => nSch('net', v)) +
         grp('מפקח.ת פדגוגי.ת', 'sup', vals('sup'), null, v => nSch('sup', v)) +
         (MG.length ? `<div class="nx-g"><h3>מגמה</h3><select class="nx-sel" id="nxMg"><option value="">כל המגמות</option>${MG.map(m => `<option ${m === f.mg ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>` : '') +
-        (F.mon === EXT ? '' : grp('סוג התעסוקה', 'io', ['0', '1', '2', '3', '4'], v => IO_T[v], v => nSch('io', v)));
+        (F.mon === EXT ? '' : grp('סוג התעסוקה', 'io', ['0', '1', '2', '3', '4'], v => IO_T[v], v => nSch('io', v)) + grp('דיווח שעות ב' + mLbl(F.mon), 'hr', ['y', 'n'], v => HR_T[v], v => nSch('hr', v)));
       $('nxFoot').innerHTML = `<button type="button" class="nx-reset" data-nx="reset">ניקוי</button><button type="button" class="nx-go" data-nx="apply">הצגת ${shown} ${UNIT[sl]}</button>`;
     }
     function nxOpen() { DRAFT = JSON.parse(JSON.stringify(F.f)); nxBody(); document.body.classList.add('nx-open'); setTimeout(() => { const b = $('nxSheet').querySelector('[data-nx="close"]'); if (b) b.focus(); }, 60); }
@@ -580,9 +593,9 @@
     $('natSort').onchange = e => { F.sort = e.target.value; renderNational(); };
     $('natFBtn').onclick = nxOpen;
     const openItem = e => { if (e.target.closest('[data-zero]')) { openSub(natZeroSpec(F.slice)); return true; } const s = e.target.closest('[data-natsch]'); if (s) { openSub(natSchoolSpec(s.dataset.natsch)); return true; } const g = e.target.closest('[data-grp]'); if (g) { openGroup(g.dataset.grp, g.dataset.k); return true; } return false; };
-    $('natSum').onclick = e => { if (openItem(e)) return; const b = e.target.closest('[data-lv]'); if (!b) return; const a = F.f.lv, v = b.dataset.lv, i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); renderNational(); };
+    $('natSum').onclick = e => { const hb = e.target.closest('[data-hr]'); if (hb) { F.f.hr = [hb.dataset.hr]; return renderNational(); } if (openItem(e)) return; const b = e.target.closest('[data-lv]'); if (!b) return; const a = F.f.lv, v = b.dataset.lv, i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); renderNational(); };
     $('natActive').onclick = e => { const t = e.target.closest('[data-rm]'); if (!t) return; const k = t.dataset.rm; if (k === '*') F.f = NOF(); else if (k === 'mg') F.f.mg = ''; else F.f[k] = F.f[k].filter(v => v !== t.dataset.v); renderNational(); };
-    $('natUnrep').onclick = e => { if (e.target.closest('[data-act="copy-unrep"]')) return copyList(NAT_ITEMS.filter(x => !x.rep).map(x => x.label)); openItem(e); };
+    $('natUnrep').onclick = e => { if (e.target.closest('[data-act="copy-unrep"]')) return copyList(NAT_ITEMS.filter(x => !x.rep).map(x => x.label)); if (e.target.closest('[data-act="copy-nohrs"]')) return copyList(NAT_ITEMS.filter(x => x.rep && !hasH15(x)).map(x => x.label)); openItem(e); };
     $('natcat').addEventListener('click', e => { if (e.target.closest('[data-act="copy-cat"]')) copyList(SHOWN.map(x => `${x.label}\t${empPct(x)}%`)); });
     $('nxScrim').onclick = nxClose;
     $('nxSheet').addEventListener('click', e => {

@@ -234,3 +234,9 @@ button.nx-ur{cursor:pointer}button.nx-ur:hover{background:#FAF6EC}.nx-ur b{color
   .nx-search{flex-basis:100%}.nx-sl{display:none}
 }
 @media print{.nx-row{break-inside:avoid}.nx-tools,.nx-active,.nx-after,.nx-sheet,.nx-scrim{display:none!important}.nx-un{display:block}}
+/* תעסוקה לפי שעות (15+ בחודש) — מיטל 17.12.26 */
+.nx-h15{margin:12px 0 0;padding:10px 14px;border:2px solid #E0A800;background:#FFF4D6;border-radius:12px}
+.nx-h15-t{color:var(--text)}.nx-h15-t>b:first-child{font-family:var(--head);font-size:1.12em;color:var(--ink)}
+.nx-warn{margin:6px 0 0;font-weight:700;color:#5C4300;font-size:.9em}
+.nx-warn .nx-fl{color:#5C4300;text-decoration:underline;font-weight:700}
+.nx-h15l{display:block;color:var(--muted);font-size:.82em;margin-top:2px}.nx-h15l b{color:var(--text)}
