@@ -20,6 +20,8 @@
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     out: '<path d="M10 4H5v16h5"/><path d="M14 8l-4 4 4 4"/><path d="M10 12h10"/>'
   };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n] || I.chart}</svg>`;
@@ -125,18 +127,21 @@
       <p class="hint" id="natHomeNo"></p>
     </section>
     <section class="sec natv" id="natcat">
-      <div class="sec-head row-head sub-head"><button class="btn quiet noprint" data-act="nat-back">${ic('back')}חזרה</button><h2><span id="natCatT"></span> <span id="natCatTag"></span></h2><button class="btn noprint" data-act="print">${ic('print')}הדפסה</button></div>
-      <div class="nat-months noprint" id="natMonthsC"></div>
-      <p class="cov" id="natCov"></p>
-      <div class="kpis nat-top" id="natKpis"></div>
-      <div class="nat-grid"><div class="nat-main">
-      <details class="insights" id="natIns"></details>
+      <div class="sec-head row-head sub-head"><button class="btn quiet noprint" data-act="nat-back">${ic('back')}חזרה</button><h2><span id="natCatT"></span> <span id="natCatTag"></span></h2></div>
+      <div class="nx-when noprint" id="natWhen"></div>
+      <section class="nx-sum" id="natSum"></section>
       <p class="print-only" id="natPrintMeta"></p>
       <div id="natChart"></div>
-      <div class="filt-row noprint"><div class="finder nat-find"><span class="finder-ic">${ic('search')}</span><input id="natFind" class="find" placeholder="בית ספר, רשת או מחוז" autocomplete="off"></div><div class="chips filt" id="natChips"></div></div>
-      <div class="cmp-row noprint"><div id="natCmpC"></div><span class="nat-sorts"><button class="chip nat-sort" id="natByGap" hidden>מיון לפי הפער בשעות</button><button class="chip nat-sort" id="natByCh" hidden>מיון לפי השינוי</button></span></div>
-      <div class="mg-table cards" id="natTable"></div>
-      </div><aside class="lights" id="natLights"></aside></div>
+      <div class="nx-tools noprint">
+        <label class="nx-search">${ic('search')}<input id="natFind" type="search" autocomplete="off" placeholder="חיפוש"></label>
+        <button class="nx-tb" id="natFBtn" type="button">${ic('filter')}סינון<span class="nx-n" id="natFN" hidden></span></button>
+        <label class="nx-tb nx-sort">${ic('sort')}<span class="nx-sl">מיון:&nbsp;</span><span id="natSortL"></span><select id="natSort" aria-label="מיון"></select></label>
+      </div>
+      <div class="nx-active noprint" id="natActive"></div>
+      <p class="nx-count" id="natCount"></p>
+      <div class="nx-list" id="natTable"></div>
+      <div id="natUnrep"></div>
+      <div class="nx-after noprint"><button class="lnk" data-act="copy-cat">${ic('copy')}העתקת הרשימה</button><button class="lnk" data-act="print">${ic('print')}הדפסה</button></div>
     </section>
     <section class="sec natv" id="pikuah">
       <div class="sec-head row-head"><h2>${TITLE.pro} <span id="pkTag"></span></h2><button class="btn noprint" data-act="print">${ic('print')}הדפסה</button></div>
@@ -163,7 +168,9 @@
   </div></main>
   <footer class="foot">המרחב הפדגוגי · המנהל להכשרה מקצועית · משרד העבודה<br><a href="https://impactos.co.il/" dir="ltr">impactos</a> נבנה על ידי</footer>
   <nav class="tabbar mb" id="tabbar"></nav>
-  <div class="toast" id="toast" hidden></div>`;
+  <div class="toast" id="toast" hidden></div>
+  <div class="nx-scrim noprint" id="nxScrim"></div>
+  <aside class="nx-sheet noprint" id="nxSheet" role="dialog" aria-modal="true" aria-labelledby="nxT"><div class="nx-grab"></div><div class="nx-sh"><h2 id="nxT">סינון</h2><button class="nx-x" type="button" data-nx="close" aria-label="סגירה">${ic('x')}</button></div><div class="nx-sb" id="nxBody"></div><div class="nx-sf" id="nxFoot"></div></aside>`;
     let toastT; function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
 
     /* ---------- ניווט, מסכי משנה והיסטוריה (כמו ב-app.js: "חזרה" של הטלפון חוזרת מסך אחד) ---------- */
@@ -274,7 +281,8 @@
     }
     async function loadMonth(ym) { if (DATA[ym]) return DATA[ym]; const r = await api('natStats', ym ? { ym } : {}); const rows = (r.schools || []).map(rowOf); DATA[r.ym || ym] = rows; return { ym: r.ym || ym, months: r.months || [], rows }; }
     const rows = ym => DATA[ym] || [];
-    const F = { mon: '', cmp: '', slice: 'school', q: '', only: '', band: '', byCh: false, byGap: false };
+    const NOF = () => ({ lv: [], s: [], d: [], net: [], sup: [], io: [], mg: '' });
+    const F = { mon: '', cmp: '', slice: 'school', q: '', f: NOF(), sort: 'pct' };
     const hrsCols = () => F.mon === EXT ? [] : [hrsCol];   /* בחודש החיצוני אין שעות */
     const mLbl = ym => monName(ym) + (YEARS > 1 ? ' ' + String(ym).slice(0, 4) : '');
     const monTag = () => F.mon === EXT ? `<em class="tag mid">${esc(mLbl(F.mon))} · דיווח חיצוני</em>` : `<em class="tag ok">${esc(mLbl(F.mon))}</em>`;
@@ -285,8 +293,24 @@
     const SECTORS = [...new Set(SCHOOLS.map(x => x.s).filter(Boolean))], DISTRICTS = [...new Set(SCHOOLS.map(x => x.d).filter(Boolean))];
 
     /* ---------- סינון, חיתוכים, תובנות ---------- */
-    function filt(f) { const q = f.q.trim(); return rows(F.mon).filter(x => (!q || x.name.includes(q) || x.net.includes(q) || x.d.includes(q) || x.s === q) && (!f.only || (f.only === 'none' ? x.rep && x.n && x.none / x.n > .3 : f.only === 'unrep' ? !x.rep : x.d === f.only || x.s === f.only || x.sup === f.only || x.net === f.only))); }
-    const chipsHtml = (f, extra) => [['', 'הכול'], ...extra, ...DISTRICTS.map(d => [d, d])].map(([v, l]) => `<button class="chip ${f.only === v ? 'on' : ''}" data-only="${esc(v)}">${esc(l)}</button>`).join('');
+    /* בתי ספר שאינם בחניכות: לא ברשימות "טרם דיווחו", מסומנים "לא בחניכות" */
+    const NOT_IN = ['צור באהר', 'סור באהר', 'כפר עקב', 'אור דניאל'], notIn = x => NOT_IN.includes(x.name);
+    /* סוג התעסוקה של בית ספר */
+    const IO_T = ['רק חוץ', 'בעיקר חוץ', 'בעיקר עסק בית-ספרי', 'רק עסק בית-ספרי', 'אין מועסקים'];
+    const ioType = x => !x.rep || x.out == null ? null : !x.w ? 4 : !x.inn ? 0 : !x.out ? 3 : x.out >= x.inn ? 1 : 2;
+    /* הסינון לפי בית ספר (בלי הרמזור, שמסנן את השורות אחרי החיתוך) */
+    function pass(x, f, q) {
+      if (q && !(x.name.includes(q) || x.net.includes(q) || x.d.includes(q) || x.sup.includes(q) || x.s === q)) return false;
+      if (f.s.length && !f.s.includes(x.s)) return false;
+      if (f.d.length && !f.d.includes(x.d)) return false;
+      if (f.net.length && !f.net.includes(x.net)) return false;
+      if (f.sup.length && !f.sup.includes(x.sup)) return false;
+      if (f.io.length && !f.io.includes(String(ioType(x)))) return false;
+      if (f.mg && !x.mgs.some(m => m.label === f.mg)) return false;
+      return true;
+    }
+    function filt(f) { const q = (f && f.q || '').trim(); return rows(F.mon).filter(x => !notIn(x) && pass(x, F.f, q)); }
+    const nActive = f => f.lv.length + f.s.length + f.d.length + f.net.length + f.sup.length + f.io.length + (f.mg ? 1 : 0);
     const allMgs = L => L.flatMap(x => x.mgs);
     const KF = { sector: x => x.s || 'אחר', net: x => x.net || 'אחר', sup: x => x.sup || 'ללא מפקח.ת' };
     /* קבוצה: המספרים מהמדווחים, ולצידם כמה דיווחו מתוך כמה */
@@ -390,54 +414,117 @@
     }
     /* ---------- מסך קטגוריה: סיכום, גרף, סינון, חיפוש, טבלה, רמזור ---------- */
     let NAT_ITEMS = [];
+    const LV_T = { r: 'מתחת ל-40%', o: '40%–70%', g: 'מעל 70%', x: 'טרם דיווחו' }, LV_K = ['r', 'o', 'g', 'x'];
+    const bandOf = x => x.rep ? lvl(empPct(x)) : 'x';
+    const SORTS = sl => [['pct', 'אחוז תעסוקה · מהנמוך'], ['pctd', 'אחוז תעסוקה · מהגבוה'], ...(sl === 'io' ? [['inn', 'חלק תעסוקת הפנים']] : []), ['chg', 'השינוי מהחודש הקודם'], ['none', 'מספר הלא מועסקים'], ...(F.mon === EXT ? [] : [['hrs', 'הפער בשעות']]), ['n', 'מספר התלמידים'], ['name', 'שם']];
+    const nOf = x => x.nRep != null ? x.nRep : x.n;
+    const chgOf = x => !x.prev || !x.rep || !x.prev.rep ? null : empPct(x) - empPct(x.prev);
+    /* החיתוך: בתי הספר אחרי הסינון, והשורות (בית ספר או קבוצה) */
+    function catItems(sl, f, q) {
+      const bySch = sl === 'school' || sl === 'io';
+      const L = withPrev(rows(F.mon).filter(x => !notIn(x) && pass(x, f, bySch ? q : '')));
+      if (bySch) return { L, items: L };
+      const pg = F.cmp ? Object.fromEntries(groupRows(withPrev(rows(F.cmp)).filter(x => L.some(y => y.name === x.name)), sl).map(g => [g.k, g])) : {};
+      const items = groupRows(L, sl).filter(g => !q || g.label.includes(q)).map(g => Object.assign(g, { prev: pg[g.k] && pg[g.k].rep ? pg[g.k] : null }));
+      return { L, items };
+    }
+    const fTags = f => [...f.s.map(v => ['s', v, 'מגזר ' + v]), ...f.d.map(v => ['d', v, 'מחוז ' + v]), ...f.net.map(v => ['net', v, 'רשת ' + v]), ...f.sup.map(v => ['sup', v, v]), ...f.io.map(v => ['io', v, IO_T[v]]), ...(f.mg ? [['mg', f.mg, 'מגמת ' + f.mg]] : []), ...f.lv.map(v => ['lv', v, LV_T[v]])];
+    let SHOWN = [];
     function renderNational() {
-      const sl = F.slice, q = F.q.trim();
-      const L = withPrev(filt(sl === 'school' || sl === 'io' ? F : Object.assign({}, F, { q: '' }))), A = agg(L), P = F.cmp ? agg(L.map(x => x.prev).filter(Boolean)) : null, pm = prevMap();
-      $('natCatTag').innerHTML = `· ${monTag()}`; $('natCatT').textContent = CAT_NAME[sl];
-      $('natMonthsC').innerHTML = monBar(); $('natCmpC').innerHTML = cmpBar();
-      { const s = $('natByCh'); s.hidden = !F.cmp; s.classList.toggle('on', !!F.byCh); s.setAttribute('aria-pressed', !!F.byCh); }
-      { const s = $('natByGap'); s.hidden = sl !== 'school' || F.mon === EXT; s.classList.toggle('on', !!F.byGap); s.setAttribute('aria-pressed', !!F.byGap); }
-      $('natCov').innerHTML = covTxt(A) + (A.rep < A.cnt ? ' · האחוזים רק על מי שדיווחו' : '');
-      $('natIns').hidden = sl !== 'school';
-      { const ins = insights(L); $('natIns').innerHTML = `<summary>${ic('chart')}תובנות<small>${ins.length}</small></summary><ul>${ins.map(t => `<li>${t}</li>`).join('')}</ul>`; }
-      $('natChips').innerHTML = chipsHtml(F, [['none', 'הרבה לא מועסקים'], ['unrep', NOREP()], ...(sl === 'sector' ? [] : SECTORS.map(s => [s, s]))]);
-      $('natFind').placeholder = PH[sl];
-      const el = $('natTable'); let cols, items;
-      if (sl === 'school') {
-        cols = [['בית ספר', schName], ['מגזר · מחוז', x => `${esc(x.s)} · ${esc(x.d)}`], ['תלמידים', x => dash(x.n)], ['מועסקים', x => dash(x.w)], ['תעסוקה', x => pc(empPct(x))], ...cmpCols(), ...hrsCols(), ...ioCols, ['לא מועסקים', x => dash(x.none)], ...tailCols];
-        items = L;
-      } else if (sl === 'io') {
-        cols = [['בית ספר', x => `<button class="name" data-natsch="${esc(x.name)}">${esc(x.name)}<small>${esc(x.net)}${x.rep ? '' : ' · ' + (STATE_T[x.state] || 'טרם דיווח')}</small></button>`], ['מגזר · מחוז', x => `${esc(x.s)} · ${esc(x.d)}`], ['מועסקים', x => dash(x.w)], ...(F.cmp ? [['מועסקים ב' + mLbl(F.cmp), x => x.prev ? x.prev.w : '—'], ['שינוי', x => x.prev && x.rep ? dl(x.w, x.prev.w) : '—']] : []), ['תעסוקת חוץ', x => dash(x.out)], ['תעסוקת פנים', x => dash(x.inn)], ['חוץ מול פנים', x => x.w ? `<span class="iobar">${ioSeg(x.out, x.inn)}</span>` : '—']];
-        items = L;
-      } else {
-        const head = { sector: 'מגזר', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', ps: 'מפקח.ת מקצועי.ת', mg: 'מגמה' }[sl], bySch = !!KF[sl];
-        cols = [[head, g => `<button class="name" data-grp="${sl}" data-k="${esc(g.k)}">${esc(g.label)}${bySch && g.rep < g.cnt ? `<small>דיווחו ${g.rep} מתוך ${g.cnt}</small>` : ''}</button>`], [bySch ? 'בתי ספר' : 'בתי ספר · מגמות', g => bySch ? g.sc : `${g.sc} · ${g.mgc}`], ['תלמידים', g => dash(g.n)], ['מועסקים', g => dash(g.w)], ['תעסוקה', g => pc(empPct(g))], ...cmpCols(), ...(sl === 'mg' ? hrsCols() : []), ...ioCols, ['לא מועסקים', g => dash(g.none)], ...tailCols];
-        const pg = F.cmp ? Object.fromEntries(groupRows(withPrev(rows(F.cmp)).filter(x => L.some(y => y.name === x.name)), sl).map(g => [g.k, g])) : {};
-        items = groupRows(L, sl).filter(g => !q || g.label.includes(q)).map(g => Object.assign(g, { prev: pg[g.k] && pg[g.k].rep ? pg[g.k] : null }));
-      }
+      const sl = F.slice, q = F.q.trim(), bySch = sl === 'school' || sl === 'io';
+      const { L, items } = catItems(sl, F.f, q), A = agg(L), P = F.cmp ? agg(L.map(x => x.prev).filter(Boolean)) : null;
       NAT_ITEMS = items;
-      $('natKpis').innerHTML = catKpis(sl, items, A, P).map(kpiHtml).join('');
-      const chg = x => !x.prev || !x.rep ? -Infinity : sl === 'io' ? x.w - x.prev.w : empPct(x) - empPct(x.prev);
-      const bandOf = x => x.rep ? lvl(empPct(x)) : 'x';
-      /* הפער מהצפי בשעות: הגדול ראשון, בלי שעות בסוף */
-      const byGap = (a, b) => { const ga = hrsGap(a), gb = hrsGap(b); return ga == null || gb == null ? (ga == null) - (gb == null) || byPct(a, b) : gb - ga; };
-      const rowsOut = items.filter(x => !F.band || bandOf(x) === F.band).sort(sl === 'school' && F.byGap ? byGap : F.cmp && F.byCh ? (a, b) => chg(b) - chg(a) : sl === 'io' ? (a, b) => (b.rep ? 1 : 0) - (a.rep ? 1 : 0) || (b.w ? b.inn / b.w : -1) - (a.w ? a.inn / a.w : -1) || (b.w || 0) - (a.w || 0) : byPct);
-      setGrid(el, cols); el.innerHTML = table(cols, rowsOut, r => r.rep ? '' : 'unrep');
-      $('natChart').innerHTML = (sl === 'mg' ? mgChart(rowsOut) : sl === 'io' ? ioCharts(L) : sl === 'school' ? schDist(items) : rateChart(rowsOut, { title: 'אחוז התעסוקה · ' + CAT_NAME[sl], attr: g => `data-grp="${sl}" data-k="${esc(g.k)}"` })) || `<p class="hint">אף בית ספר לא דיווח ל${esc(mLbl(F.mon))}, ולכן אין גרף.</p>`;
-      $('natPrintMeta').textContent = [mLbl(F.mon), F.cmp && 'מול ' + mLbl(F.cmp), CAT_NAME[sl], F.only && ({ none: 'הרבה לא מועסקים', unrep: NOREP() }[F.only] || F.only), q && 'חיפוש: ' + q, F.band && 'רמזור: ' + (F.band === 'x' ? NOREP() : BANDS.find(b => b[0] === F.band)[1]), rowsOut.length + ' ' + UNIT[sl], covTxt(A)].filter(Boolean).join(' · ');
-      renderLights(items, sl);
+      $('natCatTag').innerHTML = `· ${monTag()}`; $('natCatT').textContent = CAT_NAME[sl];
+      /* חודש והשוואה */
+      const cmpOk = F.mon !== EXT && MONTHS.some(m => m !== F.mon && m !== EXT);
+      $('natWhen').innerHTML = `<label class="nx-pick"><span>חודש</span><select id="natMonSel">${MONTHS.map(m => `<option value="${m}" ${m === F.mon ? 'selected' : ''}>${esc(mLbl(m))}${m === EXT ? ' · דיווח חיצוני' : ''}</option>`).join('')}</select></label>` +
+        (cmpOk ? `<label class="nx-pick"><span>השוואה</span><select id="natCmpSel"><option value="">בלי</option>${MONTHS.filter(m => m !== F.mon && m !== EXT).map(m => `<option value="${m}" ${m === F.cmp ? 'selected' : ''}>${esc(mLbl(m))}</option>`).join('')}</select></label>` : '');
+      /* הסיכום של החיתוך */
+      const R = items.filter(x => x.rep), RS = R.slice().sort((a, b) => empPct(b) - empPct(a) || nOf(b) - nOf(a)), hi = RS[0], lo = RS[RS.length - 1];
+      const UN = L.filter(x => !x.rep), zero = R.filter(x => nOf(x) && !x.w), mean = R.length ? Math.round(R.reduce((a, x) => a + empPct(x), 0) / R.length) : null;
+      const CH = F.cmp ? R.filter(x => chgOf(x) != null) : [], up = CH.filter(x => chgOf(x) > 0).length, dn = CH.filter(x => chgOf(x) < 0).length;
+      const cnt = k => items.filter(x => bandOf(x) === k).length, p = empPct(A), pp = P && P.rep1 ? empPct(P) : null;
+      const grpT = fTags(Object.assign({}, F.f, { lv: [] })).map(t => t[2]).concat(q ? ['חיפוש: ' + q] : []).join(' · ') || 'כל בתי הספר';
+      const att = x => bySch ? `data-natsch="${esc(x.name)}"` : `data-grp="${sl}" data-k="${esc(x.k)}"`;
+      const who = x => `<button class="nx-fl" ${att(x)}>${esc(x.label)}</button> ${pc(empPct(x))}`;
+      const hav = hrsAvg(A);
+      const facts = [
+        R.length > 1 && ['הכי גבוה', who(hi)],
+        R.length > 1 && ['הכי נמוך', who(lo)],
+        R.length > 1 && ['ממוצע ' + (bySch ? 'בתי הספר' : UNIT[sl]), mean + '%'],
+        [NOREP(), UN.length ? `${UN.length} בתי ספר${UN.length <= 3 ? ` <span class="nx-fs">${UN.map(x => esc(x.name)).join(', ')}</span>` : ''}` : '0'],
+        zero.length && ['בלי אף מועסק.ת', `<button class="nx-fl" data-zero="1">${zero.length} ${UNIT[sl]}</button>`],
+        A.out != null && R.length && ['תעסוקת חוץ ופנים', `חוץ ${heb(A.out)} · פנים ${heb(A.inn)}`],
+        A.none != null && ['לא מועסקים', heb(A.none)],
+        F.mon !== EXT && hav != null && ['שעות למועסק.ת', `${Math.round(hav)}${A.hrsExp != null ? ` <span class="nx-fs">מתוך צפי ${Math.round(A.hrsExp)}</span>` : ''}`],
+        CH.length && ['מול ' + mLbl(F.cmp), `<span class="dl nx-up">${up} עלו</span> · <span class="dl nx-dn">${dn} ירדו</span> · ${CH.length - up - dn} ללא שינוי`]
+      ].filter(Boolean);
+      $('natSum').innerHTML = `<h3 class="nx-gt">${esc(grpT)} <small>${items.length} ${UNIT[sl]}${bySch ? '' : ` · ${L.length} בתי ספר`}</small></h3>
+        <div class="nx-big">${p == null ? '—' : p + '%'}${pp != null && p != null ? `<small>${dl(p, pp, ' נק׳')}</small>` : ''}</div>
+        <p class="nx-line">${A.w == null ? `${NOREP()}: אין נתונים ל${esc(mLbl(F.mon))}` : `<b>${heb(A.w)}</b> מועסקים מתוך <b>${heb(A.nRep)}</b> לומדים`} · ${covTxt(A)}</p>
+        <div class="nx-tl ${F.f.lv.length ? 'has' : ''}">${LV_K.map(k => cnt(k) ? `<button class="${k} ${F.f.lv.includes(k) ? 'on' : ''}" data-lv="${k}" style="flex:${cnt(k)} 1 0" title="${LV_T[k]}" aria-pressed="${F.f.lv.includes(k)}">${cnt(k)}</button>` : '').join('')}</div>
+        <div class="nx-key">${LV_K.map(k => `<span><i class="${k}"></i>${k === 'x' ? NOREP() : LV_T[k]}</span>`).join('')}<span class="nx-u">${UNIT[sl]}</span></div>
+        <dl class="nx-facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+      /* הגרף נשאר רק בחוץ ופנים: לפי חודש ולפי רשת */
+      $('natChart').innerHTML = sl === 'io' ? ioCharts(L) : '';
+      /* כלים */
+      $('natFind').placeholder = PH[sl];
+      const S = SORTS(sl); if (!S.some(x => x[0] === F.sort) || (F.sort === 'chg' && !F.cmp)) F.sort = sl === 'io' ? 'inn' : 'pct';
+      $('natSort').innerHTML = S.map(([k, l]) => `<option value="${k}" ${k === F.sort ? 'selected' : ''} ${k === 'chg' && !F.cmp ? 'disabled' : ''}>${l}${k === 'chg' && !F.cmp ? ' (בחרו השוואה)' : ''}</option>`).join('');
+      $('natSortL').textContent = S.find(x => x[0] === F.sort)[1].split(' · ')[0];
+      const na = nActive(F.f); $('natFN').hidden = !na; $('natFN').textContent = na;
+      const tags = fTags(F.f);
+      $('natActive').innerHTML = tags.map(([k, v, l]) => `<button class="nx-tag" data-rm="${k}" data-v="${esc(v)}">${esc(l)}${ic('x')}</button>`).join('') + (tags.length > 1 ? '<button class="nx-clear" data-rm="*">ניקוי הכול</button>' : '');
+      /* השורות */
+      const gap = x => hrsGap(x);
+      const BY = { pct: (a, b) => empPct(a) - empPct(b), pctd: (a, b) => empPct(b) - empPct(a), inn: (a, b) => (b.w ? b.inn / b.w : -1) - (a.w ? a.inn / a.w : -1) || (b.w || 0) - (a.w || 0),
+        chg: (a, b) => (chgOf(a) ?? 999) - (chgOf(b) ?? 999), none: (a, b) => (b.none || 0) - (a.none || 0), hrs: (a, b) => (gap(b) ?? -999) - (gap(a) ?? -999), n: (a, b) => nOf(b) - nOf(a), name: (a, b) => String(a.label).localeCompare(String(b.label), 'he') }[F.sort];
+      const lvOk = x => !F.f.lv.length || F.f.lv.includes(bandOf(x));
+      const rep = items.filter(x => x.rep && lvOk(x)).sort((a, b) => BY(a, b) || String(a.label).localeCompare(String(b.label), 'he'));
+      const un = items.filter(x => !x.rep && lvOk(x));
+      SHOWN = rep;
+      $('natCount').textContent = `${rep.length} ${UNIT[sl]} · ${mLbl(F.mon)}${F.cmp ? ' מול ' + mLbl(F.cmp) : ''}`;
+      const side = x => {
+        if (F.sort === 'hrs') { const g = gap(x); return `<span class="nx-aux">${g == null ? 'אין שעות' : g > 0 ? 'חסרות ' + Math.round(g) + ' ש׳' : 'בקצב'}</span>`; }
+        if (F.sort === 'none') return `<span class="nx-aux">${heb(x.none)} לא מועסקים</span>`;
+        if (sl === 'io') return `<span class="nx-aux">חוץ ${heb(x.out)} · פנים ${heb(x.inn)}</span>`;
+        if (F.cmp) return chgOf(x) == null ? '<span class="nx-aux">—</span>' : dl(empPct(x), empPct(x.prev), '');
+        return '';
+      };
+      const meta = x => bySch ? `${esc(x.s)} · ${esc(x.d)}${x.net ? ' · ' + esc(x.net) : ''} · ${heb(x.n)} תלמידים` : `${x.sc === 1 ? 'בית ספר אחד' : x.sc + ' בתי ספר'}${x.mgc ? ` · ${x.mgc} מגמות` : ''}${x.rep < x.cnt && KF[sl] ? ` · דיווחו ${x.rep}` : ''} · ${heb(x.nRep)} לומדים`;
+      /* פס 150 השעות (15.11.26) נשאר בכל שורה של בית ספר ומגמה */
+      const hrsRow = x => F.mon === EXT || !(bySch || sl === 'mg') ? '' : `<span class="nx-hrs">${hrsBar(x)}</span>`;
+      const mgLine = x => { if (!bySch || !F.f.mg) return ''; const m = x.mgs.find(y => y.label === F.f.mg); return m ? `<small class="nx-mgl">מגמת ${esc(m.label)}: ${m.w} מתוך ${m.n} מועסקים</small>` : ''; };
+      const track = x => { const pc_ = empPct(x), l = lvl(pc_), pv = x.prev && x.prev.rep ? empPct(x.prev) : null;
+        const fill = sl === 'io' && x.w ? `<i class="io-o" style="width:${x.out / x.n * 100}%"></i><i class="io-i" style="width:${x.inn / x.n * 100}%"></i>` : `<i class="${l}" style="width:${pc_ ? Math.max(pc_, 1) : 0}%"></i>`;
+        return `<span class="nx-bar"><span class="nx-track">${fill}${F.cmp && pv != null ? `<u style="inset-inline-start:${Math.min(100, pv)}%" title="${esc(mLbl(F.cmp))}"></u>` : ''}</span><b class="nx-pct ${l}">${pc_}%</b></span>`; };
+      $('natTable').innerHTML = rep.length ? rep.map(x => `<button class="nx-row" ${att(x)}><span class="nx-nm"><b>${esc(x.label)}</b><small>${meta(x)}</small>${mgLine(x)}${hrsRow(x)}</span>${track(x)}<span class="nx-side">${side(x)}${chev}</span></button>`).join('')
+        : `<div class="nx-empty">${items.length ? 'אין שורות שמתאימות לסינון.' : `אין ${UNIT[sl]} שמתאימים לסינון.`}</div>`;
+      /* טרם דיווחו + לא בחניכות, מקופלים */
+      const ni = bySch && !F.f.lv.length ? rows(F.mon).filter(x => notIn(x) && pass(x, F.f, q)) : [];
+      $('natUnrep').innerHTML = (un.length ? `<details class="nx-un" ${F.f.lv.includes('x') ? 'open' : ''}><summary>${NOREP()} ב${esc(mLbl(F.mon))} <small>${un.length} ${UNIT[sl]}</small></summary>${un.map(x => `<button class="nx-ur" ${att(x)}><b>${esc(x.label)}</b><span>${bySch ? STATE_T[x.state] || 'טרם דיווח' : `${x.sc} בתי ספר`}</span></button>`).join('')}<div class="nx-after noprint"><button class="lnk" data-act="copy-unrep">${ic('copy')}העתקת הרשימה</button></div></details>` : '') +
+        (ni.length ? `<details class="nx-un"><summary>לא בחניכות <small>${ni.length} בתי ספר</small></summary>${ni.map(x => `<div class="nx-ur"><b>${esc(x.name)}</b><span>לא בחניכות</span></div>`).join('')}</details>` : '');
+      $('natPrintMeta').textContent = [mLbl(F.mon), F.cmp && 'מול ' + mLbl(F.cmp), CAT_NAME[sl], grpT, ...F.f.lv.map(v => LV_T[v]), rep.length + ' ' + UNIT[sl], covTxt(A)].filter(Boolean).join(' · ');
     }
-    function catKpis(sl, items, A, P) {
-      const R = items.filter(x => x.rep);
-      if (sl === 'io') { const part = A.w ? Math.round(A.inn / A.w * 100) : null; return [[dash(A.w), 'מועסקים', P && dl(A.w, P.w)], [dash(A.out), 'תעסוקת חוץ', P && dl(A.out, P.out)], [dash(A.inn), 'תעסוקת פנים', P && dl(A.inn, P.inn)], [part == null ? '—' : part + '%', 'מהמועסקים בתעסוקת פנים'], [R.filter(x => x.inn).length, 'בתי ספר עם תעסוקת פנים'], [R.filter(x => x.out && !x.inn).length, 'בתי ספר רק עם תעסוקת חוץ']]; }
-      const big = R.filter(x => x.nRep != null ? x.nRep >= 30 : x.n >= 30), pool = (big.length ? big : R).slice().sort((a, b) => empPct(b) - empPct(a)), zero = R.filter(x => x.n && !x.w).length;
-      const out = [[items.length, UNIT[sl]], [pc(empPct(A)), 'תעסוקה', P && P.rep1 && dl(empPct(A), empPct(P), ' נק׳')], [dash(A.w), 'מועסקים מתוך ' + heb(A.nRep), P && P.rep1 && dl(A.w, P.w)]];
-      if (pool.length > 1) out.push([esc(pool[0].label), 'הכי גבוה · ' + empPct(pool[0]) + '%', '', 'kt']);
-      if (zero) out.push([zero, 'בלי אף מועסק.ת', '', '', true]); else if (pool.length > 1) out.push([esc(pool[pool.length - 1].label), 'הכי נמוך · ' + empPct(pool[pool.length - 1]) + '%', '', 'kt']);
-      if (P) { const up = R.filter(x => x.prev).sort((a, b) => (empPct(b) - empPct(b.prev)) - (empPct(a) - empPct(a.prev)))[0]; if (up && empPct(up) > empPct(up.prev)) out.push([esc(up.label), `הכי עלה · ${empPct(up) - empPct(up.prev)} נק׳`, '', 'kt']); }
-      if (items.length - R.length) out.push([items.length - R.length, NOREP(), '', 'x']);
-      return out;
+    /* ---------- חלונית הסינון ---------- */
+    let DRAFT = null;
+    function nxBody() {
+      const f = DRAFT, sl = F.slice, q = F.q.trim(), base = rows(F.mon).filter(x => !notIn(x));
+      const nSch = (k, v) => base.filter(x => pass(x, Object.assign({}, f, { [k]: [v] }), (sl === 'school' || sl === 'io') ? q : '')).length;
+      const { items } = catItems(sl, f, q), nb = k => items.filter(x => bandOf(x) === k).length;
+      const vals = k => [...new Set(base.map(x => x[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he'));
+      const grp = (t, k, opts, lab, num) => opts.length < 2 && k !== 'lv' && k !== 'io' ? '' : `<div class="nx-g"><h3>${t}${f[k].length ? `<small>${f[k].length} נבחרו</small>` : ''}</h3><div class="nx-opts">${opts.map(v => `<button type="button" class="nx-o ${f[k].includes(v) ? 'on' : ''}" data-k="${k}" data-v="${esc(v)}">${k === 'lv' ? `<i class="nx-dot ${v}"></i>` : ''}${esc(lab ? lab(v) : v)} <em>${num(v)}</em></button>`).join('')}</div></div>`;
+      const MG = [...new Set(base.flatMap(x => x.mgs.map(m => m.label)))].sort((a, b) => a.localeCompare(b, 'he'));
+      const shown = items.filter(x => !f.lv.length || f.lv.includes(bandOf(x))).length;
+      $('nxBody').innerHTML = grp('מצב · אחוז תעסוקה (' + UNIT[sl] + ')', 'lv', LV_K, v => v === 'x' ? NOREP() : LV_T[v], nb) +
+        grp('מגזר', 's', vals('s'), null, v => nSch('s', v)) + grp('מחוז', 'd', vals('d'), null, v => nSch('d', v)) + grp('רשת', 'net', vals('net'), null, v => nSch('net', v)) +
+        grp('מפקח.ת פדגוגי.ת', 'sup', vals('sup'), null, v => nSch('sup', v)) +
+        (MG.length ? `<div class="nx-g"><h3>מגמה</h3><select class="nx-sel" id="nxMg"><option value="">כל המגמות</option>${MG.map(m => `<option ${m === f.mg ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>` : '') +
+        (F.mon === EXT ? '' : grp('סוג התעסוקה', 'io', ['0', '1', '2', '3', '4'], v => IO_T[v], v => nSch('io', v)));
+      $('nxFoot').innerHTML = `<button type="button" class="nx-reset" data-nx="reset">ניקוי</button><button type="button" class="nx-go" data-nx="apply">הצגת ${shown} ${UNIT[sl]}</button>`;
     }
+    function nxOpen() { DRAFT = JSON.parse(JSON.stringify(F.f)); nxBody(); document.body.classList.add('nx-open'); setTimeout(() => { const b = $('nxSheet').querySelector('[data-nx="close"]'); if (b) b.focus(); }, 60); }
+    function nxClose() { document.body.classList.remove('nx-open'); }
     /* ---------- הגרפים ---------- */
     function mgChart(rowsIn) {
       const L = rowsIn.filter(g => g.rep).sort((a, b) => b.nRep - a.nRep); if (!L.length) return '';
@@ -473,34 +560,38 @@
       $('natLights').innerHTML = `<h3>רמזור התעסוקה <small>${items.length} ${UNIT[sl]}</small></h3><div class="tl">${ALL.map(([k, l]) => `<button class="tl-l ${k} ${k === 'x' ? 'tl-x' : ''} ${on === k ? 'on' : ''} ${on && on !== k ? 'dim' : ''}" data-band="${k}" aria-pressed="${on === k}"><b>${by(k).length}</b><span>${l}</span></button>`).join('')}</div>` +
         (on ? `<div class="tl-list"><div class="tl-h"><b>${UNIT[sl]} · ${ALL.find(b => b[0] === on)[1]}</b><button class="lnk" data-band="">ניקוי</button></div><ul>${by(on).map(x => `<li><button class="tl-s" ${att(x)}><span>${esc(x.label)}</span>${pc(empPct(x))}</button></li>`).join('') || '<li class="hint">אין</li>'}</ul>${on === 'x' && by(on).length ? `<button class="lnk" data-act="copy-unrep">${ic('file')}העתקת הרשימה</button>` : ''}</div>` : `<p class="hint tl-tip">לחיצה על צבע מציגה את הרשימה</p>`);
     }
-    function openCat(sl, band) { F.slice = sl; F.q = ''; F.only = ''; F.band = band || ''; $('natFind').value = ''; renderNational(); go('natcat'); }
+    function openCat(sl, band) { F.slice = sl; F.q = ''; F.f = NOF(); if (band) F.f.lv = [band]; F.sort = sl === 'io' ? 'inn' : 'pct'; $('natFind').value = ''; renderNational(); go('natcat'); }
     function openGroup(sl, k) {
       if (sl === 'ps') return k === NO_PS ? toast('מגמות שלא נמצאו בטבלת הפיקוח המקצועי') : openSub(natPsSpec(k));
       if (sl === 'mg') return openSub(natMgSpec(k));
       openSub(natGroupSpec(sl, k));
     }
     const copyList = (l, what) => (navigator.clipboard ? navigator.clipboard.writeText(l.join('\n')) : Promise.reject()).then(() => toast(what || 'הרשימה הועתקה'), () => toast('ההעתקה לא הצליחה'));
-    $('natChart').onclick = e => { if (e.target.closest('[data-zero]')) return openSub(natZeroSpec(F.slice)); const m = e.target.closest('[data-mon]'); if (m) return setMon(m.dataset.mon); const b = e.target.closest('[data-band]'); if (b) { F.band = b.dataset.band; return renderNational(); } const g = e.target.closest('[data-grp]'); if (g) openGroup(g.dataset.grp, g.dataset.k); };
+    $('natChart').onclick = e => { const m = e.target.closest('[data-mon]'); if (m) return setMon(m.dataset.mon); const g = e.target.closest('[data-grp]'); if (g) openGroup(g.dataset.grp, g.dataset.k); };
     $('natHome').onclick = $('natCats').onclick = $('natCatsMore').onclick = e => {
       const d = e.target.closest('[data-cmp]'); if (d) return setCmp(d.dataset.cmp);
       const m = e.target.closest('[data-mon]'); if (m) return setMon(m.dataset.mon);
       const b = e.target.closest('[data-band]'); if (b) return openCat('school', b.dataset.band);
       const c = e.target.closest('[data-cat]'); if (c) openCat(c.dataset.cat);
     };
-    $('natKpis').onclick = e => { if (e.target.closest('[data-zero]')) openSub(natZeroSpec(F.slice)); };
-    $('natByCh').onclick = () => { F.byCh = !F.byCh; if (F.byCh) F.byGap = false; renderNational(); };
-    $('natByGap').onclick = () => { F.byGap = !F.byGap; if (F.byGap) F.byCh = false; renderNational(); };
-    $('natMonths').onclick = $('natMonthsC').onclick = e => { const b = e.target.closest('[data-mon]'); if (b) setMon(b.dataset.mon); };
-    $('natCmpC').onclick = e => { const b = e.target.closest('[data-cmp]'); if (b) setCmp(b.dataset.cmp); };
+    $('natMonths').onclick = e => { const b = e.target.closest('[data-mon]'); if (b) setMon(b.dataset.mon); };
+    $('natWhen').onchange = e => { if (e.target.id === 'natMonSel') setMon(e.target.value); else if (e.target.id === 'natCmpSel') setCmp(e.target.value); };
     $('natFind').oninput = e => { F.q = e.target.value; renderNational(); };
-    $('natChips').onclick = e => { const b = e.target.closest('[data-only]'); if (b) { F.only = b.dataset.only; renderNational(); } };
-    $('natLights').onclick = e => {
-      if (e.target.closest('[data-act="copy-unrep"]')) return copyList(NAT_ITEMS.filter(x => !x.rep).map(x => x.label));
-      const s = e.target.closest('[data-natsch]'); if (s) return openSub(natSchoolSpec(s.dataset.natsch));
-      const g = e.target.closest('[data-grp]'); if (g) return openGroup(g.dataset.grp, g.dataset.k);
-      const b = e.target.closest('[data-band]'); if (!b) return;
-      F.band = b.dataset.band && F.band !== b.dataset.band ? b.dataset.band : ''; renderNational();
-    };
+    $('natSort').onchange = e => { F.sort = e.target.value; renderNational(); };
+    $('natFBtn').onclick = nxOpen;
+    const openItem = e => { if (e.target.closest('[data-zero]')) { openSub(natZeroSpec(F.slice)); return true; } const s = e.target.closest('[data-natsch]'); if (s) { openSub(natSchoolSpec(s.dataset.natsch)); return true; } const g = e.target.closest('[data-grp]'); if (g) { openGroup(g.dataset.grp, g.dataset.k); return true; } return false; };
+    $('natSum').onclick = e => { if (openItem(e)) return; const b = e.target.closest('[data-lv]'); if (!b) return; const a = F.f.lv, v = b.dataset.lv, i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); renderNational(); };
+    $('natActive').onclick = e => { const t = e.target.closest('[data-rm]'); if (!t) return; const k = t.dataset.rm; if (k === '*') F.f = NOF(); else if (k === 'mg') F.f.mg = ''; else F.f[k] = F.f[k].filter(v => v !== t.dataset.v); renderNational(); };
+    $('natUnrep').onclick = e => { if (e.target.closest('[data-act="copy-unrep"]')) return copyList(NAT_ITEMS.filter(x => !x.rep).map(x => x.label)); openItem(e); };
+    $('natcat').addEventListener('click', e => { if (e.target.closest('[data-act="copy-cat"]')) copyList(SHOWN.map(x => `${x.label}\t${empPct(x)}%`)); });
+    $('nxScrim').onclick = nxClose;
+    $('nxSheet').addEventListener('click', e => {
+      const a = e.target.closest('[data-nx]'); if (a) { const k = a.dataset.nx; if (k === 'close') return nxClose(); if (k === 'reset') { DRAFT = NOF(); return nxBody(); } if (k === 'apply') { F.f = DRAFT; nxClose(); return renderNational(); } }
+      const o = e.target.closest('.nx-o'); if (!o) return; const l = DRAFT[o.dataset.k], v = o.dataset.v, i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1);
+      const sc = $('nxBody').scrollTop; nxBody(); $('nxBody').scrollTop = sc;
+    });
+    $('nxSheet').addEventListener('change', e => { if (e.target.id === 'nxMg') { DRAFT.mg = e.target.value; const sc = $('nxBody').scrollTop; nxBody(); $('nxBody').scrollTop = sc; } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nx-open')) { e.stopImmediatePropagation(); nxClose(); } }, true);
     $('natTable').onclick = e => { const s = e.target.closest('[data-natsch]'); if (s) return openSub(natSchoolSpec(s.dataset.natsch)); const g = e.target.closest('[data-grp]'); if (g) openGroup(g.dataset.grp, g.dataset.k); };
 
     /* ---------- מסכי משנה: "בלי אף מועסק.ת", קבוצה, מגמה, מפקח.ת מקצועי.ת ---------- */
