@@ -220,7 +220,20 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   function sector() { return SECTORS.filter(function (x) { return x.id === st.s; })[0]; }
   function groupKeys() { var s = sector(); return s && st.g != null ? s.groups[st.g] : null; }
   function groupName(keys) { return keys.map(function (k) { return TOPICS[k].name; }).join(' + '); }
+  // משימות הקבוצות נפתחות בכנס (17.12.26, 9:30). לפני כן: כל הנושאים לעיון + משוב ורעיונות.
+  var OPEN_AT = Date.parse('2026-12-17T09:30:00+02:00');
+  function pre() { return Date.now() < OPEN_AT; }
+  function off() { return pre() ? 1 : 0; }
+  function topicsHtml() {
+    return Object.keys(TOPICS).map(function (k) {
+      var seen = {}, links = TOPICS[k].tasks.filter(function (t) { if (seen[t.url]) return false; seen[t.url] = 1; return true; });
+      return '<div class="topicrow"><b>' + esc(TOPICS[k].name) + '</b>' + links.map(function (t) {
+        return '<a href="' + SITE + t.url + '" target="_blank" rel="noopener">' + esc(links.length > 1 ? t.t : 'פתיחה באתר') + '</a>';
+      }).join('') + '</div>';
+    }).join('');
+  }
   function tasks() {
+    if (pre()) return [];
     var keys = groupKeys(); if (!keys) return [];
     var out = [];
     keys.forEach(function (k) {
@@ -230,7 +243,7 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
     return out;
   }
   // מסכים: משימות → משוב → פרטים ושליחה
-  function screens() { return tasks().length + 2; }
+  function screens() { return tasks().length + off() + 2; }
 
   // ---- בחירה ----
   function renderPick() {
@@ -262,18 +275,24 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
     return '<textarea data-k="' + key + '" rows="' + (rows || 4) + '" placeholder="' + esc(ph || '') + '">' + esc(st.a[key] || '') + '</textarea>';
   }
   function renderScreen() {
-    var T = tasks(), n = screens(), i = st.i, html = '';
+    var T = tasks(), n = screens(), i = st.i, html = '', F = T.length + off();
+    if (i >= n) i = st.i = 0;
     $('bar').innerHTML = Array.apply(null, Array(n)).map(function (_, k) {
       return '<i class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"></i>';
     }).join('');
-    if (i < T.length) {
+    if (pre() && i === 0) {
+      html = '<div class="kicker">לפני הכנס</div><h2>מתרשמים מהאתר</h2>' +
+        '<p>משימות הקבוצות ייפתחו היום בכנס, ב-9:30. בינתיים אפשר לשוטט בכל הנושאים ולכתוב לנו משוב ורעיונות.</p>' +
+        '<div class="login"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>' + esc('בנטע ובמנור: ' + LOGIN.neta) + '</div></div>' +
+        topicsHtml();
+    } else if (i < T.length) {
       var t = T[i];
       html = '<div class="kicker">' + esc(groupName(groupKeys())) + ' · משימה ' + (i + 1) + ' מתוך ' + T.length + '</div>' +
         '<h2>' + esc(t.t) + '</h2>' +
         (t.login ? '<div class="login"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>' + esc(LOGIN[t.login]) + '</div></div>' : '') +
         '<div class="open"><a class="btn ghost" href="' + SITE + t.url + '" target="_blank" rel="noopener">פתיחת העמוד באתר<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
         '<p>' + esc(t.q) + '</p>' + field('t' + i, 'כתבו כאן מה מצאתם', 4);
-    } else if (i === T.length) {
+    } else if (i === F) {
       var r = st.a.rate;
       html = '<div class="kicker">משוב</div><h2>מה דעתכם על מה שראיתם?</h2>' +
         '<div class="q"><span class="ql">כמה זה שימושי לעבודה שלכם?</span><div class="rate" id="rate">' +
@@ -285,12 +304,12 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
       html = '<div class="kicker">רעיונות ושליחה</div><h2>מה כדאי להוסיף לאתר?</h2>' +
         '<div class="q"><span class="ql">איזה תוכן הייתם רוצים שיהיה באתר?</span>' + field('add', 'נושא, כלי, מסמך, דוגמה…', 3) + '</div>' +
         '<div class="q"><span class="ql">רעיון לשיפור (לא חובה)</span>' + field('idea', '', 3) + '</div>' +
-        '<div class="q"><span class="ql">שמות חברי הקבוצה</span><input type="text" data-k="names" value="' + esc(st.a.names || '') + '" placeholder="שם ושם משפחה, מופרדים בפסיק"></div>' +
+        '<div class="q"><span class="ql">' + (pre() ? 'השם שלכם' : 'שמות חברי הקבוצה') + '</span><input type="text" data-k="names" value="' + esc(st.a.names || '') + '" placeholder="שם ושם משפחה, מופרדים בפסיק"></div>' +
         '<input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">';
     }
     $('screen').innerHTML = html;
     $('err').classList.remove('on');
-    $('back').textContent = i === 0 ? 'החלפת קבוצה' : 'הקודם';
+    $('back').textContent = i === 0 ? (pre() ? 'חזרה' : 'החלפת קבוצה') : 'הקודם';
     $('next').innerHTML = i === n - 1 ? 'שליחה' : 'הבא<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
     window.scrollTo({ top: $('run').offsetTop - 12, behavior: 'smooth' });
   }
@@ -312,9 +331,9 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   $('next').addEventListener('click', function () {
     var T = tasks();
     if (st.i < T.length && !String(st.a['t' + st.i] || '').trim()) return fail('כתבו כמה מילים על מה שמצאתם.', document.querySelector('[data-k=t' + st.i + ']'));
-    if (st.i === T.length && !st.a.rate) return fail('בחרו מספר מ-1 עד 5.');
+    if (st.i === T.length + off() && !st.a.rate) return fail('בחרו מספר מ-1 עד 5.');
     if (st.i < screens() - 1) { st.i++; save(); renderScreen(); return; }
-    if (!String(st.a.names || '').trim()) return fail('כתבו את שמות חברי הקבוצה.', document.querySelector('[data-k=names]'));
+    if (!String(st.a.names || '').trim()) return fail(pre() ? 'כתבו את השם שלכם.' : 'כתבו את שמות חברי הקבוצה.', document.querySelector('[data-k=names]'));
     send();
   });
 
@@ -323,7 +342,7 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
     var T = tasks(), s = sector();
     var body = {
       action: 'shitut', website: ($('hp') || {}).value || '',
-      sector: s.name, group: groupName(groupKeys()), names: st.a.names,
+      sector: s ? s.name : 'לא צוין', group: pre() ? 'לפני הכנס' : groupName(groupKeys()), names: st.a.names,
       tasks: T.map(function (t, i) { return t.t + ': ' + (st.a['t' + i] || ''); }),
       rate: st.a.rate, good: st.a.good || '', bad: st.a.bad || '', add: st.a.add || '', idea: st.a.idea || ''
     };
@@ -358,10 +377,14 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   });
   $('email').addEventListener('input', function () { this.classList.remove('bad'); werr(''); });
   $('email').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('find').click(); });
-  $('manual').addEventListener('click', function () { st.manual = true; save(); show(); });
+  $('manual').addEventListener('click', function () {
+    if (pre()) { st = { s: null, g: null, i: 0, a: st.a || {}, run: true }; save(); show(); return; }
+    st.manual = true; save(); show();
+  });
 
   function show() {
-    var sent = !!st.sent, run = !sent && !!st.run && st.g != null;
+    if (st.mode !== (pre() ? 'pre' : 'open')) { st.mode = pre() ? 'pre' : 'open'; st.i = 0; if (!pre() && st.g == null) { st.run = false; } save(); }
+    var sent = !!st.sent, run = !sent && !!st.run && (pre() || st.g != null);
     $('who').hidden = run || sent || !!st.manual;
     $('pick').hidden = run || sent || !st.manual;
     $('run').hidden = !run;
@@ -370,12 +393,7 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   }
 
   // אחרי השליחה: כל הנושאים, עם קישורים לעמודים (בלי כפילויות)
-  $('all').innerHTML = Object.keys(TOPICS).map(function (k) {
-    var seen = {}, links = TOPICS[k].tasks.filter(function (t) { if (seen[t.url]) return false; seen[t.url] = 1; return true; });
-    return '<div class="topicrow"><b>' + esc(TOPICS[k].name) + '</b>' + links.map(function (t) {
-      return '<a href="' + SITE + t.url + '" target="_blank" rel="noopener">' + esc(links.length > 1 ? t.t : 'פתיחה באתר') + '</a>';
-    }).join('') + '</div>';
-  }).join('');
+  $('all').innerHTML = topicsHtml();
 
   // קישור ישיר לקבוצה: ?s=klali&g=2
   var p = new URLSearchParams(location.search);
