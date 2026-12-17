@@ -60,6 +60,8 @@ body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px
 .login{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--amber-soft);border:1px solid var(--amber-line);color:#6b4a12;font-size:16px;margin:0 0 16px}
 .login svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--amber);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 .linkbtn{background:none;border:0;padding:4px;font-family:inherit;font-size:15.5px;color:var(--navy);text-decoration:underline;cursor:pointer}
+select{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;font-family:inherit;font-size:17px;color:var(--ink)}
+select:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
 textarea,input[type=text],input[type=email]{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
   font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
 textarea{min-height:120px;resize:vertical}
@@ -109,7 +111,27 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
     <input type="email" id="email" dir="ltr" style="text-align:right" autocomplete="email" inputmode="email" placeholder="name@example.com">
     <div class="err" id="werr"></div>
     <div class="q"><button class="btn wide" id="find">לקבוצה שלי</button></div>
-    <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" id="manual">בחירת קבוצה בלי מייל</button></p>
+    <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" id="toReg">לא נרשמתם לכנס? הרשמה כאן</button></p>
+  </section>
+
+  <!-- לא נרשמו לכנס: הרשמה במקום = נוכחות, ואז בחירת קבוצה -->
+  <section class="card" id="reg" hidden>
+    <span class="ql" style="font-size:20px">הרשמה לכנס</span>
+    <p id="regNote" style="margin:0 0 6px;color:#3d4a70">מלאו את הפרטים, ואחר כך בחרו קבוצה.</p>
+    <div class="q"><label class="ql" for="r_name">שם מלא</label>
+      <input type="text" id="r_name" autocomplete="name" placeholder="שם פרטי ושם משפחה"></div>
+    <div class="q"><label class="ql" for="r_email">מייל</label>
+      <input type="email" id="r_email" dir="ltr" style="text-align:right" autocomplete="email" inputmode="email" placeholder="name@example.com"></div>
+    <div class="q"><label class="ql" for="r_school">בית ספר</label>
+      <select id="r_school"><option value="" disabled selected>בחרו בית ספר</option></select></div>
+    <div class="q"><label class="ql" for="r_role">תפקיד</label>
+      <select id="r_role"><option value="" disabled selected>בחרו תפקיד</option>
+        <option>רכז/ת פדגוגי/ת</option><option>מנהל/ת בית ספר</option><option>סגן/ית מנהל/ת</option><option>רכז/ת מגמה</option><option>אחר</option></select>
+      <input type="text" id="r_role2" placeholder="כתבו את התפקיד" style="margin-top:10px" hidden></div>
+    <input class="hp" type="text" id="r_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="rerr"></div>
+    <div class="q"><button class="btn wide" id="regGo">הרשמה וכניסה למשימות</button></div>
+    <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" id="regBack">חזרה לכניסה עם מייל</button></p>
   </section>
 
   <!-- בחירת קבוצה ידנית -->
@@ -159,6 +181,7 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
   <div class="credit">פותח ע"י <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></div>
 </footer>
 
+<script src="https://pedagogiamh.co.il/school-names.js"></script>
 <script>
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbxrd-_m43VQcJXR183BmiiG0D6mAX-NTcoA9DAA5778_FD7Ij6ZED_Y_uoPeHe3MTPKAw/exec';
@@ -369,23 +392,64 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--muted);font-size:14.
       .then(function (r) { return r.json(); })
       .then(function (d) {
         b.disabled = false; b.textContent = 'לקבוצה שלי';
-        if (!d.ok) return werr('לא מצאנו את המייל הזה ברשימת הנרשמים. נסו מייל אחר, או בחרו קבוצה בלי מייל.');
+        if (!d.ok) return openReg(e, true);
         if (st.s !== d.s || st.g !== d.g) st = { s: d.s, g: d.g, i: 0, a: {} };
         st.run = true; save(); show();
       })
-      .catch(function () { b.disabled = false; b.textContent = 'לקבוצה שלי'; werr('אין חיבור כרגע. נסו שוב, או בחרו קבוצה בלי מייל.'); });
+      .catch(function () { b.disabled = false; b.textContent = 'לקבוצה שלי'; werr('אין חיבור כרגע. נסו שוב.'); });
+  });
+
+  // ---- הרשמה במקום (לא נרשמו לכנס) ----
+  (window.SchoolNames && SchoolNames.list || []).forEach(function (s) {
+    var o = document.createElement('option'); o.textContent = s; $('r_school').appendChild(o);
+  });
+  var regOpen = false;
+  function rerr(m) { $('rerr').textContent = m; $('rerr').classList.toggle('on', !!m); }
+  function openReg(email, notFound) {
+    regOpen = true;
+    if (email) $('r_email').value = email;
+    $('regNote').textContent = notFound
+      ? 'לא מצאנו את המייל הזה ברשימת הנרשמים. מלאו את הפרטים, ואחר כך בחרו קבוצה.'
+      : 'מלאו את הפרטים, ואחר כך בחרו קבוצה.';
+    rerr(''); show();
+    $('r_name').focus();
+  }
+  $('toReg').addEventListener('click', function () { openReg($('email').value.trim(), false); });
+  $('regBack').addEventListener('click', function () { regOpen = false; show(); });
+  $('r_role').addEventListener('change', function () { $('r_role2').hidden = this.value !== 'אחר'; });
+  ['r_name', 'r_email', 'r_school', 'r_role', 'r_role2'].forEach(function (id) {
+    $(id).addEventListener('input', function () { this.classList.remove('bad'); rerr(''); });
+  });
+  $('regGo').addEventListener('click', function () {
+    var name = $('r_name').value.replace(/\s+/g, ' ').trim(), email = $('r_email').value.trim(),
+      school = $('r_school').value, role = $('r_role').value === 'אחר' ? $('r_role2').value.trim() : $('r_role').value;
+    if (name.split(' ').length < 2) { $('r_name').classList.add('bad'); return rerr('כתבו שם פרטי ושם משפחה.'); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('r_email').classList.add('bad'); return rerr('כתבו כתובת מייל מלאה.'); }
+    if (!school) { $('r_school').classList.add('bad'); return rerr('בחרו בית ספר.'); }
+    if (!role) { ($('r_role').value === 'אחר' ? $('r_role2') : $('r_role')).classList.add('bad'); return rerr('בחרו תפקיד.'); }
+    var b = $('regGo'); b.disabled = true; b.textContent = 'נרשמים…'; rerr('');
+    fetch(EXEC, { method: 'POST', body: JSON.stringify({ action: 'walkin', website: $('r_hp').value, name: name, email: email, school: school, role: role }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        b.disabled = false; b.textContent = 'הרשמה וכניסה למשימות';
+        if (!d.ok) return rerr('חסרים פרטים: ' + (d.fields || []).join(', ') + '.');
+        regOpen = false;
+        if (d.s) { if (st.s !== d.s || st.g !== d.g) st = { s: d.s, g: d.g, i: 0, a: {} }; st.run = true; save(); show(); return; }
+        // לא ברשימה: בחירת קבוצה. השם כבר ממולא בשליחה.
+        st = { s: null, g: null, i: 0, a: { names: name } };
+        if (pre()) { st.run = true; } else { st.manual = true; }
+        save(); show();
+      })
+      .catch(function () { b.disabled = false; b.textContent = 'הרשמה וכניסה למשימות'; rerr('אין חיבור כרגע. נסו שוב.'); });
   });
   $('email').addEventListener('input', function () { this.classList.remove('bad'); werr(''); });
   $('email').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('find').click(); });
-  $('manual').addEventListener('click', function () {
-    if (pre()) { st = { s: null, g: null, i: 0, a: st.a || {}, run: true }; save(); show(); return; }
-    st.manual = true; save(); show();
-  });
 
   function show() {
     if (st.mode !== (pre() ? 'pre' : 'open')) { st.mode = pre() ? 'pre' : 'open'; st.i = 0; if (!pre() && st.g == null) { st.run = false; } save(); }
     var sent = !!st.sent, run = !sent && !!st.run && (pre() || st.g != null);
-    $('who').hidden = run || sent || !!st.manual;
+    $('who').hidden = run || sent || !!st.manual || regOpen;
+    $('reg').hidden = run || sent || !!st.manual || !regOpen;
     $('pick').hidden = run || sent || !st.manual;
     $('run').hidden = !run;
     $('done').hidden = !sent;
