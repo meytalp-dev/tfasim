@@ -3,7 +3,7 @@
    "לראות את המסך של…" (מחליף מבט לאותו אדם), "חזרה למבט הכללי" ו"להתחיל מחדש" (רק בית הספר הזה). */
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxYqljlX5_DF2hAGMPLGk4B3AJDn-nwwN92vbOkN09Xtto3mAnph-ERRO1pWV59z9l8/exec', SEMEL = '90001';
-  var VROLE = { 'מנהל': 'מנהלים', 'מפקח מקצועי': 'מפקחים מקצועיים', 'מפקח טיפולי': 'מפקחות טיפוליות', 'מפקח': 'מפקחים פדגוגיים', 'רשת': 'רשתות', 'מטה': 'רכזת הוועדה', 'ועדה': 'ועדת תכנון תקציבים ונוער' };
+  var VROLE = { 'מנהל': 'מנהלים', 'מפקח מקצועי': 'מפקחים מקצועיים', 'מפקח טיפולי': 'מפקחות טיפוליות', 'מפקח': 'מפקחים פדגוגיים', 'רשת': 'רשתות', 'רפרנט אופק': 'רפרנט אופק תעסוקתי', 'ספיאנס': 'דורית · עולים', 'מאשר סלים': 'מאשר הסלים', 'מטה': 'רכזת הוועדה', 'ועדה': 'ועדת תכנון תקציבים ונוער' };
   var GO = { draft: 'send', pro: 'signs', sup: '', net: 'send', mateh: 'send', vaada: 'send', fin: 'send', done: '' };
   var css = '.simbar{max-width:1180px;margin:14px auto 0;padding:14px 16px;border:1px solid #C9D6EA;border-radius:10px;background:#F3F7FD;color:#14305A;font:400 15px/1.5 "IBM Plex Sans Hebrew",system-ui,sans-serif}' +
     '.simbar h2{margin:0 0 8px;font-size:17px;font-weight:600}.simbar .lead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.simbar .lead span{flex:1;min-width:200px}' +

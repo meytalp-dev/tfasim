@@ -307,6 +307,8 @@ details.fold > div { padding: 0 14px 14px; }
 
 /* ===== 9.12.26: סימונים חדשים, כמה מגמות לכיתה, טבלאות לכל סעיף, הדפסה ===== */
 .tag.mifal { background: #E4F1F6; color: #1D5A73; }
+.tag.tiny { background: #FBEFD9; color: #7A5612; }
+.tag.ofek { background: #E3EEF0; color: #1F5A5F; }
 .tag.basis { background: #EAEDF2; color: #3B4A60; }
 .tag.q { background: var(--amberBg); color: #7A400B; }
 .pagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -504,3 +506,28 @@ table.grid tr.tot td { font-weight: 600; border-top: 2px solid var(--line2); }
   table.salt td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
   .salt .salS { width: 100%; text-align: right; direction: rtl; } .salt .salD { min-width: 0; }
 }
+
+/* ===== 21.12.26: סימון אופק בכיתה, עדכון של הוועדה, מה השתנה, בעלי תפקידים ===== */
+.ofekc { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: .84rem; color: var(--ink2); cursor: pointer; width: fit-content; }
+.ofekc input[type=checkbox] { width: 17px; height: 17px; min-height: 0; flex: none; margin: 0; padding: 0; }
+.ofekc.on { color: #1F5A5F; font-weight: 600; }
+.cls .why + .ofekc, .cls .ofekc + .why { margin-top: 7px; }
+.vbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.vbar.on { background: var(--amberBg); border-color: #F2D2B3; }
+.vbar span { flex: 1 1 260px; }
+.vbar .btn { flex: none; }
+table.difft td { vertical-align: top; }
+table.rolest input { width: 100%; }
+table.rolest td, table.salsum td { vertical-align: top; }
+table.salsum tr.neg td { background: var(--brickBg); }
+@media (max-width: 700px) {
+  table.difft thead, table.rolest thead { display: none; }
+  table.difft, table.difft tbody, table.difft tr, table.difft td, table.rolest, table.rolest tbody, table.rolest tr, table.rolest td { display: block; width: 100%; }
+  table.difft, table.rolest { border: 0; background: none; }
+  table.difft tr, table.rolest tr { border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 8px; padding: 6px 8px; background: #fff; }
+  table.difft td, table.rolest td { padding: 3px 0; border: 0; }
+  table.difft td[data-l]::before, table.rolest td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
+  .vbar .btn { width: 100%; justify-content: center; }
+}
+table.grid td.n .tag { font-family: var(--f); }
+@media (max-width: 700px) { table.cls tr.ro td.n { text-align: right !important; font-family: inherit; } }

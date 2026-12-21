@@ -99,6 +99,10 @@
         r.unit = NIS;
         r.why = n6 + ' תלמידים' + (c.n64 ? ' (בלי ' + c.n64 + ' במסלול 64)' : '') + ' · ' + r.hours + ' ' + HS;
         return r;
+      case 'tik':
+        /* רכז.ת תקשוב (מיטל, 21.12.26): 1 ש"ש לכל בית ספר */
+        r.val = 1; r.why = 'לכל בתי הספר';
+        return r;
       case '119':
       case '118':
         if (!has) return needN();
@@ -126,7 +130,7 @@
   /* המבוקש: סכום עמודת השעות בטבלה, או שדה השעות, או "היקף מבוקש" */
   function asked(act, unit, k) {
     if (!act) return null;
-    if (k === '117') return null;   /* ההיקף נקבע בטבלת האישורים, אין "מבוקש" */
+    if (k === '117' || k === 'tik') return null;   /* ההיקף נקבע בטבלת האישורים, אין "מבוקש" */
     if (k === '106') {   /* סל תפעולי: סכום עמודת התקציב בש"ח */
       var any = false, s6 = 0;
       (act.rows || []).forEach(function (x) { var v = x ? requested(x.budget, NIS) : null; if (v != null) { s6 += v; any = true; } });
