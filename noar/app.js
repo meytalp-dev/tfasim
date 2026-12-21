@@ -33,11 +33,11 @@
   function avgWho(semel, net) { return (PAVG.SCH && PAVG.SCH[String(semel)]) || [net || '', '']; }
   /* צמיחה במילים (עלייה/ירידה), כי היחס עצמו מוצג בערך מוחלט */
   function gWords(x) { var n = Math.round(Math.abs(x) * 100); return n === 0 ? 'יציב (0%)' : (x > 0 ? 'עלייה ' : 'ירידה ') + n + '%'; }
-  /* ממוצע אחד מול הערך של בית הספר: הטקסט, ▲/▼ בכמה נקודות, וצבע — ירוק כשבית הספר מעל, אדום כשמתחת */
+  /* ממוצע אחד מול הערך של בית הספר: האחוז וצבע, בלי הפער בנקודות (מיטל, 21.12.26: "המספרים מבלבלים") — ירוק כשבית הספר מעל, אדום כשמתחת */
   function avgCmp(val, avg, words) {
     if (!isNum(val) || !isNum(avg)) return { t: '—', c: '' };
     var d = Math.round((val - avg) * 100);
-    return { t: (words ? gWords(avg) : Math.round(avg * 100) + '%') + (d ? (d > 0 ? ' ▲ ' : ' ▼ ') + Math.abs(d) : ''), c: d > 0 ? 'mk-good' : d < 0 ? 'mk-bad' : '' };
+    return { t: words ? gWords(avg) : Math.round(avg * 100) + '%', c: d > 0 ? 'mk-good' : d < 0 ? 'mk-bad' : '' };
   }
   /* key: 'nat' · 'net:<רשת>' · 'sec:<מגזר>'. c: מחזור 0/1 בהתמדה; null = יחס ההתמדה (ממוצע שני המחזורים). רשת עם בית ספר אחד — אין ממוצע */
   function pAvg(key, c) { var a = PAVG.AVG && PAVG.AVG[key]; if (!a) return null; if (c != null) return a[c] && a[c][1] > 1 ? a[c][0] : null; return a[0] && a[1] && a[0][1] > 1 && a[1][1] > 1 ? (a[0][0] + a[1][0]) / 2 : null; }
