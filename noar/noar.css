@@ -370,3 +370,64 @@ bdi.n{unicode-bidi:isolate}
 .nform{margin-top:10px;display:grid;gap:6px}
 .nform textarea{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:var(--r);padding:10px;background:#fff;resize:vertical;min-height:80px}
 .nform .btns{margin-top:0}
+/* 21.12.26: בתי ספר אדומים — מיפוי, סיכום אקלים, הדגשת הזכאות, הצגה במצגת */
+.rcard{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rcard .stile{flex:1}
+.rcard .btn{align-self:flex-start;margin-bottom:12px}
+.nums+.src.rs-src{margin-top:8px}
+.mpo{margin:4px 0 12px}
+.mpo .tag{font-size:.95rem}
+.mpc{display:grid;gap:10px;align-items:start}
+@media (min-width:760px){.mpc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mpcol{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;background:var(--bg)}
+.mpcol h3{display:flex;justify-content:space-between;gap:8px}
+.mpcol.red{background:var(--bad-soft)}.mpcol.red h3{color:var(--bad)}
+.mpcol.amber{background:var(--warn-soft)}.mpcol.amber h3{color:var(--warn)}
+.mpcol.green{background:var(--ok-soft)}.mpcol.green h3{color:var(--ok)}
+.mpcol ul{margin:6px 0 0;padding-inline-start:18px;font-size:.92rem;line-height:1.45}
+.mpcol li{margin-bottom:3px}
+table.aksum td.big{font:800 1.2rem var(--head)}
+table.aksum td.far{font-size:.86rem;line-height:1.4}
+@media (max-width:640px){table.aksum td.far{font-size:.76rem}table.mt.aksum tbody th{white-space:normal}}
+.zakh{display:flex;align-items:center;gap:18px;background:var(--blue-soft);border:2px solid var(--navy);border-radius:var(--r);padding:12px 18px;margin:4px 0 12px}
+.zakh .v{font:800 2.7rem/1 var(--head);color:var(--navy);white-space:nowrap}
+.zakh .v svg.cmp{width:26px;height:26px;vertical-align:middle;margin-inline-start:6px}
+.zakh .tt{display:grid}
+.zak table.mt tr>:nth-child(5){background:var(--blue-soft);color:var(--navy);font-weight:800}
+.zak table.mt tbody td:nth-child(5){font-size:1.15em}
+.deck .notes.wr{margin-top:0;padding-top:0;border-top:0}
+.wr .nt{font-size:1.1rem;line-height:1.6}
+.sbar,.presx,.dsel,.wbtn{display:none}
+@media screen{
+  body.present{background:#1D3C46;overflow:hidden}
+  .present .top,.present #side,.present #scrim,.present .foot,.present .page-head,.present .summary>.src,.present .notes:not(.wr),.present .wr:not(.writing) .nform,.present .wr .lnk,.present .noshow,.present .main>.noprint,.present .dots,.present .presx~.dots{display:none!important}
+  .present .shell{display:block!important;max-width:none;padding:0;margin:0}
+  .present .main{padding:0}
+  .present .main>.loading{color:#fff;padding:40px;text-align:center}
+  .present .deck{display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;padding:14px 16px 10px;gap:10px}
+  .present .slides{position:relative;flex:none}
+  .present .slide{position:absolute;top:0;right:0;width:1120px;height:630px;min-height:0;margin:0;padding:0 34px 16px;transform-origin:top right;overflow:hidden;border:0;border-radius:12px;background:var(--bg)}
+  .present .slide .section-title{font-size:1.7rem;margin:14px 0 10px}
+  .present .sbar{display:flex;align-items:center;gap:14px;height:54px;margin:0 -34px;padding:0 34px;background:#fff;border-bottom:2px solid var(--navy)}
+  .present .sbar img{height:34px;width:auto}
+  .present .sbar b{font:700 1.05rem var(--head);color:var(--navy);padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+  .present .sfit{transform-origin:top right}
+  .present .sfit a{pointer-events:none}
+  .present .wbtn{display:inline-flex;margin-top:14px}
+  .present .wr .nform textarea{min-height:170px}
+  .present .deck-nav{width:min(100%,1120px);margin:auto 0 0}
+  .present .presx{display:inline-flex}
+  .present #dNext{background:var(--card);color:var(--navy)}
+  .present .dsel{display:block;flex:0 1 340px;min-width:0;min-height:46px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px}
+}
+@media screen and (max-width:760px){
+  .present .deck{padding:8px;align-items:stretch}
+  .present .slides{flex:1;min-height:0;overflow-y:auto}
+  .present .slide{position:static;width:auto;height:auto;min-height:100%;padding:0 12px 12px}
+  .present .slide .section-title{font-size:1.25rem}
+  .present .sbar{margin:0 -12px;padding:0 12px}
+  .present .sbar img{height:26px}
+  .present .deck-nav{flex-wrap:wrap;gap:8px}
+  .present .deck-nav .btn{flex:1 1 30%;font-size:.9rem;padding-inline:8px}
+  .present .dsel{order:-1;flex:1 1 100%}
+}

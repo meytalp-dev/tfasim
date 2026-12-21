@@ -109,6 +109,7 @@
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10.5 7.5v5l4-2.5z"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     bars: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>'
   };
@@ -346,6 +347,7 @@
     });
   }
   function fail(e) {
+    presExit();
     if (e && e.message === 'session') return;
     var t = errText(e && e.error ? e : { error: 'server' });
     if (e && (e.error === 'forbidden' || e.error === 'notfound')) {
@@ -363,16 +365,17 @@
     }
     if (S.me && S.as && !(S.me.views || []).some(function (v) { return v.role === S.as; })) S.as = '';
     header();
-    if (!S.token) return loginView();
+    if (!S.token) { presExit(); return loginView(); }
     document.body.classList.remove('at-login');
     openSide(false);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
+    if (p[0] === 's' && p[2] === 'sikum' && p[3] === 'live') document.body.classList.add('present'); else presExit();
     APP.innerHTML = '<div class="loading">טוען…</div>';
     loadHome().then(function (home) {
       if (p[0] === 'adumim') return redView(home);
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
-        if (p[2] === 'sikum') return summaryView(p[1]);
+        if (p[2] === 'sikum') return summaryView(p[1], p[3] === 'live');
         if (p[2]) return sectionView(p[1], p[2], p[3]);
         return schoolView(p[1]);
       }
@@ -498,7 +501,8 @@
     h += '<p class="small muted">יעד הצמיחה: ירידה של עד 15% ממוצע שלוש השנים הקודמות. יעד ההתמדה: לפחות 50%. מתוך קובץ מדדי ההתמדה והיציבות.</p>';
     list.sort(function (a, b) { return b.red.fails.length - a.red.fails.length || (a.red.ratio || 0) - (b.red.ratio || 0); });
     h += '<div class="grid">' + list.map(function (s) {
-      return '<a class="stile" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s.red, s.semel, s.network) + '</span></a>';
+      return '<div class="rcard"><a class="stile" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s.red, s.semel, s.network) + '</span></a>' +
+        '<a class="btn ghost" data-present href="#/s/' + esc(s.semel) + '/sikum/live" aria-label="הצגה במצגת · ' + esc(s.name) + '">' + ic('screen') + 'הצגה במצגת</a></div>';
     }).join('') + '</div>';
     APP.innerHTML = h;
     window.scrollTo(0, 0);
@@ -1307,7 +1311,7 @@
   /* interactive: בדף המקטע יש פירוט מגמות מקופל עם בחירת שנה. בסיכום (להדפסה) רק שתי הטבלאות */
   /* חניכות בסיכום בית הספר (מיטל, 15.12.26): רק השורה התחתונה. לומדים (י"א–י"ב), % תעסוקה, מועסקים בחוץ ובבית הספר,
      מהחודש האחרון שדווח במערכת החניכות (ואם אין, מהשנה האחרונה בדוח המשרד). חלוקה לפי מגמות: רק בדוח המשרד R768 */
-  function chanBottom(sc, live, rasmi) {
+  function chanBottom(sc, live, rasmi, noMeg) {
     if (sc.noChanichut) return stateBox('info', 'לא בחניכות', '');
     var by = rasmiBy(rasmi), ys = Object.keys(by.chanichut).sort(), lr = ys.length ? by.chanichut[ys[ys.length - 1]] : null, lv = rsLive(live), b = null, src = '';
     if (lv) { b = { n: lv.learners, pct: lv.pct, out: lv.out, inn: lv.inn }; src = 'מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + ' (החודש האחרון שדווח)' : ''); }
@@ -1317,9 +1321,32 @@
     var h = '<div class="nums n4">' + c('לומדים בי"א–י"ב', isNum(b.n) ? fmtN(Math.round(b.n)) : '—') + c('אחוז תעסוקה', isNum(b.pct) ? Math.round(b.pct) + '%' : '—') +
       c('מועסקים מחוץ לבית הספר', isNum(b.out) ? fmtN(Math.round(b.out)) : '—') + c('מועסקים בבית הספר', isNum(b.inn) ? fmtN(Math.round(b.inn)) : '—') + '</div>' +
       '<p class="src rs-src">מקור: ' + esc(src) + '.</p>';
-    var mr = ys.slice().reverse().map(function (y) { return by.chanichut[y]; }).filter(function (r) { return Array.isArray(r.data.megamot) && r.data.megamot.length; })[0];
-    if (mr) h += '<h3 class="sum-sub">לפי מגמה · ' + hy(mr.year) + '</h3>' + megTable(mr) + '<p class="src rs-src">מקור: ' + esc(mr.src || RASMI_SRC.chanichut) + ', ' + hy(mr.year) + ' (ממוצע חודשי). במערכת החניכות אין עדיין פירוט לפי מגמה.</p>';
-    return h;
+    return noMeg ? h : h + chanMeg(rasmi, true);
+  }
+  function chanMeg(rasmi, head) {
+    var by = rasmiBy(rasmi).chanichut;
+    var mr = Object.keys(by).sort().reverse().map(function (y) { return by[y]; }).filter(function (r) { return Array.isArray(r.data.megamot) && r.data.megamot.length; })[0];
+    return mr ? (head ? '<h3 class="sum-sub">לפי מגמה · ' + hy(mr.year) + '</h3>' : '') + megTable(mr) + '<p class="src rs-src">מקור: ' + esc(mr.src || RASMI_SRC.chanichut) + ', ' + hy(mr.year) + ' (ממוצע חודשי).' + (head ? ' במערכת החניכות אין עדיין פירוט לפי מגמה.' : '') + '</p>' : '';
+  }
+  /* חניכות לאורך השנים: שנים קבועות (תשפ"ג–תשפ"ו): שנה בלי נתון = שורה עם "—", לא נעלמת. lv = השורה החיה של תשפ"ז */
+  function chanYears(by, lv) {
+    var cys = Object.keys(by.chanichut).sort();
+    var rows = rsYears(cys, 5783, 5786).map(function (y) {
+      var d = by.chanichut[y] ? by.chanichut[y].data : {};
+      return '<tr><th>' + hy(y) + '</th>' + rsCell(d.learners) + rsCell(d.emp) + rsCell(d.pct, 'p') + rsCell(d['in']) + rsCell(d.out) + '</tr>';
+    });
+    if (lv) rows.push('<tr class="live"><th>' + hy(lv.y) + ' <span class="tag green">חי</span></th>' + rsCell(lv.learners) + rsCell(lv.emp) + rsCell(lv.pct, 'p') + rsCell(lv.inn) + rsCell(lv.out) + '</tr>');
+    return rsTable(['לומדים', 'מועסקים', '% מועסקים', 'בתוך ביה"ס', 'מחוץ לביה"ס'], rows) +
+      '<p class="src rs-src">מקור: ' + (cys.length ? rsSrc(by, 'chanichut', 'ממוצע חודשי אוקטובר–יוני, חודש שלא דווח לא נספר') : '') +
+      (lv ? (cys.length ? '. ' : '') + hy(lv.y) + ' (חי): מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + ', החודש האחרון שדווח' : '') : '') + '.</p>';
+  }
+  /* הדגשת הזכאות בשקף הגמר (מיטל, 21.12.26): האחוז של השנה האחרונה בגדול, מול כלל בתי הספר. עמודת "% זכאות" מודגשת ב-CSS (.zak) */
+  function zakautHead(rasmi) {
+    var z = rasmiBy(rasmi).zakaut, y = Object.keys(z).filter(function (k) { return isNum(z[k].data.pct); }).sort().pop();
+    if (!y) return '';
+    var v = Math.round(z[y].data.pct), a = GMAR_ALL[y] ? Math.round(100 * GMAR_ALL[y][1] / GMAR_ALL[y][0]) : null, d = z[y].data;
+    return '<div class="zakh"><span class="v n">' + v + '%' + cmpMark(v, a) + '</span><span class="tt"><b>זכאות לתעודת גמר · ' + hy(y) + (/חלקי/.test(String(z[y].src || '')) ? ' · נתון חלקי' : '') + '</b><span>' +
+      (isNum(d.zakaim) && isNum(d.lomdim) ? fmtN(d.zakaim) + ' זכאים מתוך ' + fmtN(d.lomdim) + ' לומדים' : '') + (a != null ? ' · כלל בתי הספר ' + a + '%' : '') + '</span></span></div>';
   }
   /* שקף "מדדי צמיחה והתמדה" (מיטל, 15.12.26) — כמו בשקף של הוועדה המלווה (pedagogia vaada/deck.js metricsSlide), מאותם נתונים (oz6r1).
      g: לומדים תשפ"ז, תשפ"ו, תשפ"ה, תשפ"ד, ממוצע 3 שנים שקדמו, יחס צמיחה. p: מתחילים/מסיימים/שיעור לשני מחזורים, יחס התמדה.
@@ -1358,15 +1385,7 @@
     else if (sc.noChanichut) h +=stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.');
     else if (!cys.length && !lv) h += '<p class="small muted">אין נתוני חניכות בדוח המשרד.</p>';
     else {
-      /* שנים קבועות (תשפ"ג–תשפ"ו): שנה בלי נתון = שורה עם "—", לא נעלמת */
-      var rows = rsYears(cys, 5783, 5786).map(function (y) {
-        var d = by.chanichut[y] ? by.chanichut[y].data : {};
-        return '<tr><th>' + hy(y) + '</th>' + rsCell(d.learners) + rsCell(d.emp) + rsCell(d.pct, 'p') + rsCell(d['in']) + rsCell(d.out) + '</tr>';
-      });
-      if (lv) rows.push('<tr class="live"><th>' + hy(lv.y) + ' <span class="tag green">חי</span></th>' + rsCell(lv.learners) + rsCell(lv.emp) + rsCell(lv.pct, 'p') + rsCell(lv.inn) + rsCell(lv.out) + '</tr>');
-      h += rsTable(['לומדים', 'מועסקים', '% מועסקים', 'בתוך ביה"ס', 'מחוץ לביה"ס'], rows);
-      h += '<p class="src rs-src">מקור: ' + (cys.length ? rsSrc(by, 'chanichut', 'ממוצע חודשי אוקטובר–יוני, חודש שלא דווח לא נספר') : '') +
-        (lv ? (cys.length ? '. ' : '') + hy(lv.y) + ' (חי): מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + ', החודש האחרון שדווח' : '') : '') + '.</p>';
+      h += chanYears(by, lv);
       if (interactive && cys.length) {
         var withMeg = cys.filter(function (y) { var d = by.chanichut[y].data; return Array.isArray(d.megamot) && d.megamot.length; });
         if (withMeg.length) {
@@ -1448,6 +1467,20 @@
     return h;
   }
 
+  /* מיפוי בית ספרי בשקף (מיטל, 21.12.26): הכול פתוח, עמודה לכל רמה. בלי קיפול, כדי שייראה גם בהצגה ובהדפסה */
+  function mipuiSlide(s) {
+    var r = ((s && s.rows) || []).slice().sort(function (a, b) { return b.year - a.year; })[0], d = r && r.data;
+    if (!d) return stateBox('info', 'טרם מולא', '');
+    var ind = d.ind || {}, ov = String(d.overall || ''), ovc = /סיכון/.test(ov) ? 'red' : /ממוקדים|מוגבר/.test(ov) ? 'amber' : 'green';
+    var keys = Object.keys(MIPUI_LABELS), known = MIPUI_SCALE.map(function (x) { return x[0]; });
+    var cols = MIPUI_SCALE.map(function (sc) { return { name: sc[0], cls: sc[1], items: keys.filter(function (k) { return ind[k] === sc[0]; }) }; });
+    var none = keys.filter(function (k) { return known.indexOf(ind[k]) < 0; });
+    return '<p class="mpo"><b>דירוג כולל · ' + hy(r.year) + '</b> ' + (ov ? '<span class="tag ' + ovc + '">' + esc(ov) + '</span>' : empty()) + '</p><div class="mpc">' + cols.map(function (c) {
+      return '<div class="mpcol ' + c.cls + '"><h3>' + esc(c.name) + '<span class="n">' + c.items.length + '</span></h3>' + (c.items.length ? '<ul>' + c.items.map(function (k) { return '<li>' + esc(MIPUI_LABELS[k]) + '</li>'; }).join('') + '</ul>' : '<p class="small muted">אין מדדים ברמה הזו</p>') + '</div>';
+    }).join('') + '</div>' + (none.length ? '<p class="small muted">טרם מולא: ' + none.map(function (k) { return esc(MIPUI_LABELS[k]); }).join(' · ') + '</p>' : '') +
+      '<p class="src">מקור: ' + esc(r.src || 'טופס מיפוי בית ספרי') + '</p>';
+  }
+
   function renderYeadim(s) {
     var by = {};
     (s.rows || []).forEach(function (r) { if (r.data && r.data.text) (by[r.year] = by[r.year] || []).push(r); });
@@ -1490,16 +1523,61 @@
   }
 
   /* ===== סיכום בית הספר (מיטל, 10.12.26): מסמך אחד לקריאה ולהדפסה, מתוך מה שהשרת החזיר למבט ===== */
-  function summaryView(semel) {
+  /* הצגה במצגת (מיטל, 21.12.26), כמו בוועדה המלווה: מסך מלא, שקף 16:9 שממלא את המסך, מעבר בחיצים או בשלט.
+     השקף נבנה ברוחב קבוע (1120×630) ומוגדל למסך; התוכן מוקטן או מוגדל עד שהוא ממלא את השקף בלי גלילה.
+     בטלפון (עד 760px) אין הגדלה: השקף ברוחב המסך ונגלל. בלי תמיכה במסך מלא (אייפון) — אותה תצוגה בלי הכותרת והתפריט */
+  var SW = 1120, SH = 630, presT;
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function fsAsk() {
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!f || fsEl()) return;
+    try { var q = f.call(el); if (q && q.catch) q.catch(function () {}); } catch (e) {}
+  }
+  function presOn() { return document.body.classList.contains('present'); }
+  function presExit() {
+    if (presOn()) {
+      document.body.classList.remove('present');
+      if (/\/live$/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/\/live$/, ''));
+      presFit();
+    }
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
+  function presFit() {
+    var wrap = $('.deck .slides'), sl = $$('.deck .slide').filter(function (e) { return !e.hidden; })[0];
+    if (!wrap) return;
+    wrap.style.cssText = '';
+    $$('.deck .slide').forEach(function (e) { e.style.cssText = ''; var b = e.querySelector('.sfit'); b.style.cssText = ''; });
+    if (!presOn() || !sl || window.innerWidth <= 760) return;
+    var k = Math.min((window.innerWidth - 32) / SW, (window.innerHeight - 84) / SH), box = sl.querySelector('.sfit');
+    wrap.style.cssText = 'width:' + SW * k + 'px;height:' + SH * k + 'px';
+    sl.style.transform = 'scale(' + k + ')';
+    var cs = getComputedStyle(sl), avail = SH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    Array.prototype.forEach.call(sl.children, function (n) { var c = getComputedStyle(n); if (n !== box && c.display !== 'none') avail -= n.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); });
+    var fits = function (z) { box.style.width = 100 / z + '%'; box.style.transform = 'scale(' + z + ')'; return box.scrollHeight * z <= avail && box.scrollWidth <= box.clientWidth + 1; };
+    var lo = 0.6, hi = 1.3;
+    if (!fits(lo)) { fits(0.8); box.style.height = avail / 0.8 + 'px'; box.style.overflowY = 'auto'; return; }   /* טקסט ארוך מאוד: גלילה, לא כתב זעיר */
+    if (fits(hi)) return;
+    for (var i = 0; i < 7; i++) { var m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+    fits(lo);
+  }
+  function presSoon() { clearTimeout(presT); presT = setTimeout(presFit, 60); }
+  window.addEventListener('resize', presSoon);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, function () { if (fsEl()) presSoon(); else presExit(); }); });
+  /* מסך מלא נפתח רק מתוך לחיצה, ולכן מבקשים אותו כאן ולא אחרי שהנתונים נטענו */
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-present]')) fsAsk(); });
+
+  /* המפתחות שהשרת מקבל להערות (NOTE_SLIDES ב-Notes.js). שקף אחר — בלי תיבת הערות */
+  var NOTE_KEYS = ['matzav', 'zehut', 'talmidim', 'metrics', 'mipui', 'aklim', 'chanichut', 'chanmeg', 'gmar', 'pearim'];
+  function summaryView(semel, live) {
     return loadSchool(semel).then(function (r) {
       var sc = r.school, S2 = r.sections || {};
       sideMenu({ semel: semel, school: sc, menu: r.menu, sec: '' });
       /* מיטל 15.12.26: הסיכום כמצגת — שקף לכל נושא, מעבר בחיצים. בהדפסה כל שקף בעמוד משלו */
-      var hs = homeSchool(semel), slides = [], part = function (sec, title, body, k) { if (S2[sec]) slides.push({ t: title, b: body, k: k || sec }); };
+      var hs = homeSchool(semel), isRed = !!(hs && hs.red), slides = [], part = function (sec, title, body, k) { if (S2[sec]) slides.push({ t: title, b: body, k: k || sec }); };
       var z = (S2.zehut && S2.zehut.rows && S2.zehut.rows[0] && S2.zehut.rows[0].data) || {};
       var h = '<div class="noprint">' + backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '</div>';
       h += '<article class="summary deck"><div class="page-head"><h1>סיכום בית הספר · ' + esc(sc.name) + '</h1><div class="meta"><span class="n">' + esc(sc.semel) + '</span> · הופק ' + fmtDate(ymd(new Date())) + '</div>' +
-        '<div class="btns noprint"><button type="button" class="btn" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
+        '<div class="btns noprint"><a class="btn" data-present href="#/s/' + esc(semel) + '/sikum/live">' + ic('screen') + 'הצגה במצגת</a><button type="button" class="btn ghost" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
       slides.push({ k: 'matzav', t: 'תמונת מצב', b: (hs && hs.red ? '<div class="tags">' + redTags(hs.red, semel, sc.network) + '</div>' : '') + dashRow(sc, S2) });
       part('zehut', 'תעודת זהות', '<div class="card"><dl class="kv">' +
         '<dt>מנהל/ת</dt><dd>' + val(z.principal) + '</dd><dt>מועד מינוי</dt><dd>' + val(z.principalSince) + '</dd><dt>שנת הקמה</dt><dd>' + val(z.founded) + '</dd>' +
@@ -1509,18 +1587,32 @@
       part('talmidim', 'מספר תלמידים · 5 שנים', renderTalmidim(S2.talmidim || {}, sc));
       var mz = metricsSlide(S2.hatmada, semel, sc.network);
       if (mz) slides.push({ k: 'metrics', t: 'מדדי צמיחה והתמדה', b: mz });
-      part('aklim', 'אקלים', aklimTable(S2.aklim));
-      if (S2.chanichut || S2.rasmi) slides.push({ k: 'chanichut', t: 'חניכות', b: chanBottom(sc, S2.chanichut, S2.rasmi) });
-      part('rasmi', 'גמר לאורך השנים', renderRasmi(S2.rasmi, sc, S2.chanichut, false, true), 'gmar');
+      /* מיטל, 21.12.26, לכל בתי הספר: מיפוי (רק למבט שהשרת שולח לו), סיכום אקלים ל-4 מדדים, חניכות לאורך השנים והדגשת הזכאות */
+      part('mipui', 'מיפוי בית ספרי', mipuiSlide(S2.mipui));
+      part('aklim', 'אקלים · סיכום מול בתי ספר דומים', aklimSum(S2.aklim, semel));
+      if (S2.chanichut || S2.rasmi) {
+        var chY = !sc.noChanichut, meg = chY ? chanMeg(S2.rasmi) : '';
+        slides.push({ k: 'chanichut', t: chY ? 'חניכות · 5 שנים' : 'חניכות', b: chanBottom(sc, S2.chanichut, S2.rasmi, chY) + (chY ? '<h3 class="sum-sub">לאורך השנים</h3>' + chanYears(rasmiBy(S2.rasmi), rsLive(S2.chanichut)) : '') });
+        if (meg) slides.push({ k: 'chanmeg', t: 'חניכות לפי מגמה', b: meg });
+      }
+      var gm = renderRasmi(S2.rasmi, sc, S2.chanichut, false, true);
+      part('rasmi', 'גמר וזכאות לאורך השנים', zakautHead(S2.rasmi) + '<div class="zak">' + gm + '</div>', 'gmar');
       var pe = S2.pearim && S2.pearim.rows && S2.pearim.rows.length ? renderGeneric(S2.pearim) : '';
       var tp = S2.tuvaPearim && S2.tuvaPearim.rows && S2.tuvaPearim.rows.length ? renderTuvaPearim(S2.tuvaPearim) : '';
       if (S2.pearim || S2.tuvaPearim) slides.push({ k: 'pearim', t: 'פערים פדגוגיים', b: pe + tp || stateBox('info', 'טרם מולא', '') });
-      var N = slides.length, canNote = NOTE_ROLES.indexOf(curRole()) > -1;
+      var canNote = NOTE_ROLES.indexOf(curRole()) > -1;
+      /* בתי ספר אדומים (מיטל, 21.12.26): שני שקפי סיום שנכתבים מתוך המצגת. נשמרים כהערות (Notes.js) במפתח משלהם. מטה ומפקחים בלבד */
+      if (isRed && canNote) {
+        slides.push({ k: 'hamlatza', t: 'המלצת המפקח הכולל', w: 1, b: '' });
+        slides.push({ k: 'vaada', t: 'סיכום והמלצות הוועדה', w: 1, b: '' });
+      }
+      var N = slides.length;
       h += '<div class="slides">' + slides.map(function (s, i) {
-        return '<section class="slide sum-part" data-i="' + i + '"' + (i ? ' hidden' : '') + '><h2 class="section-title">' + esc(s.t) + '<span class="sn n">' + (i + 1) + ' / ' + N + '</span></h2>' + s.b + (canNote ? '<div class="notes" data-k="' + esc(s.k) + '"></div>' : '') + '</section>';
+        return '<section class="slide sum-part" data-i="' + i + '"' + (i ? ' hidden' : '') + '><div class="sbar"><img src="logo-minhal.png" alt=""><b>' + esc(sc.name) + '</b></div><h2 class="section-title">' + esc(s.t) + '<span class="sn n">' + (i + 1) + ' / ' + N + '</span></h2><div class="sfit">' + s.b + (s.w ? '<div class="notes wr" data-k="' + s.k + '"><p class="small muted">טוען…</p></div>' : '') + '</div>' + (!s.w && canNote && NOTE_KEYS.indexOf(s.k) > -1 ? '<div class="notes" data-k="' + esc(s.k) + '"></div>' : '') + '</section>';
       }).join('') + '</div>';
-      h += '<div class="deck-nav noprint"><button type="button" class="btn ghost" id="dPrev" aria-label="השקף הקודם">' + ic('back') + 'הקודם</button>' +
+      h += '<div class="deck-nav noprint"><button type="button" class="btn ghost presx" id="dExit">' + ic('x') + 'יציאה מההצגה</button><button type="button" class="btn ghost" id="dPrev" aria-label="השקף הקודם">' + ic('back') + 'הקודם</button>' +
         '<div class="dots" role="tablist">' + slides.map(function (s, i) { return '<button type="button" data-go="' + i + '" aria-label="' + esc(s.t) + '" title="' + esc(s.t) + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
+        '<select class="dsel" id="dSel" aria-label="מעבר לשקף">' + slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.t) + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="btn" id="dNext" aria-label="השקף הבא">הבא</button></div>';
       h += '<div class="src">נוער · יחידת הנוער · המנהל להכשרה מקצועית</div></article>';
       APP.innerHTML = h;
@@ -1528,14 +1620,25 @@
         cur = Math.max(0, Math.min(N - 1, i));
         $$('.slide').forEach(function (el) { el.hidden = +el.dataset.i !== cur; });
         $$('.deck-nav [data-go]').forEach(function (b) { b.classList.toggle('on', +b.dataset.go === cur); });
-        $('#dPrev').disabled = cur === 0; $('#dNext').disabled = cur === N - 1;
+        $('#dPrev').disabled = cur === 0; $('#dNext').disabled = cur === N - 1; $('#dSel').value = cur;
+        presFit();
       };
       $('#dPrev').onclick = function () { go(cur - 1); };
       $('#dNext').onclick = function () { go(cur + 1); };
+      $('#dSel').onchange = function () { go(+this.value); this.blur(); };
+      $('#dExit').onclick = presExit;
       $$('.deck-nav [data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
-      /* חיצים במקלדת: בעברית "הבא" הוא חץ שמאלה */
-      document.onkeydown = function (e) { if (!$('.deck')) { document.onkeydown = null; return; } if (e.key === 'ArrowLeft') go(cur + 1); else if (e.key === 'ArrowRight') go(cur - 1); };
+      /* חיצים במקלדת: בעברית "הבא" הוא חץ שמאלה. PageDown/PageUp = שלט מצגות. לא בזמן כתיבת הערה */
+      document.onkeydown = function (e) {
+        if (!$('.deck')) { document.onkeydown = null; return; }
+        if (/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+        else if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+        else if (e.key === 'Escape' && presOn()) presExit();
+      };
       go(0);
+      if (live && document.fonts && document.fonts.ready) document.fonts.ready.then(presSoon);
+      $('.slides').addEventListener('load', presSoon, true);
       $('#printBtn').onclick = function () { window.print(); };
       if (canNote) loadNotes(semel);
       window.scrollTo(0, 0);
@@ -1547,13 +1650,18 @@
     var N = [], paint = function () {
       $$('.deck .notes').forEach(function (box) {
         var k = box.dataset.k, mine = N.filter(function (n) { return n.slide === k; });
-        box.innerHTML = '<h3 class="sum-sub">' + ic('doc') + 'הערות' + (mine.length ? ' <span class="cnt n">' + mine.length + '</span>' : '') + '</h3>' +
+        var wr = box.classList.contains('wr'), lbl = k === 'vaada' ? 'סיכום והמלצות הוועדה' : wr ? 'המלצת המפקח הכולל' : 'הערה חדשה על השקף', draft = (box.querySelector('textarea') || {}).value || '';
+        box.innerHTML = (wr ? '' : '<h3 class="sum-sub">' + ic('doc') + 'הערות' + (mine.length ? ' <span class="cnt n">' + mine.length + '</span>' : '') + '</h3>') +
           (mine.length ? '<ul class="nlist">' + mine.map(function (n) {
             return '<li><div class="nh small muted"><b>' + esc(n.name) + '</b>' + (n.role ? ' · ' + esc(n.role) : '') + ' · <span class="n">' + esc(fmtDate(String(n.at).slice(0, 10))) + '</span>' +
               (n.canDel ? '<button type="button" class="lnk noprint" data-del="' + esc(n.id) + '">מחיקה</button>' : '') + '</div><div class="nt">' + esc(n.text) + '</div></li>';
-          }).join('') + '</ul>' : '<p class="small muted noprint">אין עדיין הערות על השקף הזה.</p>') +
-          '<form class="nform noprint"><label class="small" for="nt-' + esc(k) + '">הערה חדשה על השקף</label><textarea id="nt-' + esc(k) + '" rows="3" maxlength="' + NOTE_MAX + '"></textarea>' +
-          '<div class="btns"><button class="btn" type="submit">שמירת הערה</button></div></form>';
+          }).join('') + '</ul>' : '<p class="small muted' + (wr ? '' : ' noprint') + '">' + (wr ? 'טרם נכתב' : 'אין עדיין הערות על השקף הזה.') + '</p>') +
+          (wr ? '<button type="button" class="btn ghost wbtn noprint">כתיבה</button>' : '') +
+          '<form class="nform noprint"><label class="small" for="nt-' + esc(k) + '">' + lbl + '</label><textarea id="nt-' + esc(k) + '" rows="3" maxlength="' + NOTE_MAX + '"></textarea>' +
+          '<div class="btns"><button class="btn" type="submit">' + (wr ? 'שמירה' : 'שמירת הערה') + '</button></div></form>';
+        box.querySelector('textarea').value = draft;
+        /* בהצגה הטופס סגור עד שלוחצים "כתיבה", כדי שהשקף יוצג נקי */
+        if (wr) box.querySelector('.wbtn').onclick = function () { box.classList.toggle('writing'); presFit(); if (box.classList.contains('writing')) box.querySelector('textarea').focus(); };
         box.querySelector('form').onsubmit = function (e) {
           e.preventDefault();
           var ta = box.querySelector('textarea'), t = ta.value.trim(), b = box.querySelector('button[type=submit]');
@@ -1561,20 +1669,21 @@
           b.disabled = true;
           api('noteSave', Object.assign({ semel: semel, slide: k, text: t }, asArg())).then(function (r) {
             b.disabled = false;
-            if (!r.ok) { toast(r.error === 'full' ? 'הגעתם למספר ההערות המרבי לבית הספר.' : 'ההערה לא נשמרה. נסו שוב.'); return; }
-            N.push(r.note); paint(); toast('ההערה נשמרה');
+            if (!r.ok) { toast(r.error === 'full' ? 'הגעתם למספר ההערות המרבי לבית הספר.' : 'השמירה לא הצליחה. נסו שוב.'); return; }
+            N.push(r.note); ta.value = ''; box.classList.remove('writing'); paint(); toast(wr ? 'נשמר' : 'ההערה נשמרה');
           }).catch(function () { b.disabled = false; });
         };
         Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (d) {
           d.onclick = function () {
-            if (!confirm('למחוק את ההערה?')) return;
+            if (!confirm(wr ? 'למחוק את הטקסט?' : 'למחוק את ההערה?')) return;
             api('noteDel', Object.assign({ semel: semel, id: d.dataset.del }, asArg())).then(function (r) {
-              if (!r.ok) { toast('ההערה לא נמחקה. נסו שוב.'); return; }
+              if (!r.ok) { toast('המחיקה לא הצליחה. נסו שוב.'); return; }
               N = N.filter(function (n) { return n.id !== d.dataset.del; }); paint();
             }).catch(function () {});
           };
         });
       });
+      presFit();
     };
     api('notesGet', Object.assign({ semel: semel }, asArg())).then(function (r) {
       if (!$('.deck')) return;
@@ -1582,24 +1691,47 @@
       N = r.notes || []; paint();
     }).catch(function () {});
   }
-  /* אקלים בסיכום: טבלה לכל קהל, ממד × שנה. ציון לכל ממד בלבד: בקבצי המקור אין ציון כולל */
-  function aklimTable(s) {
-    var rows = (s && s.rows) || [];
+  /* סיכום האקלים (מיטל, 21.12.26): 4 מדדים מול בתי ספר דומים, אותו כלל כמו במצגת הוועדה המלווה
+     (pedagogia vaada/deck.js, aklimSummary + AK_GROUPS): הציון האחרון של כל ממד, ממוצע על הממדים שיש להם השוואה,
+     פער יחסי; 10% ומעלה מתחת = אדום, מעל = ירוק. "pedagogia" היא כפילות של אותם ממדים, לא נספרת. יחידות (בנות/בנים) = שורה לכל יחידה */
+  var AK_GROUPS = [
+    ['talmidim', 'תלמידים · פדגוגי', function (d) { return /חוויית הלמידה/.test(d); }],
+    ['talmidim', 'תלמידים · רגשי־חברתי', function (d) { return !/חוויית הלמידה/.test(d); }],
+    ['morim', 'מורים · פדגוגי', function (d) { return /פדגוגיה|מסוגלות/.test(d); }],
+    ['morim', 'מורים · רגשי', function (d) { return !/פדגוגיה|מסוגלות/.test(d); }]
+  ];
+  function aklimSum(s, semel) {
+    var rows = (s && s.rows) || [], anyCmp = false, yrs = [], few = false;
     if (!rows.length) return stateBox('info', s && s.state === 'new' ? NEW_TEXT : 'טרם מולא', '');
-    return ['morim', 'talmidim', 'pedagogia'].map(function (a) {
-      var mine = rows.filter(function (r) { return r.sub === a && r.data; }).sort(function (x, y) { return x.year - y.year; });
-      var cards = mine.map(function (r) { var d = r.data; return { year: r.year, d: d.units ? d.units[Object.keys(d.units)[0]] : d }; }).filter(function (c) { return c.d && c.d.dims; });
-      if (!cards.length) return '';
-      var dims = [];
-      cards.forEach(function (c) { Object.keys(c.d.dims).forEach(function (k) { if (dims.indexOf(k) < 0) dims.push(k); }); });
-      return '<h3 class="sum-sub">' + esc(AUD[a]) + '</h3><div class="tscroll"><table class="mt"><thead><tr><th>ממד</th>' + cards.map(function (c) { return '<th>' + hy(c.year) + '</th>'; }).join('') + '<th>השוואה</th></tr></thead><tbody>' +
-        dims.map(function (k) {
-          var last = cards[cards.length - 1].d.dims[k];
-          return '<tr><th>' + esc(k) + '</th>' + cards.map(function (c) { var e = c.d.dims[k]; return '<td class="n">' + (e && isNum(e.v) ? e.v : '—') + '</td>'; }).join('') + '<td class="n muted">' + (last && isNum(last.cmp) ? last.cmp : '—') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
-    }).join('') + '<p class="small muted">ציון לכל ממד. בקבצי האקלים המקוריים אין ציון כולל.</p>';
+    var r1 = function (x) { return Math.round(x * 10) / 10; };
+    var avg = function (a, k) { return a.length ? r1(a.reduce(function (t, x) { return t + x[k]; }, 0) / a.length) : null; };
+    var body = AK_GROUPS.map(function (g) {
+      var mine = rows.filter(function (r) { return r.sub === g[0] && r.data; }).sort(function (a, b) { return a.year - b.year; }), un = {};
+      mine.forEach(function (r) {
+        var U = r.data.units || { '': r.data };
+        Object.keys(U).forEach(function (u) {
+          var dims = (U[u] && U[u].dims) || {};
+          Object.keys(dims).forEach(function (k) { var e = dims[k]; if (e && isNum(e.v) && g[2](k)) (un[u] = un[u] || {})[k] = { v: e.v, cmp: e.cmp, y: r.year, low: !!(e.lowN || U[u].lowN) }; });
+        });
+      });
+      var us = Object.keys(un);
+      if (!us.length) return '<tr><th>' + g[1] + '</th><td colspan="4" class="muted">אין נתון</td></tr>';
+      return us.map(function (u) {
+        var list = Object.keys(un[u]).map(function (k) { return Object.assign({ k: k }, un[u][k]); }), both = list.filter(function (x) { return isNum(x.cmp); });
+        list.forEach(function (x) { if (yrs.indexOf(String(x.y)) < 0) yrs.push(String(x.y)); if (x.low) few = true; });
+        var sm = avg(both, 'cmp'), me = both.length ? avg(both, 'v') : avg(list, 'v'), d = sm ? r1((me - sm) / sm * 100) : null;
+        if (d != null) anyCmp = true;
+        var c = d == null ? '' : d <= -10 ? 'mk-bad' : d > 0 ? 'mk-good' : '';
+        var far = both.slice().sort(function (a, b) { return (a.v - a.cmp) - (b.v - b.cmp); }).slice(0, 2).map(function (x) { var q = r1(x.v - x.cmp); return esc(x.k) + ' <bdi class="n" dir="ltr">(' + (q > 0 ? '+' : '') + q + ')</bdi>'; });
+        return '<tr><th>' + g[1] + (u ? ' · ' + esc(u) : '') + '</th><td class="n big ' + c + '">' + me + '</td><td class="n">' + (sm == null ? '—' : sm) + '</td><td class="n ' + c + '">' + (d == null ? '—' : d > 0 ? '▲ ' + d + '%' : d < 0 ? '▼ ' + Math.abs(d) + '%' : '=') + '</td><td class="far">' + (far.join('<br>') || '—') + '</td></tr>';
+      }).join('');
+    }).join('');
+    yrs.sort();
+    return '<div class="tscroll"><table class="mt fit aksum"><thead><tr><th>המדד</th><th>בית הספר</th><th>בתי ספר דומים</th><th>הפער</th><th>הכי רחוק מהדומים</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+      (anyCmp ? '<p class="small muted">ציון מ-0 עד 100. ירוק: מעל בתי הספר הדומים. אדום: 10% ומעלה מתחתיהם.</p>' : '<p class="note info">אין לבית הספר נתוני השוואה לבתי ספר דומים, ולכן מוצג רק הציון שלו.</p>') +
+      (few ? '<div class="note">בחלק מהשאלונים פחות מ-10 משיבים. קוראים את הציונים בזהירות.</div>' : '') +
+      '<p class="src">מקור: שאלוני האקלים' + (yrs.length ? ' · ' + (yrs.length === 1 ? hy(yrs[0]) : 'הציון האחרון של כל ממד, ' + hy(yrs[0]) + '–' + hy(yrs[yrs.length - 1])) : '') + '<span class="noshow noprint"> · <a href="#/s/' + esc(semel) + '/aklim">כל הממדים והשנים</a></span></p>';
   }
-
   /* מקטע בלי תצוגה ייעודית (גמר, חוסרים, פערים כשייפתחו): שדה וערך כטקסט בלבד */
   function renderGeneric(s) {
     var rows = s.rows || [];
