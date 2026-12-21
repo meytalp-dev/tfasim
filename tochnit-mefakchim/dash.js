@@ -149,7 +149,7 @@ window.NoarDash = (function () {
     return { ped: avg(ped), emo: avg(emo), pedS: avg(pS), pedC: avg(pC), emoS: avg(eS), emoC: avg(eC), yrs: ys.length ? hy(ys[0]) + (ys.length > 1 ? '–' + hy(ys[ys.length - 1]) : '') + ' · מורים ותלמידים' : '' };
   }
   function gapOf(s) { var r = ((s && s.rows) || []).filter(function (x) { return x.data; }).sort(function (a, b) { return b.year - a.year; })[0]; return r ? r.data : null; }
-  function growthText(g) { return isNum(g) ? '<span class="n">' + fmtPct(Math.abs(g)) + '</span>' : ''; }
+  function growthText(g) { return isNum(g) ? (g < 0 ? 'ירידה ' : g > 0 ? 'עלייה ' : '') + '<span class="n">' + fmtPct(Math.abs(g)) + '</span>' : ''; }
   function redTags(red, semel, net) {
     if (!red) return '';
     var t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
