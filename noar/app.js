@@ -1599,6 +1599,8 @@
       part('rasmi', 'גמר וזכאות לאורך השנים', zakautHead(S2.rasmi) + '<div class="zak">' + gm + '</div>', 'gmar');
       var pe = S2.pearim && S2.pearim.rows && S2.pearim.rows.length ? renderGeneric(S2.pearim) : '';
       var tp = S2.tuvaPearim && S2.tuvaPearim.rows && S2.tuvaPearim.rows.length ? renderTuvaPearim(S2.tuvaPearim) : '';
+      /* מטה ומפקחים עורכים את שני הטקסטים בשקף עצמו (מיטל, 21.12.26) */
+      if (NOTE_ROLES.indexOf(curRole()) > -1 && S2.tuvaPearim) tp = '<div class="ped" data-k="edIshit"></div><div class="ped" data-k="edVisit"></div><p class="small muted">מטה ומפקחים בלבד. הדוחות המלאים בתובה.</p>';
       if (S2.pearim || S2.tuvaPearim) slides.push({ k: 'pearim', t: 'פערים פדגוגיים', b: pe + tp || stateBox('info', 'טרם מולא', '') });
       var canNote = NOTE_ROLES.indexOf(curRole()) > -1;
       /* בתי ספר אדומים (מיטל, 21.12.26): שני שקפי סיום שנכתבים מתוך המצגת. נשמרים כהערות (Notes.js) במפתח משלהם. מטה ומפקחים בלבד */
@@ -1640,13 +1642,49 @@
       if (live && document.fonts && document.fonts.ready) document.fonts.ready.then(presSoon);
       $('.slides').addEventListener('load', presSoon, true);
       $('#printBtn').onclick = function () { window.print(); };
-      if (canNote) loadNotes(semel);
+      if (canNote) { pearimEdit(semel, S2.tuvaPearim, null); loadNotes(semel, S2.tuvaPearim); }
       window.scrollTo(0, 0);
     });
   }
   /* הערות המפקחים על מצגת הסיכום (מיטל, 15.12.26). מטה ומפקחים בלבד, בהיקף שלהם (Notes.js בשרת). הערה לכל שקף */
   var NOTE_ROLES = ['mateh', 'mefakeach'], NOTE_MAX = 1500;
-  function loadNotes(semel) {
+  /* שקף הפערים במצגת: הנוסח מתובה, ואם נערך — העריכה האחרונה (Notes.js, edIshit/edVisit). תובה עצמה לא משתנה.
+     notes = null: ההערות עוד לא נטענו (או לא נטענו בכלל), מוצג הנוסח מתובה בלי עריכה, כדי לא לדרוס עריכה שלא רואים */
+  var PED_MAX = 4000;
+  function pearimEdit(semel, s, notes) {
+    $$('.deck .ped').forEach(function (box) {
+      var k = box.dataset.k, vis = k === 'edVisit', d = (((s && s.rows) || []).filter(function (r) { return r.sub === (vis ? 'visit' : 'ishit') && r.data; })[0] || {}).data || {};
+      var show = function (open) {
+        var last = (notes || []).filter(function (n) { return n.slide === k; }).pop(), t = String((last ? last.text : d.text) || ''), meta;
+        if (last) meta = 'נערך על ידי ' + esc(last.name) + ' · ' + esc(fmtDate(String(last.at).slice(0, 10)));
+        else if (vis) meta = [d.text && d.date ? 'ביקור ' + fmtDate(d.date) : '', d.text && d.by ? esc(d.by) : '', d.last && d.last !== d.date ? 'הביקור האחרון בתובה: ' + fmtDate(d.last) : ''].filter(Boolean).join(' · ');
+        else meta = d.text ? 'מהתוכנית האישית של המפקח.ת' + (d.by ? ' · ' + esc(d.by) : '') : '';
+        var title = vis ? 'פעולות למעקב' + (!last && d.text ? ' · מהביקור האחרון שבו נכתבו' : '') : 'החסם או האתגר המרכזי';
+        box.innerHTML = '<div class="pedh"><h2 class="section-title">' + title + '</h2>' + (notes && !open ? '<button type="button" class="btn ghost noprint" aria-label="עריכה · ' + title + '">עריכה</button>' : '') + '</div>' +
+          (open ? '<form class="nform"><textarea rows="8" maxlength="' + PED_MAX + '" aria-label="' + title + '"></textarea><div class="btns"><button class="btn" type="submit">שמירה</button><button class="btn ghost" type="button">ביטול</button></div></form>'
+            : '<div class="card"><p class="pre' + (t ? '' : ' muted') + '">' + (t ? esc(t) : 'טרם נכתב') + '</p>' + (meta ? '<div class="small muted">' + meta + '</div>' : '') + '</div>');
+        presFit();
+        if (!open) { var b = box.querySelector('.pedh button'); if (b) b.onclick = function () { show(true); }; return; }
+        var ta = box.querySelector('textarea'), sb = box.querySelector('[type=submit]');
+        ta.value = t; ta.focus();
+        box.querySelector('form [type=button]').onclick = function () { show(false); };
+        box.querySelector('form').onsubmit = function (e) {
+          e.preventDefault();
+          var v = ta.value.trim();
+          if (v === t.trim()) { show(false); return; }
+          if (!v && !confirm('להוריד את הטקסט מהמצגת?')) return;
+          sb.disabled = true;
+          api('noteSave', Object.assign({ semel: semel, slide: k, text: v }, asArg())).then(function (r) {
+            sb.disabled = false;
+            if (!r.ok) { toast(r.error === 'full' ? 'הגעתם למספר ההערות המרבי לבית הספר.' : 'השמירה לא הצליחה. נסו שוב.'); return; }
+            notes.push(r.note); show(false); toast('נשמר');
+          }).catch(function () { sb.disabled = false; });
+        };
+      };
+      show(false);
+    });
+  }
+  function loadNotes(semel, tuva) {
     var N = [], paint = function () {
       $$('.deck .notes').forEach(function (box) {
         var k = box.dataset.k, mine = N.filter(function (n) { return n.slide === k; });
@@ -1688,7 +1726,7 @@
     api('notesGet', Object.assign({ semel: semel }, asArg())).then(function (r) {
       if (!$('.deck')) return;
       if (!r.ok) { $$('.deck .notes').forEach(function (b) { b.innerHTML = '<p class="small muted noprint">לא הצלחנו לטעון את ההערות.</p>'; }); return; }
-      N = r.notes || []; paint();
+      N = r.notes || []; paint(); pearimEdit(semel, tuva, N.slice());
     }).catch(function () {});
   }
   /* סיכום האקלים (מיטל, 21.12.26): 4 מדדים מול בתי ספר דומים, אותו כלל כמו במצגת הוועדה המלווה

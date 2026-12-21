@@ -397,6 +397,10 @@ table.aksum td.far{font-size:.86rem;line-height:1.4}
 .zak table.mt tbody td:nth-child(5){font-size:1.15em}
 .deck .notes.wr{margin-top:0;padding-top:0;border-top:0}
 .wr .nt{font-size:1.1rem;line-height:1.6}
+.pedh{display:flex;align-items:center;gap:12px}
+.pedh .section-title{flex:1;min-width:0}
+.pedh .btn{min-height:40px;padding:5px 16px}
+.ped .nform textarea{min-height:200px}
 .sbar,.presx,.dsel,.wbtn{display:none}
 @media screen{
   body.present{background:#1D3C46;overflow:hidden}
