@@ -27,6 +27,7 @@
     forbidden: 'אין לחשבון הזה הרשאה לפעולה.', notfound: 'בית הספר לא נמצא.', locked: 'התכנון כבר נשלח ואי אפשר לערוך אותו. אם צריך לתקן, פונים למפקח.ת.',
     notyourturn: 'התכנון לא נמצא בשלב שלך.', changed: 'התכנון עבר שלב בינתיים. הדף נטען מחדש.', noreason: 'בדחייה חובה לכתוב סיבה.',
     smallopen: 'יש לאשר כל כיתה קטנה לפני האישור.', badnum: 'מספר התלמידים המאושר לא תקין.', toolong: 'התכנון ארוך מדי לשמירה. מקצרים את הפירוט.',
+    frozen: 'התכנון נעול לעדכון עד שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.',
     empty: 'עדיין לא נשמר תכנון.', badmail: 'כתובת המייל לא תקינה.',
     notlisted: 'המייל הזה לא ברשימה. אפשר לנסות מייל אחר שלך, או ללחוץ "נתקלתם בבעיה?" למטה.',
     cooldown: 'קוד נשלח לפני פחות מדקה. בודקים במייל (גם בספאם).', quota: 'הגענו למכסת המיילים של היום. מנסים שוב מחר.',
@@ -363,7 +364,7 @@
     var B = S.board, Y = B.me.year, PY = B.me.prevYear, rows = filtered();
     $('#tb').innerHTML = rows.length ? rows.map(function (r) {
       return '<tr class="go" data-s="' + r.semel + '">' +
-        '<td class="first">' + (r.mine ? '<span class="mine-dot" title="ממתין לי"></span>' : '') + '<a class="sch" href="#s/' + r.semel + '">' + esc(r.name) + '</a>' + (r.demo ? ' <span class="tag q">לדוגמה · לא נספר</span>' : '') + '</td>' +
+        '<td class="first">' + (r.mine ? '<span class="mine-dot" title="ממתין לי"></span>' : '') + '<a class="sch" href="#s/' + r.semel + '">' + esc(r.name) + '</a>' + (r.demo ? ' <span class="tag q">לדוגמה · לא נספר</span>' : '') + (r.mark ? ' ' + markTag(r.mark) : '') + '</td>' +
         '<td data-l="רשת">' + esc(r.network) + '</td><td data-l="מפקח.ת">' + esc(r.sups.join(', ')) + '</td>' +
         '<td>' + stageLabel(r.status, r.started) + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(PY) + ' מאושר">' + fmtN(r.prev) + '</td>' +
@@ -381,7 +382,7 @@
     $('#kb').innerHTML = cols.map(function (c) {
       var list = rows.filter(function (r) { return c[0] === 'new' ? r.status === 'draft' && !r.started : c[0] === 'draft' ? r.status === 'draft' && r.started : r.status === c[0]; });
       return '<div class="kcol"><h4>' + esc(c[1]) + '<span>' + list.length + '</span></h4>' + list.map(function (r) {
-        return '<a class="kcard' + (r.mine ? ' mine' : '') + '" href="#s/' + r.semel + '"><b>' + esc(r.name) + '</b><small>' + esc(r.sups.join(', ')) +
+        return '<a class="kcard' + (r.mine ? ' mine' : '') + '" href="#s/' + r.semel + '"><b>' + esc(r.name) + '</b>' + markTag(r.mark) + '<small>' + esc(r.sups.join(', ')) +
           (r.started ? ' · <span class="kn">' + fmtN(r.approvedN != null ? r.approvedN : r.total) + '</span> תלמידים' : '') + (r.small ? ' · <span class="tag small">' + r.small + ' כיתות קטנות</span>' : '') + '</small></a>';
       }).join('') + '</div>';
     }).join('');
@@ -390,10 +391,10 @@
   function pctCsv(v) { return v == null || v === '' ? '' : Math.round(v * 100) + '%'; }
   function exportXls() {
     var B = S.board, Y = B.me.year, PY = B.me.prevYear;
-    var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ' + PY + ' מאושר', 'נוכחות נובמבר לתשלום ' + PY, 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'מדד צמיחה', 'מדד התמדה', 'תלמידים בכיתות (בלי אופק)', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
+    var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ' + PY + ' מאושר', 'נוכחות נובמבר לתשלום ' + PY, 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'מדד צמיחה', 'מדד התמדה', 'עמידה במדדי נוהל ההכרה', 'תלמידים בכיתות (בלי אופק)', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
     var stageName = function (r) { if (r.status === 'draft' && !r.started) return 'טרם התחיל'; var s = B.stages.filter(function (x) { return x.key === r.status; })[0]; return s ? s.label : r.status; };
     var lines = [head].concat(filtered().filter(function (r) { return !r.demo; }).map(function (r) {
-      return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.isNew ? 'חדש' : pctCsv(r.growth), pctCsv(r.pers), r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
+      return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.isNew ? 'חדש' : pctCsv(r.growth), pctCsv(r.pers), markCsv(r.mark), r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
     }));
     var csv = lines.map(function (l) { return l.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
     var a = document.createElement('a');
@@ -545,8 +546,37 @@
     return '<div class="bad supnote"><b>הערת המפקח.ת הפדגוגי.ת (' + esc(recLbl(sn.sec[k].res)) + '):</b> ' + esc(sn.sec[k].note) + '</div>';
   }
   function prinOnly() { var m = S.me || {}; return !m.all && !m.admin && !(m.supOf || []).length && (m.principalOf || []).length > 0; }
+  /* מדדי נוהל ההכרה (מיטל, 21.12.26): לא עומד בצמיחה וגם בהתמדה = אדום, נעול לעדכון עד שהמפקח.ת הפדגוגי.ת מאשר.ת תוכנית הבראה. לא עומד באחד מהם = כתום, ממלא כרגיל */
+  function markTag(m, long) {
+    if (!m) return '';
+    if (m.lvl === 'orange') return '<span class="tag orange" title="לא עומד במדד ה' + (m.g ? 'צמיחה' : 'התמדה') + '">כתום · ' + (long ? 'לא עומד במדד ה' : '') + (m.g ? 'צמיחה' : 'התמדה') + '</span>';
+    return m.frozen ? '<span class="tag red" title="לא עומד במדדי נוהל ההכרה">אדום · נעול לעדכון</span>' : '<span class="tag redok">אדום' + (m.healed ? ' · תוכנית הבראה אושרה' : '') + '</span>';
+  }
+  function markCsv(m) { return !m ? '' : m.lvl === 'orange' ? 'כתום · ' + (m.g ? 'צמיחה' : 'התמדה') : m.frozen ? 'אדום · נעול לעדכון' : 'אדום' + (m.healed ? ' · תוכנית הבראה אושרה' : ''); }
+  function healCard() {
+    var s = S.sc, H = s.mark, mt = s.metrics || {};
+    if (!H || H.lvl !== 'red') return '';
+    if (H.frozen) return '<div class="card now frozen"><h2>התכנון נעול לעדכון</h2><p>בית הספר לא עומד במדדי נוהל ההכרה: מדד צמיחה ' + pctTxt(mt.growth) + ', מדד התמדה ' + pctTxt(mt.pers) + '. אפשר למלא את התכנון אחרי שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.</p>' +
+      (s.can.heal ? '<label class="f"><span>הערה (לא חובה)</span><textarea id="healNote" rows="2"></textarea></label><div class="btns"><button type="button" class="btn" id="healGo" data-ok="1">תוכנית ההבראה אושרה · פתיחה למילוי</button></div>' : '') + '</div>';
+    if (!H.healed) return '';
+    return '<div class="card healed"><p><b>תוכנית ההבראה אושרה</b> · ' + esc(H.name) + ' · ' + esc(fmtAt(H.at)) + (H.note ? '<br>' + esc(H.note) : '') + '</p>' +
+      (s.can.heal ? '<div class="btns"><button type="button" class="btn ghost" id="healGo" data-ok="">ביטול האישור ונעילה מחדש</button></div>' : '') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#healGo');
+    if (!b) return;
+    var on = b.dataset.ok === '1';
+    if (!confirm(on ? 'לאשר את תוכנית ההבראה ולפתוח את התכנון למילוי?' : 'לבטל את האישור? המנהל.ת לא יוכל.ו להמשיך למלא.')) return;
+    b.disabled = true;
+    api('heal', { semel: S.sc.school.semel, ok: on, note: on ? $('#healNote').value.trim() : '' }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { toast(errText(r.error)); return; }
+      toast(on ? 'אושר. אפשר למלא את התכנון.' : 'התכנון ננעל מחדש.'); S.loadedAt = 0; S.board = null; route();
+    });
+  });
   function tagsHtml(d) {
     var tags = [];
+    if (S.sc && S.sc.mark) tags.push(markTag(S.sc.mark, true));
     if (d.tags.growing) tags.push('<span class="tag grow">בית ספר בצמיחה' + (d.tags.openYear ? ' · נפתח ב' + esc(d.tags.openYear) : '') + '</span>');
     if (d.tags.small) tags.push('<span class="tag tiny" title="עד 100 תלמידים">בית ספר קטן</span>');
     if (d.tags.boarding) tags.push('<span class="tag board">פנימייתי</span>');
@@ -565,7 +595,7 @@
       ' · מפקח.ת פדגוגי.ת: ' + esc(sch.sups.join(', ') || '—') + (s.principals.length ? ' · מנהל.ת: ' + esc(s.principals.join(', ')) : '') + '</div></div>' +
       '<div>' + stageLabel(s.status, !!s.at) + '</div></div>' +
       (tags.length ? '<div class="tags" style="margin:8px 0">' + tags.join('') + '</div>' : '') +
-      heroHtml() +
+      heroHtml() + healCard() +
       '<div class="card trackc">' + trackHtml() + '</div>';
     /* מה עכשיו */
     var rej = lastReject();
@@ -600,14 +630,14 @@
       h += '<div class="card now ok"><h2>התכנון אושר סופית</h2><p>תכנון ' + esc(S.me.year) + ' המאושר: <b>' + fmtN(s.approvedN) + '</b> תלמידים</p><div class="btns"><a class="btn ghost" href="#s/' + sch.semel + '/send">לסיכום ולהדפסה</a></div></div>';
     } else if (s.status !== 'draft') {
       h += '<div class="card now"><h2>בתהליך אישור</h2><p>' + esc(stageText(s.status)) + '. נשלח ב-' + esc(fmtAt(s.sentAt)) + '.</p>' + (rej ? '<div class="bad"><b>' + esc(rej.name) + ':</b> ' + esc(rej.act) + (rej.reason ? ' — ' + esc(rej.reason) : '') + '</div>' : '') + '</div>';
-    } else {
+    } else if (!(s.mark && s.mark.frozen)) {
       h += reopenCard();
       h += '<div class="card now"><h2>' + (s.at ? 'בהכנה אצל המנהל.ת' : 'המנהל.ת עדיין לא התחיל.ה למלא') + '</h2>' + (rej ? '<div class="bad"><b>הוחזר על ידי ' + esc(rej.name) + ':</b> ' + esc(rej.reason) + '</div>' : '') + '</div>';
     }
     if (!s.netView) {
       h += '<div class="cards3">' +
         '<div class="kpi"><b>' + ((s.metrics || {}).novHas ? fmtN(s.metrics.novTotal) : '—') + '</b><span>תכנון המשרד</span><small>' + esc(s.prevLabel) + ': ' + fmtN(sch.prev) + '</small></div>' +
-        '<div class="kpi"><b>' + sum.classes + '</b><span>כיתות · ' + fmtN(sum.total || '') + ' תלמידים</span><small>' + GRADES.map(function (g) { return g + '\' ' + sum.byGrade[g].classes; }).join(' · ') + (sum.ofekClasses ? ' · אופק ' + sum.ofekClasses : '') + '</small></div>' +
+        '<div class="kpi"><b>' + (sum.classes - sum.ofekClasses) + '</b><span>כיתות · ' + fmtN(sum.total || '') + ' תלמידים</span><small>' + GRADES.map(function (g) { return g + '\' ' + sum.byGrade[g].classes; }).join(' · ') + (sum.ofekClasses ? ' · אופק ' + sum.ofekClasses : '') + '</small></div>' +
         '<div class="kpi' + (sum.small.length ? ' alert' : '') + '"><b>' + sum.small.length + '</b><span>כיתות קטנות</span><small>' + (sum.small.length ? 'דורשות אישור מפקח.ת' : 'אין') + '</small></div>' +
         '<div class="kpi"><b>' + actKeys(d).length + '</b><span>פעילויות נוספות</span><small>' + (s.approvedN != null ? 'מאושר: ' + fmtN(s.approvedN) + ' תלמידים' : 'מתוך ' + ACT_LIST.length) + '</small></div></div>';
       h += diffCard();
@@ -669,7 +699,7 @@
     });
   }
   function pageHead(title, sub) {
-    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
+    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.mark && S.sc.mark.frozen ? 'נעול לעדכון' : S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
       (sub ? '<p class="lead">' + sub + '</p>' : '') + supNoteBar() + veditBar();
   }
   /* ===== הוועדה ורכזת הוועדה מעדכנות את התכנון (מיטל, 21.12.26: "מה שנקבע ישתנה במערכת") ===== */

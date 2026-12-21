@@ -537,3 +537,9 @@ table.grid td.n .tag { font-family: var(--f); }
 }
 .hebn { font-family: var(--f); }
 @media (min-width: 701px) { table.board .st { white-space: normal; } table.board th, table.board td { padding-inline: 7px; } table.board .tags { flex-wrap: wrap; } }
+/* בית ספר אדום (21.12.26) */
+.tag.orange { background: #FCE3CC; color: #8A4208; }
+.tag.red { background: var(--brick); color: #fff; }
+.tag.redok { background: var(--brickBg); color: var(--brick); }
+.card.now.frozen { border-inline-start: 4px solid var(--brick); background: var(--brickBg); }
+.card.healed p { margin: 0; }
