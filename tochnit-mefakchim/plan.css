@@ -1,0 +1,60 @@
+/* תוכנית עבודה למפקחים. base.css = השפה של נוער; כאן רק מה שחדש */
+.saved{margin-inline-start:auto;color:var(--muted);font-size:.88rem;white-space:nowrap}
+.saved.err{color:var(--bad);font-weight:700}
+.side .pick{display:block;margin:12px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.side .pick span{display:block;font:700 .95rem var(--head);color:var(--navy);margin-bottom:6px}
+.side .pick select{width:100%;border:1.5px solid var(--navy);border-radius:8px;background:var(--card);color:var(--navy);font-weight:700;padding:8px 10px;min-height:46px;font-size:16px}
+.nav .st{margin-inline-start:auto;font-size:.8rem;color:var(--muted);font-weight:600}
+.nav a.on .st{color:#fff}
+.nav .st svg{width:18px;height:18px;color:var(--ok);vertical-align:middle}
+.nav a.on .st svg{color:#fff}
+.ro{background:var(--blue-soft);color:var(--navy);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
+.where{color:var(--muted);font-weight:600;margin:0 0 2px}
+/* שורה של פריט: תיבת סימון, תאריך, תוכן, מחיקה */
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{display:grid;grid-template-columns:44px 168px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows>li:last-child{border-bottom:0}
+.rows input[type=date],.rows input[type=text],.rows textarea,.goal-t{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;min-height:46px;font:inherit;font-size:16px;color:var(--ink)}
+.rows textarea,.goal-t{resize:vertical;line-height:1.5;field-sizing:content}
+.rows :is(input,textarea,select):focus,.goal-t:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(38,80,94,.15)}
+.rows input.need{border-color:var(--amber)}
+.rows .lb{display:block;font-weight:700;color:var(--navy);margin-bottom:4px}
+.rows .full{grid-column:2 / 4}
+.rows li.done .txt{color:var(--muted)}
+.ck{display:inline-flex;width:44px;height:46px;align-items:center;justify-content:center;cursor:pointer}
+.ck input{width:24px;height:24px;accent-color:var(--ok);margin:0;cursor:pointer}
+.ck input:disabled{cursor:default}
+.del{border:0;background:none;width:44px;height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border-radius:8px}
+.del:hover{color:var(--bad);background:var(--bad-soft)}
+.del svg{width:20px;height:20px}
+.who2{border:1.5px solid var(--line);border-radius:8px;background:#fff;min-height:46px;padding:8px 10px;font-size:16px;width:100%;margin-bottom:8px}
+.goalc h2{font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.goalc .sub-h{font:700 .95rem var(--head);color:var(--navy);margin:14px 0 0}
+.maagal{font-size:.9rem;color:var(--muted);margin-top:6px}
+.maagal .link{min-height:44px}
+/* החודש שלי */
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mnav h2{font-size:1.35rem;text-align:center}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:grid;grid-template-columns:44px 74px minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mlist li:last-child{border-bottom:0}
+.mlist .d{font:700 1.05rem var(--head);color:var(--navy);font-variant-numeric:tabular-nums}
+.mlist .d small{display:block;font:500 .8rem var(--body);color:var(--muted)}
+.mlist a{color:inherit;text-decoration:none;display:block;min-height:44px;padding:2px 0}
+.mlist a:hover b{text-decoration:underline;text-underline-offset:3px}
+.mlist a b{color:var(--navy);display:block}
+.mlist li.done b,.mlist li.done a{color:var(--muted)}
+.mlist li.done b{text-decoration:line-through}
+.late .d{color:var(--warn)}
+.miss{color:var(--warn);font-weight:600}
+@media (max-width:640px){
+  .rows>li{grid-template-columns:44px minmax(0,1fr) 44px}
+  .rows>li>.dt{grid-column:2}
+  .rows>li>.txt,.rows>li>.full{grid-column:1 / -1;grid-row:2}
+  .rows>li>.del{grid-column:3;grid-row:1}
+  .rows>li.noact{grid-template-columns:minmax(0,1fr)}
+  .saved{font-size:.8rem}
+  .brand small{display:block}
+  .mnav h2{font-size:1.15rem}
+}
+@media print{.side,.top .menu-btn,.bar-user,.foot,.btns,.del{display:none!important}}

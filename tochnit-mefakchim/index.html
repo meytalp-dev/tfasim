@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>תוכנית עבודה למפקחים</title>
+<meta name="theme-color" content="#F6F2E9">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="plan.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="תפריט" aria-controls="side" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="#/">
+      <img class="top-minhal" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+      <span class="bname"><b>תוכנית עבודה</b><small>למפקחים · תשפ"ז</small></span>
+    </a>
+    <span class="saved" id="saved" role="status" aria-live="polite"></span>
+  </div>
+  <div class="bar-user" id="userBar" hidden>
+    <label class="view-sw" id="viewSw" hidden><span>המבט שלי כ</span><select id="viewSel" aria-label="המבט שלי כ"></select></label>
+    <span class="who" id="who"></span>
+    <button type="button" class="link" id="out">יציאה</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side" id="side" aria-label="תפריט" hidden></aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <main id="app" class="main"><div class="loading">טוען…</div></main>
+</div>
+<footer class="foot">
+  <a class="helpbtn" id="help" href="mailto:merhav@pedagogiamh.co.il">נתקלתם בבעיה?</a>
+  <div class="org">המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</div>
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="https://pedagogiamh.co.il/api-route.js"></script>
+<script src="dash.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
