@@ -47,7 +47,7 @@
   function entitle(k, c) {
     var n = Number(c.n || 0), has = n > 0;
     var r = { val: null, unit: HS, why: '', need: '', note: '' };
-    var needN = function () { r.need = 'התחזית בשכבות'; return r; };
+    var needN = function () { r.need = 'מספר התלמידים בכיתות'; return r; };
     switch (k) {
       case '102':
         if (!has) return needN();
