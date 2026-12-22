@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מסמך היערכות לתכנון תשפ"ח · בתי הספר לנוער</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a2238; --ink2:#4a5370; --muted:#6b7490;
+  --navy:#1F3864; --blue:#2D5BB0; --sky:#eaf0fb; --sky2:#f5f8fe;
+  --bg:#f3f5fa; --paper:#fff; --line:#e2e7f1; --line2:#eef1f7;
+  --amber:#fff5d9; --amber-b:#f0d68f; --amber-ink:#7a5a06;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+[dir=ltr]{direction:ltr;unicode-bidi:embed}
+
+/* סרגל עליון */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.topbar img{height:34px;width:auto;display:block}
+.topbar .doc-name{font-weight:600;color:var(--navy);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 14px Heebo,Arial,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--sky2);border-color:#cfd9ee}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:#18305a}
+.btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn .lbl{display:inline}
+
+/* פתיח עליון */
+.hero{max-width:1240px;margin:0 auto;padding:34px 20px 8px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--ink2);font-weight:500}
+.chip.n{background:var(--navy);border-color:var(--navy);color:#fff}
+.hero h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.2;font-weight:800;color:var(--navy);letter-spacing:-.01em;max-width:900px}
+
+/* מבנה */
+.layout{max-width:1240px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 10px}
+.toc h4{margin:2px 10px 8px;font-size:12.5px;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc > ol > li{margin:1px 0}
+.toc a{display:flex;gap:9px;align-items:baseline;padding:7px 10px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14.5px;line-height:1.4}
+.toc a:hover{background:var(--sky2);color:var(--navy)}
+.toc a .k{flex:none;min-width:22px;font-weight:700;color:var(--blue);font-size:13px}
+.toc li.active > a{background:var(--sky);color:var(--navy);font-weight:600}
+.toc .subs{display:none;margin:2px 0 6px;padding-right:31px}
+.toc li.active .subs{display:block}
+.toc .subs a{font-size:13.5px;padding:5px 10px}
+.toc .subs a .k{min-width:0;font-weight:600}
+.toc .sep{height:1px;background:var(--line2);margin:8px 10px}
+
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:46px 56px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 12px 32px -18px rgba(20,30,60,.18);min-width:0}
+article{outline:none}
+section{position:relative}
+section + section{margin-top:44px}
+section.annex{padding-top:40px;border-top:1px dashed var(--line)}
+
+/* פתיח המכתב */
+.intro p{margin:0 0 4px}
+.intro p.al-left{text-align:left;color:var(--ink2);font-size:15px}
+.intro p.bold{font-weight:700;margin-top:18px}
+.intro p.al-center{text-align:center}
+.intro p.ul{font-size:19px;line-height:1.55;font-weight:700;color:var(--navy);text-decoration:none;background:var(--sky2);border:1px solid var(--line);border-radius:14px;padding:16px 22px;margin:22px 0 10px}
+.intro p.muted{color:var(--muted);font-size:14.5px}
+
+p{margin:0 0 12px}
+p.al-center{text-align:center}
+p.al-left{text-align:left}
+p.muted{color:var(--muted);font-size:15px}
+strong{font-weight:700;color:var(--navy)}
+
+/* כותרות */
+.chap-h{display:flex;align-items:center;gap:14px;margin:0 0 20px;font-size:25px;line-height:1.3;font-weight:800;color:var(--navy)}
+.chap-h .badge{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--navy);color:#fff;font-size:19px;font-weight:700}
+.annex-head{margin:0 0 14px}
+.annex-tag{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:99px;background:var(--sky);color:var(--blue);font-weight:700;font-size:14px;margin-bottom:10px}
+.annex-h{margin:0;font-size:25px;line-height:1.3;font-weight:800;color:var(--navy)}
+.annex-head + p.muted{margin-bottom:22px}
+h3.sub{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px;padding-top:16px;border-top:1px solid var(--line2);font-size:19px;line-height:1.4;font-weight:700;color:var(--ink)}
+.chap-h + h3.sub,.annex-head + h3.sub,.annex-head + p + h3.sub{border-top:0;padding-top:0;margin-top:8px}
+h3.sub .n{flex:none;color:var(--blue);font-weight:800}
+
+/* סעיפים ממוספרים */
+.np{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px;margin:0 0 12px}
+.np.l3{grid-template-columns:62px minmax(0,1fr);margin-right:52px}
+.np .n{font-weight:700;color:var(--blue);font-size:15px;padding-top:1px;font-variant-numeric:tabular-nums}
+.np .t{min-width:0}
+
+/* תבליטים */
+p.bul{position:relative;padding-right:24px;margin:0 0 8px}
+p.bul::before{content:"";position:absolute;right:6px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.np + p.bul,.np.l1 ~ p.bul.l1{margin-right:52px}
+p.bul.l2{margin-right:76px}
+
+/* טבלאות */
+.tw{margin:12px 0 22px;border:1px solid var(--line);border-radius:14px;overflow:auto;-webkit-overflow-scrolling:touch}
+table.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+table.tbl.wide{min-width:560px}
+table.tbl th,table.tbl td{padding:10px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line2)}
+table.tbl th + th,table.tbl td + td{border-right:1px solid var(--line2)}
+table.tbl thead th{background:var(--sky);color:var(--navy);font-weight:700;font-size:14px;vertical-align:bottom;border-bottom:1px solid #d5def0}
+table.tbl tbody tr:nth-child(even) td{background:#fafbfe}
+table.tbl tbody tr:last-child td{border-bottom:0}
+table.tbl td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl tr.tot td{background:var(--sky2)!important;font-weight:700;color:var(--navy);border-top:1px solid #d5def0}
+table.tbl.big{font-size:14px}
+table.tbl.big td,table.tbl.big th{padding:7px 12px}
+table.tbl.big thead th{position:sticky;top:0}
+.tw:has(table.big){max-height:72vh}
+
+/* הערות פתוחות */
+.cm{display:inline-flex;gap:5px;align-items:baseline;margin:0 8px;padding:1px 9px;border-radius:8px;background:var(--amber);border:1px solid var(--amber-b);color:var(--amber-ink);font-size:13px;font-weight:400;line-height:1.6;vertical-align:1px;user-select:none;white-space:normal;text-align:right}
+.cm b{font-weight:700;color:var(--amber-ink)}
+th .cm{display:flex;margin:6px 0 0}
+body.hide-cm .cm{display:none}
+
+.foot{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px;text-align:center}
+.foot a{color:var(--muted)}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* מסכים צרים */
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:12px}
+  .toc{min-width:0;max-width:100%}
+  .toc{position:sticky;top:59px;z-index:20;max-height:none;overflow-x:auto;overflow-y:hidden;padding:8px;border-radius:14px;white-space:nowrap}
+  .toc h4,.toc .subs,.toc .sep{display:none!important}
+  .toc > ol{display:flex;gap:4px}
+  .toc a{padding:6px 12px;font-size:13.5px}
+  .paper{padding:28px 22px;border-radius:18px}
+  .topbar .doc-name{display:none}
+  .btn .lbl{display:none}
+  .btn{padding:0 10px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .paper{padding:22px 16px}
+  .np,.np.l3{grid-template-columns:44px minmax(0,1fr);margin-right:0}
+  .np + p.bul,.np.l1 ~ p.bul.l1{margin-right:20px}
+  .chap-h,.annex-h{font-size:21px}
+  .hero{padding-top:22px}
+  .topbar .in{gap:6px;padding:8px 12px}
+  .topbar img{height:24px}
+  .btn{height:36px;padding:0 9px;border-radius:10px}
+  .layout,.hero,.foot{padding-left:12px;padding-right:12px}
+}
+
+/* הדפסה */
+@media print{
+  @page{size:A4;margin:16mm 15mm}
+  body{background:#fff;font-size:11.5pt}
+  .topbar,.toc,.banner,.toast,.hero .chips,.cm{display:none!important}
+  .hero{padding:0 0 10px}
+  .hero .print-logo{display:block!important;height:46px;margin-bottom:12px}
+  .hero h1{font-size:20pt}
+  .layout{display:block;padding:0}
+  .paper{border:0;box-shadow:none;padding:0}
+  section.annex{break-before:page;border-top:0;padding-top:0}
+  .tw{overflow:visible;border-radius:0;max-height:none!important}
+  table.tbl{min-width:0}
+  table.tbl.big thead th{position:static}
+  tr,.np{break-inside:avoid}
+  h2,h3,.annex-head{break-after:avoid}
+  .foot{padding-top:20px}
+}
+.print-logo{display:none}
+
+/* ===== הערות משותפות ===== */
+.cm{background:color-mix(in srgb,var(--c,#d9a400) 12%,#fff);border-color:color-mix(in srgb,var(--c,#d9a400) 45%,#fff);color:var(--ink)}
+.cm b{color:var(--c,#7a5a06)}
+mark.hl{background:color-mix(in srgb,var(--c) 22%,transparent);color:inherit;border-bottom:2px solid var(--c);border-radius:3px;padding:0 1px;cursor:pointer;transition:background .2s}
+mark.hl.flash,mark.hl:hover{background:color-mix(in srgb,var(--c) 40%,transparent)}
+.cwrap{display:block;margin:8px 0 12px;font-size:14.5px;line-height:1.6}
+td .cwrap{margin:8px 0 2px}
+.np .t .cwrap,p .cwrap{margin-top:8px}
+.cbox{display:block;background:#fff;border:1px solid var(--line);border-right:4px solid var(--c);border-radius:12px;padding:9px 12px;margin:0 0 8px;box-shadow:0 1px 2px rgba(20,30,60,.05);transition:box-shadow .25s}
+.cbox.flash{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.cbox .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cbox .ch b{color:var(--c);font-weight:700}
+.cbox .when{color:var(--muted);font-size:12.5px}
+.cbox .q{display:block;color:var(--muted);font-size:13px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbox .ctext{display:block;white-space:pre-wrap;color:var(--ink);font-weight:400}
+.cbox .reply{border-right:3px solid var(--c);background:var(--sky2);border-radius:10px;padding:7px 10px;margin-top:8px}
+.cbox .cact{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.lnk{border:0;background:none;color:var(--blue);font:500 13px Heebo,Arial,sans-serif;padding:3px 6px;border-radius:7px;cursor:pointer}
+.lnk:hover{background:var(--sky)}
+.lnk.del{color:#b42318}
+.rform{display:block;margin-top:8px}
+.rform textarea,.dlg textarea,.dlg input{width:100%;font:15px/1.55 Heebo,Arial,sans-serif;border:1px solid #cfd8ea;border-radius:10px;padding:9px 11px;resize:vertical;background:#fff;color:var(--ink)}
+.rform textarea{min-height:60px}
+.rform .row,.dlg .row{display:flex;gap:8px;margin-top:8px;justify-content:flex-start}
+.pending{opacity:.6}
+body.hide-cm .cwrap,body.hide-cm .cm{display:none}
+body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
+
+/* כפתור צף להוספת הערה */
+#addBtn{position:fixed;z-index:40;display:none;transform:translate(50%,-100%);margin-top:-10px;height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--navy);color:#fff;font:600 14.5px Heebo,Arial,sans-serif;box-shadow:0 8px 22px -8px rgba(20,30,60,.5);cursor:pointer;align-items:center;gap:7px}
+#addBtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#addBtn.show{display:inline-flex}
+@media (max-width:980px),(pointer:coarse){#addBtn{left:50%!important;top:auto!important;bottom:18px;transform:translateX(-50%);margin:0;height:46px;padding:0 20px}}
+
+/* חלון */
+.dlg-back{position:fixed;inset:0;z-index:60;background:rgba(20,28,50,.38);display:none;align-items:center;justify-content:center;padding:16px}
+.dlg-back.show{display:flex}
+.dlg{width:min(520px,100%);background:#fff;border-radius:18px;padding:20px 20px 16px;box-shadow:0 30px 70px -20px rgba(10,20,50,.45)}
+.dlg h3{margin:0 0 10px;font-size:19px;color:var(--navy)}
+.dlg label{display:block;font-size:13.5px;color:var(--ink2);margin:10px 0 4px;font-weight:500}
+.dlg .quote{border-right:3px solid var(--blue);background:var(--sky2);border-radius:8px;padding:7px 10px;color:var(--ink2);font-size:14px;max-height:84px;overflow:auto}
+.dlg textarea{min-height:110px}
+.dlg .err{color:#b42318;font-size:13.5px;margin-top:6px;min-height:1em}
+
+/* מגירת ההערות */
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(400px,100%);background:#fff;border-right:1px solid var(--line);box-shadow:20px 0 50px -30px rgba(10,20,50,.35);transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer{visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.drawer.show{transform:none;visibility:visible;transition:transform .25s}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer .dh h3{margin:0;font-size:18px;color:var(--navy);flex:1}
+.drawer .dme{padding:10px 16px;font-size:14px;color:var(--ink2);border-bottom:1px solid var(--line2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.drawer .dme b{color:var(--navy)}
+.drawer .filters{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 4px}
+.fchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:#fff;font:500 13px Heebo,Arial,sans-serif;color:var(--ink2);cursor:pointer}
+.fchip .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.fchip.on{border-color:var(--c,var(--navy));background:color-mix(in srgb,var(--c,#1F3864) 10%,#fff);color:var(--ink)}
+.drawer .dlist{flex:1;overflow:auto;padding:8px 12px 20px}
+.ditem{display:block;width:100%;text-align:right;border:1px solid var(--line);border-right:4px solid var(--c);border-radius:12px;background:#fff;padding:9px 12px;margin:0 0 8px;cursor:pointer;font:inherit;color:inherit}
+.ditem:hover{background:var(--sky2)}
+.ditem .ch{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.ditem .ch b{color:var(--c)}
+.ditem .where{color:var(--muted);font-size:12.5px;margin-inline-start:auto}
+.ditem .q{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ditem .tx{display:block;font-size:14.5px;line-height:1.5;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ditem .rc{display:block;font-size:12.5px;color:var(--blue);margin-top:3px}
+.dempty{color:var(--muted);font-size:14.5px;padding:18px 6px;text-align:center;line-height:1.6}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+.btn.on .count{background:#fff;color:var(--blue)}
+.net{font-size:13px;color:var(--muted)}
+.net.bad{color:#b42318}
+.howto{max-width:1240px;margin:10px auto 0;padding:0 20px}
+.howto .in{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14.5px;color:var(--ink2)}
+.howto svg{width:20px;height:20px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.orphans{margin-top:40px;padding-top:24px;border-top:1px dashed var(--line)}
+.orphans h3{font-size:17px;color:var(--navy);margin:0 0 10px}
+@media (max-width:560px){.howto{padding:0 12px}}
+@media print{.cwrap,#addBtn,.drawer,.dlg-back,.howto,.orphans{display:none!important} mark.hl{background:none;border:0}}
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="in">
+  <img src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+  <span class="doc-name">מסמך היערכות לתכנון תשפ"ח</span>
+  <span class="sp"></span>
+  <span class="net" id="net"></span>
+  <button class="btn on" id="bList" type="button"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg><span class="lbl">הערות</span><span class="count" id="cnt">0</span></button>
+  <button class="btn" id="bPrint" type="button"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></svg><span class="lbl">הדפסה / PDF</span></button>
+</div></header>
+
+<div class="howto"><div class="in"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>כדי להעיר: מסמנים מילה או משפט במסמך ולוחצים "הוספת הערה". ההערות נשמרות עם השם שלכם, וכל מי שפותח את הקישור רואה אותן.</span></div></div>
+
+<div class="hero">
+  <img class="print-logo" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+  <div class="chips"><span class="chip n">בתי הספר לנוער</span><span class="chip">שנת הלימודים תשפ"ח</span><span class="chip">טיוטה להערות</span></div>
+  <h1>מסמך היערכות לתכנון מערך הלמידה לשנת הלימודים תשפ"ח</h1>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="תוכן המסמך"><h4>תוכן המסמך</h4><ol id="tocList"></ol></nav>
+  <main class="paper">
+<article id="doc">
+<section class="intro" id="intro" data-label="" data-title=""><p class="al-left">22/12/2026<span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">לעדכן ביום ההפצה</span></span></p><p class="al-left">י"א בטבת תשפ"ז</p><p class="bold">לכבוד</p><p class="">הגופים המפעילים בתי ספר לנוער בפיקוח משרד העבודה</p><p class="al-center ul bold">הנדון: מסמך היערכות לתכנון מערך הלמידה לשנת הלימודים תשפ"ח בבתי הספר לנוער בפיקוח ובתקצוב המינהל להכשרה מקצועית, משרד העבודה</p><p class="al-center muted">מסמך זה הוא מסמך ראשוני של ההנחיות לתכנון שנת הלימודים תשפ"ח, ויתעדכן מעת לעת.</p></section><section class="chap" id="p1" data-label="1" data-title="כללי"><h2 class="chap-h"><span class="badge" contenteditable="false">1</span><span>כללי</span></h2><div class="np l1"><span class="n" contenteditable="false">1.1</span><div class="t">המסמך מגדיר את העקרונות ואת הקריטריונים לתהליך התכנון השנתי לשנת הלימודים תשפ"ח.</div></div><div class="np l1"><span class="n" contenteditable="false">1.2</span><div class="t">התכנון המאושר מהווה אישור לגוף המפעיל ולמנהל.ת בית הספר לתכנון מגמות הלימוד, מצבת המורים ומצבת התלמידים, בהתאם למסגרת שאושרה.</div></div><div class="np l1"><span class="n" contenteditable="false">1.3</span><div class="t"><strong>הגוף המפעיל:</strong> ישות משפטית שהתחייבה להפעיל בעצמה את בית הספר, ואחראית כלפי משרד העבודה לכל ההיבטים של הפעלתו.</div></div><div class="np l1"><span class="n" contenteditable="false">1.4</span><div class="t">השעות והתקציב שמוקצים בתכנון המאושר, כולל הפעילויות הנוספות, הסל התפעולי, סל התוכניות, סל החומרים המתכלים וסל החינוך המיוחד, מיועדים רק לתכלית המפורטת במסמך זה. אין אישור להשתמש בהם למטרות אחרות.</div></div><div class="np l1"><span class="n" contenteditable="false">1.5</span><div class="t">מנהל.ת בית הספר נדרש.ת לבנות את מערכת השעות כך שישולבו בה כל שעות האוגדן, כפי שיפורסמו באוגדן הנוער לשנת הלימודים תשפ"ח.</div></div><div class="np l1"><span class="n" contenteditable="false">1.6</span><div class="t">אוגדן הנוער המעודכן לשנת הלימודים תשפ"ח יופץ על ידי יחידת הפיקוח והפדגוגיה / יחידת תוכניות הלימוד.</div></div><div class="np l1"><span class="n" contenteditable="false">1.7</span><div class="t">אופן קליטת התלמידים ומועדיה מפורטים בנוהל ביקור סדיר ומניעת נשירה.</div></div><div class="np l1"><span class="n" contenteditable="false">1.8</span><div class="t">הצעת התכנון נדונה בוועדת התכנון. בוועדה חברים בעלי תפקידים במינהל, ובראשה עומד.ת מנהל.ת המינהל או מי מטעמו.ה. הוועדה תתכנס בתחילת מרץ 2027.</div></div><div class="np l1"><span class="n" contenteditable="false">1.9</span><div class="t">בית ספר שאינו עומד במדד הצמיחה ובמדד ההתמדה, כנדרש בנוהל ההכרה, לא יוכל להגיש הצעת תכנון עד שתאושר לו תוכנית הבראה.</div></div><div class="np l1"><span class="n" contenteditable="false">1.10</span><div class="t">מצורפים למסמך זה:</div></div><p class="bul l1">נספח א': מספרי התלמידים לתכנון, תשפ"ח</p><p class="bul l1">נספח ב': פירוט הפעילויות הנוספות</p><p class="bul l1">נספח ג': סל תפעולי</p><p class="bul l1">נספח ד': סל תוכניות להעשרה ולטיפוח הלומד</p><p class="bul l1">נספח ה': סל חומרים מתכלים</p><p class="bul l1">נספח ו': נוהל קליטת תלמידים</p><div class="np l1"><span class="n" contenteditable="false">1.11</span><div class="t"><strong>אופן התקצוב:</strong> התקציב ניתן בשני אופנים, שעות שבועיות (ש"ש) או סכום כספי (ש"ח), כמפורט בטבלה. הסדר בטבלה הוא הסדר שבו הנושאים מופיעים במערכת התכנון.</div></div><div class="tw"><table class="tbl"><colgroup><col style="width:29.3%"><col style="width:20.2%"><col style="width:50.5%"></colgroup><thead><tr><th>הרכיב</th><th>איך מתוקצב</th><th>לפי מה נקבע</th></tr></thead><tbody><tr><td>פעילויות נוספות (נספח ב')</td><td>ש"ש</td><td>הזכאות של כל סעיף</td></tr><tr><td>סל תפעולי (נספח ג')</td><td>ש"ח (שעות שהומרו לתקציב)</td><td>מדרגות לפי מספר התלמידים</td></tr><tr><td>סל תוכניות להעשרה ולטיפוח הלומד (נספח ד')</td><td>ש"ח</td><td>סכום לתלמיד כפול מספר התלמידים</td></tr><tr><td>סל חומרים מתכלים (נספח ה')</td><td>ש"ח</td><td>תעריף לתלמיד בכל מגמה כפול מספר התלמידים במגמה</td></tr><tr><td>סל חינוך מיוחד</td><td>ש"ש</td><td>סל שעות לפי אישור ועדת ההשמה</td></tr></tbody></table></div></section><section class="chap" id="p2" data-label="2" data-title="שלבי אישור הצעת התכנון"><h2 class="chap-h"><span class="badge" contenteditable="false">2</span><span>שלבי אישור הצעת התכנון</span></h2><div class="np l1"><span class="n" contenteditable="false">2.1</span><div class="t">הצעת התכנון מוגשת, נבדקת ומאושרת במערכת התכנון הדיגיטלית. המערכת תיפתח ב-1.1.2027 ותיסגר ב-15.2.2027. באחריות בית הספר להגיש את ההצעה מוקדם מספיק, כך שכל האישורים המקדימים יושלמו לפני מועד הוועדה.</div></div><div class="np l1"><span class="n" contenteditable="false">2.2</span><div class="t">סדר השלבים במערכת:</div></div><div class="tw"><table class="tbl"><colgroup><col style="width:7.1%"><col style="width:23.2%"><col style="width:69.7%"></colgroup><thead><tr><th>שלב</th><th>מי</th><th>מה עושים</th></tr></thead><tbody><tr><td class="c">1</td><td>מנהל.ת בית הספר</td><td>ממלא.ת את הצעת התכנון במערכת, מצהיר.ה על נכונות הנתונים ושולח.ת.</td></tr><tr><td class="c">2</td><td>הגורמים המקצועיים, במקביל</td><td>מפקח.ת מקצועי.ת: תקינות הסדנה והצהרה על מורי המגמה.<br>מפקח.ת טיפולי.ת: חינוך מיוחד.<br>רפרנט.ית אופק תעסוקתי: אם יש בבית הספר כיתת אופק.<br>הגורם המאשר במטה: שעות עולים (101) והסלים.</td></tr><tr><td class="c">3</td><td>הגוף המפעיל</td><td>אחרי האישורים המקצועיים מנהל.ת בית הספר מעביר.ה את ההצעה לגוף המפעיל, שחותם עליה במערכת.</td></tr><tr><td class="c">4</td><td>מפקח.ת פדגוגי.ת</td><td>עובר.ת על כל חלקי ההצעה ומסמן.ת בכל חלק: ממליץ.ה, ממליץ.ה עם הערה, או לא ממליץ.ה בצירוף נימוק. אפשר להחזיר לתיקון, או להעביר הלאה גם עם המלצה שלילית.</td></tr><tr><td class="c">5</td><td>רכז.ת ועדת התכנון</td><td>בודק.ת שההצעה מלאה ומעביר.ה אותה לדיון בוועדה.</td></tr><tr><td class="c">6</td><td>ועדת התכנון</td><td>הגורם המחליט: מאושר, מאושר בתנאים או לא מאושר. הוועדה רשאית לשנות את הבקשה, והבקשה המקורית נשמרת במערכת.</td></tr><tr><td class="c">7</td><td>רכז.ת ועדת התכנון</td><td>סוגר.ת את האישור. הודעה על אישור סופי נשלחת לבית הספר, לפיקוח הפדגוגי ולגוף המפעיל.</td></tr></tbody></table></div><div class="np l1"><span class="n" contenteditable="false">2.3</span><div class="t"><strong>החזרה לתיקון:</strong> אפשר להחזיר הצעה לתיקון בכל שלב, תמיד עם סיבה כתובה. במעבר בין שלבים נשלחת הודעה במייל לגורם הבא.</div></div><div class="np l1"><span class="n" contenteditable="false">2.4</span><div class="t">אחרי אישור ועדת התכנון, ובהתאם להחלטותיה, יחידת הנוער במטה המינהל תעלה את התכנון המאושר למערכת הסאפיינס, והתכנון המאושר יופץ לגופים המפעילים ולמנהלי בתי הספר.</div></div></section><section class="chap" id="p3" data-label="3" data-title="הנחיות מסגרת לבניית הצעת התכנון"><h2 class="chap-h"><span class="badge" contenteditable="false">3</span><span>הנחיות מסגרת לבניית הצעת התכנון</span></h2><div class="np l1"><span class="n" contenteditable="false">3.1</span><div class="t">מסגרת מספר התלמידים חושבה על בסיס הנוכחות לתשלום של נובמבר 2026, בשקלול מדד הצמיחה. מספר התלמידים המאושר לתכנון מפורט בנספח א'. חריגה ממנו לא תאושר ולא תתוקצב.</div></div><div class="np l1"><span class="n" contenteditable="false">3.2</span><div class="t"><strong>אופן החישוב:</strong> הנוכחות לתשלום בנובמבר 2026, בלי תלמידי אופק תעסוקתי, בתוספת 10%. בבית ספר שמספר התלמידים בו ירד ביותר מ-15% (מדד הצמיחה), המסגרת לתכנון היא נתון נובמבר, בלי תוספת. הבסיס והמסגרת של כל בית ספר מפורטים בנספח א'.</div></div><div class="np l1"><span class="n" contenteditable="false">3.3</span><div class="t">בקשה להגדלת מכסת התלמידים טעונה אישור של ועדת התכנון, והוכחה שהתלמידים נקלטו בפועל: תיק קליטה לכל תלמיד.ה, שיכלול בין היתר שאלון קליטה ותעודת סיום של הכיתה הקודמת, מסמכים נוספים שמעידים על קליטה לפי נוהלי המינהל, ואישור של המפקח.ת הפדגוגי.ת של בית הספר. אפשר להגיש בקשות כאלה החל מאוגוסט 2027.</div></div><div class="np l1"><span class="n" contenteditable="false">3.4</span><div class="t">לא תאושר פתיחה של כיתת לימוד חדשה עם פחות מ-15 תלמידים. כיתה ט' אפשר לאשר עם 10 תלמידים, מתוך הנחה שעד המועד האחרון לקליטה ייקלטו תלמידים נוספים.</div></div><div class="np l1"><span class="n" contenteditable="false">3.5</span><div class="t">מגמת לימוד שמספר התלמידים בה לא היה יציב בשלוש השנים האחרונות ומדדי ההתמדה בה נמוכים, כפי שעלה בוועדות המלוות, תידרש לאישור ועדת התכנון כדי לפתוח בה כיתה חדשה.<span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">יש נתונים ?
+ועוד שאלה- במערכת יש אפשרות לבקשה לפתיחת מגמה חדשה בבית הספר?</span></span></div></div><div class="np l1"><span class="n" contenteditable="false">3.6</span><div class="t"><strong>אופק תעסוקתי:</strong> תוכנית ייחודית חד-שנתית. שיעור התלמידים במסלול לא יעלה על 10% מסך תלמידי בית הספר בתכנון המאושר לפי נספח א'. אפשר לפתוח כיתה של עד 20 תלמידים. פתיחת כיתת אופק תעסוקתי תאושר אחרי המלצה של רפרנט.ית התוכנית.</div></div><div class="np l1"><span class="n" contenteditable="false">3.7</span><div class="t"><strong>שיעור תלמידי החינוך המיוחד:</strong> בכל בית ספר לא יעלה על 25% מסך התלמידים. יש להיערך בהתאם למספר תלמידי השילוב שממשיכים. בקשה חריגה תובא לדיון בוועדת התכנון. לא יינתן תקציב מעבר למכסה שאושרה.</div></div></section><section class="chap" id="p4" data-label="4" data-title="פעילויות נוספות וסלי תקצוב"><h2 class="chap-h"><span class="badge" contenteditable="false">4</span><span>פעילויות נוספות וסלי תקצוב</span></h2><p class="">הנושאים בפרק זה מופיעים במערכת התכנון בשתי לשוניות: "פעילויות נוספות" ו"סלים וחינוך מיוחד". התקצוב לפי פרק זה מאושר בוועדת התכנון.</p><h3 class="sub" id="h50"><span class="n" contenteditable="false">4.1</span><span class="st">פעילויות נוספות (לשונית "פעילויות נוספות")</span></h3><div class="np l3"><span class="n" contenteditable="false">4.1.1</span><div class="t">בית הספר מסמן במערכת את הסעיפים שהוא מבקש, וממלא לכל סעיף את הפירוט הנדרש. הפירוט וכללי הזכאות של כל סעיף מופיעים בנספח ב'.</div></div><div class="np l3"><span class="n" contenteditable="false">4.1.2</span><div class="t">המערכת מחשבת לכל סעיף את הזכאות, לפי מספר התלמידים בתכנון ולפי סימוני בית הספר (למשל פנימייה, בית ספר בצמיחה או רב בית ספרי), ומסמנת בקשה שעוברת את הזכאות. בקשה מעל הזכאות עוברת לדיון בוועדת התכנון, עם נימוק מפורט.</div></div><div class="np l3"><span class="n" contenteditable="false">4.1.3</span><div class="t">הסעיפים, בסדר שבו הם מופיעים במערכת:</div></div><div class="tw"><table class="tbl wide"><colgroup><col style="width:12.6%"><col style="width:32.3%"><col style="width:42.9%"><col style="width:12.1%"></colgroup><thead><tr><th>קוד</th><th>הסעיף</th><th>הזכאות בקצרה</th><th>סעיף בנספח ב'</th></tr></thead><tbody><tr><td class="c">102</td><td>תגבורים לימודיים מערכתיים</td><td>לפי מספר התלמידים, בפנימייה ובמסגרות אחרות: 26 עד 75 ש"ש</td><td class="c">1</td></tr><tr><td class="c">101</td><td>קליטה ושילוב עולים</td><td>לפי מספר העולים בכל קבוצה</td><td class="c">2</td></tr><tr><td class="c">110</td><td>בית ספר קטן / צומח</td><td>צומח: 20, 15 או 10 ש"ש לפי שנת הצמיחה. קטן: 10 ש"ש</td><td class="c">3</td></tr><tr><td class="c">113</td><td>העשרה לבית ספר עם פנימייה</td><td>עד 100 תלמידים: 10 ש"ש. מעל 100: 15 ש"ש</td><td class="c">4</td></tr><tr><td class="c">116</td><td>חינוך גופני לכיתה מפוצלת</td><td>1 ש"ש לכל כיתה מעורבת של בנים ובנות</td><td class="c">5</td></tr><tr><td class="c">119</td><td>רכז.ת חברתי.ת</td><td>עד 150 תלמידים: 4 ש"ש. מעל 150: 5 ש"ש</td><td class="c">6</td></tr><tr><td class="c">114</td><td>רב / ראש ישיבה בית ספרי</td><td class="c">12 ש"ש</td><td class="c">7</td></tr><tr><td class="c">118</td><td>רכז.ת פדגוגי.ת</td><td>עד 150 תלמידים: 4 ש"ש. מעל 150: 5 ש"ש</td><td class="c">8</td></tr><tr><td class="c">[להשלמה]</td><td>רכז.ת טכנולוגיות למידה</td><td>1 ש"ש לכל בית ספר</td><td class="c">9</td></tr><tr><td class="c">120</td><td>קידום תלמידים בסוף יום הלימודים</td><td>לפי תוכנית שמאושרת</td><td class="c">10</td></tr></tbody></table></div><h3 class="sub" id="h55"><span class="n" contenteditable="false">4.2</span><span class="st">סלי תקצוב (לשונית "סלים וחינוך מיוחד")</span></h3><div class="np l3"><span class="n" contenteditable="false">4.2.1</span><div class="t"><strong>סל תפעולי:</strong> סל כספי לגיוס תלמידים, לחיזוק תחושת השייכות והמעורבות של התלמידים וההורים, לחיזוק הקשר עם הקהילה ולתמיכה בצמיחה ובהתפתחות של בית הספר לאורך השנה. הזכאות מחושבת במערכת לפי מספר התלמידים, ובית הספר מפרט במערכת על מה הוא מתכנן להוציא את הסל. אפשר להשתמש בסל בגמישות, לפי צורכי בית הספר, למעט בינוי, שיפוצים והצטיידות. מתוך הסל הרשת מגישה תוכנית שיווק רשתית. פירוט בנספח ג'.</div></div><div class="np l3"><span class="n" contenteditable="false">4.2.2</span><div class="t"><strong>סל תוכניות להעשרה ולטיפוח הלומד:</strong> סל כספי לפי מספר התלמידים. התוכנית מוצגת במערכת בארבעה רכיבים: מקצוע וחניכות, ייעוצי-טיפולי, פדגוגיה חדשנית וחברתי-ערכי. בבית ספר שהגיש סל בתשפ"ז, הטבלה במערכת ממולאת מראש מהסל של תשפ"ז, ובית הספר מעדכן רק את מה שמשתנה. פירוט בנספח ד'.</div></div><div class="np l3"><span class="n" contenteditable="false">4.2.3</span><div class="t"><strong>סל חומרים מתכלים:</strong> סל כספי לפי תעריף לתלמיד בכל מגמה. הסכום מחושב במערכת אוטומטית מהכיתות ומהמגמות שבתכנון, ובית הספר לא ממלא בו דבר. פירוט בנספח ה'.</div></div><div class="np l3"><span class="n" contenteditable="false">4.2.4</span><div class="t"><strong>סל חינוך מיוחד:</strong> סל שעות לפי מה שאושר בוועדת ההשמה ולפי הנוהל שפרסם המינהל. הזכאות מתעדכנת אוטומטית על ידי מחלקת תכנון ותקצוב. בית הספר ממלא במערכת את מספר תלמידי החינוך המיוחד, עד 25% מסך התלמידים (סעיף 3.7). את החינוך המיוחד מאשר.ת המפקח.ת הטיפולי.ת.</div></div><div class="np l3"><span class="n" contenteditable="false">4.2.5</span><div class="t">את הסל התפעולי, סל התוכניות וסל החומרים מאשר במטה גורם אחד, בחתימה אחת על כל הסלים.</div></div></section><section class="annex" id="annex-a" data-label="נספח א&#x27;" data-title="מספרי תלמידים לתכנון לשנת הלימודים תשפ&quot;ח (ללא קורסים)"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח א&#x27;</span><h2 class="annex-h">מספרי תלמידים לתכנון לשנת הלימודים תשפ"ח (ללא קורסים)</h2></div><p class="muted">בסיס הנתונים: נוכחות לתשלום בנובמבר 2026, בלי אופק תעסוקתי. המסגרת: הבסיס בתוספת 10%, למעט בתי הספר שמסומנים בעמודת מדד הצמיחה. מסגרת החינוך המיוחד: 25% ממסגרת התלמידים, בעיגול כלפי מטה.</p><div class="tw"><table class="tbl big wide"><colgroup><col style="width:9.6%"><col style="width:24.7%"><col style="width:13.6%"><col style="width:13.6%"><col style="width:12.6%"><col style="width:25.8%"></colgroup><thead><tr><th>סמל מוסד</th><th>שם בית הספר</th><th>בסיס: נוכחות לתשלום נובמבר 2026<span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">לעדכן לפי נתוני נובמבר הסופיים</span></span></th><th>מסגרת תלמידים לתכנון תשפ"ח</th><th>מסגרת חינוך מיוחד (עד 25%)</th><th>מדד הצמיחה והערות</th></tr></thead><tbody><tr><td class="c">42919</td><td>עתיד פלמחים</td><td class="c">198</td><td class="c">218</td><td class="c">54</td><td></td></tr><tr><td class="c">42924</td><td>עתיד כפר חב"ד</td><td class="c">92</td><td class="c">101</td><td class="c">25</td><td></td></tr><tr><td class="c">42925</td><td>אור דניאל</td><td class="c">—</td><td class="c">[להשלמה]</td><td class="c">[להשלמה]</td><td>צומח, שנה שנייה בתשפ"ח · אין נתון נובמבר</td></tr><tr><td class="c">43403</td><td>התיכון החברתי ת"א</td><td class="c">144</td><td class="c">158</td><td class="c">39</td><td></td></tr><tr><td class="c">44008</td><td>תיכון החממה</td><td class="c">72</td><td class="c">72</td><td class="c">18</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">44011</td><td>עמל טייבה ב'</td><td class="c">242</td><td class="c">266</td><td class="c">66</td><td></td></tr><tr><td class="c">44050</td><td>עמל טק אין</td><td class="c">86</td><td class="c">86</td><td class="c">21</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">45001</td><td>אורט תעשייה אווירית</td><td class="c">267</td><td class="c">294</td><td class="c">73</td><td></td></tr><tr><td class="c">45002</td><td>אורט תל נוף</td><td class="c">362</td><td class="c">398</td><td class="c">99</td><td></td></tr><tr><td class="c">45005</td><td>אורט אורמת</td><td class="c">170</td><td class="c">187</td><td class="c">46</td><td></td></tr><tr><td class="c">45007</td><td>אורט דן גורמה</td><td class="c">93</td><td class="c">102</td><td class="c">25</td><td></td></tr><tr><td class="c">46101</td><td>נחלים</td><td class="c">240</td><td class="c">264</td><td class="c">66</td><td></td></tr><tr><td class="c">51511</td><td>רימונים</td><td class="c">82</td><td class="c">90</td><td class="c">22</td><td></td></tr><tr><td class="c">52901</td><td>עתיד כרמיאל</td><td class="c">144</td><td class="c">158</td><td class="c">39</td><td></td></tr><tr><td class="c">52909</td><td>תיכון טכנולוגי אי טק סקול (מסעדה)</td><td class="c">51</td><td class="c">51</td><td class="c">12</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">52916</td><td>עתיד גליל מערבי ירכא בנים</td><td class="c">180</td><td class="c">180</td><td class="c">45</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">52918</td><td>ג'וליס בנות</td><td class="c">123</td><td class="c">135</td><td class="c">33</td><td></td></tr><tr><td class="c">52919</td><td>עתיד זוקו</td><td class="c">55</td><td class="c">55</td><td class="c">13</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">52920</td><td>תפן ליזמות</td><td class="c">77</td><td class="c">85</td><td class="c">21</td><td></td></tr><tr><td class="c">52921</td><td>צור ים</td><td class="c">120</td><td class="c">132</td><td class="c">33</td><td></td></tr><tr><td class="c">52922</td><td>עתיד טק ביר אל מכסור</td><td class="c">86</td><td class="c">95</td><td class="c">23</td><td>צומח עד תשפ"ח</td></tr><tr><td class="c">52923</td><td>עתיד בת עמי</td><td class="c">66</td><td class="c">73</td><td class="c">18</td><td>צומח עד תשפ"ח</td></tr><tr><td class="c">53403</td><td>התיכון החברתי חיפה</td><td class="c">229</td><td class="c">252</td><td class="c">63</td><td></td></tr><tr><td class="c">53405</td><td>דרור גליל</td><td class="c">173</td><td class="c">173</td><td class="c">43</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">54008</td><td>עמל נצרת</td><td class="c">290</td><td class="c">290</td><td class="c">72</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">54009</td><td>מעיינות</td><td class="c">—</td><td class="c">[להשלמה]</td><td class="c">[להשלמה]</td><td>אין נתון נובמבר</td></tr><tr><td class="c">54017</td><td>עמל רמת דוד</td><td class="c">224</td><td class="c">246</td><td class="c">61</td><td></td></tr><tr><td class="c">54021</td><td>עמל אנרג'י טק</td><td class="c">141</td><td class="c">155</td><td class="c">38</td><td></td></tr><tr><td class="c">54040</td><td>עמל תיכון שיח</td><td class="c">114</td><td class="c">125</td><td class="c">31</td><td></td></tr><tr><td class="c">54100</td><td>אל אמאני סכנין</td><td class="c">223</td><td class="c">223</td><td class="c">55</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">54101</td><td>סחנין ערערה</td><td class="c">173</td><td class="c">190</td><td class="c">47</td><td></td></tr><tr><td class="c">54102</td><td>סחנין כפר יסיף</td><td class="c">94</td><td class="c">103</td><td class="c">25</td><td></td></tr><tr><td class="c">54105</td><td>סחנין אום אל פחם בנות</td><td class="c">147</td><td class="c">162</td><td class="c">40</td><td></td></tr><tr><td class="c">54106</td><td>סחנין שפרעם</td><td class="c">176</td><td class="c">194</td><td class="c">48</td><td></td></tr><tr><td class="c">54107</td><td>סחנין אבו סנאן</td><td class="c">110</td><td class="c">110</td><td class="c">27</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">54108</td><td>סחנין אלחכמה כסרא-סמיע</td><td class="c">86</td><td class="c">95</td><td class="c">23</td><td></td></tr><tr><td class="c">54109</td><td>סחנין טורען</td><td class="c">130</td><td class="c">143</td><td class="c">35</td><td></td></tr><tr><td class="c">54112</td><td>סחנין אום אל פחם בנים</td><td class="c">123</td><td class="c">123</td><td class="c">30</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">54113</td><td>סחנין אכסאל</td><td class="c">158</td><td class="c">158</td><td class="c">39</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">55003</td><td>אורט כרמל</td><td class="c">147</td><td class="c">162</td><td class="c">40</td><td></td></tr><tr><td class="c">55400</td><td>ישיבת חנוך לנער</td><td class="c">174</td><td class="c">191</td><td class="c">47</td><td></td></tr><tr><td class="c">55501</td><td>כפר זיתים</td><td class="c">188</td><td class="c">207</td><td class="c">51</td><td></td></tr><tr><td class="c">55621</td><td>בית אל</td><td class="c">59</td><td class="c">65</td><td class="c">16</td><td></td></tr><tr><td class="c">58801</td><td>טל חרמון</td><td class="c">207</td><td class="c">228</td><td class="c">57</td><td></td></tr><tr><td class="c">61902</td><td>תיכון הדר</td><td class="c">137</td><td class="c">151</td><td class="c">37</td><td></td></tr><tr><td class="c">62903</td><td>אור העתיד תורני מקצועי</td><td class="c">180</td><td class="c">198</td><td class="c">49</td><td></td></tr><tr><td class="c">63401</td><td>חוש"ן</td><td class="c">144</td><td class="c">158</td><td class="c">39</td><td></td></tr><tr><td class="c">64001</td><td>עמל אשדוד</td><td class="c">100</td><td class="c">110</td><td class="c">27</td><td></td></tr><tr><td class="c">64100</td><td>בית חנינה בנות</td><td class="c">350</td><td class="c">385</td><td class="c">96</td><td></td></tr><tr><td class="c">64101</td><td>סור באהר</td><td class="c">56</td><td class="c">62</td><td class="c">15</td><td>צומח, שנה שנייה בתשפ"ח</td></tr><tr><td class="c">64102</td><td>בית חנינה בנים</td><td class="c">432</td><td class="c">475</td><td class="c">118</td><td></td></tr><tr><td class="c">64103</td><td>כפר עקב</td><td class="c">158</td><td class="c">174</td><td class="c">43</td><td>צומח, שנה שנייה בתשפ"ח</td></tr><tr><td class="c">65007</td><td>אורט בית הערבה</td><td class="c">125</td><td class="c">125</td><td class="c">31</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">65079</td><td>אורט צור ברק</td><td class="c">53</td><td class="c">53</td><td class="c">13</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">82918</td><td>עתיד באר שבע</td><td class="c">130</td><td class="c">130</td><td class="c">32</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">82921</td><td>עתיד קמ"ג דימונה</td><td class="c">94</td><td class="c">103</td><td class="c">25</td><td></td></tr><tr><td class="c">82922</td><td>עתיד הקמפוס התורני עתיד</td><td class="c">149</td><td class="c">164</td><td class="c">41</td><td></td></tr><tr><td class="c">82923</td><td>עתיד בית דוד</td><td class="c">36</td><td class="c">40</td><td class="c">10</td><td>צומח עד תשפ"ח</td></tr><tr><td class="c">83424</td><td>דרור מצפה רמון</td><td class="c">32</td><td class="c">32</td><td class="c">8</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">83425</td><td>דרור נווה מדבר</td><td class="c">125</td><td class="c">138</td><td class="c">34</td><td>צומח עד תשפ"ח</td></tr><tr><td class="c">84003</td><td>עמל רהט</td><td class="c">286</td><td class="c">286</td><td class="c">71</td><td>נתון נובמבר ללא תוספת</td></tr><tr><td class="c">84101</td><td>סחנין לקייה</td><td class="c">225</td><td class="c">248</td><td class="c">62</td><td></td></tr><tr><td class="c">84102</td><td>סחנין שגב שלום</td><td class="c">198</td><td class="c">218</td><td class="c">54</td><td></td></tr><tr><td class="c">84104</td><td>סחנין תל שבע</td><td class="c">81</td><td class="c">89</td><td class="c">22</td><td></td></tr><tr class="tot"><td></td><td>סה"כ</td><td class="c">9,407</td><td class="c">10,134</td><td></td><td></td></tr></tbody></table></div></section><section class="annex" id="annex-b" data-label="נספח ב&#x27;" data-title="פירוט הפעילויות הנוספות"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח ב&#x27;</span><h2 class="annex-h">פירוט הפעילויות הנוספות<span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">לבדוק היטב מול הסאפיינס שאלו הסעיפים</span></span></h2></div><p class="muted">הסעיפים מופיעים בסדר שבו הם מופיעים במערכת התכנון. לכל סעיף: מה מטרתו, מה הזכאות ומה ממלאים במערכת.</p><h3 class="sub" id="h70"><span class="n" contenteditable="false">1.</span><span class="st">תגבורים לימודיים מערכתיים (קוד 102)</span></h3><p class="">שעות ליצירת פתרונות גמישים וממוקדים לצורכי בית הספר, עם יעדים מדידים שמוגדרים מראש לקידום בית הספר. השעות ישמשו לדרכי פעולה שמאפשרות גמישות ניהולית ופדגוגית:</p><p class="bul l1"><strong>פיצול כיתות:</strong> חלוקת כיתות לקבוצות קטנות יותר, להוראה איכותית ולצמצום פערים.</p><p class="bul l1"><strong>מרכזי למידה:</strong> מערך תמיכה ותגבור לימודי מרוכז לתלמידים, בתוך בית הספר.</p><p class="bul l1"><strong>תגבורים ייחודיים:</strong> מענים ממוקדים לפי הצרכים שעולים מהשטח, למשל השלמות לתלמידים שמצטרפים במהלך השנה או בכיתה י"א.</p><p class="bul l1">תגבור בלימודי עברית לתלמידי החברה הערבית.</p><p class="bul l1">הוראת לימודי יהדות: תושב"ע, יהדות, הלכה ופרשת השבוע.</p><p class=""><strong>הזכאות (ש"ש):</strong></p><div class="tw"><table class="tbl"><colgroup><col style="width:33.3%"><col style="width:33.3%"><col style="width:33.3%"></colgroup><thead><tr><th>מספר התלמידים</th><th>בית ספר עם פנימייה (מסלול 47/57)</th><th>מסגרות אחרות (לא פנימייה)</th></tr></thead><tbody><tr><td class="c">עד 100</td><td class="c">26</td><td class="c">46</td></tr><tr><td class="c">101‎–‎150</td><td class="c">29</td><td class="c">53</td></tr><tr><td class="c">151‎–‎200</td><td class="c">32</td><td class="c">60</td></tr><tr><td class="c">201‎–‎300</td><td class="c">35</td><td class="c">67</td></tr><tr><td class="c">מעל 300</td><td class="c">39</td><td class="c">75</td></tr></tbody></table></div><p class=""><strong>מה ממלאים במערכת:</strong> אפיון הצורך (אילו פערים לימודיים זוהו, למשל אוריינות שפתית, מתמטיקה, מקצועות קודש או פיצול בעברית לדוברי ערבית), השעות, ודרכי הפעולה ועל ידי מי: פיצול כיתות, מרכז למידה בית ספרי או תגבור ממוקד לקראת בחינות הגמר. אפשר לערוך שינויים באישור המפקח.ת.</p><div class="tw"><table class="tbl"><colgroup><col style="width:40.4%"><col style="width:18.2%"><col style="width:41.4%"></colgroup><thead><tr><th>הצורך</th><th>השעות</th><th>דרכי פעולה ועל ידי מי</th></tr></thead><tbody><tr><td>לדוגמה: פיצול בשיעורי מתמטיקה בכיתות י"א</td><td class="c">4‎×‎3‎=‎12</td><td>פיצול כיתה · מורה למתמטיקה</td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr class="tot"><td>סה"כ</td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h81"><span class="n" contenteditable="false">2.</span><span class="st">קליטה ושילוב תלמידים עולים ותושבים חוזרים (קוד 101)</span></h3><p class="">שעות תגבור להוראת העברית כשפה שנייה ולהשלמת פערים במקצועות הלימוד.</p><p class=""><strong>הזכאות (ש"ש):</strong></p><p class="bul l1"><strong>עולים חדשים:</strong> לפי מספר העולים בקבוצה, כמפורט בטבלה.</p><p class="bul l1"><strong>עולים ותיקים:</strong> מאתיופיה ובני המנשה 2 ש"ש לתלמיד.ה; משאר המדינות 1 ש"ש לתלמיד.ה.</p><p class="bul l1"><strong>תושבים חוזרים:</strong> 1 ש"ש לתלמיד.ה.</p><div class="tw"><table class="tbl"><colgroup><col style="width:50.0%"><col style="width:50.0%"></colgroup><thead><tr><th>עולים חדשים בקבוצה</th><th>ש"ש</th></tr></thead><tbody><tr><td class="c">עד 3</td><td class="c">6</td></tr><tr><td class="c">4‎–‎9</td><td class="c">10</td></tr><tr><td class="c">10‎–‎14</td><td class="c">15</td></tr><tr><td class="c">15‎–‎19</td><td class="c">20</td></tr><tr><td class="c">20‎–‎24</td><td class="c">29</td></tr><tr><td class="c">25‎–‎29</td><td class="c">32</td></tr></tbody></table></div><p class=""><strong>מה ממלאים במערכת:</strong> כמה עולים יש בכל קבוצה, והשעות מחושבות מזה; ואחר כך פירוט התלמידים, שורה לכל תלמיד.ה. את שעות העולים מאשר במטה הגורם המאשר (שלב 2).</p><div class="tw"><table class="tbl wide"><colgroup><col style="width:33.3%"><col style="width:22.2%"><col style="width:18.2%"><col style="width:26.3%"></colgroup><thead><tr><th>שם התלמיד.ה</th><th>ארץ העלייה</th><th>קבוצה</th><th>מורה מלמד.ת</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h90"><span class="n" contenteditable="false">3.</span><span class="st">בית ספר קטן / צומח (קוד 110)</span></h3><p class="">תקציב ייעודי לסיוע לבתי ספר קטנים או צומחים, בהקצאת שעות להשלמת משרות של בעלי תפקידים.</p><p class="bul l1"><strong>בית ספר צומח:</strong> בית ספר בחמש השנים הראשונות להקמתו.</p><p class="bul l1"><strong>בית ספר קטן:</strong> בית ספר עם עד 100 תלמידים.</p><p class=""><strong>הזכאות (בוחרים אחת):</strong></p><div class="tw"><table class="tbl"><colgroup><col style="width:66.7%"><col style="width:33.3%"></colgroup><thead><tr><th>הזכאות</th><th>ש"ש</th></tr></thead><tbody><tr><td>בית ספר צומח, שנה 1</td><td class="c">20</td></tr><tr><td>בית ספר צומח, שנה 2</td><td class="c">15</td></tr><tr><td>בית ספר צומח, שנים 3‎–‎5</td><td class="c">10</td></tr><tr><td>בית ספר קטן שאינו צומח (עד 100 תלמידים)</td><td class="c">10</td></tr></tbody></table></div><p class=""><strong>מה ממלאים במערכת:</strong> תוכנית השלמת המשרות: מי משלים.ה משרה, באיזה תפקיד וכמה שעות. התוכנית מועברת לבחינת המפקח.ת הפדגוגי.ת של בית הספר.</p><div class="tw"><table class="tbl"><colgroup><col style="width:33.3%"><col style="width:33.3%"><col style="width:33.3%"></colgroup><thead><tr><th>שם המורה</th><th>בעל.ת התפקיד</th><th>שעות נדרשות</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h98"><span class="n" contenteditable="false">4.</span><span class="st">העשרה לבית ספר עם פנימייה (קוד 113)</span></h3><p class="">תוכנית להפעלת תכנים חינוכיים וחברתיים בשעות אחר הצהריים, בבתי ספר שיש בהם פנימייה ושהתלמידים שוהים בהם אחרי סיום הלימודים. השעות הן תוספת לפעילות המתוקצבת הקיימת.</p><p class="bul l1">מנהל.ת בית הספר מציג.ה תוכנית שנתית לבחינת המפקח.ת הפדגוגי.ת של בית הספר. התקציב מאושר בוועדת התכנון.</p><p class="bul l1">התכנון מול הביצוע של התוכנית שאושרה מוצג למפקח.ת הפדגוגי.ת אחת לרבעון, ובוועדות המלוות.</p><p class=""><strong>הזכאות (ש"ש):</strong></p><div class="tw"><table class="tbl"><colgroup><col style="width:50.5%"><col style="width:49.5%"></colgroup><thead><tr><th>מספר התלמידים</th><th>שעות לפעילות העשרה בפנימייה</th></tr></thead><tbody><tr><td class="c">עד 100</td><td class="c">10</td></tr><tr><td class="c">מעל 100</td><td class="c">15</td></tr></tbody></table></div><p class=""><strong>מה ממלאים במערכת:</strong> את הפעילות בשעות הפנימייה ואת התקציב, לפי התחומים:</p><div class="tw"><table class="tbl"><colgroup><col style="width:43.4%"><col style="width:38.4%"><col style="width:18.2%"></colgroup><thead><tr><th>התחום</th><th>הפעילות</th><th>תקציב</th></tr></thead><tbody><tr><td>תרבות ופנאי: חוגים, סדנאות חיצוניות, ערבי שיא ואירועי חגים</td><td></td><td></td></tr><tr><td>העשרה וחינוך: הרצאות, תוכניות מנהיגות וציוד לימודי משלים</td><td></td><td></td></tr><tr><td>טיולים ופעילות חוץ: סיורים, ימי גיבוש ומחנות</td><td></td><td></td></tr><tr><td>מרחב פנימייתי וחזות: ציוד מתכלה וחידוש מרחבי הלמידה והפנאי במגורים</td><td></td><td></td></tr><tr><td>רווחת החניך: קופה קטנה לצרכים פרטניים ולפרויקטים של קבוצות המדריכים</td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h106"><span class="n" contenteditable="false">5.</span><span class="st">מורה לחינוך גופני לכיתה מפוצלת (קוד 116)</span></h3><p class=""><strong>הזכאות:</strong> 1 ש"ש לכל כיתה מעורבת של בנים ובנות. לא יינתן תקצוב לכיתות הומוגניות בבתי ספר מעורבים.</p><p class=""><strong>מה ממלאים במערכת:</strong> הכיתות המעורבות, שורה לכל כיתה.</p><div class="tw"><table class="tbl wide"><colgroup><col style="width:20.2%"><col style="width:36.4%"><col style="width:15.2%"><col style="width:28.3%"></colgroup><thead><tr><th>כיתה</th><th>תלמידים מעורבים (בנים ובנות באותה כיתה)</th><th>שעות</th><th>מי מבצע.ת</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h110"><span class="n" contenteditable="false">6.</span><span class="st">רכז.ת חברתי.ת (קוד 119)</span></h3><p class="">לקידום התחום החברתי בחינוך היוצר יוקצו שעות לרכז.ת החברתי.ת של בית הספר, בתחומים הבאים:</p><p class="bul l1"><strong>מועצת תלמידים:</strong> מעורבות ויזמות של תלמידים ופיתוח מנהיגות.</p><p class="bul l1"><strong>תרומה לקהילה:</strong> מערך התנדבות וקשר עם הקהילה, בייחוד סביב המגמות המקצועיות של בית הספר.</p><p class="bul l1"><strong>ליווי בוגרים:</strong> תמיכה וקשר עם בוגרי בית הספר, כחלק ממעקב ותמיכה מקצועית בבוגרים.</p><p class=""><strong>התחייבויות הרכז.ת:</strong></p><p class="bul l1">להשתתף בהכשרה הייעודית לאורך שנת הלימודים.</p><p class="bul l1">להגיש בתחילת השנה תוכנית עבודה מפורטת, עם מטרות, פעולות ומשאבים (בהתאם לרכיב החברתי-ערכי בסל התוכניות).</p><p class="bul l1">להציג את העשייה בתחומים האלה בוועדה המלווה, פעמיים בשנה.</p><p class="bul l1">להגיש בסוף השנה דוח מסכם על העשייה החברתית, עם פרק סיכום ומסקנות.</p><p class=""><strong>הזכאות:</strong> עד 150 תלמידים: 4 ש"ש. מעל 150 תלמידים: 5 ש"ש.</p><p class=""><strong>מה ממלאים במערכת:</strong> שם הרכז.ת, האם השתתף.ה בהשתלמות בשנתיים האחרונות, התחייבות להשתתף בהכשרה בתשפ"ח והתחייבות להגיש תוכנית עבודה. את הזכאות לתקצוב מסמן.ת המפקח.ת הפדגוגי.ת.</p><h3 class="sub" id="h122"><span class="n" contenteditable="false">7.</span><span class="st">רב / ראש ישיבה בית ספרי (קוד 114)</span></h3><p class="">בעל.ת תפקיד שמלמד.ת לימודי יהדות בבית ספר שאוכלוסיית התלמידים בו דתית או חרדית, ושהתלמידים לומדים בו שעות קודש לפי אוגדן הלימודים. מנהל.ת בית הספר מציג.ה את בעל.ת התפקיד לבחינת המפקח.ת הפדגוגי.ת של בית הספר. התקציב מאושר בוועדת התכנון.</p><p class=""><strong>הזכאות:</strong> 12 ש"ש, במסלול אוכלוסייה דתית / חרדית (מסלולים 45/55 או 47/57).</p><p class=""><strong>מה ממלאים במערכת:</strong> שם רב בית הספר, ופירוט שעות הרב לפי כיתות ותחום ההוראה.</p><div class="tw"><table class="tbl"><colgroup><col style="width:25.3%"><col style="width:18.2%"><col style="width:56.6%"></colgroup><thead><tr><th>כיתה</th><th>שעות</th><th>תוכן</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table></div><h3 class="sub" id="h127"><span class="n" contenteditable="false">8.</span><span class="st">רכז.ת פדגוגי.ת (קוד 118)</span></h3><p class="">להטמעת הפדגוגיה הדואלית-הומניסטית יוקצו שעות לרכז.ת הפדגוגי.ת של בית הספר, בתחומים הבאים:</p><p class="bul l1">שדרוג שיטות ההוראה והלמידה: הוראה רלוונטית וחדשנית, מבוססת פרויקטים ומיומנויות.</p><p class="bul l1">ליווי צוותי ההוראה ובניית תוכנית עבודה, בשיתוף בעלי תפקידים וצוותים נוספים.</p><p class="bul l1">עבודה מבוססת נתונים: נתוני אקלים פדגוגי, ישיבות פדגוגיות, מבחני גמר ומבחני בגרות.</p><p class=""><strong>תנאים:</strong></p><p class="bul l1">השעות יינתנו רק לבתי ספר ברפורמת החינוך היוצר.</p><p class="bul l1">מנהל.ת בית הספר מציג.ה את בעל.ת התפקיד לבחינת המפקח.ת הפדגוגי.ת של בית הספר. התקציב מאושר בוועדת התכנון. המפקח.ת בוחן.ת את ביצוע התוכנית ומלווה את הרכז.ת לאורך השנה.</p><p class=""><strong>התחייבויות הרכז.ת:</strong></p><p class="bul l1">להשתתף בהכשרה הייעודית לאורך שנת הלימודים.</p><p class="bul l1">להגיש בתחילת השנה תוכנית עבודה מפורטת לקידום פדגוגיה חדשנית ודואלית, עם מטרות, פעולות ומשאבים (בהתאם לרכיב הפדגוגי בסל התוכניות).</p><p class="bul l1">להציג את העשייה הפדגוגית בוועדה המלווה, פעמיים בשנה.</p><p class="bul l1">להגיש בסוף השנה דוח מסכם על העשייה הפדגוגית, עם פרק סיכום ומסקנות.</p><p class=""><strong>הזכאות:</strong> עד 150 תלמידים: 4 ש"ש. מעל 150 תלמידים: 5 ש"ש.</p><p class=""><strong>מה ממלאים במערכת:</strong> כמו ברכז.ת החברתי.ת (סעיף 6 בנספח זה).</p><h3 class="sub" id="h142"><span class="n" contenteditable="false">9.</span><span class="st">רכז.ת טכנולוגיות למידה (קוד [להשלמה])</span><span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">לעדכן</span></span></h3><p class=""><strong>הזכאות:</strong> 1 ש"ש לכל בית ספר.</p><p class=""><strong>מה ממלאים במערכת:</strong> שם הרכז.ת.</p><h3 class="sub" id="h145"><span class="n" contenteditable="false">10.</span><span class="st">תוכנית לקידום תלמידים בסוף יום הלימודים (קוד 120)</span></h3><p class="">בהתאם לתפיסת החינוך היוצר ולעקרונות הפדגוגיה הדואלית, אפשר להגיש לאישור תוכנית בית ספרית לקידום תלמידים מעבר לשעות הלימוד הקבועות, בכפוף לאישור המינהל ולבחינת כלל הבקשות.</p><p class="bul l1">השעות מיועדות לפיתוח אישי, לימודי, מקצועי וחברתי, לחיזוק המסוגלות, לפתיחת אופקים ולקידום הישגים ומיומנויות.</p><p class="bul l1">תחומי פעילות אפשריים: תגבור לימודי, הכנה לבגרויות ולהסמכות, שעות קודש וזהות, תחרויות, קורסים מקצועיים, מיומנויות המאה ה-21, מנהיגות ומעורבות חברתית, למידה מבוססת פרויקטים ומרחבי למידה אישיים או קבוצתיים, לפי צורכי התלמידים והסיפור הבית ספרי.</p><p class=""><strong>כללים:</strong></p><p class="bul l1">הפעילות מתקיימת רק אחרי השעה 15:00.</p><p class="bul l1">עד שלוש שעות נוספות ביום לקבוצה. קבוצה היא כיתה, או יותר מ-15 תלמידים.</p><p class="bul l1">התקציב מיועד לשעות הוראה בלבד. אין להשתמש בו להפעלת חוגים או להסעות, ולא יינתן תקציב להסעות.</p><p class=""><strong>הגשת התוכנית:</strong> יש להגיש תוכנית מסודרת עד [תאריך להשלמה], אחרי אישור המפקח.ת הפדגוגי.ת. התוכנית תיבחן לפי תרומתה ללמידה רלוונטית, לפיתוח מיומנויות, לחיבור בין ידע להתנסות ולמענה לצורכי התלמידים.<span class="cm" data-a="אורית וקנין-שילה" contenteditable="false"><b>אורית וקנין-שילה</b> <span class="ct">הגשת התוכנית לא במערכת?</span></span></p></section><section class="annex" id="annex-c" data-label="נספח ג&#x27;" data-title="סל תפעולי: תוכנית לעדכניות ולרלוונטיות של בית הספר"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח ג&#x27;</span><h2 class="annex-h">סל תפעולי: תוכנית לעדכניות ולרלוונטיות של בית הספר</h2></div><p class="">התוכנית נועדה לחשוף את הפעילות החינוכית, החדשנות הפדגוגית והעשייה של בית הספר בפני תלמידים, הורים, צוותי חינוך והקהילה, לסייע בגיוס תלמידים ולחזק את תחושת השייכות. הנתונים לפי עדכון מס' 3 לתשפ"ז. [סכומים לתשפ"ח: לאישור תכנון ותקצוב]</p><h3 class="sub" id="h158"><span class="n" contenteditable="false">1.</span><span class="st">הזכאות</span></h3><div class="tw"><table class="tbl"><colgroup><col style="width:33.3%"><col style="width:33.3%"><col style="width:33.3%"></colgroup><thead><tr><th>מספר התלמידים</th><th>שעות (ש"ש)</th><th>הסכום אחרי ההמרה (ש"ח)</th></tr></thead><tbody><tr><td class="c">עד 100</td><td class="c">25</td><td class="c">163,443</td></tr><tr><td class="c">101‎–‎150</td><td class="c">35</td><td class="c">228,820</td></tr><tr><td class="c">151‎–‎200</td><td class="c">50</td><td class="c">326,886</td></tr><tr><td class="c">מעל 200</td><td class="c">60</td><td class="c">392,263</td></tr></tbody></table></div><h3 class="sub" id="h160"><span class="n" contenteditable="false">2.</span><span class="st">כללים</span></h3><p class="bul l1">אפשר להשתמש בסל בגמישות, לפי צורכי בית הספר, למעט בינוי, שיפוצים והצטיידות.</p><p class="bul l1">הסכום מועבר ב-12 תשלומים חודשיים.</p><p class="bul l1">מתוך הסל הרשת מציגה תוכנית שיווק רשתית: לפחות 50,000 ₪ בבית ספר עם פחות מ-100 תלמידים, ולפחות 100,000 ₪ בבתי ספר גדולים יותר.</p><h3 class="sub" id="h164"><span class="n" contenteditable="false">3.</span><span class="st">מה ממלאים במערכת</span></h3><p class="">על מה מתכננים להוציא את הסל: הפעילות, הספק או האחראי.ת, והתקציב בש"ח. המערכת מציגה את הזכאות ומסמנת חריגה ממנה.</p></section><section class="annex" id="annex-d" data-label="נספח ד&#x27;" data-title="סל תוכניות להעשרה ולטיפוח הלומד"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח ד&#x27;</span><h2 class="annex-h">סל תוכניות להעשרה ולטיפוח הלומד</h2></div><p class="muted">הסל תומך בטיפוח זהות אישית, ערכית ומקצועית, בהרחבת תחומי הדעת, בהעלאת שיעור התלמידים בחניכות, בהגברת הנוכחות ובמניעת נשירה, ובקשר בין בית הספר לקהילה. הנוסח מבוסס על המסמך שהופץ לתשפ"ז (עדכון מס' 2). [מועדים ותעריף לתשפ"ח: לאישור]</p><h3 class="sub" id="h170"><span class="n" contenteditable="false">1.</span><span class="st">רכיבי הסל</span></h3><div class="tw"><table class="tbl wide"><colgroup><col style="width:23.2%"><col style="width:39.4%"><col style="width:24.2%"><col style="width:13.1%"></colgroup><thead><tr><th>רכיב</th><th>דוגמאות לפעולות</th><th>מי ממליץ.ה</th><th>אחוז מהסל</th></tr></thead><tbody><tr><td>מקצוע וחניכות*</td><td>פרויקטים מקצועיים, קורס מקצועי עם תעודה בכל מגמה ושכבה, סיורים, כיתות אומן והרצאות</td><td>מפקח.ת מקצועי.ת ומפקח.ת פדגוגי.ת</td><td class="c">35%</td></tr><tr><td>ייעוצי-טיפולי: חוסן, מיטביות, מניעת התנהגויות סיכון ואקלים</td><td>עד 6,000 ₪ לפעילות בת 10 מפגשים קבועים למניעה שניונית. עד 4,000 ₪ לסדנה, הרצאה או הצגה למניעת אלימות מינית או אלימות בין המינים, או להפחתת פגיעות מיניות בבתי הספר וברשתות החברתיות</td><td>המפקחת על הצוותים הטיפוליים</td><td class="c">20%</td></tr><tr><td>פדגוגיה חדשנית</td><td>סביבות למידה חדשניות ושילוב בינה מלאכותית בהוראה, יום שיא להצגת פרויקטים של תלמידים ומורים</td><td>מפקח.ת פדגוגי.ת</td><td class="c">25%</td></tr><tr><td>חברתי-ערכי</td><td>מועצת תלמידים, התנדבות ותרומה לקהילה, מיומנויות אישיות, מסעות וטיולים</td><td>מפקח.ת פדגוגי.ת</td><td class="c">20%</td></tr></tbody></table></div><p class="">* בית ספר ששיעור החניכות בו (במקצוע ובשכר) גבוה מ-70% רשאי לנייד תקציב מרכיב זה לרכיב אחר, באישור הפיקוח הפדגוגי.</p><h3 class="sub" id="h173"><span class="n" contenteditable="false">2.</span><span class="st">חישוב הסל</span></h3><p class="">3,400 ₪ לתלמיד.ה, כפול מספר התלמידים בכיתות ט'–י"ב, בלי תלמידי המסלולים 59, 63 ו-64. אם נקלטה כיתה מעבר לכיתות שאושרו בתכנון, הסל מחושב מחדש.</p><h3 class="sub" id="h175"><span class="n" contenteditable="false">3.</span><span class="st">העברת התקציב</span></h3><p class="">שלוש פעימות: 50% בספטמבר, אחרי אישור התוכנית; 35% בינואר, אחרי בחינת ההתקדמות בוועדה המלווה; 15% בסיום הפעילות ולא יאוחר מ-[תאריך להשלמה], בכפוף לדיווח על הביצוע ולשימוש תקין בתקציב.</p><h3 class="sub" id="h177"><span class="n" contenteditable="false">4.</span><span class="st">הגשה ואישור</span></h3><p class="">התוכנית מוגשת במערכת התכנון, כחלק מהצעת התכנון: סכום ותיאור לכל אחד מארבעת הרכיבים. בבית ספר שהגיש סל בתשפ"ז הטבלה ממולאת מראש, וכל שינוי מסומן. כל שינוי בתוכנית אחרי האישור דורש אישור של ועדת התכנון, אחרי ריכוז המלצות הפיקוח ואישור הגוף המפעיל.</p><h3 class="sub" id="h179"><span class="n" contenteditable="false">5.</span><span class="st">ניהול הכספים ובקרה</span></h3><p class="bul l1">השימוש בכספים הוא רק למטרות שאושרו. אם היקף הפעילות של ספק בודד עולה על 20%, יש לציין זאת בתוכנית.</p><p class="bul l1">כל פעילות והוצאה מתועדות, כולל רשימת משתתפים, חשבוניות וקבלות. האסמכתאות נשמרות שנתיים לפחות ממועד סיום הפעילות.</p><p class="bul l1">המשרד, או מי מטעמו, רשאי לערוך ביקורת תקופתית או מזדמנת, בתיאום מראש או בלי תיאום. הגוף המפעיל מאפשר גישה לכל המסמכים, הנתונים והאסמכתאות.</p><p class="bul l1">הוועדה המלווה דנה בשימוש בסל פעמיים בשנה.</p><p class="bul l1">בסוף השנה בית הספר מגיש דוח מסכם: הפעילויות, מספר המשתתפים, השימוש בתקציב, העמידה ביעדים, התרומה החינוכית וההמלצות להמשך.</p></section><section class="annex" id="annex-e" data-label="נספח ה&#x27;" data-title="סל חומרים מתכלים"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח ה&#x27;</span><h2 class="annex-h">סל חומרים מתכלים</h2></div><p class="">חלק ממגמות הלימוד דורשות שימוש מוגבר בחומרים מתכלים במסגרת ההתנסות המעשית.</p><h3 class="sub" id="h189"><span class="n" contenteditable="false">1.</span><span class="st">מה נחשב חומר מתכלה</span></h3><p class="">פריטים שמשמשים לתרגול וללימוד בסדנה ונצרכים בזמן השימוש, להבדיל מציוד קבוע שנשאר לשימוש חוזר:</p><p class="bul l1"><strong>חומרים:</strong> חומרי גלם וחומרים שנצרכים בסדנה.</p><p class="bul l1"><strong>כלים מתכלים:</strong> כלים ואביזרים שנשחקים או מתכלים במהלך השנה, ואינם מוגדרים כציוד קבוע.</p><p class="bul l1"><strong>רישיונות תוכנה:</strong> תוכנות שדורשות חידוש תשלום שנתי לצורך המשך השימוש.</p><h3 class="sub" id="h194"><span class="n" contenteditable="false">2.</span><span class="st">אופן התקצוב</span></h3><p class="">החל משנת הלימודים תשפ"ז המינהל מקצה את תקציב החומרים המתכלים כך:</p><p class="bul l1">הסל מתוקצב במסגרת המפרעות, בש"ח (במקום בש"ש).</p><p class="bul l1">לכל תלמיד.ה נקבע תעריף שנתי, לפי תחום ומגמת הלימוד.</p><p class="bul l1">הסל השנתי הוא התעריף של התחום או המגמה, כפול מספר התלמידים הרשומים לאותה מגמה. במערכת התכנון הסכום מחושב אוטומטית מהכיתות ומהמגמות.</p><p class="bul l1">הסל מתוקצב בעשרה תשלומים שווים, בחודשים ספטמבר עד יולי.<span class="cm" data-a="מיטל פלג" contenteditable="false"><b>מיטל פלג</b> <span class="ct">עשרה תשלומים, אבל ספטמבר עד יולי הם 11 חודשים. צריך לוודא עם אנדרי.</span></span></p><p class="">המפקחים המקצועיים מוסמכים ואחראים לוודא שיש חומרים מתכלים בסדנאות, במסגרת הבקרה השוטפת.</p><h3 class="sub" id="h201"><span class="n" contenteditable="false">3.</span><span class="st">התעריפים</span></h3><div class="tw"><table class="tbl"><colgroup><col style="width:15.2%"><col style="width:59.6%"><col style="width:25.3%"></colgroup><thead><tr><th>קבוצה</th><th>תחומי לימוד</th><th>תעריף שנתי לתלמיד.ה</th></tr></thead><tbody><tr><td>א'</td><td>ספורט רב-תחומי; עיצוב מדיה; מובילי תוכן</td><td class="c">252 ₪</td></tr><tr><td>ב'</td><td>אקו-ים; מחשבים; חשמל; מתכת / מסגרות / עץ</td><td class="c">407 ₪</td></tr><tr><td>ג'</td><td>צילום; תכנון ועיצוב סביבת האדם; רכב; חינוך וטיפול; אקו-חקלאות; סאונד</td><td class="c">691 ₪</td></tr><tr><td>ד' (חריגים)</td><td>קולינריה</td><td class="c">2,221 ₪</td></tr><tr><td>ד' (חריגים)</td><td>טיפוח החן, סדנה אחת</td><td class="c">989 ₪</td></tr><tr><td>ד' (חריגים)</td><td>טיפוח החן, סדנה משולבת</td><td class="c">1,981 ₪</td></tr><tr><td>ד' (חריגים)</td><td>אימון ושיפוט כדורגל (כיתה י')</td><td class="c">1,500 ₪</td></tr><tr><td>ד' (חריגים)</td><td>אימון ושיפוט כדורגל (כיתה י"א)</td><td class="c">4,300 ₪</td></tr><tr><td>ד' (חריגים)</td><td>חילוץ והצלה (כיתה ט')</td><td class="c">3,766 ₪</td></tr><tr><td>ד' (חריגים)</td><td>חילוץ והצלה (כיתה י')</td><td class="c">10,793 ₪</td></tr></tbody></table></div></section><section class="annex" id="annex-f" data-label="נספח ו&#x27;" data-title="נוהל קליטת תלמידים"><div class="annex-head"><span class="annex-tag" contenteditable="false">נספח ו&#x27;</span><h2 class="annex-h">נוהל קליטת תלמידים</h2></div><p class="">[לצרף כאן את נוהל קליטת התלמידים המעודכן]</p></section>
+</article>
+<div class="orphans" id="orphans" hidden><h3>הערות על טקסט שהשתנה מאז</h3><div id="orphList"></div></div>
+  </main>
+</div>
+
+<button id="addBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/><path d="M12 8v4M10 10h4"/></svg>הוספת הערה</button>
+
+<aside class="drawer" id="drawer" aria-label="הערות">
+  <div class="dh"><h3>הערות במסמך</h3><button class="btn" id="bShow" type="button">הסתרה במסמך</button><button class="btn" id="bClose" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dme">מעירים בשם: <b id="meName">עוד לא נבחר</b><button class="lnk" id="bName" type="button">שינוי</button></div>
+  <div class="filters" id="filters"></div>
+  <div class="dlist" id="dlist"></div>
+</aside>
+
+<div class="dlg-back" id="dlgBack"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <h3 id="dlgT">הערה חדשה</h3>
+  <div id="dlgQuoteWrap"><label>על הקטע</label><div class="quote" id="dlgQuote"></div></div>
+  <div id="dlgNameWrap"><label for="dlgName">השם שלכם (יופיע ליד ההערה)</label><input id="dlgName" maxlength="60" autocomplete="name"></div>
+  <div id="dlgTextWrap"><label for="dlgText">ההערה</label><textarea id="dlgText" maxlength="4000"></textarea></div>
+  <div class="err" id="dlgErr"></div>
+  <div class="row"><button class="btn primary" id="dlgOk" type="button">שמירה</button><button class="btn" id="dlgCancel" type="button">ביטול</button></div>
+</div></div>
+
+<div class="foot">מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה · נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+(function(){
+  var DEP = 'AKfycbwRhSaaatGOOBwblzZgqyL7ZSpvx7IY0XE6jhMlEfOyGsHKQX9Vp2CL978oPt26mf6Pdw';
+  var ROUTES = { direct: 'https://script.google.com/macros/s/' + DEP + '/exec', proxy: 'https://api.pedagogiamh.co.il/s/' + DEP };
+  var NAME_KEY = 'hearchut-name', ROUTE_KEY = 'hearchut-route';
+  var PAL = ['#2D5BB0','#C2410C','#0F766E','#7C3AED','#B91C1C','#A16207','#0E7490','#BE185D','#4D7C0F','#475569'];
+  var doc = document.getElementById('doc'), body = document.body;
+  var comments = [], me = localStorage.getItem(NAME_KEY) || '', filter = '';
+
+  function $(id){ return document.getElementById(id) }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
+  /* צבע לכל כותב.ת לפי סדר ההופעה (קודם הערות ה-Word, אחר כך לפי הזמן), כדי ששני אנשים לא יקבלו אותו צבע */
+  var CMAP = {};
+  function assignColors(){
+    var order = [];
+    doc.querySelectorAll('.cm').forEach(function(w){ var a=(w.dataset.a||'').trim(); if(a && order.indexOf(a)<0) order.push(a) });
+    comments.slice().sort(function(a,b){ return a.ts-b.ts }).forEach(function(c){ var a=String(c.by||'').trim(); if(a && order.indexOf(a)<0) order.push(a) });
+    if(me && order.indexOf(me)<0) order.push(me);
+    CMAP = {}; order.forEach(function(a,i){ CMAP[a] = PAL[i % PAL.length] });
+    doc.querySelectorAll('.cm').forEach(function(w){ w.style.setProperty('--c', color(w.dataset.a)) });
+  }
+  function color(name){ name=String(name||'').trim(); if(CMAP[name]) return CMAP[name]; var h=0; for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return PAL[h%PAL.length] }
+  function when(ts){ if(!ts) return ''; var d=new Date(ts); return d.getDate()+'.'+(d.getMonth()+1)+' · '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) }
+  function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ el.classList.remove('show') },2600) }
+
+  /* ---------- חיבור לשרת: ישיר, ואם חסום (רשת המשרד) דרך התחנה ---------- */
+  function routeOrder(){
+    var r = null; try{ r = JSON.parse(localStorage.getItem(ROUTE_KEY)||'null') }catch(e){}
+    var first = (r && Date.now()-r.t < 12*3600e3) ? r.r : 'direct';
+    return first === 'proxy' ? ['proxy','direct'] : ['direct','proxy'];
+  }
+  function timed(p, ms){ return Promise.race([p, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')) }, ms) })]) }
+  function api(method, payload){
+    var order = routeOrder(), i = 0;
+    function attempt(){
+      var r = order[i], url = ROUTES[r];
+      var opt = { credentials:'omit', cache:'no-store' };
+      if(method==='GET'){ url += '?a=list&_=' + Date.now() } else { opt.method='POST'; opt.headers={'Content-Type':'text/plain;charset=utf-8'}; opt.body=JSON.stringify(payload) }
+      return timed(fetch(url, opt), 15000).then(function(res){ if(!res.ok) throw new Error('http '+res.status); return res.json() }).then(function(j){
+        if(!j || j.ok===false && !j.error) throw new Error('bad');
+        localStorage.setItem(ROUTE_KEY, JSON.stringify({r:r, t:Date.now()})); return j;
+      }).catch(function(e){ i++; if(i<order.length) return attempt(); throw e });
+    }
+    return attempt();
+  }
+  function setNet(ok){ var n=$('net'); n.textContent = ok ? '' : 'אין חיבור לשרת ההערות'; n.classList.toggle('bad', !ok) }
+
+  /* ---------- גושי טקסט ומיקומים ---------- */
+  var SEL = 'p, .np .t, h3.sub .st, .annex-h, .chap-h > span:not(.badge), td, th';
+  var blocks = Array.prototype.slice.call(doc.querySelectorAll(SEL)).filter(function(b){ return !b.closest('.cm') && !b.parentElement.closest(SEL) });
+  blocks.forEach(function(b,i){ b.setAttribute('data-b', 'b'+i) });
+  function skip(n){ var e = n.nodeType===1 ? n : n.parentElement; return !!(e && e.closest('.cm, .cwrap')) }
+  function textNodes(block){
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return skip(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT } });
+    var a=[], n; while((n=w.nextNode())) a.push(n); return a;
+  }
+  function blockText(block){ return textNodes(block).map(function(n){ return n.nodeValue }).join('') }
+  function fragText(frag){ frag.querySelectorAll('.cm, .cwrap').forEach(function(e){ e.remove() }); return frag.textContent }
+
+  function wrap(block, start, len, c){
+    var nodes = textNodes(block), pos = 0, end = start + len, first = null;
+    nodes.forEach(function(n){
+      var L = n.nodeValue.length, s = Math.max(start, pos), e = Math.min(end, pos + L);
+      if(e > s){
+        var t = n;
+        if(s - pos > 0) t = t.splitText(s - pos);
+        if(e - s < t.nodeValue.length) t.splitText(e - s);
+        var m = document.createElement('mark'); m.className='hl'; m.dataset.c=c.id; m.style.setProperty('--c', color(c.by));
+        t.parentNode.insertBefore(m, t); m.appendChild(t);
+        if(!first) first = m;
+      }
+      pos += L;
+    });
+    return first;
+  }
+  function locate(c){
+    var tryBlock = function(b){
+      if(!b) return null; var tx = blockText(b), best = -1, d = 1e9, i = tx.indexOf(c.quote);
+      while(i >= 0){ var dd = Math.abs(i - c.off); if(dd < d){ d = dd; best = i } i = tx.indexOf(c.quote, i + 1) }
+      return best >= 0 ? { b:b, s:best } : null;
+    };
+    var b = doc.querySelector('[data-b="'+c.block+'"]');
+    if(!c.quote) return b ? { b:b, s:-1 } : null;
+    var hit = tryBlock(b); if(hit) return hit;
+    for(var k=0;k<blocks.length;k++){ hit = tryBlock(blocks[k]); if(hit) return hit }
+    return null;
+  }
+
+  /* ---------- ציור ההערות ---------- */
+  function clearMarks(){
+    doc.querySelectorAll('.cwrap').forEach(function(e){ e.remove() });
+    doc.querySelectorAll('mark.hl').forEach(function(m){ var p=m.parentNode; while(m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize() });
+  }
+  function hostFor(b){ return b.closest('h3.sub, .annex-head, .chap-h') }
+  function wrapFor(b){
+    var host = hostFor(b), w;
+    if(host){ w = host.nextElementSibling; if(!(w && w.classList.contains('cwrap'))){ w = document.createElement('span'); w.className='cwrap'; w.contentEditable='false'; host.insertAdjacentElement('afterend', w) } return w }
+    w = b.querySelector(':scope > .cwrap'); if(!w){ w = document.createElement('span'); w.className='cwrap'; w.contentEditable='false'; b.appendChild(w) } return w;
+  }
+  function card(c, replies){
+    var el = document.createElement('span'); el.className='cbox' + (c.pending?' pending':''); el.dataset.c=c.id; el.style.setProperty('--c', color(c.by));
+    var h = '<span class="ch"><b>'+esc(c.by)+'</b><span class="when">'+(c.pending?'שומר...':when(c.ts))+'</span></span>';
+    if(c.quote && c.orphan) h += '<span class="q">על: "'+esc(c.quote)+'"</span>';
+    h += '<span class="ctext">'+esc(c.text)+'</span>';
+    replies.forEach(function(r){
+      h += '<span class="reply cbox-r" data-c="'+esc(r.id)+'" style="--c:'+color(r.by)+'"><span class="ch"><b>'+esc(r.by)+'</b><span class="when">'+(r.pending?'שומר...':when(r.ts))+'</span>'+(r.by===me&&!r.pending?'<button class="lnk del" data-del="'+esc(r.id)+'" type="button">מחיקה</button>':'')+'</span><span class="ctext">'+esc(r.text)+'</span></span>';
+    });
+    h += '<span class="cact"><button class="lnk" data-reply="'+esc(c.id)+'" type="button">תגובה</button>'+(c.by===me&&!c.pending?'<button class="lnk" data-edit="'+esc(c.id)+'" type="button">עריכה</button><button class="lnk del" data-del="'+esc(c.id)+'" type="button">מחיקה</button>':'')+'</span>';
+    el.innerHTML = h; return el;
+  }
+  function render(){
+    assignColors();
+    clearMarks();
+    var tops = comments.filter(function(c){ return !c.parent }), orph = [];
+    tops.forEach(function(c){
+      var reps = comments.filter(function(r){ return r.parent===c.id }).sort(function(a,b){ return a.ts-b.ts });
+      var loc = locate(c); c.orphan = !loc; c.pos = 1e9;
+      if(!loc){ orph.push(card(c, reps)); return }
+      if(loc.s >= 0) wrap(loc.b, loc.s, c.quote.length, c);
+      c.pos = blocks.indexOf(loc.b);
+      wrapFor(loc.b).appendChild(card(c, reps));
+    });
+    var ol = $('orphList'); ol.innerHTML=''; orph.forEach(function(e){ ol.appendChild(e) }); $('orphans').hidden = !orph.length;
+    renderList();
+  }
+
+  /* ---------- מגירה ---------- */
+  function where(c){
+    var b = doc.querySelector('[data-b="'+c.block+'"]'), s = b && b.closest('section');
+    if(!s || s.classList.contains('intro')) return 'פתיח';
+    return s.classList.contains('annex') ? s.dataset.label : 'סעיף ' + s.dataset.label;
+  }
+  function renderList(){
+    var tops = comments.filter(function(c){ return !c.parent });
+    var word = Array.prototype.slice.call(doc.querySelectorAll('.cm'));
+    $('cnt').textContent = tops.length + word.length;
+    var authors = {}; tops.forEach(function(c){ authors[c.by]=1 }); word.forEach(function(w){ authors[w.dataset.a||'']=1 });
+    var f = $('filters'); f.innerHTML='';
+    var all = document.createElement('button'); all.type='button'; all.className='fchip'+(filter?'':' on'); all.textContent='כולם'; all.onclick=function(){ filter=''; renderList() }; f.appendChild(all);
+    Object.keys(authors).filter(Boolean).forEach(function(a){
+      var b=document.createElement('button'); b.type='button'; b.className='fchip'+(filter===a?' on':''); b.style.setProperty('--c', color(a));
+      b.innerHTML='<span class="dot"></span>'+esc(a); b.onclick=function(){ filter=a; renderList() }; f.appendChild(b);
+    });
+    var L = $('dlist'); L.innerHTML='';
+    var items = tops.slice().sort(function(a,b){ return a.pos-b.pos || a.ts-b.ts });
+    items.forEach(function(c){
+      if(filter && c.by!==filter) return;
+      var n = comments.filter(function(r){ return r.parent===c.id }).length;
+      var it=document.createElement('button'); it.type='button'; it.className='ditem'; it.style.setProperty('--c', color(c.by));
+      it.innerHTML='<span class="ch"><b>'+esc(c.by)+'</b><span class="when">'+when(c.ts)+'</span><span class="where">'+esc(c.orphan?'טקסט שהשתנה':where(c))+'</span></span>'+(c.quote?'<span class="q">"'+esc(c.quote)+'"</span>':'')+'<span class="tx">'+esc(c.text)+'</span>'+(n?'<span class="rc">'+n+(n===1?' תגובה':' תגובות')+'</span>':'');
+      it.onclick=function(){ jump(c.id) }; L.appendChild(it);
+    });
+    var wl = word.filter(function(w){ return !filter || w.dataset.a===filter });
+    if(wl.length){
+      var hd=document.createElement('div'); hd.className='dempty'; hd.style.padding='10px 4px 6px'; hd.style.textAlign='right'; hd.textContent='הערות מגרסת ה-Word'; L.appendChild(hd);
+      wl.forEach(function(w){
+        var it=document.createElement('button'); it.type='button'; it.className='ditem'; it.style.setProperty('--c', color(w.dataset.a));
+        var s=w.closest('section'); var wh = !s||s.classList.contains('intro') ? 'פתיח' : (s.classList.contains('annex') ? s.dataset.label : 'סעיף '+s.dataset.label);
+        it.innerHTML='<span class="ch"><b>'+esc(w.dataset.a)+'</b><span class="where">'+esc(wh)+'</span></span><span class="tx">'+esc((w.querySelector('.ct')||w).textContent)+'</span>';
+        it.onclick=function(){ closeDrawerMobile(); w.scrollIntoView({behavior:'smooth',block:'center'}) }; L.appendChild(it);
+      });
+    }
+    if(!L.children.length) L.innerHTML='<div class="dempty">עוד אין הערות.<br>מסמנים טקסט במסמך ולוחצים "הוספת הערה".</div>';
+    $('meName').textContent = me || 'עוד לא נבחר';
+  }
+  function closeDrawerMobile(){ if(window.matchMedia('(max-width:980px)').matches) setDrawer(false) }
+  function jump(id){
+    closeDrawerMobile();
+    var cb = doc.querySelector('.cbox[data-c="'+id+'"]') || document.querySelector('#orphList .cbox[data-c="'+id+'"]');
+    var mk = doc.querySelector('mark.hl[data-c="'+id+'"]');
+    var t = mk || cb; if(!t) return;
+    t.scrollIntoView({behavior:'smooth', block:'center'});
+    [mk, cb].forEach(function(e){ if(e){ e.classList.add('flash'); setTimeout(function(){ e.classList.remove('flash') }, 1600) } });
+  }
+  function setDrawer(on){ $('drawer').classList.toggle('show', on); $('bList').classList.toggle('on', on) }
+  $('bList').onclick=function(){ setDrawer(!$('drawer').classList.contains('show')) };
+  $('bClose').onclick=function(){ setDrawer(false) };
+  $('bShow').onclick=function(){ var h=!body.classList.contains('hide-cm'); body.classList.toggle('hide-cm',h); this.textContent = h ? 'הצגה במסמך' : 'הסתרה במסמך' };
+  $('bPrint').onclick=function(){ window.print() };
+  doc.addEventListener('click', function(e){ var m=e.target.closest('mark.hl'); if(m && !body.classList.contains('hide-cm')) jump(m.dataset.c) });
+
+  /* ---------- טעינה ורענון ---------- */
+  var loading = false;
+  function load(){
+    if(loading) return; loading = true;
+    return api('GET').then(function(j){
+      setNet(true);
+      var pend = comments.filter(function(c){ return c.pending });
+      comments = (j.comments||[]).concat(pend);
+      if(!document.querySelector('.rform') && !$('dlgBack').classList.contains('show')) render(); else renderList();
+    }).catch(function(){ setNet(false) }).then(function(){ loading = false });
+  }
+
+  /* ---------- סימון טקסט → הוספת הערה ---------- */
+  var sel = null, addBtn = $('addBtn');
+  function readSel(){
+    var s = window.getSelection(); if(!s || s.isCollapsed || !s.rangeCount) return null;
+    var r = s.getRangeAt(0); var sc = r.startContainer.nodeType===1 ? r.startContainer : r.startContainer.parentElement;
+    if(!doc.contains(sc) || sc.closest('.cwrap, .cm')) return null;
+    var b = sc.closest('[data-b]'); if(!b) return null;
+    r = r.cloneRange(); if(!b.contains(r.endContainer)) r.setEnd(b, b.childNodes.length);
+    var quote = fragText(r.cloneContents()).replace(/\s+/g,' ').trim(); if(!quote) return null;
+    var pre = document.createRange(); pre.setStart(b, 0); pre.setEnd(r.startContainer, r.startOffset);
+    var off = fragText(pre.cloneContents()).length;
+    var raw = fragText(r.cloneContents()); var lead = raw.length - raw.replace(/^\s+/,'').length;
+    return { block: b.dataset.b, quote: quote.slice(0, 600), off: off + lead, rect: r.getBoundingClientRect() };
+  }
+  function placeBtn(){
+    sel = readSel();
+    if(!sel){ addBtn.classList.remove('show'); return }
+    addBtn.style.left = (sel.rect.left + sel.rect.width/2) + 'px'; addBtn.style.top = Math.max(sel.rect.top, 70) + 'px';
+    addBtn.classList.add('show');
+  }
+  var st; document.addEventListener('selectionchange', function(){ clearTimeout(st); st = setTimeout(placeBtn, 180) });
+  window.addEventListener('scroll', function(){ if(addBtn.classList.contains('show')) placeBtn() }, {passive:true});
+  addBtn.addEventListener('mousedown', function(e){ e.preventDefault() });
+  addBtn.onclick = function(){ if(sel) openDlg('add', sel) };
+
+  /* ---------- חלון ---------- */
+  var mode = null, ctx = null;
+  function openDlg(m, data){
+    mode = m; ctx = data; $('dlgErr').textContent='';
+    $('dlgT').textContent = m==='add' ? 'הערה חדשה' : m==='edit' ? 'עריכת הערה' : 'השם שלכם';
+    $('dlgQuoteWrap').hidden = m!=='add'; $('dlgQuote').textContent = data && data.quote || '';
+    $('dlgNameWrap').hidden = !(m==='name' || !me); $('dlgName').value = me;
+    $('dlgTextWrap').hidden = m==='name'; $('dlgText').value = m==='edit' ? data.text : '';
+    $('dlgBack').classList.add('show'); addBtn.classList.remove('show');
+    setTimeout(function(){ (m==='name' || !me ? $('dlgName') : $('dlgText')).focus() }, 50);
+  }
+  function closeDlg(){ $('dlgBack').classList.remove('show'); mode=null; ctx=null }
+  $('dlgCancel').onclick = closeDlg;
+  $('dlgBack').addEventListener('click', function(e){ if(e.target===this) closeDlg() });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && $('dlgBack').classList.contains('show')) closeDlg() });
+  function setMe(n){ me = n; localStorage.setItem(NAME_KEY, n) }
+  $('dlgOk').onclick = function(){
+    var nm = $('dlgName').value.trim(), tx = $('dlgText').value.trim();
+    if(!$('dlgNameWrap').hidden){ if(!nm){ $('dlgErr').textContent='כתבו שם, כדי שיידעו מי העיר.'; return } setMe(nm) }
+    if(mode==='name'){ closeDlg(); render(); return }
+    if(!tx){ $('dlgErr').textContent='כתבו את ההערה.'; return }
+    if(mode==='add'){
+      var c = { id:'tmp'+Date.now(), ts:Date.now(), by:me, text:tx, block:ctx.block, quote:ctx.quote, off:ctx.off, parent:'', pending:true };
+      closeDlg(); window.getSelection().removeAllRanges(); send(c);
+    } else if(mode==='edit'){
+      var id = ctx.id; closeDlg();
+      api('POST', {a:'edit', id:id, text:tx, by:me}).then(function(j){ if(!j.ok) throw 0; toast('ההערה עודכנה'); load() }).catch(function(){ toast('לא נשמר. נסו שוב.') });
+    }
+  };
+  function send(c){
+    comments.push(c); render(); setTimeout(function(){ jump(c.id) }, 60);
+    api('POST', {a:'add', by:c.by, text:c.text, block:c.block, quote:c.quote, off:c.off, parent:c.parent}).then(function(j){
+      if(!j.ok) throw new Error(j.error);
+      var i = comments.indexOf(c); if(i>=0) comments[i] = j.comment; render(); toast('ההערה נשמרה');
+    }).catch(function(){
+      var i = comments.indexOf(c); if(i>=0) comments.splice(i,1); render();
+      toast('ההערה לא נשמרה. בדקו חיבור ונסו שוב.');
+      openDlg(c.parent ? 'add' : 'add', {block:c.block, quote:c.quote, off:c.off}); $('dlgText').value = c.text;
+    });
+  }
+
+  /* ---------- תגובה / מחיקה / עריכה ---------- */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.dataset.reply){
+      if(!me){ openDlg('name'); return }
+      var box = t.closest('.cbox'); if(box.querySelector('.rform')) return;
+      var f = document.createElement('span'); f.className='rform';
+      f.innerHTML='<textarea maxlength="4000" placeholder="תגובה בשם '+esc(me)+'"></textarea><span class="row"><button class="btn primary" type="button">שליחה</button><button class="btn" type="button">ביטול</button></span>';
+      box.appendChild(f); var ta=f.querySelector('textarea'); ta.focus();
+      var bs=f.querySelectorAll('button');
+      bs[1].onclick=function(){ f.remove(); render() };
+      bs[0].onclick=function(){ var tx=ta.value.trim(); if(!tx){ ta.focus(); return } var par = comments.filter(function(c){ return c.id===t.dataset.reply })[0]; f.remove();
+        send({ id:'tmp'+Date.now(), ts:Date.now(), by:me, text:tx, block:par?par.block:'', quote:'', off:0, parent:t.dataset.reply, pending:true }) };
+    } else if(t.dataset.del){
+      if(!confirm('למחוק את ההערה? אי אפשר לשחזר.')) return;
+      var id=t.dataset.del, keep=comments;
+      comments = comments.filter(function(c){ return c.id!==id && c.parent!==id }); render();
+      api('POST', {a:'del', id:id, by:me}).then(function(j){ if(!j.ok) throw 0; toast('נמחק') }).catch(function(){ comments=keep; render(); toast('המחיקה לא הצליחה') });
+    } else if(t.dataset.edit){
+      var c = comments.filter(function(x){ return x.id===t.dataset.edit })[0]; if(c) openDlg('edit', c);
+    }
+  });
+  $('bName').onclick = function(){ openDlg('name') };
+
+  /* ---------- תוכן עניינים (כמו בגרסה המקומית) ---------- */
+  function buildToc(){
+    var ol = $('tocList'); ol.innerHTML='';
+    var secs = doc.querySelectorAll('section.chap, section.annex'), prev='';
+    secs.forEach(function(s){
+      var kind = s.classList.contains('annex')?'annex':'chap';
+      if(prev==='chap' && kind==='annex'){ var sep=document.createElement('li'); sep.className='sep'; ol.appendChild(sep) }
+      prev = kind;
+      var li=document.createElement('li'); li.dataset.for=s.id;
+      li.innerHTML='<a href="#'+s.id+'"><span class="k">'+esc(kind==='annex'?s.dataset.label.replace('נספח ',''):s.dataset.label)+'</span><span>'+esc(s.dataset.title)+'</span></a>';
+      var subs=s.querySelectorAll('h3.sub');
+      if(subs.length){ var ul=document.createElement('ol'); ul.className='subs';
+        subs.forEach(function(h){ var n=h.querySelector('.n'), st=h.querySelector('.st'); var l2=document.createElement('li');
+          l2.innerHTML='<a href="#'+h.id+'"><span class="k">'+esc(n?n.textContent.replace(/\.$/,''):'')+'</span><span>'+esc(st?st.textContent.replace(/\s*\(.*?\)\s*$/,''):'')+'</span></a>'; ul.appendChild(l2) });
+        li.appendChild(ul) }
+      ol.appendChild(li);
+    });
+  }
+  var cur='';
+  function spy(){
+    var id=''; doc.querySelectorAll('section.chap, section.annex').forEach(function(s){ if(s.getBoundingClientRect().top < 140) id=s.id });
+    if(id===cur) return; cur=id;
+    document.querySelectorAll('#tocList > li').forEach(function(li){ var on=li.dataset.for===id; li.classList.toggle('active',on);
+      if(on && window.matchMedia('(max-width:980px)').matches) li.querySelector('a').scrollIntoView({block:'nearest',inline:'center'}) });
+  }
+  buildToc(); window.addEventListener('scroll', spy, {passive:true}); spy();
+
+  /* הערות מגרסת ה-Word: צבע לפי הכותב.ת */
+  assignColors();
+
+  setDrawer(false);
+  renderList(); load();
+  setInterval(function(){ if(!document.hidden) load() }, 30000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) load() });
+})();
+</script>
+</body>
+</html>
