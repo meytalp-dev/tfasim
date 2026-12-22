@@ -169,7 +169,7 @@ window.startApp = function (R) {
   const fullDate = t => { const p = String(t || '').split('.').map(Number); if (!p[0]) return null; const m = p[1] || MONTH.m, y0 = MONTH.m >= 8 ? MONTH.y : MONTH.y - 1; return new Date(p[2] || (m >= 8 ? y0 : y0 + 1), m - 1, p[0]); };
   const suspended = (s, d) => { if (s.status !== 'מושעה' || !s.susp) return false; const f = fullDate(s.susp.from), t = fullDate(s.susp.to), x = new Date(MONTH.y, MONTH.m - 1, d); return !!f && x >= f && (!t || x <= t); };
   /* השעיה חלה על שני השיבוצים */
-  function applySusp(s) { applySusp1(s); const v = v2Of(s); if (v) applySusp1(v); }
+  function applySusp(s) { applySusp1(s); const v = v2Of(s); if (v) applySusp1(v); extras(s).filter(x => x.isHist).forEach(applySusp1); }
   function applySusp1(s) { const b = bak(SUSPBAK, s); dates(s).forEach(d => { const off = OFF[s.cls] && OFF[s.cls][d];
     if (suspended(s, d)) { if (!(d in b) && !off) b[d] = ATT[s.id][d]; ATT[s.id][d] = 'n'; }
     else if (d in b) { if (off) { ATT[s.id][d] = 'n'; bak(OFFBAK, s)[d] = b[d]; } else if (b[d]) ATT[s.id][d] = b[d]; else delete ATT[s.id][d]; delete b[d]; }
@@ -227,17 +227,49 @@ window.startApp = function (R) {
     return v;
   }
   /* כל השיבוצים של תלמיד.ה (ראשי + נוסף), וכל השיבוצים בבית הספר — ללולאות של נוכחות */
-  const placesOf = s => { const v = v2Of(s); return s.emp ? (v ? [s, v] : [s]) : []; };
-  const allPlaces = L => (L || STU).flatMap(s => { const v = v2Of(s); return v ? [s, v] : [s]; });
-  /* מזהה מתוך המסך (data-sid) — תלמיד.ה או שיבוץ נוסף */
-  const byId = id => { id = String(id || ''); if (id.endsWith(VSUF)) return v2Of(STU.find(x => x.id === id.slice(0, -VSUF.length))); return STU.find(x => x.id === id); };
+  /* ===== שיבוץ קודם (22.12.26, מיטל): עסק נוסף שהוחלף או הוסר נשמר ב-s.pl2Hist (מוצפן) עם החודשים שבהם היה פעיל (from..until),
+     הימים, השעות ליום והתעריף שלו. בחודש שיש בו סימונים של העסק הזה — שורה "שיבוץ קודם" בנוכחות, נספר בשעות ובדוח השכר.
+     הנוכחות שלו נשארת ב-att…x[מזהה העסק], כמו בזמן שהיה פעיל. s.emp2From = החודש שבו נוסף השיבוץ הנוסף הנוכחי */
+  const HSUF = '~h', VH = {}, H_FIELDS = ['emp', 'days', 'dayHist', 'mid', 'hrs', 'rate', 'work'];
+  const prevYm = ym => { let [y, m] = ym.split('-').map(Number); if (--m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+  const xMarked = o => !!o && ['a', 't', 'h'].some(k => Object.keys(o[k] || {}).length);
+  function histOf(s, i) {
+    const e = (s.pl2Hist || [])[i]; if (!e || !e.emp) return null;
+    const key = s.id + HSUF + i; let v = VH[key];
+    if (!v || Object.getPrototypeOf(v) !== s || v.entry !== e) {
+      v = Object.create(s);
+      H_FIELDS.forEach(k => Object.defineProperty(v, k, { get: () => e[k] != null ? e[k] : k === 'days' ? [] : k === 'dayHist' || k === 'work' ? null : '', set: x => { e[k] = x; }, enumerable: true, configurable: true }));
+      Object.defineProperty(v, 'id', { value: key, enumerable: true });
+      ['base', 'entry'].forEach((k, j) => Object.defineProperty(v, k, { value: j ? e : s }));
+      Object.defineProperty(v, 'isV2', { value: true }); Object.defineProperty(v, 'isHist', { value: true });
+      v.hrsMan = null; v.hy = null; v.stageManual = null;
+      VH[key] = v;
+    }
+    const X = ATTX[s.id] = ATTX[s.id] || {}, o = X[e.emp] = X[e.emp] || {};
+    ['a', 't', 'h', 'ob', 'sb'].forEach(k => { o[k] = o[k] || {}; });
+    ATT[v.id] = o.a; TIMES[v.id] = o.t; HRS[v.id] = o.h; OFFBAK[v.id] = o.ob; SUSPBAK[v.id] = o.sb;
+    NOTES[v.id] = NOTES2[s.id] = NOTES2[s.id] || {};
+    return v;
+  }
+  const inSpan = (e, ym) => (!e.from || e.from <= ym) && (!e.until || ym <= e.until);
+  /* השיבוצים הנוספים של החודש המוצג: הנוכחי (מהחודש שבו נוסף), ושיבוצים קודמים שהיו פעילים בחודש הזה ויש להם בו סימונים. כל עסק פעם אחת */
+  function extras(s) {
+    if (!s || s.isV2) return [];
+    const out = [], seen = new Set(), v = v2Of(s);
+    if (v && !(s.emp2From && MONTH.ym < s.emp2From)) { out.push(v); seen.add(s.emp2); }
+    (s.pl2Hist || []).forEach((e, i) => { if (!e || !e.emp || seen.has(e.emp) || !inSpan(e, MONTH.ym) || !xMarked((ATTX[s.id] || {})[e.emp])) return; const h = histOf(s, i); if (h) { out.push(h); seen.add(e.emp); } });
+    return out;
+  }
+  const allPlaces = L => (L || STU).flatMap(s => [s, ...extras(s)]);
+  /* מזהה מתוך המסך (data-sid) — תלמיד.ה, שיבוץ נוסף או שיבוץ קודם */
+  const byId = id => { id = String(id || ''); if (id.endsWith(VSUF)) return v2Of(STU.find(x => x.id === id.slice(0, -VSUF.length))); const h = id.lastIndexOf(HSUF); if (h > 0) return histOf(STU.find(x => x.id === id.slice(0, h)), +id.slice(h + HSUF.length)); return STU.find(x => x.id === id); };
   /* מי עובד.ת אצל עסק: שיבוצים (לא תלמידים), כדי שהימים, המנטור.ית והשעות יהיו של אותו עסק */
   const placedAt = (eid, L) => (L || STU).flatMap(s => s.emp === eid ? [s] : s.emp2 === eid ? [v2Of(s)] : []);
   /* סוג התעסוקה לספירה: מי שיש לו.ה שיבוץ בחוץ נספר.ת "בחוץ", גם אם השיבוץ השני בבית הספר (מיטל 22.12.26) */
   const placeOf = s => { const a = PLACE(s.emp), b = PLACE(s.emp2); return a === 'out' || b === 'out' ? 'out' : a || b; };
-  const empNames = s => [s.emp, s.emp2].filter(Boolean).map(empName).join(' + ');
+  const empNames = s => [...new Set([s.emp, ...(s.emp ? extras(s).map(x => x.emp) : [s.emp2])].filter(Boolean))].map(empName).join(' + ');
   /* סה"כ השעות של החודש המוצג בשני השיבוצים */
-  const hoursAll = s => { const v = v2Of(s); return Math.round((hoursOf(s).h + (v ? hoursOf(v).h : 0)) * 10) / 10; };
+  const hoursAll = s => Math.round(extras(s).reduce((n, v) => n + hoursOf(v).h, hoursOf(s).h) * 10) / 10;
   const fmtH = h => String(Math.round((+h || 0) * 10) / 10);
   /* מספר מקלט (גם עם פסיק עשרוני). null = לא מספר */
   const numIn = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'), n = +t; return t !== '' && isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
@@ -708,8 +740,8 @@ window.startApp = function (R) {
       ${LEGEND}
       ${offs.length ? `<div class="off-list">${offs.map(([d, w]) => `<span class="off-chip">${wd(+d)} ${d}.${MONTH.m} · ${esc(w)}${sub ? '' : `<button class="edit" data-off-del="${d}" aria-label="ביטול">×</button>`}</span>`).join('')}</div>` : ''}
       ${allPlaces(shown).map(s => { const ds = dates(s), a = ATT[s.id], p = ds.filter(d => present(a[d])).length, nn = Object.keys(NOTES[s.id]).length + Object.values(TIMES[s.id]).filter(t => t.i || t.o).length, rc = s.isV2 ? 0 : remCount(s.id);
-        /* שיבוץ נוסף: שורה משלו מתחת לשורה של התלמיד.ה, עם הימים, הסימונים והשעות של העסק השני */
-        return `<div class="row ${s.status === 'עזב' ? 'left' : ''} ${s.isV2 ? 'row2' : ''}" data-sid="${s.id}"><div class="who"><button class="name" data-open="${sidOf(s)}">${esc(s.name)}</button>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : statusTag(s)}<small>${oneCls ? '' : esc(s.cls) + ' · '}${oneMg ? '' : esc(s.mg) + ' · '}${esc(empName(s.emp))}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</small>${s.note && !s.isV2 ? `<small class="snote">${esc(s.note)}</small>` : ''}</div>
+        /* שיבוץ נוסף או קודם: שורה משלו מתחת לשורה של התלמיד.ה, עם הימים, הסימונים והשעות של העסק השני */
+        return `<div class="row ${s.status === 'עזב' ? 'left' : ''} ${s.isV2 ? 'row2' : ''}" data-sid="${s.id}"><div class="who"><button class="name" data-open="${sidOf(s)}">${esc(s.name)}</button>${s.isV2 ? ` <em class="tag">${s.isHist ? 'שיבוץ קודם' : 'שיבוץ נוסף'}</em>` : statusTag(s)}<small>${oneCls ? '' : esc(s.cls) + ' · '}${oneMg ? '' : esc(s.mg) + ' · '}${esc(empName(s.emp))}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</small>${s.note && !s.isV2 ? `<small class="snote">${esc(s.note)}</small>` : ''}</div>
         <div class="cells">${ds.map(d => cellHtml(s, d, (ed && !SUBMITTED[s.mg]) || (isExtra(s, d) && present(a[d])))).join('')}${ds.length ? '' : `<span class="hint">אין ימי עבודה</span><button class="cal-cta edit" data-addday="${s.id}">${ic('cal')}<span>בחירת תאריכים בלוח</span></button>`}</div><div class="sum"><span>${p} מתוך ${MONTH.back ? ds.length : ds.filter(d => d <= MONTH.today).length}${MONTH.back ? '' : ' עד היום'}${hoursTxt(s)}</span><button class="lnk note-btn" data-notes="${s.id}">${ic('pen')}${nn ? 'הערות ושעות · ' + nn : 'הערה או שעות'}</button><button class="cal-link note-btn edit" data-addday="${s.id}">${ic('cal')}הוספת יום עבודה</button>${rc ? `<button class="lnk note-btn" data-open="${s.id}">${ic('bell')}תזכורות · ${rc}</button>` : ''}</div></div>`; }).join('')}
       <div class="roster-foot edit"><button class="btn primary big" data-act="submit" ${sub ? 'disabled' : ''}>${ic('send')}${sub ? 'הוגש' : 'שליחת הדיווח · ' + open.map(esc).join(', ') + ' · ' + esc(MONTH.name)}</button>${sub ? '' : `<span class="hint">כל המגמה: ${grp.length} תלמידים${left ? ` · ${left} ימים עוד לא סומנו` : ''}</span>`}<span class="hint">סה"כ שעות ${esc(MONTH.name)}: <b>${fmtH(shown.reduce((n, s) => n + hoursAll(s), 0))}</b></span></div>`;
   }
@@ -1080,8 +1112,16 @@ window.startApp = function (R) {
     if (v && !EMPS[v] && !INS[v]) return false;
     if (EMPS[v] && !canPlace(EMPS[v])) { toast('אי אפשר לשבץ אצל מעסיק שלא אושר במסננת'); return false; }
     const X = ATTX[s.id] = ATTX[s.id] || {}, old = X[prev], marked = !!old && ['a', 't', 'h'].some(k => Object.keys(old[k] || {}).length);
-    if (prev && !v && marked && !confirm(`ב${MONTH.name} יש סימונים בשיבוץ הנוסף (${empName(prev)}). אחרי ההסרה השעות שלהם לא ייספרו. להסיר?`)) return false;
-    if (prev && v && marked) { const cur = X[v]; if (!cur || !['a', 't', 'h'].some(k => Object.keys(cur[k] || {}).length)) { X[v] = old; delete X[prev]; } }
+    if (prev && !v && marked && !confirm(`ב${MONTH.name} יש סימונים בשיבוץ הנוסף (${empName(prev)}). הם יישארו ויספרו בחודש הזה, בשורה "שיבוץ קודם". להסיר?`)) return false;
+    let moved = false;
+    if (prev && v && marked && !xMarked(X[v])) { X[v] = old; delete X[prev]; moved = true; }
+    /* שיבוץ קודם (22.12.26): העסק הקודם נשמר עם החודשים שבהם היה פעיל — כדי שבחודשים האלה יוצג וייספר.
+       הסימונים של החודש המוצג עברו לעסק החדש, או שאין בו סימונים → פעיל עד החודש הקודם; אחרת — עד החודש הזה */
+    if (prev) {
+      const from = s.emp2From || '', until = marked && !moved ? MONTH.ym : prevYm(MONTH.ym), cp = x => x == null ? null : JSON.parse(JSON.stringify(x));
+      if (!from || from <= until) s.pl2Hist = [{ emp: prev, from, until, days: (s.days2 || []).slice(), dayHist: cp(s.dayHist2), hrs: s.hrs2 == null ? '' : s.hrs2, rate: s.rate2 == null ? '' : s.rate2, mid: s.mid2 || '', work: cp(s.work2) }].concat(s.pl2Hist || []).slice(0, 8);
+    }
+    s.emp2From = v ? MONTH.ym : '';
     s.emp2 = v; s.mid2 = '';
     if (!v) { s.days2 = []; s.dayHist2 = null; s.hrs2 = ''; s.rate2 = ''; delete V2[s.id]; }
     s.hist.unshift({ d: `${TODAY}.${MONTH.y}`, from: prev, to: v, why: 'שיבוץ נוסף' });
@@ -1194,7 +1234,7 @@ window.startApp = function (R) {
     return { title: () => `${esc(e.name)} ${inn ? `<em class="tag">${esc(e.kind || '')}</em>` : masTag(e)}`, html: () => { const l = placedAt(id).filter(s => s.status !== 'עזב');
       return `<div class="tik-grid">
         <div class="tik-card"><h3>${ic('user')}${inn ? 'מנהל.ת העבודה' : 'פרטי המעסיק'}</h3><dl class="kv">${inn ? `<dt>שם</dt><dd>${esc(e.manager || '—')}</dd>` : `<dt>איש.אשת קשר</dt><dd>${esc(e.manager || '—')}</dd>`}${e.phone ? `<dt>טלפון</dt><dd dir="ltr">${esc(e.phone)}</dd>` : ''}${e.mail ? `<dt>מייל</dt><dd dir="ltr">${esc(e.mail)}</dd>` : ''}${e.addr ? `<dt>כתובת</dt><dd>${esc(e.addr)}</dd>` : ''}<dt>מגמות</dt><dd>${(e.mg || []).map(esc).join(' · ') || '—'}</dd>${inn ? '' : `<dt>תקנים</dt><dd>${e.slots ? esc(e.slots) : 'לא ידוע'}${e.slotsRaw ? ` <em class="tag no">בקובץ: ${esc(e.slotsRaw)}</em>` : ''}</dd>`}</dl></div>
-        <div class="tik-card"><h3>${ic('user')}תלמידים <small>${l.length}</small></h3><ul class="docs-l">${l.map(s => `<li class="ok">${ic('user')}<span><a href="#" data-open="${sidOf(s)}">${esc(s.name)}</a>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : ''} · ${esc(s.cls)}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</span></li>`).join('') || '<li class="hint">אין תלמידים משובצים</li>'}${inn && e.min ? `<li class="${l.length < e.min ? '' : 'ok'}"><span class="${l.length < e.min ? 'warn' : ''}">${l.length} מתוך ${e.min} לפחות</span></li>` : ''}</ul><div class="emp-b edit"><button class="btn" data-act="emp-assign">${ic('user')}שיוך תלמידים</button></div></div>
+        <div class="tik-card"><h3>${ic('user')}תלמידים <small>${l.length}</small></h3><ul class="docs-l">${l.map(s => `<li class="ok">${ic('user')}<span><a href="#" data-open="${sidOf(s)}">${esc(s.name)}</a>${s.isV2 ? ` <em class="tag">${s.isHist ? 'שיבוץ קודם' : 'שיבוץ נוסף'}</em>` : ''} · ${esc(s.cls)}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</span></li>`).join('') || '<li class="hint">אין תלמידים משובצים</li>'}${inn && e.min ? `<li class="${l.length < e.min ? '' : 'ok'}"><span class="${l.length < e.min ? 'warn' : ''}">${l.length} מתוך ${e.min} לפחות</span></li>` : ''}</ul><div class="emp-b edit"><button class="btn" data-act="emp-assign">${ic('user')}שיוך תלמידים</button></div></div>
         ${inn ? '' : (() => { const ms = mentorsOf(e), free = ms.length > 1 ? l.filter(s => !ms.some(m => m.id === s.mid)) : [];
           return `<div class="tik-card wide" id="mlCard"><h3>${ic('user')}מנטורים <small>${ms.length}</small></h3>
           <p class="hint">לכל מנטור.ית קישור אישי עם התלמידים שלו.ה בלבד: נוכחות יומית ומשוב המעסיק. את הסימונים מושכים במסך הנוכחות.</p>
@@ -1697,7 +1737,7 @@ window.startApp = function (R) {
       manager: { html: () => { const L = active(), out = L.filter(s => placeOf(s) === 'out').length, inn = L.filter(s => placeOf(s) === 'in').length, cnt = STAGES.map((_, i) => L.filter(s => s.stage === i).length), lab = ['מגמה', 'תלמידים', 'בחוץ', 'עסק בית-ספרי', 'לא מועסקים', 'נוכחות', 'שעות', 'הגשה']; return `<div class="sub-card"><p class="hint">מה שהמנהל.ת מקבל.ת במייל בסוף כל חודש</p><div class="kpis">${[[L.length, 'תלמידים בחניכות'], [out, 'עובדים בחוץ'], [inn, 'עובדים בעסק בית-ספרי'], [L.length - out - inn, 'לא מועסקים'], [attPct(L) + '%', 'נוכחות ' + MONTH.name], [`${MGS.filter(m => SUBMITTED[m]).length}/${MGS.length}`, 'מגמות הוגשו']].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
           <h3 class="sub-h">לפי מגמה</h3><div class="mg-table cards"><div class="mg-row mg-head m8">${lab.map(x => `<span>${x}</span>`).join('')}</div>${MGS.map(m => { const l = L.filter(s => s.mg === m), o = l.filter(s => placeOf(s) === 'out').length, n = l.filter(s => placeOf(s) === 'in').length; return `<div class="mg-row m8">${cellsRow([`<b>${esc(m)}</b>`, l.length, o, n, l.length - o - n, attPct(l) + '%', fmtH(l.reduce((q, s) => q + hoursAll(s), 0)), SUBMITTED[m] ? 'הוגש' : 'טרם'], lab)}</div>`; }).join('')}</div>
           <h3 class="sub-h">הפירמידה</h3><div class="pyr-bar">${STAGES.map((st, i) => cnt[i] ? `<span class="pyr-seg s${i}" style="flex:${cnt[i]}">${cnt[i]}</span>` : '').join('')}</div><div class="pyr-leg">${STAGES.map((st, i) => `<span><i class="s${i}"></i>${st} · ${cnt[i]}</span>`).join('')}</div></div>`; } },
-      days: { html: () => `<div class="sub-card"><div class="rep-row"><select id="daysCls" class="view-ok">${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>${LEGEND}<div id="daysOut" class="fold-rep"></div></div>`, bind: () => { const paint = () => { const cls = $('daysCls').value, l = active().filter(s => s.cls === cls); $('daysOut').innerHTML = allPlaces(l).map(s => { const ds = dates(s); return `<div class="row ${s.isV2 ? 'row2' : ''}"><div class="who"><b>${esc(s.name)}</b>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : statusTag(s)}<small>${esc(empName(s.emp))}</small></div><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><div class="sum">${ds.filter(d => present(ATT[s.id][d])).length} מתוך ${ds.length}</div>${dayLines(s)}</div>`; }).join('') || '<p class="empty">אין תלמידים בכיתה.</p>'; }; $('daysCls').onchange = paint; paint(); } },
+      days: { html: () => `<div class="sub-card"><div class="rep-row"><select id="daysCls" class="view-ok">${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>${LEGEND}<div id="daysOut" class="fold-rep"></div></div>`, bind: () => { const paint = () => { const cls = $('daysCls').value, l = active().filter(s => s.cls === cls); $('daysOut').innerHTML = allPlaces(l).map(s => { const ds = dates(s); return `<div class="row ${s.isV2 ? 'row2' : ''}"><div class="who"><b>${esc(s.name)}</b>${s.isV2 ? ` <em class="tag">${s.isHist ? 'שיבוץ קודם' : 'שיבוץ נוסף'}</em>` : statusTag(s)}<small>${esc(empName(s.emp))}</small></div><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><div class="sum">${ds.filter(d => present(ATT[s.id][d])).length} מתוך ${ds.length}</div>${dayLines(s)}</div>`; }).join('') || '<p class="empty">אין תלמידים בכיתה.</p>'; }; $('daysCls').onchange = paint; paint(); } },
       pay: { html: () => { const L = payRows(), T = payTot(L), lab = ['שם', 'ת"ז', 'כיתה', 'מעסיק', 'ימי עבודה', 'שעות', 'תעריף', 'סה"כ שכר'];
         return `<div class="sub-card print-doc"><div class="pd-head"><div><b>${esc(SCHOOL)}</b><br>דוח שעות ושכר לחשבת השכר · עסק בית-ספרי<br><small>${esc(MONTH.label)}</small></div>${LOGO.replace('class="lg"', 'class="pd-logo"')}</div>
           <div class="rep-row noprint"><button class="btn primary edit" id="payExport">${ic('download')}ייצוא לאקסל</button><button class="btn view-ok" id="payPrint">${ic('print')}הדפסה</button></div>
@@ -2104,6 +2144,13 @@ window.startApp = function (R) {
   if (window.CHANICHUT_TEST) window.CHANICHUT_TEST.R = R;
   if (canEdit()) (R.forceSave = R.forceSave || []).push(...syncHy().map(id => 'stu:' + id));
   /* השלמה חד-פעמית ברקע: חודשים קודמים מספטמבר שחסרים ב-hy. כל חודש בנפרד; כשל בחודש לא עוצר את השאר ולא את המסך */
+  /* שעות השיבוצים הנוספים בחודש שלא מוצג (לפי הנוכחות שלו מהשרת): הנוכחי מהחודש שבו נוסף, וקודמים שהיו פעילים אז */
+  function xHoursAt(s, ym, X) {
+    if (!X) return 0; let n = 0; const seen = new Set(), v = v2Of(s);
+    if (v && !(s.emp2From && ym < s.emp2From) && X[s.emp2]) { const o = X[s.emp2]; n += monthHours(v, ym, o.a, o.t, o.h).h; seen.add(s.emp2); }
+    (s.pl2Hist || []).forEach((e, i) => { const o = e && X[e.emp]; if (!o || seen.has(e.emp) || !inSpan(e, ym) || !xMarked(o)) return; const hv = histOf(s, i); if (hv) { n += monthHours(hv, ym, o.a, o.t, o.h).h; seen.add(e.emp); } });
+    return n;
+  }
   async function backfillHy() {
     if (!canEdit() || !Store.monthAtt) return;
     const done = new Set(R.meta.hyDone || []); let changed = false;
@@ -2111,7 +2158,7 @@ window.startApp = function (R) {
       const M = Store.monthInfo(b); if (M.ym === MONTH.ym || done.has(M.ym)) continue;
       if (!STU.some(s => s.emp && !(s.hy && M.ym in s.hy))) { done.add(M.ym); changed = true; continue; }
       let r; try { r = await Store.monthAtt(M.ym); } catch (e) { continue; }
-      STU.forEach(s => { if (s.hy && M.ym in s.hy) return; const v = v2Of(s), x = v && r.ATTX && r.ATTX[s.id] && r.ATTX[s.id][s.emp2], h = Math.round((monthHours(s, M.ym, r.ATT[s.id], r.TIMES[s.id], r.HRS[s.id]).h + (x ? monthHours(v, M.ym, x.a, x.t, x.h).h : 0)) * 10) / 10; if (!s.emp && !h) return; s.hy = Object.assign({}, s.hy, { [M.ym]: h }); });
+      STU.forEach(s => { if (s.hy && M.ym in s.hy) return; const h = Math.round((monthHours(s, M.ym, r.ATT[s.id], r.TIMES[s.id], r.HRS[s.id]).h + xHoursAt(s, M.ym, (r.ATTX || {})[s.id])) * 10) / 10; if (!s.emp && !h) return; s.hy = Object.assign({}, s.hy, { [M.ym]: h }); });
       done.add(M.ym); changed = true;
     }
     if (!changed) return;

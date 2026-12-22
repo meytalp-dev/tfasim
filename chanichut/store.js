@@ -11,11 +11,12 @@
   /* statusSrc: 'list' (מרשימת הלומדים) | 'manual' (עודכן ידנית) | 'list-missing' (לא ברשימה המעודכנת · לבדיקה) */
   /* hy = {חודש: סה"כ שעות} (15.11.26) — מספרים בלבד, גלוי, לספירת 150 השעות בשנה */
   /* שיבוץ נוסף (22.12.26, מיטל): emp2 = מזהה העסק, days2/dayHist2 = הימים שלו — גלויים כמו emp/days, כדי שהשרת יספור והמנטור.ית יראה.
+     pl2Hist (שיבוצים נוספים קודמים, עם החודשים שבהם היו פעילים) ו-emp2From (החודש שבו נוסף הנוכחי) — מוצפנים, השרת לא צריך אותם.
      mid2/hrs2/rate2/work2 — מוצפנים כמו המקבילים של השיבוץ הראשי. הנוכחות שלו: att…p.x[מזהה העסק] = {a,t,h,ob,sb} */
   const STU_PLAIN = ['id', 'mg', 'mgc', 'cls', 'track', 'emp', 'days', 'dayHist', 'status', 'statusSrc', 'start', 'stage', 'stageManual', 'why', 'created', 'hy', 'emp2', 'days2', 'dayHist2'];
   /* hrs = שעות ביום עבודה, hrsMan = {חודש: סה"כ ידני} (3.11.26) — מוצפנים בתיק, בלי שינוי בשרת.
      rate = תעריף לשעה, work = {חודש: {יום: {w: במה עבדו, r: תעריף ליום}}} (15.11.26) — מוצפנים */
-  const STU_PRIV = ['name', 'phone', 'phone2', 'tz', 'birth', 'sex', 'act', 'note', 'log', 'hist', 'forms', 'susp', 'mentor', 'mid', 'hrs', 'hrsMan', 'rate', 'work', 'mid2', 'hrs2', 'rate2', 'work2'];
+  const STU_PRIV = ['name', 'phone', 'phone2', 'tz', 'birth', 'sex', 'act', 'note', 'log', 'hist', 'forms', 'susp', 'mentor', 'mid', 'hrs', 'hrsMan', 'rate', 'work', 'mid2', 'hrs2', 'rate2', 'work2', 'pl2Hist', 'emp2From'];
   const EMP_PLAIN = ['name', 'mentor', 'mentors', 'manager', 'phone', 'mail', 'addr', 'slots', 'slotsRaw', 'mg', 'mas', 'recheck', 'visit', 'talk', 'contact', 'lead', 'status', 'kind', 'client', 'hours', 'min'];
   /* טקסט חופשי של מעסיק — עלול לכלול שמות, ולכן מוצפן */
   const EMP_PRIV = ['studsTxt', 'masNotes', 'hpd', 'rate'];   /* hpd = שעות ביום עבודה, rate = תעריף לשעה — ברירות מחדל לתלמידים אצל המעסיק */
