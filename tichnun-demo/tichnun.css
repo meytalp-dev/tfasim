@@ -557,3 +557,8 @@ table.sumt tr.nopass td { color: var(--mute); }
   table.sumt td.first { order: -1; }
   table.sumt td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
 }
+/* בקשה לפתיחת מגמה חדשה (22.12.26) */
+.nmeg { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.nmeg .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nmeg .f small.hint { display: block; margin: 2px 0 4px; font-weight: 400; }
+.megdec { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }

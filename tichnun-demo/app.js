@@ -35,6 +35,7 @@
     norec: 'כותבים את המלצת המפקח.ת הפדגוגי.ת.', nosign: 'כותבים את שם החותם.ת בשם הרשת.', nores: 'בוחרים את החלטת הוועדה.',
     signsopen: 'עדיין חסרים אישורים.', missing: 'חסרים פרטים.',
     eligopen: 'מסמנים זכאות לתקצוב לכל רכז.ת שהתבקש.ה.',
+    megopen: 'בוחרים המלצה או החלטה לכל בקשה לפתיחת מגמה.', megnote: 'בבקשה לפתיחת מגמה שלא מומלצת או לא מאושרת כותבים הערה.',
     actsopen: 'מסמנים המלצה ליד כל פעילות נוספת.', actnote: 'ליד פעילות שלא מומלצת כותבים הערה.', nosig: 'חותמים בתיבת החתימה.',
     secopen: 'עדיין חסרה המלצה באחת הלשוניות.', secno: 'סימנת "לא ממליץ.ה" באחת הלשוניות. אפשר להחזיר למנהל.ת, או להעביר לוועדה עם "לא ממליץ.ה".', secnote: 'ב"ממליץ.ה עם הערה" וב"לא ממליץ.ה" כותבים הערה.',
     bad: 'הבקשה לא תקינה.'
@@ -98,7 +99,8 @@
     ['114', 'תוספת רב / ראש ישיבה', 'לימודי יהדות בבית ספר שאוכלוסייתו דתית או חרדית.'],
     ['118', 'רכז.ת פדגוגי.ת', 'לבתי ספר ברפורמת החינוך היוצר.'],
     ['117', 'עסק בית ספרי', 'הקמה או הפעלה של עסק בית ספרי. כולל טופס הגשת המועמדות.'],
-    ['tik', 'רכז.ת תקשוב', '1 ש"ש לכל בית ספר.']
+    ['tik', 'רכז.ת תקשוב', '1 ש"ש לכל בית ספר.'],
+    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.']
   ];
   /* הסל התפעולי בלשונית הסלים, לא בפעילויות (מיטל, 21.12.26) */
   var ACT_LIST = ACTS.filter(function (a) { return a[0] !== '106'; });
@@ -1075,8 +1077,10 @@
       '<datalist id="megList">' + megs.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
       '<div class="tablewrap"><table class="grid cls"><thead><tr><th>שכבה</th><th>מס\' כיתה</th><th>מגמות</th><th class="n">תלמידים</th><th></th></tr></thead><tbody id="clsBody"></tbody></table></div>' +
       (canEdit() ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="addCls">' + ic('plus') + 'הוספת כיתה</button></div>' : '') +
-      '<div class="card tight" style="margin-top:14px"><h2>סיכום הכיתות</h2><div id="clsSum"></div></div>' + signInfo('ofek') + nextBtns('acts');
+      '<div class="card tight" style="margin-top:14px"><h2>סיכום הכיתות</h2><div id="clsSum"></div></div>' + signInfo('ofek') +
+      '<div class="card" id="newMegCard" style="margin-top:14px"></div>' + nextBtns('acts');
     draw();
+    bindNewMeg();
     if ($('#addCls')) $('#addCls').onclick = function () {
       var last = d.classes[d.classes.length - 1];
       d.classes.push({ grade: last ? last.grade : '', num: '', megamot: [], megama: '', n: '', why: '', ofek: false });
@@ -1122,6 +1126,74 @@
     });
   }
 
+  /* ===== בקשה לפתיחת מגמה חדשה (מיטל, 22.12.26) =====
+     נספח א' בנוהל בחירת מגמה בית ספרית (24.2.26). רכזת הוועדה ממליצה וועדת תכנון תקציבים ונוער מחליטה, על כל בקשה בנפרד */
+  var MEG_Q = [
+    ['story', 'הסיפור הבית ספרי וחזון הצוות החינוכי', 'הייחודיות של בית הספר ותמונת העתיד, והקשר בינן לבין המגמה המבוקשת. התפיסות החינוכיות והכיוונים שהצוות רוצה להוביל אליהם. מיפוי בית ספרי: אפיון התלמידים, והכוחות הפנימיים שיכולים לתמוך בלמידה במגמה.'],
+    ['need', 'צורך קהילתי-סביבתי', 'הפוטנציאל והאתגרים בסביבת בית הספר שהמגמה נותנת להם מענה: סיפור עירוני, תעשייה ייחודית, צורך חברתי-סביבתי. מגמות דומות בבתי ספר סמוכים (גם של משרד החינוך), והיתרון היחסי של המגמה המבוקשת.'],
+    ['appr', 'חניכות ולמידה דואלית', 'אפשרויות החניכות לפי המודלים (פנים בית ספרי, חוץ בית ספרי, צמוד מפעל / בסיס), והאם החניכה עומדת בתנאי הסף ומשלימה את הלמידה במקצוע.']
+  ];
+  var MEG_REC = ['ממליץ.ה', 'לא ממליץ.ה'], MEG_RES = ['מאושר', 'מאושר בתנאים', 'לא מאושר'];
+  function megOpts() {
+    var R = (window.TichnunSal || {}).RATES || {};
+    return Object.keys(R).filter(function (k) { return R[k].c && !/כללית/.test(k); }).sort().map(function (k) { return [k, R[k].c]; });
+  }
+  function newMegs() { return S.d.newMegs || (S.d.newMegs = []); }
+  function newMegEdit(x, i) {
+    return '<div class="nmeg" data-m="' + i + '"><div class="shead"><h3>בקשה ' + (newMegs().length > 1 ? (i + 1) : '') + '</h3><button type="button" class="rm" data-mrm="' + i + '" aria-label="מחיקת הבקשה">' + ic('x') + '</button></div>' +
+      '<div class="grid2"><label class="f"><span>המגמה המבוקשת מתוך האוגדן</span><input list="megAll" data-mk="megama" value="' + esc(x.megama) + '" placeholder="בוחרים או כותבים"></label>' +
+      '<label class="f"><span>מספר המגמה באוגדן</span><input class="num" data-mk="code" value="' + esc(x.code) + '"></label></div>' +
+      MEG_Q.map(function (q) { return '<label class="f"><span>' + esc(q[1]) + '</span><small class="hint">' + esc(q[2]) + '</small><textarea rows="4" data-mk="' + q[0] + '">' + esc(x[q[0]]) + '</textarea></label>'; }).join('') +
+      '<label class="check"><input type="checkbox" data-mk="pre"' + (x.pre ? ' checked' : '') + '><span><b>התקבל אישור עקרוני חתום מהמפקח.ת המקצועי.ת ומהמפקח.ת הפדגוגי.ת</b><small>על ההיתכנות המקצועית (למשל גודל כיתה), תקן הסדנה ופרופיל המורים. בלי האישור הבקשה לא מתקדמת.</small></span></label></div>';
+  }
+  /* תצוגה לקריאה (גם בסיכום, אצל רכזת הוועדה ובוועדה) */
+  function newMegReview(x) {
+    return '<div class="arev"><b>' + esc(x.megama || 'מגמה לא צוינה') + '</b>' + (x.code ? ' <span class="muted">(' + esc(x.code) + ')</span>' : '') +
+      ' · ' + (x.pre ? '<span class="okt">יש אישור עקרוני של המפקחים</span>' : '<span class="opent">אין אישור עקרוני של המפקחים</span>') +
+      '<dl class="kv sm">' + MEG_Q.map(function (q) { return '<dt>' + esc(q[1]) + '</dt><dd style="white-space:pre-wrap">' + esc(x[q[0]] || '—') + '</dd>'; }).join('') + '</dl></div>';
+  }
+  /* המלצת רכזת הוועדה והחלטת הוועדה לבקשה i */
+  function megDecHtml(i) {
+    var m = S.sc.meg || {}, h = '';
+    var pick = function (w) { return w && w.list && w.list[i]; };
+    var r = pick(m.mateh), v = pick(m.vaada);
+    if (r) h += '<div class="actdec ' + (r.res === 'ממליץ.ה' ? 'yes' : 'no') + '"><b>רכזת הוועדה: ' + esc(r.res) + '</b>' + (r.note ? ' · ' + esc(r.note) : '') + '</div>';
+    if (v) h += '<div class="actdec ' + (v.res === 'לא מאושר' ? 'no' : 'yes') + '"><b>ועדת תכנון תקציבים ונוער: ' + esc(v.res) + '</b>' + (v.note ? ' · ' + esc(v.note) : '') + '</div>';
+    return h;
+  }
+  function bindNewMeg() {
+    var box = $('#newMegCard'); if (!box) return;
+    var list = newMegs();
+    if (!canEdit()) {
+      if (!list.length) { box.remove(); return; }
+      box.innerHTML = '<h2>בקשה לפתיחת מגמה חדשה</h2>' + list.map(function (x, i) { return newMegReview(x) + megDecHtml(i); }).join('');
+      return;
+    }
+    var draw = function () {
+      box.innerHTML = '<h2>בקשה לפתיחת מגמה חדשה</h2>' +
+        '<p class="hint">רק אם בית הספר מבקש לפתוח מגמה חדשה, לפי נוהל בחירת מגמה בית ספרית. ממלאים את נספח א\' של הנוהל. הבקשה עוברת עם התכנון לרכזת הוועדה, שממליצה עליה, ולוועדת תכנון תקציבים ונוער, שמחליטה. לפני ההגשה צריך אישור עקרוני חתום של המפקח.ת המקצועי.ת והפדגוגי.ת.</p>' +
+        '<datalist id="megAll">' + megOpts().map(function (o) { return '<option value="' + esc(o[0]) + '">'; }).join('') + '</datalist>' +
+        list.map(newMegEdit).join('') +
+        (list.length < 3 ? '<div class="btns"><button type="button" class="btn ghost" id="addNewMeg">' + ic('plus') + (list.length ? 'עוד בקשה' : 'בקשה לפתיחת מגמה חדשה') + '</button></div>' : '');
+    };
+    draw();
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('#addNewMeg')) { list.push({ megama: '', code: '', story: '', need: '', appr: '', pre: false }); draw(); changed(); var ws = $$('.nmeg', box), t = ws.length ? $('[data-mk="megama"]', ws[ws.length - 1]) : null; if (t) t.focus(); return; }
+      var rm = e.target.closest('[data-mrm]');
+      if (rm && confirm('למחוק את הבקשה לפתיחת המגמה?')) { list.splice(Number(rm.dataset.mrm), 1); draw(); changed(); }
+    });
+    var onIn = function (e) {
+      var el = e.target, k = el.dataset.mk, w = el.closest('.nmeg'); if (!k || !w) return;
+      var x = list[Number(w.dataset.m)];
+      x[k] = el.type === 'checkbox' ? el.checked : el.value;
+      /* מגמה מהרשימה: מספר המגמה מתמלא לבד */
+      if (k === 'megama') { var o = megOpts().filter(function (z) { return z[0] === el.value; })[0]; if (o && !x.code) { x.code = o[1]; $('[data-mk="code"]', w).value = o[1]; } }
+      changed();
+    };
+    box.addEventListener('input', onIn);
+    box.addEventListener('change', function (e) { if (e.target.type === 'checkbox') onIn(e); });
+  }
+
   /* ===== פעילויות נוספות: טבלה לכל סעיף לפי נספח ג' (מסמך ההיערכות, עדכון 5) ===== */
   var ROWS = {
     '102': { cols: [['need', 'הצורך', 'text', 'למשל: פיצול בשיעורי מתמטיקה בכיתות יא\''], ['hours', 'השעות', 'short', '4*3=12'], ['how', 'דרכי פעולה ועל ידי מי', 'text', 'פיצול כיתה · מורה לאנגלית']], add: 'הוספת שורה', intro: 'אפיון הצורך (אילו פערים לימודיים זוהו) ודרכי הפעולה: פיצול כיתות, מרכז למידה בית ספרי או תגבור ממוקד. אפשר לערוך שינויים באישור המפקח.ת.' },
@@ -1130,8 +1202,13 @@
     '113': { cols: [['act', 'הפעילות', 'text', ''], ['budget', 'תקציב', 'short', '']], fixed: T113, intro: 'כותבים את הפעילות בשעות הפנימייה לפי התחומים. תכנון מול ביצוע מוצג למפקח.ת אחת לרבעון.' },
     '116': { cols: [['cls', 'כיתה', 'short', ''], ['n', 'תלמידים מעורבים (בנים ובנות)', 'short', ''], ['hours', 'שעות', 'short', '1'], ['who', 'מי מבצע.ת', 'text', '']], add: 'הוספת כיתה', intro: '1 ש"ש לכל כיתה מעורבת של בנים ובנות. לא לכיתות הומוגניות בבית ספר מעורב.' },
     '106': { cols: [['act', 'הפעילות', 'text', ''], ['who', 'ספק / אחראי', 'text', ''], ['budget', 'תקציב (ש"ח)', 'short', '']], add: 'הוספת פעילות', intro: '' },
-    '114': { cols: [['cls', 'כיתה', 'short', ''], ['hours', 'שעות', 'short', ''], ['content', 'תוכן', 'text', '']], add: 'הוספת כיתה', intro: 'פירוט פעילות שעות הרב, בחלוקה לכיתות ותחום ההוראה.' }
+    '114': { cols: [['cls', 'כיתה', 'short', ''], ['hours', 'שעות', 'short', ''], ['content', 'תוכן', 'text', '']], add: 'הוספת כיתה', intro: 'פירוט פעילות שעות הרב, בחלוקה לכיתות ותחום ההוראה.' },
+    /* 120 (מיטל, 22.12.26, לבקשת אורית: "כמו בתוכניות ההעשרה"): שורה לכל תחום — למי, כמה ש"ש ותיאור קצר */
+    '120': { cols: [['area', 'תחום', 'area120', ''], ['grp', 'למי (כיתה / שכבה)', 'text', 'י\'2 · שכבת יא\''], ['hours', 'ש"ש', 'short', '3'], ['how', 'תיאור קצר', 'text', 'מה עושים, מי מלמד.ת, באילו ימים']], add: 'הוספת תחום',
+      intro: 'שורה לכל תחום פעילות. הכללים: הפעילות רק אחרי 15:00, עד 3 שעות לקבוצה ביום, וקבוצה היא כיתה או יותר מ-15 תלמידים. התקציב לשעות הוראה בלבד: לא לחוגים ולא להסעות. מגישים אחרי אישור המפקח.ת הפדגוגי.ת, והבקשות נבחנות זו מול זו.' }
   };
+  /* תחומי הפעילות שהסעיף מתיר (מסמך ההיערכות, סעיף 120) */
+  var AREAS120 = ['תגבור לימודי', 'הכנה לבגרויות ולהסמכות', 'שעות קודש וזהות', 'תחרויות', 'קורסים מקצועיים', 'מיומנויות המאה ה-21', 'מנהיגות ומעורבות חברתית', 'למידה מבוססת פרויקטים', 'מרחבי למידה אישיים או קבוצתיים'];
   var KIND110 = [['g1', 'בית ספר צומח שנה 1 · 20 ש"ש'], ['g2', 'בית ספר צומח שנה 2 · 15 ש"ש'], ['g3', 'בית ספר צומח שנה 3–5 · 10 ש"ש'], ['small', 'בית ספר קטן שאינו צומח (עד 100 תלמידים) · 10 ש"ש']];
   var YN = [['', '—'], ['כן', 'כן'], ['לא', 'לא']];
   function sel(attr, opts, v) { return '<select ' + attr + dis() + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
@@ -1144,6 +1221,7 @@
     var cell = function (c, r, i) {
       var v = r[c[0]] || '';
       if (c[2] === 'olim') return sel('data-rk="' + c[0] + '" data-ri="' + i + '"', [['', 'בוחרים']].concat(OLIM), v);
+      if (c[2] === 'area120') return sel('data-rk="' + c[0] + '" data-ri="' + i + '"', [['', 'בוחרים']].concat(AREAS120.map(function (x) { return [x, x]; })), v);
       return '<input data-rk="' + c[0] + '" data-ri="' + i + '" value="' + esc(v) + '" placeholder="' + esc(c[3]) + '"' + (c[2] === 'short' ? ' class="num"' : '') + dis() + '>';
     };
     var h = (R.intro ? '<p class="hint">' + esc(R.intro) + '</p>' : '') + '<div class="tablewrap"><table class="grid cls atab"><thead><tr>' + (R.fixed ? '<th>נושא</th>' : '') + R.cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') + (R.fixed ? '' : '<th></th>') + '</tr></thead><tbody>' +
@@ -1346,6 +1424,7 @@
     h += '<div class="card"><h2>תכנון ' + esc(me.year) + ' לפי שכבות</h2>' + (tg.length ? '<p>סימונים: ' + esc(tg.join(' · ')) + '</p>' : '') + gradesTable();
     if (s.netView) return h + '</div></div>';
     h += (d.note ? '<p><b>הערות:</b> ' + esc(d.note) + '</p>' : '') + '<h3>כיתות ומגמות</h3>' + classesTableHtml() + '</div>';
+    if ((d.newMegs || []).length) h += '<div class="card"><h2>בקשה לפתיחת מגמה חדשה</h2>' + d.newMegs.map(function (x, i) { return newMegReview(x) + megDecHtml(i); }).join('') + '</div>';
     var acts = ACT_LIST.filter(function (a) { return d.acts[a[0]]; });
     /* מיטל, 9.12.26: המפקח.ת הפדגוגי.ת מתייחס.ת לכל פעילות נוספת בנפרד, עם הערות */
     var sda = (s.supd || {}).acts || {};
@@ -1416,6 +1495,10 @@
       (smallN ? ' · <span class="tag small">' + (smallN === 1 ? 'כיתה קטנה אחת' : smallN + ' כיתות קטנות') + '</span>' + (sm ? ok(smallOk === smallN, 'אישרת ' + smallOk + ' מתוך ' + smallN) : '') : '') +
       (ofekN() ? ' · אופק תעסוקתי: <b>' + fmtN(ofekN()) + '</b> תלמידים' : ''),
       classesTableHtml(), signInfo('ofek'));
+    /* בקשה לפתיחת מגמה חדשה: ההמלצה וההחלטה ליד כל בקשה */
+    var nm = d.newMegs || [];
+    if (nm.length) h += scard(null, 'בקשה לפתיחת מגמה חדשה', nm.map(function (x) { return '<b>' + esc(x.megama || '—') + '</b>'; }).join(' · '),
+      nm.map(function (x) { return newMegReview(x); }).join(''), nm.map(function (x, i) { return megDecHtml(i); }).join(''));
     var spOver = sp.room !== '' && sp.room < 0;
     /* פעילויות נוספות */
     var acts = ACT_LIST.filter(function (a) { return d.acts[a[0]]; }), dec = sm ? w.acts : (sd.acts || {});
@@ -1553,13 +1636,22 @@
     if (st === 'vaada') form += '<div class="grid2"><label class="f"><span>החלטת הוועדה</span>' + '<select id="dRes"><option value="">בוחרים</option>' + VAADA_RES.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select></label>' +
       '<label class="f"><span>מועד הוועדה</span><input type="date" id="dDate"></label></div>';
     if (st === 'mateh' && s.vaada && s.vaada.res === 'לא מאושר') form += '<div class="bad"><b>ועדת תכנון תקציבים ונוער לא אישרה:</b> ' + esc(s.vaada.note) + '<br>אפשר להחזיר למפקח.ת הפדגוגי.ת, או להעביר שוב לוועדה.</div>';
+    /* בקשה לפתיחת מגמה (מיטל, 22.12.26): רכזת הוועדה ממליצה, הוועדה מחליטה. נפרד מההחלטה על התכנון */
+    var nmg = (S.d.newMegs || []), megOpt = st === 'mateh' ? MEG_REC : st === 'vaada' ? MEG_RES : null;
+    if (megOpt && nmg.length) form += '<div class="megdec"><h3>בקשה לפתיחת מגמה חדשה</h3><p class="hint">' + (st === 'mateh' ? 'ההמלצה שלך על כל בקשה עוברת לוועדה. ההמלצה לא עוצרת את התכנון.' : 'החלטה על כל בקשה בנפרד. "לא מאושר" על המגמה לא מחזיר את התכנון.') + ' הפירוט המלא בכרטיס "בקשה לפתיחת מגמה חדשה" למטה.</p>' +
+      nmg.map(function (x, i) {
+        var prev = ((S.sc.meg || {})[st] || {}).list, pv = prev && prev[i] ? prev[i] : {};
+        return '<div class="grid2"><label class="f"><span>' + esc(x.megama || 'בקשה ' + (i + 1)) + (st === 'mateh' ? ' · ההמלצה שלך' : ' · החלטת הוועדה') + '</span><select data-mg="' + i + '"><option value="">בוחרים</option>' +
+          megOpt.map(function (v) { return '<option' + (pv.res === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' +
+          '<label class="f"><span>הערה (חובה כש' + (st === 'mateh' ? 'לא ממליצים' : 'לא מאושר או בתנאים') + ')</span><input data-mgn="' + i + '" value="' + esc(pv.note || '') + '"></label></div>';
+      }).join('') + '</div>';
     if (withN) form += '<label class="f"><span>מספר התלמידים המאושר</span><input class="num" inputmode="numeric" id="dN" value="' + esc(cur) + '"><small>המנהל.ת ביקש.ה ' + fmtN((s.origSum || s.summary).total) + ((s.metrics || {}).novHas ? ' (תכנון המשרד ' + fmtN(s.metrics.novTotal) + ')' : '') + (s.origSum ? ', ואחרי העדכון של הוועדה: ' + fmtN(s.summary.total) : '') + '. משנים רק אם מאשרים מספר אחר.</small></label>';
     form += '<label class="f"><span>' + (st === 'vaada' ? 'הערות הוועדה (חובה כשלא מאושר או מאושר בתנאים)' : 'הערה / סיבה') + '</span><textarea id="dR" placeholder="' + (st === 'vaada' ? '' : 'בהחזרה חובה לכתוב סיבה') + '"></textarea></label>';
     var btns = st === 'vaada' ? '<button type="button" class="btn ok" id="dOk">שמירת החלטת הוועדה</button>'
       : '<button type="button" class="btn ok" id="dOk">' + okTxt + '</button><button type="button" class="btn no" id="dNo">החזרה ' + backTo + '</button>';
     /* מיטל, 10.12.26: למעלה "מה מבקשים ממך" והטופס; הסיכום מתחת */
     var vd = s.vaada || {};
-    var ask = { mateh: 'לבדוק את הבקשה, ואם היא תקינה להעביר לוועדת תכנון תקציבים ונוער. אם משהו חסר או לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה. אפשר לעדכן את מספר התלמידים המאושר.',
+    var ask = { mateh: 'לבדוק את הבקשה, ואם היא תקינה להעביר לוועדת תכנון תקציבים ונוער. אם משהו חסר או לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה. אפשר לעדכן את מספר התלמידים המאושר.' + (nmg.length ? ' בית הספר מבקש גם לפתוח מגמה חדשה: מסמנים המלצה על הבקשה.' : ''),
       vaada: 'לרשום את החלטת הוועדה: מאושר, מאושר בתנאים או לא מאושר, ואת מועד הוועדה. אם הוועדה קבעה שינויים, קודם מעדכנים אותם בתכנון. "לא מאושר" מחזיר לרכזת הוועדה עם ההערות.',
       fin: 'ועדת תכנון תקציבים ונוער החליטה: ' + (vd.res || 'מאושר') + (vd.note ? ' · ' + vd.note : '') + '. נשאר לאשר סופית את מספר התלמידים, או להחזיר למפקח.ת הפדגוגי.ת עם סיבה.' }[st] || '';
     var formCard = '<div class="card now decide-top"><h2>מה מבקשים ממך</h2>' + (ask ? '<p>' + esc(ask) + '</p>' : '') + form +
@@ -1574,6 +1666,13 @@
         if (body.res !== 'מאושר' && !reason) { toast('כותבים את הערות הוועדה.'); $('#dR').focus(); return; }
         body.ok = body.res !== 'לא מאושר';
       } else if (!ok && !reason) { toast(ERR.noreason); $('#dR').focus(); return; }
+      if (megOpt && nmg.length && (st === 'vaada' || ok)) {
+        var yes = st === 'mateh' ? 'ממליץ.ה' : 'מאושר';
+        body.meg = nmg.map(function (x, i) { return { res: $('[data-mg="' + i + '"]').value, note: $('[data-mgn="' + i + '"]').value.trim() }; });
+        var bad = body.meg.filter(function (m) { return !m.res; })[0], noN = body.meg.filter(function (m) { return m.res && m.res !== yes && !m.note; })[0];
+        if (bad) { toast(ERR.megopen); return; }
+        if (noN) { toast(ERR.megnote); return; }
+      }
       if (withN && $('#dN')) body.approvedN = $('#dN').value;
       if (!confirm(st === 'vaada' ? 'לשמור את החלטת הוועדה (' + body.res + ')?' : ok ? 'לאשר ולהעביר את התכנון הלאה?' : 'להחזיר את התכנון ' + backTo + '?')) return;
       $$('#dOk,#dNo').forEach(function (b) { b.disabled = true; });
