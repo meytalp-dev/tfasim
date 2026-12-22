@@ -109,9 +109,9 @@
     var pend = me.items.filter(function (x) { return x.status === 'ממתין'; }).length;
     APP.innerHTML =
       '<div class="page-head hello"><h1>שלום ' + esc(me.name.split(' ')[0]) + '</h1>' +
-      '<p class="meta">כאן מעלים חומרים מהמקצועות שלך: תוכניות לימודים, המלצות לקורסים עם תעודה נוספת, המלצות לסיורים מקצועיים, רעיונות לשדרוג המקצוע ומצגות, ובונים מילון מושגים לאנגלית ולמתמטיקה. ' +
+      '<p class="meta">כאן מעלים חומרים מהמקצועות שלך: המלצות לקורסים עם תעודה נוספת, המלצות לסיורים מקצועיים, רעיונות לשדרוג המקצוע ומצגות, ובונים מילון מושגים לאנגלית ולמתמטיקה. ' +
       (me.requireApproval ? 'אחרי אישור החומר עולה לאתר המרחב הפדגוגי.' : 'מה שמעלים עולה לאתר המרחב הפדגוגי.') + '</p>' +
-      '<p class="meta">ידוע לנו שכרגע התוכניות בבנייה. אפשר להעלות בכל שלב את התוכנית, או כל חומר אחר שתרצו, ולחזור לדף הזה בכל פעם.</p>' +
+      '<p class="meta">אפשר להעלות בכל שלב כל חומר שתרצו, ולחזור לדף הזה בכל פעם.</p>' +
       '<div class="megs">' + me.megamot.map(function (m) { return '<span class="tag violet">' + esc(m.name) + '</span>'; }).join('') + '</div></div>' +
       sec('up', 'up', 'העלאת חומר', 'קובץ, קישור או כמה מילים', '', open === 'up' || !open) +
       sec('milon', 'book', 'מילון מושגים', 'מושגים שהתלמידים ייצאו איתם באנגלית ובמתמטיקה', me.terms.length ? '<span class="tag">' + me.terms.length + '</span>' : '', open === 'milon') +
@@ -145,7 +145,8 @@
   function upHtml() {
     return '<form id="upf" novalidate>' +
       '<div class="fld" data-f="kind"><span class="lb">מה מעלים?</span><div class="kinds">' +
-      S.me.kinds.map(function (k) { return '<label><input type="radio" name="kind" value="' + k.id + '">' + ic(k.id) + '<span>' + esc(k.name) + '</span></label>'; }).join('') + '</div></div>' +
+      /* תוכנית לימודים ירדה מהטופס (מיטל, 22.12.26). השרת עדיין מכיר את הסוג */
+      S.me.kinds.filter(function (k) { return k.id !== 'program'; }).map(function (k) { return '<label><input type="radio" name="kind" value="' + k.id + '">' + ic(k.id) + '<span>' + esc(k.name) + '</span></label>'; }).join('') + '</div></div>' +
       '<div class="fld" data-f="megamot"><span class="lb">לאיזה מקצוע?</span>' + chipsMeg('meg', true) + '</div>' +
       '<div class="fld" data-f="grades"><span class="lb">לאילו שכבות?</span>' + chipsGrades('gr') + '</div>' +
       '<div class="fld" data-f="title"><label class="lb" for="ttl">כותרת</label><input type="text" id="ttl" maxlength="140" placeholder="למשל: קורס הסמכה לרתך בשיתוף מכללה"></div>' +
