@@ -98,7 +98,7 @@ footer .credit a{color:inherit}
 
   <form class="card" id="form" aria-labelledby="form-h" novalidate>
     <h2 id="form-h">המשוב</h2>
-    <p>כמה שאלות קצרות. חובה רק שם ושתי השאלות הראשונות.</p>
+    <p>כמה שאלות קצרות.</p>
     <input class="hp" type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="q">
       <label class="ql" for="name">שם מלא</label>
@@ -163,7 +163,7 @@ footer .credit a{color:inherit}
       box.appendChild(chips);
       box.addEventListener('change', function () { $('e_' + q.k).classList.remove('on'); });
     }
-    var note = q.req ? '' : q.type === 'many' ? ' (אפשר לבחור כמה)' : ' (לא חובה)';
+    var note = q.req ? '' : q.type === 'many' ? ' (אפשר לבחור כמה)' : '';
     if (note) title.appendChild(el('small', '', note));
     var err = el('p', 'err', 'צריך לבחור תשובה אחת'); err.id = 'e_' + q.k;
     box.appendChild(err);
