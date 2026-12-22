@@ -251,6 +251,14 @@ body[data-frames=out] #empTabs [data-tab=in],body[data-frames=in] #empTabs [data
 .hrs-alert{display:flex;align-items:flex-start;gap:.5em;margin:10px 0 6px;padding:.65em .85em;border-radius:10px;background:color-mix(in srgb,var(--warn) 11%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn);font-weight:600;font-size:.92em;line-height:1.5}
 .hrs-alert .i{flex:none;width:1.15em;height:1.15em;margin-top:.15em}
 #tkHrs:disabled{opacity:.55;cursor:not-allowed}
+/* שיבוץ נוסף (22.12.26): שורה מוזחת מתחת לתלמיד.ה בנוכחות, וכרטיס משלו בתיק */
+#roster .row.row2,.fold-rep .row.row2{border-top:1px dashed var(--line);padding-inline-start:14px;border-inline-start:3px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.pl2-add{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:10px}
+.place2>h3 .i{margin-inline-end:.35em}
+.place2 .pl2-work{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.place2 .pl2-work h4{display:flex;align-items:center;gap:.4em;margin:0 0 8px;font-size:.98em}
+.place2 .pl2-work h4 .i{width:1.1em;height:1.1em}
+#tkHrs2:disabled{opacity:.55;cursor:not-allowed}
 .notes-box{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;padding:10px 0 4px}
 .notes-box label{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:.85em;color:var(--muted)}
 .notes-box input{font:inherit;font-size:.95rem;padding:.4em .7em;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}

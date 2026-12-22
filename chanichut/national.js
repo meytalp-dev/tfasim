@@ -686,14 +686,15 @@
         if (!S.stu) return '<p class="mb-load">טוען את התלמידים…</p>';
         const L = S.stu, live = L.filter(s => s.status !== 'עזב'), attOf = s => { let p = 0, t = 0; Object.values(s.a || {}).forEach(v => { if (!v || v === 'n' || v === 'x') return; t++; if (v === 'p' || v === 's') p++; }); return t ? `${p} מתוך ${t}` : '—'; };
         const cols = [['תלמיד.ה', s => `<b>תלמיד.ה ${s.n}</b>${s.status && s.status !== 'לומד' ? ` <em class="tag ${s.status === 'עזב' ? 'x' : 'susp'}">${esc(s.status)}</em>` : ''}`], ['מגמה', s => esc(s.mg || '—')], ['קבוצה', s => esc(s.cls || '—')],
-          ...(x.rep ? [['תעסוקה', s => placeOf(s.emp) === 'in' ? 'תעסוקת פנים' : placeOf(s.emp) === 'out' ? 'תעסוקת חוץ' : s.why ? `<span class="hint">לא מועסק.ת · ${esc(s.why)}</span>` : '<span class="hint">אין מידע</span>'], ['שלב', s => esc(STAGES[+s.stage] || '—')], ['נוכחות ' + mLbl(S.ym), s => attOf(s)]] : [])];
+          /* שיבוץ נוסף (22.12.26): שיבוץ בחוץ באחד מהשניים → "תעסוקת חוץ", כמו בספירה */
+          ...(x.rep ? [['תעסוקה', s => placeOf(s.emp) === 'out' || placeOf(s.emp2) === 'out' ? 'תעסוקת חוץ' : placeOf(s.emp) === 'in' ? 'תעסוקת פנים' : s.why ? `<span class="hint">לא מועסק.ת · ${esc(s.why)}</span>` : '<span class="hint">אין מידע</span>'], ['שלב', s => esc(STAGES[+s.stage] || '—')], ['נוכחות ' + mLbl(S.ym), s => attOf(s)]] : [])];
         return `<details class="grp stu-l"><summary>תלמידים <small>${live.length}${L.length - live.length ? ` · ${L.length - live.length} עזבו` : ''} · בלי שמות</small></summary>${tbl(cols, L)}</details>`;
       }
       function empSection(x) {
         if (!SEE_EMPS || x.ext || x.state === 'none' || x.state === 'pending') return '';
         if (S.emps === null) return `<p class="warn">המעסיקים לא נטענו (${esc(S.empErr || '')})</p>`;
         if (!S.emps) return '';
-        const E = S.emps, cnt = id => (S.stu || []).filter(s => s.status !== 'עזב' && s.emp === id).length;
+        const E = S.emps, cnt = id => (S.stu || []).filter(s => s.status !== 'עזב' && (s.emp === id || (s.emp && s.emp2 === id))).length;
         const mgsOf = e => Array.isArray(e.mg) ? e.mg : e.mg ? [e.mg] : [], names = [...new Set(E.flatMap(mgsOf).concat(x.mgs.map(m => m.mg)))];
         const contact = e => [e.mentor && `מנטור.ית: <b>${esc(e.mentor)}</b>`, e.manager && `מנהל.ת: <b>${esc(e.manager)}</b>`, e.phone && `<span dir="ltr">${esc(e.phone)}</span>`, e.mail && `<span dir="ltr">${esc(e.mail)}</span>`].filter(Boolean).join('<br>') || '—';
         const cols = [['מעסיק', r => `<b>${esc(r.name || r.id)}</b>${r.addr ? `<small class="hint">${esc(r.addr)}</small>` : ''}`], ['סוג', r => placeOf(r.id) === 'in' || r.kind === 'עסק בית-ספרי' ? '<em class="tag">תעסוקת פנים</em>' : 'תעסוקת חוץ'], ['פרטי קשר', r => `<span class="emp-contact">${contact(r)}</span>`], ['תלמידים', r => cnt(r.id)]];   /* 12.11.26: עמודת המסננת הוסרה בינתיים (מיטל) */

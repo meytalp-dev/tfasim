@@ -10,10 +10,12 @@
   const MN = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   /* statusSrc: 'list' (מרשימת הלומדים) | 'manual' (עודכן ידנית) | 'list-missing' (לא ברשימה המעודכנת · לבדיקה) */
   /* hy = {חודש: סה"כ שעות} (15.11.26) — מספרים בלבד, גלוי, לספירת 150 השעות בשנה */
-  const STU_PLAIN = ['id', 'mg', 'mgc', 'cls', 'track', 'emp', 'days', 'dayHist', 'status', 'statusSrc', 'start', 'stage', 'stageManual', 'why', 'created', 'hy'];
+  /* שיבוץ נוסף (22.12.26, מיטל): emp2 = מזהה העסק, days2/dayHist2 = הימים שלו — גלויים כמו emp/days, כדי שהשרת יספור והמנטור.ית יראה.
+     mid2/hrs2/rate2/work2 — מוצפנים כמו המקבילים של השיבוץ הראשי. הנוכחות שלו: att…p.x[מזהה העסק] = {a,t,h,ob,sb} */
+  const STU_PLAIN = ['id', 'mg', 'mgc', 'cls', 'track', 'emp', 'days', 'dayHist', 'status', 'statusSrc', 'start', 'stage', 'stageManual', 'why', 'created', 'hy', 'emp2', 'days2', 'dayHist2'];
   /* hrs = שעות ביום עבודה, hrsMan = {חודש: סה"כ ידני} (3.11.26) — מוצפנים בתיק, בלי שינוי בשרת.
      rate = תעריף לשעה, work = {חודש: {יום: {w: במה עבדו, r: תעריף ליום}}} (15.11.26) — מוצפנים */
-  const STU_PRIV = ['name', 'phone', 'phone2', 'tz', 'birth', 'sex', 'act', 'note', 'log', 'hist', 'forms', 'susp', 'mentor', 'mid', 'hrs', 'hrsMan', 'rate', 'work'];
+  const STU_PRIV = ['name', 'phone', 'phone2', 'tz', 'birth', 'sex', 'act', 'note', 'log', 'hist', 'forms', 'susp', 'mentor', 'mid', 'hrs', 'hrsMan', 'rate', 'work', 'mid2', 'hrs2', 'rate2', 'work2'];
   const EMP_PLAIN = ['name', 'mentor', 'mentors', 'manager', 'phone', 'mail', 'addr', 'slots', 'slotsRaw', 'mg', 'mas', 'recheck', 'visit', 'talk', 'contact', 'lead', 'status', 'kind', 'client', 'hours', 'min'];
   /* טקסט חופשי של מעסיק — עלול לכלול שמות, ולכן מוצפן */
   const EMP_PRIV = ['studsTxt', 'masNotes', 'hpd', 'rate'];   /* hpd = שעות ביום עבודה, rate = תעריף לשעה — ברירות מחדל לתלמידים אצל המעסיק */
@@ -21,6 +23,10 @@
   const DEBOUNCE = 2500, MAX_BATCH = 300, BEACON_BYTES = 48000;
   const pick = (o, ks) => { const r = {}; ks.forEach(k => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
   const ymOf = (y, m) => y + '-' + String(m).padStart(2, '0');
+  /* נוכחות השיבוץ הנוסף, לפי מזהה העסק: {a,t,h,ob,sb} לכל עסק. xOf = מהשרת, xOut = לשמירה (רק עסקים עם סימון) */
+  const X_PARTS = ['a', 't', 'h', 'ob', 'sb'];
+  const xOf = x => { const out = {}; Object.keys(x || {}).forEach(e => { const o = x[e] || {}; out[e] = {}; X_PARTS.forEach(k => { out[e][k] = Object.assign({}, o[k]); }); }); return out; };
+  const xOut = x => { const out = {}; Object.keys(x || {}).forEach(e => { const o = x[e] || {}; if (X_PARTS.some(k => o[k] && Object.keys(o[k]).length)) { out[e] = {}; X_PARTS.forEach(k => { out[e][k] = o[k] || {}; }); } }); return Object.keys(out).length ? out : null; };
 
   /* החודש המוצג: החודש הנוכחי, או החודש הקודם אם נבחר (להגשה בתחילת חודש) */
   /* back = כמה חודשים אחורה (0 = החודש הנוכחי). 3.11.26: כל חודש מתחילת שנת הלימודים, לא רק הקודם */
@@ -45,7 +51,7 @@
     const res = await API.call('load', { ym: M.ym });
     if (!res.ok) throw new Error(res.error || 'load');
     R = { month: M, school: me.school, me, role: me.role === 'principal' ? 'manager' : me.role, DOCS,
-      EMPS: {}, INS: {}, LEADS: [], STU: [], ATT: {}, NOTES: {}, TIMES: {}, HRS: {}, OFF: {}, OFFBAK: {}, SUSPBAK: {}, SUBMITTED: {}, MONS: {}, CONF: null, MANUAL: {},
+      EMPS: {}, INS: {}, LEADS: [], STU: [], ATT: {}, NOTES: {}, TIMES: {}, HRS: {}, ATTX: {}, NOTES2: {}, OFF: {}, OFFBAK: {}, SUSPBAK: {}, SUBMITTED: {}, MONS: {}, CONF: null, MANUAL: {},
       meta: { frames: 'both', remCfg: { teacher: true, grade: true, streak: 3 }, gantt: {}, contacts: { cls: {}, grade: {} } }, REMLOG: [], bad: 0,
       /* רשימה מעודכנת ממתינה (רק לרכז.ת): הרשומות upd: מוצפנות במפתח חד-פעמי אחר, ולכן עוברות כמו שהן.
          מסך התלמידים פותח אותן עם הקוד מהמייל: CK.unwrapRecovery(code, update.wrap) ואז פענוח של כל e */
@@ -64,11 +70,13 @@
         s.docs = DOCS.map((_, i) => ({ s: ((p.docs || [])[i] || {}).s || 'miss', n: (pv.docN || [])[i] || '' }));
         R.STU.push(s);
         R.NOTES[p.id] = Object.assign({}, (pv.notes || {})[M.ym]);
+        if (pv.notes2 && pv.notes2[M.ym]) R.NOTES2[p.id] = Object.assign({}, pv.notes2[M.ym]);
       } else if (r.k.startsWith('lead:')) {
         try { const pv = await CK.decJSON(key, r.e); if (pv && pv.kind === 'todo') R.meta.todo = pv.items || []; else if (pv) R.LEADS.push(pv); } catch (e) { R.bad++; }
       } else if (r.k.startsWith('att:' + M.ym + ':')) {
         const id = r.k.split(':')[2];
         R.ATT[id] = p.a || {}; R.TIMES[id] = p.t || {}; R.HRS[id] = p.h || {}; R.OFFBAK[id] = p.ob || {}; R.SUSPBAK[id] = p.sb || {};
+        if (p.x && typeof p.x === 'object') R.ATTX[id] = xOf(p.x);
       } else if (r.k.startsWith('emp:')) {
         const id = r.k.slice(4); let pv = {};
         if (r.e) { try { pv = (await CK.decJSON(key, r.e)) || {}; } catch (e) { R.bad++; } }
@@ -96,8 +104,8 @@
   async function monthAtt(ym) {
     const res = await API.call('load', { ym });
     if (!res || !res.ok) throw new Error((res && res.error) || 'load');
-    const out = { ATT: {}, TIMES: {}, HRS: {} };
-    (res.recs || []).forEach(r => { if (!r.k.startsWith('att:' + ym + ':')) return; const id = r.k.split(':')[2], p = r.p || {}; out.ATT[id] = p.a || {}; out.TIMES[id] = p.t || {}; out.HRS[id] = p.h || {}; });
+    const out = { ATT: {}, TIMES: {}, HRS: {}, ATTX: {} };
+    (res.recs || []).forEach(r => { if (!r.k.startsWith('att:' + ym + ':')) return; const id = r.k.split(':')[2], p = r.p || {}; out.ATT[id] = p.a || {}; out.TIMES[id] = p.t || {}; out.HRS[id] = p.h || {}; if (p.x) out.ATTX[id] = xOf(p.x); });
     return out;
   }
 
@@ -108,14 +116,21 @@
     const M = R.month, out = {};
     R.STU.forEach(s => {
       const p = pick(s, STU_PLAIN);
+      /* emp2 נשלח תמיד (גם ריק): כך השרת מבחין בין "אין שיבוץ נוסף" לבין דפדפן ישן שלא מכיר את השדה, ושומר את מה שהיה */
+      p.emp2 = s.emp2 || '';
       p.docs = s.docs.map(d => ({ s: d.s || 'miss' }));
       p.formsMeta = {}; Object.entries(s.forms || {}).forEach(([i, f]) => { p.formsMeta[i] = { d: f.d, st: f.st }; });
       const pv = Object.assign({}, PRIV[s.id] || {}, pick(s, STU_PRIV));
       pv.docN = s.docs.map(d => d.n || '');
       pv.notes = Object.assign({}, (PRIV[s.id] || {}).notes, { [M.ym]: R.NOTES[s.id] || {} });
       if (!Object.keys(pv.notes[M.ym]).length) delete pv.notes[M.ym];
+      /* הערות לימים של השיבוץ הנוסף — רק כשיש, כדי שרשומה בלי שיבוץ נוסף לא תשתנה */
+      const n2 = R.NOTES2[s.id] || {};
+      if (Object.keys(n2).length || (pv.notes2 && pv.notes2[M.ym])) { pv.notes2 = Object.assign({}, pv.notes2, { [M.ym]: n2 }); if (!Object.keys(n2).length) delete pv.notes2[M.ym]; if (!Object.keys(pv.notes2).length) delete pv.notes2; }
       out['stu:' + s.id] = { p, priv: pv };
       const a = { a: R.ATT[s.id] || {}, t: R.TIMES[s.id] || {}, ob: R.OFFBAK[s.id] || {}, sb: R.SUSPBAK[s.id] || {}, h: R.HRS[s.id] || {} };
+      /* x נשלח תמיד (גם ריק = אין). בלי x בכלל = דפדפן ישן, והשרת שומר את מה שהיה */
+      a.x = xOut(R.ATTX[s.id]) || {};
       const ak = 'att:' + M.ym + ':' + s.id;
       if (EXIST.has(ak) || Object.values(a).some(o => Object.keys(o).length)) out[ak] = { p: a };
     });

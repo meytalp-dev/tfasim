@@ -162,12 +162,15 @@ window.startApp = function (R) {
   /* הסימון המקורי של יום נשמר פעם אחת בלבד — ב-OFFBAK (יום בלי תעסוקה) או ב-SUSPBAK (השעיה) — וחוזר כששניהם הוסרו */
   const OFFBAK = R.OFFBAK, SUSPBAK = R.SUSPBAK;
   const bak = (M, s) => M[s.id] = M[s.id] || {};
-  function applyOff(cls, d, why) { (OFF[cls] = OFF[cls] || {})[d] = why; STU.filter(s => s.cls === cls).forEach(s => { if (!dates(s).includes(d)) return; const b = bak(OFFBAK, s); if (!(d in b) && !(d in bak(SUSPBAK, s))) b[d] = ATT[s.id][d]; ATT[s.id][d] = 'n'; }); }
-  function removeOff(cls, d) { if (OFF[cls]) delete OFF[cls][d]; STU.filter(s => s.cls === cls).forEach(s => { const b = bak(OFFBAK, s); if (suspended(s, d)) { ATT[s.id][d] = 'n'; if (d in b) bak(SUSPBAK, s)[d] = b[d]; } else if (d in b) { if (b[d]) ATT[s.id][d] = b[d]; else delete ATT[s.id][d]; } else if (ATT[s.id][d] === 'n') delete ATT[s.id][d]; delete b[d]; }); }
+  /* יום בלי תעסוקה חל על כל השיבוצים של הקבוצה, גם הנוספים (allPlaces) */
+  function applyOff(cls, d, why) { (OFF[cls] = OFF[cls] || {})[d] = why; allPlaces(STU.filter(s => s.cls === cls)).forEach(s => { if (!dates(s).includes(d)) return; const b = bak(OFFBAK, s); if (!(d in b) && !(d in bak(SUSPBAK, s))) b[d] = ATT[s.id][d]; ATT[s.id][d] = 'n'; }); }
+  function removeOff(cls, d) { if (OFF[cls]) delete OFF[cls][d]; allPlaces(STU.filter(s => s.cls === cls)).forEach(s => { const b = bak(OFFBAK, s); if (suspended(s, d)) { ATT[s.id][d] = 'n'; if (d in b) bak(SUSPBAK, s)[d] = b[d]; } else if (d in b) { if (b[d]) ATT[s.id][d] = b[d]; else delete ATT[s.id][d]; } else if (ATT[s.id][d] === 'n') delete ATT[s.id][d]; delete b[d]; }); }
   /* תאריך מלא מ"28.9" או "28.9.2026". בלי שנה: לפי שנת הלימודים (ספטמבר–אוגוסט) */
   const fullDate = t => { const p = String(t || '').split('.').map(Number); if (!p[0]) return null; const m = p[1] || MONTH.m, y0 = MONTH.m >= 8 ? MONTH.y : MONTH.y - 1; return new Date(p[2] || (m >= 8 ? y0 : y0 + 1), m - 1, p[0]); };
   const suspended = (s, d) => { if (s.status !== 'מושעה' || !s.susp) return false; const f = fullDate(s.susp.from), t = fullDate(s.susp.to), x = new Date(MONTH.y, MONTH.m - 1, d); return !!f && x >= f && (!t || x <= t); };
-  function applySusp(s) { const b = bak(SUSPBAK, s); dates(s).forEach(d => { const off = OFF[s.cls] && OFF[s.cls][d];
+  /* השעיה חלה על שני השיבוצים */
+  function applySusp(s) { applySusp1(s); const v = v2Of(s); if (v) applySusp1(v); }
+  function applySusp1(s) { const b = bak(SUSPBAK, s); dates(s).forEach(d => { const off = OFF[s.cls] && OFF[s.cls][d];
     if (suspended(s, d)) { if (!(d in b) && !off) b[d] = ATT[s.id][d]; ATT[s.id][d] = 'n'; }
     else if (d in b) { if (off) { ATT[s.id][d] = 'n'; bak(OFFBAK, s)[d] = b[d]; } else if (b[d]) ATT[s.id][d] = b[d]; else delete ATT[s.id][d]; delete b[d]; }
     else if (ATT[s.id][d] === 'n' && !off) delete ATT[s.id][d]; }); }
@@ -184,7 +187,8 @@ window.startApp = function (R) {
   const setMentors = (e, list) => { e.mentors = list; e.mentor = list.map(m => m.name).join(', '); };
   const newMid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const mentorOfStu = s => { const ms = mentorsOf(EMPS[s.emp]); return ms.length === 1 ? ms[0] : ms.find(m => m.id === s.mid) || null; };
-  const studsOfMentor = (eid, m) => { const ms = mentorsOf(EMPS[eid]); return STU.filter(s => s.emp === eid && s.status !== 'עזב' && (ms.length === 1 || s.mid === m.id)); };
+  /* מחזיר שיבוצים (גם שיבוץ נוסף אצל המעסיק, עם mid2). לקישור — sidOf(שיבוץ) */
+  const studsOfMentor = (eid, m) => { const ms = mentorsOf(EMPS[eid]); return placedAt(eid).filter(s => s.status !== 'עזב' && (ms.length === 1 || s.mid === m.id)); };
   const hrsPerDay = s => +s.hrs || +empOf(s).hpd || 0;
   /* שעות של יום (15.11.26): שעות שתוקנו ליום (h) ← לפי הגעה ויציאה ← שעות ביום עבודה */
   const HRS = R.HRS;
@@ -193,6 +197,47 @@ window.startApp = function (R) {
   /* סה"כ שעות של חודש — טהור, לא תלוי בחודש המוצג */
   function monthHours(s, ym, a, t, h) { const man = s.hrsMan && s.hrsMan[ym]; if (man != null && man !== '') return { h: +man || 0, manual: true }; let n = 0; a = a || {}; datesOf(s, ym, a).forEach(d => { if (present(a[d])) n += dayHours(s, d, t, h); }); return { h: Math.round(n * 10) / 10, manual: false }; }
   const hoursOf = s => monthHours(s, MONTH.ym, ATT[s.id], TIMES[s.id], HRS[s.id]);
+  /* ===== שיבוץ נוסף (22.12.26, מיטל): תלמיד.ה יכול.ה לעבוד בשני עסקים במקביל (חוץ + בית-ספרי, או שני עסקי חוץ) =====
+     הנתונים על התלמיד.ה: emp2, days2, dayHist2 (גלוי), mid2, hrs2, rate2, work2 (מוצפן). הנוכחות: R.ATTX[sid][מזהה העסק].
+     v2Of(s) = "שיבוץ" — אובייקט שיורש מהתלמיד.ה (שם, מגמה, כיתה, מצב, השעיה) ומחליף רק את שדות השיבוץ, עם מזהה משלו (sid~2).
+     כך כל הפונקציות שעובדות על שיבוץ (dates, hoursOf, cellHtml, calSpec, notesSpec, extraDaySpec, payRows) עובדות גם עליו בלי שינוי.
+     כללים: שיבוץ נוסף רק כשיש שיבוץ ראשי; אי אפשר להסיר את הראשי כל עוד יש נוסף; שני השיבוצים לא באותו עסק.
+     השעות של שניהם נספרות יחד (hy, 150 השעות, 15 בחודש). תזכורות היעדרות והשלב בפירמידה — לפי השיבוץ הראשי */
+  const ATTX = R.ATTX = R.ATTX || {}, NOTES2 = R.NOTES2 = R.NOTES2 || {};
+  const VSUF = '~2', V2 = {};
+  const P2 = { emp: 'emp2', days: 'days2', dayHist: 'dayHist2', mid: 'mid2', hrs: 'hrs2', rate: 'rate2', work: 'work2' };
+  const sidOf = p => p && p.isV2 ? p.base.id : p && p.id;
+  function v2Of(s) {
+    if (!s || s.isV2 || !s.emp2) return null;
+    let v = V2[s.id];
+    if (!v || Object.getPrototypeOf(v) !== s) {   /* אם רשומת התלמיד.ה הוחלפה (רשימה מעודכנת) — בונים מחדש */
+      v = Object.create(s);
+      Object.entries(P2).forEach(([k, k2]) => Object.defineProperty(v, k, { get: () => s[k2], set: x => { s[k2] = x; }, enumerable: true, configurable: true }));
+      Object.defineProperty(v, 'id', { value: s.id + VSUF, enumerable: true });
+      Object.defineProperty(v, 'base', { value: s }); Object.defineProperty(v, 'isV2', { value: true });
+      v.hrsMan = null; v.hy = null; v.stageManual = null;
+      V2[s.id] = v;
+    }
+    if (!Array.isArray(s.days2)) s.days2 = [];
+    /* הנוכחות של העסק הנוכחי. ATT[vid] וחבריו מצביעים על אותם אובייקטים ש-store.js שומר */
+    const X = ATTX[s.id] = ATTX[s.id] || {}, o = X[s.emp2] = X[s.emp2] || {};
+    ['a', 't', 'h', 'ob', 'sb'].forEach(k => { o[k] = o[k] || {}; });
+    ATT[v.id] = o.a; TIMES[v.id] = o.t; HRS[v.id] = o.h; OFFBAK[v.id] = o.ob; SUSPBAK[v.id] = o.sb;
+    NOTES[v.id] = NOTES2[s.id] = NOTES2[s.id] || {};
+    return v;
+  }
+  /* כל השיבוצים של תלמיד.ה (ראשי + נוסף), וכל השיבוצים בבית הספר — ללולאות של נוכחות */
+  const placesOf = s => { const v = v2Of(s); return s.emp ? (v ? [s, v] : [s]) : []; };
+  const allPlaces = L => (L || STU).flatMap(s => { const v = v2Of(s); return v ? [s, v] : [s]; });
+  /* מזהה מתוך המסך (data-sid) — תלמיד.ה או שיבוץ נוסף */
+  const byId = id => { id = String(id || ''); if (id.endsWith(VSUF)) return v2Of(STU.find(x => x.id === id.slice(0, -VSUF.length))); return STU.find(x => x.id === id); };
+  /* מי עובד.ת אצל עסק: שיבוצים (לא תלמידים), כדי שהימים, המנטור.ית והשעות יהיו של אותו עסק */
+  const placedAt = (eid, L) => (L || STU).flatMap(s => s.emp === eid ? [s] : s.emp2 === eid ? [v2Of(s)] : []);
+  /* סוג התעסוקה לספירה: מי שיש לו.ה שיבוץ בחוץ נספר.ת "בחוץ", גם אם השיבוץ השני בבית הספר (מיטל 22.12.26) */
+  const placeOf = s => { const a = PLACE(s.emp), b = PLACE(s.emp2); return a === 'out' || b === 'out' ? 'out' : a || b; };
+  const empNames = s => [s.emp, s.emp2].filter(Boolean).map(empName).join(' + ');
+  /* סה"כ השעות של החודש המוצג בשני השיבוצים */
+  const hoursAll = s => { const v = v2Of(s); return Math.round((hoursOf(s).h + (v ? hoursOf(v).h : 0)) * 10) / 10; };
   const fmtH = h => String(Math.round((+h || 0) * 10) / 10);
   /* מספר מקלט (גם עם פסיק עשרוני). null = לא מספר */
   const numIn = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'), n = +t; return t !== '' && isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
@@ -209,11 +254,13 @@ window.startApp = function (R) {
   /* כמה שעות היו צריכות להיות עד היום: חודשים שהסתיימו × 15, ועוד חלק יחסי מהחודש הנוכחי */
   function expectedNow() { const now = new Date(), c = curYm(), L = schoolMonths(); let e = 0; for (const x of L) { if (x.ym < c) e += MONTH_GOAL; else if (x.ym === c) e += MONTH_GOAL * now.getDate() / ymLast(c); } return Math.min(YEAR_GOAL, Math.round(e * 10) / 10); }
   /* שעות לפי חודש בשנה: החודש המוצג מחושב עכשיו, השאר מ-hy */
-  const monthOfYear = (s, ym) => ym === MONTH.ym ? hoursOf(s).h : +((s.hy || {})[ym]) || 0;
+  const monthOfYear = (s, ym) => ym === MONTH.ym ? hoursAll(s) : +((s.hy || {})[ym]) || 0;
   const yearHours = s => Math.round(schoolMonths().reduce((n, x) => n + (x.ym > curYm() ? 0 : monthOfYear(s, x.ym)), 0) * 10) / 10;
   const behind = s => !!s.emp && s.status !== 'עזב' && yearHours(s) < expectedNow();
   /* hy של החודש המוצג: מתעדכן לפני כל שמירה (R.hooks.prep), מכל מסלול שמשנה שעות. מחזיר את מי שהשתנה */
-  function syncHy() { const ch = []; STU.forEach(s => { const h = hoursOf(s).h, cur = (s.hy || {})[MONTH.ym]; if (cur === h) return; if (cur == null && !s.emp && !h) return; s.hy = Object.assign({}, s.hy, { [MONTH.ym]: h }); ch.push(s.id); }); return ch; }
+  /* סימונים בחודש הזה בעסק שכבר לא בשיבוץ הנוסף (הוחלף או הוסר אחרי החודש). השעות שלהם כבר בתוך hy של החודש */
+  const orphanX = s => { const X = ATTX[s.id] || {}; return Object.keys(X).some(k => k !== (s.emp2 || '') && ['a', 't', 'h'].some(q => Object.keys((X[k] || {})[q] || {}).length)); };
+  function syncHy() { const ch = []; STU.forEach(s => { const h = hoursAll(s), cur = (s.hy || {})[MONTH.ym]; if (cur === h) return; if (cur == null && !s.emp && !h) return; if (cur != null && h < cur && MONTH.ym < curYm() && orphanX(s)) return; s.hy =Object.assign({}, s.hy, { [MONTH.ym]: h }); ch.push(s.id); }); return ch; }
   const hoursTxt = s => { const o = hoursOf(s); return o.h || hrsPerDay(s) || o.manual ? ` · ${fmtH(o.h)} שעות${o.manual ? ' (ידני)' : ''}` : ''; };
   /* זיהוי ביומן: לא כשלפני הביטוי באותו משפט יש "לא", "טרם", "חסר" וכו׳, ולא רישום של "הקישור נשלח" */
   const negated = (t, re) => { const m = t.match(re); if (!m) return true; const pre = t.slice(0, m.index).split(/[;,.·:\n]/).pop(); return /(^|\s)(לא|טרם|אין|חסר|חסרה|חסרים|בלי|ללא|נדחה|נדחתה|בוטל|בוטלה)(\s|$)/.test(pre); };
@@ -266,7 +313,8 @@ window.startApp = function (R) {
   syncGroups();
   /* אחוז נוכחות — רק מתוך הימים שסומנו (יום שעוד לא סומן לא נספר כהיעדרות) */
   /* כלל אחד לכל התצוגות: "לא בעבודה" והיעדרות באישור לא נספרים, לא כנוכחות ולא כהיעדרות */
-  const attStat = l => { let p = 0, t = 0, u = 0; l.forEach(s => { const a = ATT[s.id]; dates(s).forEach(d => { if (d > MONTH.today) return; if (!a[d]) { u++; return; } if (a[d] === 'n' || a[d] === 'x') return; t++; if (present(a[d])) p++; }); }); return { pct: t ? Math.round(p / t * 100) : 0, unmarked: u, p, t }; };
+  /* נוכחות של רשימה: כולל ימי השיבוץ הנוסף (allPlaces), כמו בספירה הארצית */
+  const attStat = l => { let p = 0, t = 0, u = 0; allPlaces(l).forEach(s => { const a = ATT[s.id]; dates(s).forEach(d => { if (d > MONTH.today) return; if (!a[d]) { u++; return; } if (a[d] === 'n' || a[d] === 'x') return; t++; if (present(a[d])) p++; }); }); return { pct: t ? Math.round(p / t * 100) : 0, unmarked: u, p, t }; };
   const attPct = l => attStat(l).pct;
   const empName = id => EMPS[id] ? EMPS[id].name : INS[id] ? INS[id].name : 'לא משובץ.ת';
   const first = s => s ? String(s.name || '').split(' ')[0] : '';
@@ -570,7 +618,7 @@ window.startApp = function (R) {
   /* ================= סקירה + מה דורש טיפול ================= */
   const cellsRow = (vals, labels) => vals.map((v, i) => `<span${i && labels[i] ? ` data-l="${labels[i]}"` : ''}>${v}</span>`).join('');
   function renderOverview() {
-    const L = active(), out = L.filter(s => PLACE(s.emp) === 'out').length, inn = L.filter(s => PLACE(s.emp) === 'in').length, st = attStat(L), sub = MGS.filter(m => SUBMITTED[m]).length;
+    const L = active(), out = L.filter(s => placeOf(s) === 'out').length, inn = L.filter(s => placeOf(s) === 'in').length, st = attStat(L), sub = MGS.filter(m => SUBMITTED[m]).length;
     const both = FRAMES === 'both';
     const kp = [[L.length, 'תלמידים בחניכות'], [out, both ? 'עובדים בחוץ' : 'עובדים'], [inn, 'עובדים בעסק בית-ספרי'], [L.length - out - inn, 'לא מועסקים'], [st.pct + '%', 'נוכחות ' + MONTH.name + (st.unmarked ? `<small>${st.unmarked} ימים לא סומנו</small>` : '')], [`${sub}/${MGS.length}`, 'מגמות הוגשו']];
     $('kpis').innerHTML = kp.filter((_, i) => !(i === 1 && FRAMES === 'in') && !(i === 2 && FRAMES === 'out')).map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
@@ -578,7 +626,7 @@ window.startApp = function (R) {
     const keep = (_, i) => !(i === 2 && FRAMES === 'in') && !(i === 3 && FRAMES === 'out');
     const lab = cols.filter(keep);
     $('mgTable').innerHTML = `<div class="mg-row mg-head">${lab.map(c => `<span>${c}</span>`).join('')}</div>` +
-      MGS.map(m => { const l = L.filter(s => s.mg === m), o = l.filter(s => PLACE(s.emp) === 'out').length, n = l.filter(s => PLACE(s.emp) === 'in').length, p = attPct(l), none = l.length - o - n;
+      MGS.map(m => { const l = L.filter(s => s.mg === m), o = l.filter(s => placeOf(s) === 'out').length, n = l.filter(s => placeOf(s) === 'in').length, p = attPct(l), none = l.length - o - n;
         return `<div class="mg-row">${cellsRow([`<button class="lnk mg-open" data-mg="${esc(m)}" title="לתלמידי המגמה"><b>${esc(m)}</b></button>`, l.length, o, n, `<span class="${none ? 'warn' : ''}">${none}</span>`, `<i class="pbar"><i style="width:${p}%"></i></i>${p}%`, SUBMITTED[m] ? '<em class="tag ok">הוגש</em>' : '<em class="tag no">טרם</em>'].filter(keep), lab)}</div>`; }).join('');
     $('mgTable').classList.toggle('six', !both);
     const cnt = STAGES.map((_, i) => L.filter(s => s.stage === i).length);
@@ -655,14 +703,15 @@ window.startApp = function (R) {
     /* ההגשה היא של המגמה כולה, לא של מי שמופיע בחיפוש */
     const mg = shown[0].mg, cls = shown[0].cls, oneCls = shown.every(s => s.cls === cls), oneMg = shown.every(s => s.mg === mg), offs = oneCls ? Object.entries(OFF[cls] || {}).sort((a, b) => a[0] - b[0]) : [];   /* יום בלי תעסוקה שייך לקבוצה אחת: לא מציעים אותו במבט של כמה קבוצות */
     const gmgs = [...new Set(shown.map(s => s.mg))], open = gmgs.filter(m => !SUBMITTED[m]), sub = !open.length, ed = canEdit();
-    const grp = active().filter(s => open.includes(s.mg)), left = grp.reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0);
+    const grp = active().filter(s => open.includes(s.mg)), left = allPlaces(grp).reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0);
     r.innerHTML = `<div class="roster-head"><b>${[oneCls ? esc(cls) : '', oneMg ? esc(mg) : ''].filter(Boolean).join(' · ') || shown.length + ' תלמידים'}</b>${gmgs.some(m => SUBMITTED[m]) ? `<span class="tag ok">הוגש${open.length ? ': ' + gmgs.filter(m => SUBMITTED[m]).map(esc).join(', ') : ''}</span><button class="lnk off-btn edit" data-act="reopen">${ic('pen')}פתיחה לתיקון</button>` : ''}${sub || !oneCls ? '' : `<button class="lnk off-btn edit" data-act="off-open">${ic('cal')}יום בלי תעסוקה</button>`}</div>
       ${LEGEND}
       ${offs.length ? `<div class="off-list">${offs.map(([d, w]) => `<span class="off-chip">${wd(+d)} ${d}.${MONTH.m} · ${esc(w)}${sub ? '' : `<button class="edit" data-off-del="${d}" aria-label="ביטול">×</button>`}</span>`).join('')}</div>` : ''}
-      ${shown.map(s => { const ds = dates(s), a = ATT[s.id], p = ds.filter(d => present(a[d])).length, nn = Object.keys(NOTES[s.id]).length + Object.values(TIMES[s.id]).filter(t => t.i || t.o).length, rc = remCount(s.id);
-        return `<div class="row ${s.status === 'עזב' ? 'left' : ''}" data-sid="${s.id}"><div class="who"><button class="name" data-open="${s.id}">${esc(s.name)}</button>${statusTag(s)}<small>${oneCls ? '' : esc(s.cls) + ' · '}${oneMg ? '' : esc(s.mg) + ' · '}${esc(empName(s.emp))}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</small>${s.note ? `<small class="snote">${esc(s.note)}</small>` : ''}</div>
+      ${allPlaces(shown).map(s => { const ds = dates(s), a = ATT[s.id], p = ds.filter(d => present(a[d])).length, nn = Object.keys(NOTES[s.id]).length + Object.values(TIMES[s.id]).filter(t => t.i || t.o).length, rc = s.isV2 ? 0 : remCount(s.id);
+        /* שיבוץ נוסף: שורה משלו מתחת לשורה של התלמיד.ה, עם הימים, הסימונים והשעות של העסק השני */
+        return `<div class="row ${s.status === 'עזב' ? 'left' : ''} ${s.isV2 ? 'row2' : ''}" data-sid="${s.id}"><div class="who"><button class="name" data-open="${sidOf(s)}">${esc(s.name)}</button>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : statusTag(s)}<small>${oneCls ? '' : esc(s.cls) + ' · '}${oneMg ? '' : esc(s.mg) + ' · '}${esc(empName(s.emp))}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</small>${s.note && !s.isV2 ? `<small class="snote">${esc(s.note)}</small>` : ''}</div>
         <div class="cells">${ds.map(d => cellHtml(s, d, (ed && !SUBMITTED[s.mg]) || (isExtra(s, d) && present(a[d])))).join('')}${ds.length ? '' : `<span class="hint">אין ימי עבודה</span><button class="cal-cta edit" data-addday="${s.id}">${ic('cal')}<span>בחירת תאריכים בלוח</span></button>`}</div><div class="sum"><span>${p} מתוך ${MONTH.back ? ds.length : ds.filter(d => d <= MONTH.today).length}${MONTH.back ? '' : ' עד היום'}${hoursTxt(s)}</span><button class="lnk note-btn" data-notes="${s.id}">${ic('pen')}${nn ? 'הערות ושעות · ' + nn : 'הערה או שעות'}</button><button class="cal-link note-btn edit" data-addday="${s.id}">${ic('cal')}הוספת יום עבודה</button>${rc ? `<button class="lnk note-btn" data-open="${s.id}">${ic('bell')}תזכורות · ${rc}</button>` : ''}</div></div>`; }).join('')}
-      <div class="roster-foot edit"><button class="btn primary big" data-act="submit" ${sub ? 'disabled' : ''}>${ic('send')}${sub ? 'הוגש' : 'שליחת הדיווח · ' + open.map(esc).join(', ') + ' · ' + esc(MONTH.name)}</button>${sub ? '' : `<span class="hint">כל המגמה: ${grp.length} תלמידים${left ? ` · ${left} ימים עוד לא סומנו` : ''}</span>`}<span class="hint">סה"כ שעות ${esc(MONTH.name)}: <b>${fmtH(shown.reduce((n, s) => n + hoursOf(s).h, 0))}</b></span></div>`;
+      <div class="roster-foot edit"><button class="btn primary big" data-act="submit" ${sub ? 'disabled' : ''}>${ic('send')}${sub ? 'הוגש' : 'שליחת הדיווח · ' + open.map(esc).join(', ') + ' · ' + esc(MONTH.name)}</button>${sub ? '' : `<span class="hint">כל המגמה: ${grp.length} תלמידים${left ? ` · ${left} ימים עוד לא סומנו` : ''}</span>`}<span class="hint">סה"כ שעות ${esc(MONTH.name)}: <b>${fmtH(shown.reduce((n, s) => n + hoursAll(s), 0))}</b></span></div>`;
   }
   /* הגשה נועלת את המגמה כולה, גם כיתה שעוד לא דווחה: לפני ההגשה מפרטים את הכיתות ומזהירים על כיתה בלי אף סימון (תלונת אנרג'י טק, 5.11.26) */
   const mgClsTxt = m => { const by = {}; active().filter(s => s.mg === m).forEach(s => (by[s.cls] = by[s.cls] || []).push(s)); const cls = Object.keys(by).sort(), none = cls.filter(c => !by[c].some(s => Object.values(ATT[s.id]).some(Boolean))); return `כיתות במגמה: ${cls.join(', ')}.${none.length ? ` אין אף סימון ב: ${none.join(', ')}, וגם זה יינעל.` : ''}`; };
@@ -676,7 +725,8 @@ window.startApp = function (R) {
     try {
       const r = await Mentor.pull(MONTH.ym), marks = r.marks || r.att || [];
       let n = 0, kept = 0, locked = 0, nf = 0;
-      marks.forEach(m => { const s = STU.find(x => x.id === m.sid), d = +m.d; if (!s || !['p', 'a', 'x'].includes(m.v) || !(d >= 1 && d <= MONTH.last)) return; if (SUBMITTED[s.mg]) { locked++; return; } if (ATT[s.id][d]) { kept++; return; } ATT[s.id][d] = m.v; n++; });
+      /* סימון מקישור של העסק בשיבוץ הנוסף נכנס לנוכחות של השיבוץ הנוסף (m.emp = העסק של הקישור) */
+      marks.forEach(m => { const s0 = STU.find(x => x.id === m.sid), s = s0 && m.emp && s0.emp !== m.emp && s0.emp2 === m.emp ? v2Of(s0) : s0, d = +m.d; if (!s || !['p', 'a', 'x'].includes(m.v) || !(d >= 1 && d <= MONTH.last)) return; if (SUBMITTED[s.mg]) { locked++; return; } if (ATT[s.id][d]) { kept++; return; } ATT[s.id][d] = m.v; n++; });
       (r.fb || []).forEach(f => { const s = STU.find(x => x.id === f.sid), i = f.period === 'fb2' ? 6 : 5; if (!s || hasForm(s, i)) return;
         const a = {}; (f.scores || []).forEach((v, j) => { if (j < NISPACH_A.length && v >= 1 && v <= 4) a['q' + j] = String(v); }); const o = f.open || {};
         if (o.work) a.q18 = String(o.work); if (o.add) a.q19 = String(o.add); if (o.improve) a.q20 = String(o.improve);
@@ -691,20 +741,20 @@ window.startApp = function (R) {
   const lockMsg = s => `הנוכחות של ${s.mg} ל${MONTH.name} הוגשה, ולכן כל המגמה נעולה. כדי לסמן: "פתיחה לתיקון" למעלה`;
   $('roster').onclick = e => {
     /* יום נוסף: הקשה פותחת את פרטי היום (שעות, במה עבדו, תעריף), גם בצפייה */
-    const xc = e.target.closest('.cell.extra'); if (xc && xc.tagName === 'BUTTON' && !xc.disabled) { const xs = STU.find(x => x.id === xc.closest('.row').dataset.sid); if (xs) openSub(extraDaySpec(xs, +xc.dataset.d)); return; }
-    const ad = e.target.closest('[data-addday]'); if (ad) { const as = STU.find(x => x.id === ad.dataset.addday); if (!as || !canEdit()) return; if (SUBMITTED[as.mg]) { toast(lockMsg(as)); return; } openSub(calSpec(as)); return; }
+    const xc = e.target.closest('.cell.extra'); if (xc && xc.tagName === 'BUTTON' && !xc.disabled) { const xs = byId(xc.closest('.row').dataset.sid); if (xs) openSub(extraDaySpec(xs, +xc.dataset.d)); return; }
+    const ad = e.target.closest('[data-addday]'); if (ad) { const as = byId(ad.dataset.addday); if (!as || !canEdit()) return; if (SUBMITTED[as.mg]) { toast(lockMsg(as)); return; } openSub(calSpec(as)); return; }
     const c = e.target.closest('.cell'); if (c && !canEdit()) return;
     /* יום במגמה שהוגשה אינו כפתור: בלי ההודעה הלחיצה פשוט לא עושה כלום */
-    const lockedRow = c && c.tagName !== 'BUTTON' && c.closest('.row'), lockedStu = lockedRow && STU.find(x => x.id === lockedRow.dataset.sid);
+    const lockedRow = c && c.tagName !== 'BUTTON' && c.closest('.row'), lockedStu = lockedRow && byId(lockedRow.dataset.sid);
     if (lockedStu && SUBMITTED[lockedStu.mg]) { toast(`הנוכחות של ${lockedStu.mg} ל${MONTH.name} הוגשה, ולכן כל המגמה נעולה. כדי לסמן: "פתיחה לתיקון" למעלה`); return; }
-    if (c && !c.disabled && c.tagName === 'BUTTON') { const sid = c.closest('.row').dataset.sid, d = +c.dataset.d, cv = ATT[sid][d]; /* ✓ → ✗ → ריק. "באישור" רק ממסך ההערות */ ATT[sid][d] = cv === 'p' || cv === 's' ? 'a' : cv === 'a' || cv === 'x' ? '' : 'p'; if (!ATT[sid][d]) delete ATT[sid][d]; const s = STU.find(x => x.id === sid); s.stage = stageOf(s); afterAtt(); return; }
-    const nb = e.target.closest('[data-notes]'); if (nb) { openSub(notesSpec(STU.find(s => s.id === nb.dataset.notes))); return; }
+    if (c && !c.disabled && c.tagName === 'BUTTON') { const sid = c.closest('.row').dataset.sid, d = +c.dataset.d, cv = ATT[sid][d]; /* ✓ → ✗ → ריק. "באישור" רק ממסך ההערות */ ATT[sid][d] = cv === 'p' || cv === 's' ? 'a' : cv === 'a' || cv === 'x' ? '' : 'p'; if (!ATT[sid][d]) delete ATT[sid][d]; const s = byId(sid); if (s) s.stage = stageOf(s); afterAtt(); return; }
+    const nb = e.target.closest('[data-notes]'); if (nb) { openSub(notesSpec(byId(nb.dataset.notes))); return; }
     const od = e.target.closest('[data-off-del]'); if (od) { removeOff(shown[0].cls, +od.dataset.offDel); afterAtt(); toast('היום הוחזר לדיווח'); return; }
     if (e.target.closest('[data-act="off-open"]')) { openSub(offSpec(shown[0].cls)); return; }
     if (!canEdit()) return;
     if (e.target.closest('[data-act="submit"]')) {
       const mgs = [...new Set(shown.map(s => s.mg))].filter(m => !SUBMITTED[m]); if (!mgs.length) return;
-      const parts = mgs.map(m => { const l = active().filter(s => s.mg === m), miss = l.reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0); return `${m}: ${l.length} תלמידים${miss ? `, ${miss} ימים עוד לא סומנו` : ', הכול מסומן'}\n${mgClsTxt(m)}`; });
+      const parts = mgs.map(m => { const l = active().filter(s => s.mg === m), miss = allPlaces(l).reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0); return `${m}: ${l.length} תלמידים${miss ? `, ${miss} ימים עוד לא סומנו` : ', הכול מסומן'}\n${mgClsTxt(m)}`; });
       if (!confirm(`להגיש את נוכחות ${MONTH.name} של כל המגמה?\n\n${parts.join('\n')}\n\nאחרי ההגשה החודש נעול.`)) return;
       mgs.forEach(m => SUBMITTED[m] = true); afterAtt(); toast('הדיווח של ' + mgs.join(', ') + ' ל' + MONTH.name + ' נשלח'); return;
     }
@@ -802,7 +852,7 @@ window.startApp = function (R) {
   /* שורת תלמיד.ה ברשימה (3.11.26, מהפיילוט): שם (פותח תיק), שיבוץ בתיבת בחירה אחת, עיפרון לעריכה ומחיקה */
   const plOptions = s => { const cur = s.emp || ''; const grp = (map, lab) => { const l = Object.entries(map).filter(([id, e]) => id === cur || canPlace(e)); return l.length ? `<optgroup label="${lab}">${l.map(([id, e]) => `<option value="${id}" ${id === cur ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</optgroup>` : ''; };
     return `<option value="" ${!cur ? 'selected' : ''}>לא מועסק.ת</option>${grp(EMPS, 'מעסיקים')}${grp(INS, 'עסק בית-ספרי')}`; };
-  const stuRow = s => `<div class="stu-row ${s.status === 'עזב' ? 'left' : ''}" data-sid="${s.id}"><button class="stu-name" data-open="${s.id}"><b>${esc(s.name)}${statusTag(s)}</b><span>${esc(s.mg)}${s.note ? ' · ' + esc(s.note) : ''}${s.emp ? ` · <em class="h150 ${behind(s) ? 'behind' : ''}">${fmtH(yearHours(s))} מתוך ${YEAR_GOAL}</em>` : ''}</span></button>${canEdit() ? `<select class="stu-pl" data-pl-sel="${s.id}" aria-label="שיבוץ של ${esc(s.name)}">${plOptions(s)}</select>` : `<span class="stu-emp">${esc(empName(s.emp))}</span>`}<span class="stage s${s.stage}">${STAGES[s.stage]}</span><button class="stu-edit edit" data-edit="${s.id}" aria-label="עריכת הפרטים של ${esc(s.name)}" title="עריכה ומחיקה">${ic('pen')}</button></div>`;
+  const stuRow = s => `<div class="stu-row ${s.status === 'עזב' ? 'left' : ''}" data-sid="${s.id}"><button class="stu-name" data-open="${s.id}"><b>${esc(s.name)}${statusTag(s)}</b><span>${esc(s.mg)}${s.emp2 ? ' · שיבוץ נוסף: ' + esc(empName(s.emp2)) : ''}${s.note ? ' · ' + esc(s.note) : ''}${s.emp ? ` · <em class="h150 ${behind(s) ? 'behind' : ''}">${fmtH(yearHours(s))} מתוך ${YEAR_GOAL}</em>` : ''}</span></button>${canEdit() ? `<select class="stu-pl" data-pl-sel="${s.id}" aria-label="שיבוץ של ${esc(s.name)}">${plOptions(s)}</select>` : `<span class="stu-emp">${esc(empName(s.emp))}</span>`}<span class="stage s${s.stage}">${STAGES[s.stage]}</span><button class="stu-edit edit" data-edit="${s.id}" aria-label="עריכת הפרטים של ${esc(s.name)}" title="עריכה ומחיקה">${ic('pen')}</button></div>`;
   const clsSort = (a, b) => a.localeCompare(b, 'he', { numeric: true });
   /* הרשימה לפי קבוצה (יא · קבוצה 1 … ואז יב), בכותרת מספר הפעולה והמגמות */
   /* סינון (3.11.26): קבוצה, מגמה וחיפוש חופשי פועלים יחד על אותה רשימה. עם סינון או חיפוש כל הקבוצות פתוחות */
@@ -836,6 +886,9 @@ window.startApp = function (R) {
     if (v && !EMPS[v] && !INS[v]) return false;
     if (EMPS[v] && !canPlace(EMPS[v])) { if (!quiet) toast('אי אפשר לשבץ אצל מעסיק שלא אושר במסננת'); return false; }
     const prev = s.emp || ''; if (prev === v) return true;
+    /* שיבוץ נוסף: הראשי לא מוסר כל עוד יש נוסף, ולא עובר לעסק של הנוסף */
+    if (s.emp2 && !v) { if (!quiet) toast(s.name + ': קודם מסירים את השיבוץ הנוסף בתיק'); return false; }
+    if (s.emp2 && v === s.emp2) { if (!quiet) toast(s.name + ': זה העסק של השיבוץ הנוסף'); return false; }
     s.emp = v; s.mid = ''; s.hist.unshift({ d: `${TODAY}.${MONTH.y}`, from: prev, to: v, why: '' }); if (!v) s.stageManual = null; else s.why = '';
     s.stage = stageOf(s); if (!quiet) { renderStuList(); renderOverview(); renderChkStu(); renderRoster(); renderEmps(); } return true;
   }
@@ -970,7 +1023,7 @@ window.startApp = function (R) {
     const opts = (o, cur2) => Object.entries(o).filter(([eid, e]) => eid === cur2 || canPlace(e)).map(([eid, e]) => `<option value="${eid}" ${eid === cur2 ? 'selected' : ''}>${esc(e.name)}${MASNENET_ON && e.mas === 'לא מאושר' ? ' · לא מאושר' : ''}</option>`).join('');
     const miles = milesOf(s);
     const rems = [...pending().filter(r => r.sid === s.id).map(r => ({ ...r, p: true })), ...REM.filter(r => r.sid === s.id)];
-    return `<p class="hint tik-sub">${esc(s.mg)}${s.track ? ' · מסלול ' + esc(s.track) : ''} · ${esc(s.cls)}${s.act ? ' · מספר פעולה ' + esc(s.act) : ''} · ${esc(empName(s.emp))}${who}${s.start ? ' · מ-' + esc(s.start) : ''}${s.birth ? ` · שנת לידה ${esc(s.birth)} (גיל ${MONTH.y - s.birth} בערך)` : ''}${s.phone ? ` · <a href="tel:${esc(s.phone)}" dir="ltr">${esc(s.phone)}</a>` : ''}${s.phone2 ? ` · <a href="tel:${esc(s.phone2)}" dir="ltr">${esc(s.phone2)}</a>` : ''}</p>${s.note ? `<p class="snote big">${ic('pen')}${esc(s.note)}</p>` : ''}
+    return `<p class="hint tik-sub">${esc(s.mg)}${s.track ? ' · מסלול ' + esc(s.track) : ''} · ${esc(s.cls)}${s.act ? ' · מספר פעולה ' + esc(s.act) : ''} · ${esc(empNames(s) || empName(s.emp))}${who}${s.start ? ' · מ-' + esc(s.start) : ''}${s.birth ? ` · שנת לידה ${esc(s.birth)} (גיל ${MONTH.y - s.birth} בערך)` : ''}${s.phone ? ` · <a href="tel:${esc(s.phone)}" dir="ltr">${esc(s.phone)}</a>` : ''}${s.phone2 ? ` · <a href="tel:${esc(s.phone2)}" dir="ltr">${esc(s.phone2)}</a>` : ''}</p>${s.note ? `<p class="snote big">${ic('pen')}${esc(s.note)}</p>` : ''}
       <div class="emp-b edit tik-tools"><button class="btn" data-act="stu-edit">${ic('pen')}עריכת הפרטים</button></div>
       <div class="tik-grid">
         <div class="tik-card wide place" id="placeCard"><h3>${ic('building')}איפה עובד.ת</h3><div class="place-row">
@@ -980,12 +1033,14 @@ window.startApp = function (R) {
           <select id="plSel" ${!pl ? 'hidden' : ''}>${pl === 'in' ? opts(INS, s.emp) : opts(EMPS, s.emp)}</select>
           ${ms(pl).length > 1 ? `<select id="plMentor" aria-label="מנטור.ית"><option value="">בחירת מנטור.ית</option>${ms(pl).map(m => `<option value="${esc(m.id)}" ${mo && mo.id === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}
           ${!pl ? `<select id="plWhy" aria-label="סיבת אי-העסקה"><option value="">סיבת אי-העסקה</option>${WHY_NONE.map(w => `<option ${s.why === w ? 'selected' : ''}>${w}</option>`).join('')}</select>` : ''}</div>
+          ${pl && !s.emp2 ? `<div class="emp-b edit pl2-add"><button class="btn" data-act="pl2-add">${ic('plus')}הוספת שיבוץ נוסף</button><small class="hint">לתלמיד.ה שעובד.ת בשני עסקים במקביל</small></div>` : ''}
           <details class="hist"><summary>${ic('cal')}היסטוריית שיבוץ<small>${s.hist.length}</small></summary><ul class="chk-items">${s.hist.map(h => `<li><span><b>${esc(h.d)}</b> מ${esc(empName(h.from))} ל${esc(empName(h.to))}${h.why ? ' · ' + esc(h.why) : ''}</span></li>`).join('') || '<li class="hint">אין שינויים</li>'}</ul></details></div>
-        <div class="tik-card" id="workCard"><h3>${ic('cal')}ימי עבודה ונוכחות</h3><div class="daypick" id="dayPick">${'אבגדהו'.split('').map((n, i) => `<button class="dp ${s.days.includes(i) ? 'on' : ''}" data-day="${i}">${n}׳</button>`).join('')}</div><button class="cal-cta wide-cta edit" data-act="tk-cal">${ic('cal')}<span>לוח החודש · הוספת ימים לא קבועים</span></button><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><p class="hint">${esc(MONTH.name)}: ${ds.filter(d => present(a[d])).length} מתוך ${ds.length} ימים</p>${dayLines(s)}
+        <div class="tik-card${s.emp2 ? ' wide' : ''}" id="workCard"><h3>${ic('cal')}ימי עבודה ונוכחות${s.emp2 ? ` <small>${esc(empName(s.emp))}</small>` : ''}</h3><div class="daypick" id="dayPick">${'אבגדהו'.split('').map((n, i) => `<button class="dp ${s.days.includes(i) ? 'on' : ''}" data-day="${i}">${n}׳</button>`).join('')}</div><button class="cal-cta wide-cta edit" data-act="tk-cal">${ic('cal')}<span>לוח החודש · הוספת ימים לא קבועים</span></button><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><p class="hint">${esc(MONTH.name)}: ${ds.filter(d => present(a[d])).length} מתוך ${ds.length} ימים</p>${dayLines(s)}
           ${(() => { /* 15.11.26: אין עוד הזנה של סה"כ ידני — רק ימים ושעות. ערך ידני שנשמר בעבר לחודש המוצג נספר ומוצג עם מחיקה */ const o = hoursOf(s), hp = empOf(s).hpd, er = empOf(s).rate, man = s.hrsMan && s.hrsMan[MONTH.ym], hasMan = man != null && man !== '';
             /* מיטל 22.12.26: אין שעות בלי ימים. בלי יום קבוע ובלי תאריך מסומן בחודש — השדה נעול, וההסבר מוביל ללוח. שעות ליום בלי אף ✓ = התראה בולטת במקום "0 שעות" */
             const noDay = !!s.emp && !ds.some(d => isFixed(s, MONTH.ym, d) || present(a[d])), zero = !!s.emp && !o.manual && !o.h && hrsPerDay(s) > 0 && !noDay && ds.some(d => !isFuture(d));
             return `${noDay ? `<p class="hrs-alert">${ic('cal')}<span>אין ימי עבודה החודש. קודם בוחרים ימים קבועים למעלה או תאריכים בלוח החודש, ורק אז שעות.</span></p>` : zero ? `<p class="hrs-alert">${ic('cal')}<span>0 שעות החודש: שעות נספרות רק מימים שמסומן בהם ✓ הגיע.ה.</span></p>` : ''}<div class="field-row hrs-row"><label class="field"><span>שעות ביום עבודה</span><input class="find" id="tkHrs" dir="ltr" inputmode="decimal" value="${esc(s.hrs || '')}" placeholder="${noDay ? 'קודם ימי עבודה' : hp ? 'מהמעסיק: ' + esc(hp) : 'למשל 4'}" ${noDay ? 'disabled' : ''}></label>${isIn(s) ? `<label class="field"><span>תעריף לשעה (₪)</span><input class="find" id="tkRate" dir="ltr" inputmode="decimal" value="${esc(s.rate || '')}" placeholder="${er ? 'מהעסק: ' + esc(er) : 'לא הוגדר תעריף'}"></label>` : ''}</div>${hasMan ? `<div class="man-row" id="tkManRow"><span>סה"כ ידני שנרשם בעבר: <b>${fmtH(man)} שעות</b></span><button class="lnk edit" id="tkManDel">${ic('trash')}מחיקה וחזרה לחישוב לפי ימים</button></div>` : ''}<p class="hint">סה"כ ${esc(MONTH.name)}: <b>${fmtH(o.h)} שעות</b> ${o.manual ? '(ידני)' : '(ימים ✓ × שעות ליום)'}</p>${progRow(s)}`; })()}</div>
+        ${place2Html(s)}
         <div class="tik-card" id="statusCard"><h3>${ic('user')}מצב התלמיד.ה</h3><div class="place-row"><select id="stSel">${['לומד', 'מושעה', 'עזב', 'לא ידוע'].map(v => `<option value="${v}" ${s.status === v ? 'selected' : ''}>${v === 'לומד' ? 'לומד.ת' : v === 'מושעה' ? 'מושעה.ת' : v === 'עזב' ? 'עזב.ה' : 'לא ידוע'}</option>`).join('')}</select><em class="tag ${s.statusSrc === 'list' ? '' : s.statusSrc === 'list-missing' ? 'no' : 'mid'}">${s.statusSrc === 'list' ? 'מרשימת הלומדים' : s.statusSrc === 'list-missing' ? 'לא ברשימה · לבדיקה' : 'עודכן ידנית'}</em></div>
           ${s.status === 'מושעה' ? `<div class="place-row susp-row"><label>מ-<input class="find" id="spFrom" value="${esc((s.susp || {}).from || '')}" placeholder="10.${MONTH.m}"></label><label>עד <input class="find" id="spTo" value="${esc((s.susp || {}).to || '')}" placeholder="20.${MONTH.m}"></label><input class="find why" id="spWhy" value="${esc((s.susp || {}).why || '')}" placeholder="סיבה"></div>` : ''}</div>
         <div class="tik-card pyr-card"><h3>${ic('layers')}שלב בפירמידה <em class="tag ${s.stageManual != null ? 'mid' : ''}">${s.stageManual != null ? 'עודכן ידנית' : 'אוטומטי'}</em></h3><div class="stage-row">${STAGES.map((st, i) => `<button class="st ${i === s.stage ? 'cur' : i < s.stage ? 'done' : ''}" data-stage="${i}" ${(!s.emp && i > 0) || (s.emp && i === 0) ? 'disabled' : ''}>${st}</button>`).join('')}</div><dl class="kv"><dt>מה חסם את המעבר</dt><dd>${esc(s.note || 'אין חסם')}</dd><dt>הפעולה הבאה</dt><dd>${!s.emp ? 'איתור מקום עבודה' : docsOf(s) < DOCS.length ? 'השלמת מסמכים' : 'שיחה אישית'}</dd><dt>אחראי.ת · מועד</dt><dd>רכז.ת החניכות · החודש</dd></dl></div>
@@ -995,8 +1050,64 @@ window.startApp = function (R) {
         <div class="tik-card wide"><h3>${ic('chat')}יומן</h3><ul class="log" id="tikLog">${(s.log || []).map(l => `<li><small>${esc(l.d)}</small>${esc(l.t)}</li>`).join('') || '<li class="hint">אין רישומים עדיין</li>'}</ul><div class="log-add edit"><input placeholder="מה נאמר ומה חסר" class="find" id="logIn"><button class="btn" id="logAdd">הוספה</button></div></div>
       </div>`;
   }
+  /* כרטיס "שיבוץ נוסף" בתיק (22.12.26): העסק, המנטור.ית, הימים, הנוכחות והשעות של העסק השני */
+  const plOpts2 = (s, map) => Object.entries(map).filter(([eid, e]) => eid !== s.emp && (eid === s.emp2 || canPlace(e))).map(([eid, e]) => `<option value="${eid}" ${eid === s.emp2 ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+  /* ברירת מחדל לשיבוץ נוסף מסוג: עסק שמתאים למגמה, לא העסק של השיבוץ הראשי */
+  const firstPlace = (s, kind) => { const map = kind === 'in' ? INS : EMPS, ok = Object.keys(map).filter(eid => eid !== s.emp && canPlace(map[eid])); return ok.find(eid => (map[eid].mg || []).includes(s.mg)) || ok[0] || ''; };
+  function place2Html(s) {
+    const v = v2Of(s); if (!v) return '';
+    const pl = PLACE(v.emp), ms = pl === 'out' ? mentorsOf(EMPS[v.emp]) : [], mo = mentorOfStu(v), ds = dates(v), a = ATT[v.id], o = hoursOf(v), hp = empOf(v).hpd, er = empOf(v).rate;
+    const noDay = !ds.some(d => isFixed(v, MONTH.ym, d) || present(a[d]));
+    return `<div class="tik-card wide place place2" id="place2Card"><h3>${ic('building')}שיבוץ נוסף <small>${esc(empName(v.emp))}${pl === 'in' && (INS[v.emp] || {}).manager ? ' · מנהל.ת העבודה ' + esc(INS[v.emp].manager) : mo ? ' · מנטור.ית ' + esc(mo.name) : ''}</small></h3>
+      <div class="place-row">
+        <label class="pl ${pl === 'out' ? 'on' : ''}"><input type="radio" name="pl2" value="out" ${pl === 'out' ? 'checked' : ''}>מעסיק בחוץ</label>
+        <label class="pl ${pl === 'in' ? 'on' : ''}"><input type="radio" name="pl2" value="in" ${pl === 'in' ? 'checked' : ''}>עסק בית-ספרי</label>
+        <select id="pl2Sel" aria-label="העסק בשיבוץ הנוסף">${plOpts2(s, pl === 'in' ? INS : EMPS)}</select>
+        ${ms.length > 1 ? `<select id="pl2Mentor" aria-label="מנטור.ית בשיבוץ הנוסף"><option value="">בחירת מנטור.ית</option>${ms.map(m => `<option value="${esc(m.id)}" ${mo && mo.id === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}
+        <button class="btn quiet edit" data-act="pl2-del">${ic('trash')}הסרת השיבוץ הנוסף</button></div>
+      <div class="pl2-work"><h4>${ic('cal')}ימי עבודה ונוכחות · ${esc(empName(v.emp))}</h4>
+        <div class="daypick" id="dayPick2">${'אבגדהו'.split('').map((n, i) => `<button class="dp ${v.days.includes(i) ? 'on' : ''}" data-day2="${i}">${n}׳</button>`).join('')}</div>
+        <button class="cal-cta wide-cta edit" data-act="tk-cal2">${ic('cal')}<span>לוח החודש · הוספת ימים לא קבועים</span></button>
+        <div class="cells">${ds.map(d => cellHtml(v, d, false)).join('')}</div><p class="hint">${esc(MONTH.name)}: ${ds.filter(d => present(a[d])).length} מתוך ${ds.length} ימים · הסימון במסך הנוכחות, בשורה "שיבוץ נוסף"</p>${dayLines(v)}
+        ${noDay ? `<p class="hrs-alert">${ic('cal')}<span>אין ימי עבודה בשיבוץ הנוסף החודש. קודם בוחרים ימים קבועים או תאריכים בלוח החודש, ורק אז שעות.</span></p>` : ''}
+        <div class="field-row hrs-row"><label class="field"><span>שעות ביום עבודה</span><input class="find" id="tkHrs2" dir="ltr" inputmode="decimal" value="${esc(v.hrs || '')}" placeholder="${noDay ? 'קודם ימי עבודה' : hp ? 'מהעסק: ' + esc(hp) : 'למשל 4'}" ${noDay ? 'disabled' : ''}></label>${isIn(v) ? `<label class="field"><span>תעריף לשעה (₪)</span><input class="find" id="tkRate2" dir="ltr" inputmode="decimal" value="${esc(v.rate || '')}" placeholder="${er ? 'מהעסק: ' + esc(er) : 'לא הוגדר תעריף'}"></label>` : ''}</div>
+        <p class="hint">סה"כ ${esc(MONTH.name)} בשיבוץ הנוסף: <b>${fmtH(o.h)} שעות</b> · בשני השיבוצים יחד: <b>${fmtH(hoursAll(s))} שעות</b></p></div></div>`;
+  }
+  /* החלפה או הסרה של העסק בשיבוץ הנוסף. הסימונים של החודש המוצג עוברים לעסק החדש (נשמרים לפי מזהה העסק) */
+  function setEmp2(s, v) {
+    v = v || ''; const prev = s.emp2 || ''; if (prev === v) return true;
+    if (v && v === s.emp) { toast('זה העסק של השיבוץ הראשי'); return false; }
+    if (v && !EMPS[v] && !INS[v]) return false;
+    if (EMPS[v] && !canPlace(EMPS[v])) { toast('אי אפשר לשבץ אצל מעסיק שלא אושר במסננת'); return false; }
+    const X = ATTX[s.id] = ATTX[s.id] || {}, old = X[prev], marked = !!old && ['a', 't', 'h'].some(k => Object.keys(old[k] || {}).length);
+    if (prev && !v && marked && !confirm(`ב${MONTH.name} יש סימונים בשיבוץ הנוסף (${empName(prev)}). אחרי ההסרה השעות שלהם לא ייספרו. להסיר?`)) return false;
+    if (prev && v && marked) { const cur = X[v]; if (!cur || !['a', 't', 'h'].some(k => Object.keys(cur[k] || {}).length)) { X[v] = old; delete X[prev]; } }
+    s.emp2 = v; s.mid2 = '';
+    if (!v) { s.days2 = []; s.dayHist2 = null; s.hrs2 = ''; s.rate2 = ''; delete V2[s.id]; }
+    s.hist.unshift({ d: `${TODAY}.${MONTH.y}`, from: prev, to: v, why: 'שיבוץ נוסף' });
+    return true;
+  }
+  function place2Bind(el, s, redo) {
+    const add = el.querySelector('[data-act="pl2-add"]');
+    if (add) add.onclick = () => { if (!canEdit()) return; const kind = PLACE(s.emp) === 'in' ? 'out' : 'in', eid = firstPlace(s, kind) || firstPlace(s, kind === 'in' ? 'out' : 'in'); if (!eid) return toast('אין עסק נוסף לשיבוץ. קודם מוסיפים מעסיק או עסק בית-ספרי'); if (setEmp2(s, eid)) { redo(); toast('נוסף שיבוץ: ' + empName(eid)); setTimeout(() => { const c = $('place2Card'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); } };
+    const card = $('place2Card'); if (!card) return;
+    const v = v2Of(s);
+    card.onchange = e => {
+      if (e.target.name === 'pl2') { const eid = firstPlace(s, e.target.value); if (!eid) { toast(e.target.value === 'in' ? 'אין עסק בית-ספרי נוסף' : 'אין מעסיק נוסף לשיבוץ'); refreshSub(); return; } if (setEmp2(s, eid)) { redo(); toast('השיבוץ הנוסף עודכן'); } else refreshSub(); return; }
+      if (e.target.id === 'pl2Sel') { if (setEmp2(s, e.target.value)) { redo(); toast('השיבוץ הנוסף עודכן'); } else refreshSub(); return; }
+      if (e.target.id === 'pl2Mentor') { s.mid2 = e.target.value; redo(); toast(s.mid2 ? 'המנטור.ית בשיבוץ הנוסף עודכן.ה' : 'השיוך למנטור.ית הוסר'); return; }
+      if (e.target.id === 'tkHrs2') { if (e.target.disabled) return; const t = e.target.value.trim(), n = numIn(t); if (t && n == null) return toast('שעות: רק מספר'); s.hrs2 = t ? Math.round(n * 10) / 10 : ''; redo(); toast('שעות ביום עבודה בשיבוץ הנוסף עודכנו'); return; }
+      if (e.target.id === 'tkRate2') { const t = e.target.value.trim(), n = numIn(t); if (t && n == null) return toast('תעריף: רק מספר'); s.rate2 = t ? n : ''; redo(); toast('התעריף לשעה עודכן'); }
+    };
+    card.onclick = e => {
+      if (e.target.closest('[data-act="pl2-del"]')) { if (!canEdit()) return; if (!confirm(`להסיר את השיבוץ הנוסף של ${s.name} (${empName(s.emp2)})?`)) return; if (setEmp2(s, '')) { redo(); toast('השיבוץ הנוסף הוסר'); } return; }
+      if (e.target.closest('[data-act="tk-cal2"]')) { if (!canEdit()) return; if (SUBMITTED[s.mg]) return toast(lockMsg(s)); openSub(calSpec(v)); return; }
+      const b = e.target.closest('[data-day2]'); if (b && v && canEdit()) { const i = +b.dataset.day2; keepDays(v); s.days2 = v.days.includes(i) ? v.days.filter(x => x !== i) : [...v.days, i].sort(); redo(); toast('ימי העבודה בשיבוץ הנוסף עודכנו'); }
+    };
+  }
   function tikBind(el, s) {
     const redo = () => { s.stage = stageOf(s); refreshSub(); renderStuList(); renderOverview(); renderChkStu(); renderRoster(); renderEmps(); };
+    place2Bind(el, s, redo);
     el.querySelectorAll('[data-form]').forEach(b => b.onclick = () => openSub(formSpec(s, +b.dataset.form)));
     const ed = el.querySelector('[data-act="stu-edit"]'); if (ed) ed.onclick = () => openSub(editStuSpec(s));
     const num = v => { const n = +String(v).trim().replace(',', '.'); return isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : null; };
@@ -1014,8 +1125,10 @@ window.startApp = function (R) {
       const prev = s.emp;
       if (e.target.id === 'plWhy') { s.why = e.target.value; redo(); toast('הסיבה נשמרה'); return; }
       if (e.target.id === 'plMentor') { s.mid = e.target.value; redo(); toast(s.mid ? 'המנטור.ית של ' + s.name + ' עודכן.ה' : 'השיוך למנטור.ית הוסר'); return; }
-      if (e.target.name === 'pl') { const v = e.target.value, ok = Object.keys(EMPS).filter(eid => canPlace(EMPS[eid])); s.emp = v === 'out' ? ok.find(eid => (EMPS[eid].mg || []).includes(s.mg)) || ok[0] || '' : v === 'in' ? Object.keys(INS).find(eid => (INS[eid].mg || []).includes(s.mg)) || Object.keys(INS)[0] : ''; if (v === 'out' && !s.emp) toast('אין מעסיק מאושר לשיבוץ'); }
-      else if (e.target.id === 'plSel') { if (EMPS[e.target.value] && !canPlace(EMPS[e.target.value])) return toast('אי אפשר לשבץ אצל מעסיק שלא אושר במסננת'); s.emp = e.target.value; }
+      /* שיבוץ נוסף (22.12.26): אי אפשר להסיר את הראשי כל עוד יש נוסף, ושני השיבוצים לא באותו עסק */
+      if (s.emp2 && e.target.name === 'pl' && !e.target.value) { toast('קודם מסירים את השיבוץ הנוסף'); refreshSub(); return; }
+      if (e.target.name === 'pl') { const v = e.target.value, ok = Object.keys(EMPS).filter(eid => canPlace(EMPS[eid]) && eid !== s.emp2), okIn = Object.keys(INS).filter(eid => eid !== s.emp2); s.emp = v === 'out' ? ok.find(eid => (EMPS[eid].mg || []).includes(s.mg)) || ok[0] || '' : v === 'in' ? okIn.find(eid => (INS[eid].mg || []).includes(s.mg)) || okIn[0] || '' : ''; if (v === 'out' && !s.emp) toast('אין מעסיק מאושר לשיבוץ'); if (s.emp2 && !s.emp) { s.emp = prev; toast('אין עסק אחר מהסוג הזה'); refreshSub(); return; } }
+      else if (e.target.id === 'plSel') { if (EMPS[e.target.value] && !canPlace(EMPS[e.target.value])) return toast('אי אפשר לשבץ אצל מעסיק שלא אושר במסננת'); if (s.emp2 && e.target.value === s.emp2) { toast('זה העסק של השיבוץ הנוסף'); refreshSub(); return; } s.emp = e.target.value; }
       else return;
       if (prev !== s.emp) { s.mid = ''; s.hist.unshift({ d: `${TODAY}.${MONTH.y}`, from: prev, to: s.emp, why: '' }); if (!s.emp) s.stageManual = null; else s.why = ''; }
       redo(); toast('השיבוץ של ' + s.name + ' עודכן');
@@ -1028,7 +1141,7 @@ window.startApp = function (R) {
     };
     $('dayPick').onclick = e => { const b = e.target.closest('[data-day]'); if (!b || b.disabled) return; const i = +b.dataset.day; keepDays(s); s.days = s.days.includes(i) ? s.days.filter(x => x !== i) : [...s.days, i].sort(); redo(); toast('ימי העבודה של ' + s.name + ' עודכנו'); };
   }
-  function openTik(id, o) { const s = STU.find(x => x.id === id); if (!s) return; const t = topSub(); if (t && t.key === 'tik' && t.id === id && cur() === 'sub') { refreshSub(); return; } openSub({ key: 'tik', id, title: () => `${esc(s.name)}${statusTag(s)}`, html: () => tikHtml(s), bind: el => tikBind(el, s) }, o); }
+  function openTik(id, o) { id = String(id || '').replace(/~2$/, ''); const s = STU.find(x => x.id === id); if (!s) return; const t = topSub(); if (t && t.key === 'tik' && t.id === id && cur() === 'sub') { refreshSub(); return; } openSub({ key: 'tik', id, title: () => `${esc(s.name)}${statusTag(s)}`, html: () => tikHtml(s), bind: el => tikBind(el, s) }, o); }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); openTik(b.dataset.open); return; }
     const sb = e.target.closest('[data-sub]'); if (sb) { e.preventDefault(); openSub(admSpec(sb.dataset.sub)); }
@@ -1069,7 +1182,7 @@ window.startApp = function (R) {
     groups.forEach(([, l]) => l.forEach(([id]) => used.add(id)));
     const rest = Object.entries(map).filter(([id, e]) => !used.has(id) && !e.lead); if (rest.length) groups.push(['בלי מגמה', rest]);
     if (!groups.length) return '<p class="empty">אין עדיין.</p>';
-    return groups.map(([mg, l]) => `<details class="grp" open><summary>${esc(mg)}<small>${l.length}</small></summary><div class="rows">${l.map(([id, e]) => { const st = STU.filter(s => s.emp === id && s.status !== 'עזב'); return `<button class="rowbtn" data-emp="${id}">${ic(kind === 'in' ? 'home' : 'building')}<b>${esc(e.name)}</b><span class="rtag">${kind === 'in' ? `<em class="tag">${esc(e.kind || '')}</em>` : masTag(e)}${st.length ? ` <em class="tag">${st.length} תלמידים</em>` : ''}${kind === 'out' && (e.visit === '—' || e.contact > 40) ? ' <em class="tag no">ביקור באיחור</em>' : ''}</span>${chev}<small>${kind === 'in' ? 'מנהל.ת העבודה ' + esc(e.manager || '') : (e.mentor ? 'מנטור.ית ' + esc(e.mentor) : '')}${e.addr ? ' · ' + esc(e.addr) : ''}${st.length ? ' · ' + st.map(first).map(esc).join(', ') : ''}</small></button>`; }).join('')}</div></details>`).join('');
+    return groups.map(([mg, l]) => `<details class="grp" open><summary>${esc(mg)}<small>${l.length}</small></summary><div class="rows">${l.map(([id, e]) => { const st = placedAt(id).filter(s => s.status !== 'עזב'); return `<button class="rowbtn" data-emp="${id}">${ic(kind === 'in' ? 'home' : 'building')}<b>${esc(e.name)}</b><span class="rtag">${kind === 'in' ? `<em class="tag">${esc(e.kind || '')}</em>` : masTag(e)}${st.length ? ` <em class="tag">${st.length} תלמידים</em>` : ''}${kind === 'out' && (e.visit === '—' || e.contact > 40) ? ' <em class="tag no">ביקור באיחור</em>' : ''}</span>${chev}<small>${kind === 'in' ? 'מנהל.ת העבודה ' + esc(e.manager || '') : (e.mentor ? 'מנטור.ית ' + esc(e.mentor) : '')}${e.addr ? ' · ' + esc(e.addr) : ''}${st.length ? ' · ' + st.map(first).map(esc).join(', ') : ''}</small></button>`; }).join('')}</div></details>`).join('');
   }
   function renderEmps() { $('panelOut').innerHTML = empRows(EMPS, 'out'); $('panelIn').innerHTML = empRows(INS, 'in') + `<div class="wiz-cta"><div><h3>${ic('plus')}עסק בית-ספרי חדש</h3></div><button class="btn primary edit" data-act="new-ins">${ic('plus')}הוספת עסק בית-ספרי</button></div>`; paintLeads(); }
   document.getElementById('employers').addEventListener('click', e => {
@@ -1078,14 +1191,14 @@ window.startApp = function (R) {
   });
   function empSpec(id) {
     const e = EMPS[id] || INS[id], inn = !!INS[id];
-    return { title: () => `${esc(e.name)} ${inn ? `<em class="tag">${esc(e.kind || '')}</em>` : masTag(e)}`, html: () => { const l = STU.filter(s => s.emp === id && s.status !== 'עזב');
+    return { title: () => `${esc(e.name)} ${inn ? `<em class="tag">${esc(e.kind || '')}</em>` : masTag(e)}`, html: () => { const l = placedAt(id).filter(s => s.status !== 'עזב');
       return `<div class="tik-grid">
         <div class="tik-card"><h3>${ic('user')}${inn ? 'מנהל.ת העבודה' : 'פרטי המעסיק'}</h3><dl class="kv">${inn ? `<dt>שם</dt><dd>${esc(e.manager || '—')}</dd>` : `<dt>איש.אשת קשר</dt><dd>${esc(e.manager || '—')}</dd>`}${e.phone ? `<dt>טלפון</dt><dd dir="ltr">${esc(e.phone)}</dd>` : ''}${e.mail ? `<dt>מייל</dt><dd dir="ltr">${esc(e.mail)}</dd>` : ''}${e.addr ? `<dt>כתובת</dt><dd>${esc(e.addr)}</dd>` : ''}<dt>מגמות</dt><dd>${(e.mg || []).map(esc).join(' · ') || '—'}</dd>${inn ? '' : `<dt>תקנים</dt><dd>${e.slots ? esc(e.slots) : 'לא ידוע'}${e.slotsRaw ? ` <em class="tag no">בקובץ: ${esc(e.slotsRaw)}</em>` : ''}</dd>`}</dl></div>
-        <div class="tik-card"><h3>${ic('user')}תלמידים <small>${l.length}</small></h3><ul class="docs-l">${l.map(s => `<li class="ok">${ic('user')}<span><a href="#" data-open="${s.id}">${esc(s.name)}</a> · ${esc(s.cls)}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</span></li>`).join('') || '<li class="hint">אין תלמידים משובצים</li>'}${inn && e.min ? `<li class="${l.length < e.min ? '' : 'ok'}"><span class="${l.length < e.min ? 'warn' : ''}">${l.length} מתוך ${e.min} לפחות</span></li>` : ''}</ul><div class="emp-b edit"><button class="btn" data-act="emp-assign">${ic('user')}שיוך תלמידים</button></div></div>
+        <div class="tik-card"><h3>${ic('user')}תלמידים <small>${l.length}</small></h3><ul class="docs-l">${l.map(s => `<li class="ok">${ic('user')}<span><a href="#" data-open="${sidOf(s)}">${esc(s.name)}</a>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : ''} · ${esc(s.cls)}${s.days.length ? ' · ' + s.days.map(d => 'אבגדהו'[d] + '׳').join(' ') : ''}</span></li>`).join('') || '<li class="hint">אין תלמידים משובצים</li>'}${inn && e.min ? `<li class="${l.length < e.min ? '' : 'ok'}"><span class="${l.length < e.min ? 'warn' : ''}">${l.length} מתוך ${e.min} לפחות</span></li>` : ''}</ul><div class="emp-b edit"><button class="btn" data-act="emp-assign">${ic('user')}שיוך תלמידים</button></div></div>
         ${inn ? '' : (() => { const ms = mentorsOf(e), free = ms.length > 1 ? l.filter(s => !ms.some(m => m.id === s.mid)) : [];
           return `<div class="tik-card wide" id="mlCard"><h3>${ic('user')}מנטורים <small>${ms.length}</small></h3>
           <p class="hint">לכל מנטור.ית קישור אישי עם התלמידים שלו.ה בלבד: נוכחות יומית ומשוב המעסיק. את הסימונים מושכים במסך הנוכחות.</p>
-          ${free.length ? `<p class="hint warn">${free.length} ${free.length === 1 ? 'תלמיד.ה' : 'תלמידים'} בלי מנטור.ית: ${free.map(s => `<a href="#" data-open="${s.id}">${esc(s.name)}</a>`).join(', ')}</p>` : ''}
+          ${free.length ? `<p class="hint warn">${free.length} ${free.length === 1 ? 'תלמיד.ה' : 'תלמידים'} בלי מנטור.ית: ${free.map(s => `<a href="#" data-open="${sidOf(s)}">${esc(s.name)}</a>`).join(', ')}</p>` : ''}
           <ul class="mt-list">${ms.map(m => { const n = studsOfMentor(id, m).length; return `<li class="mt-row"><div class="mt-who"><b>${esc(m.name)}</b><small>${n} ${n === 1 ? 'תלמיד.ה' : 'תלמידים'}${m.phone ? ` · <a href="tel:${esc(m.phone)}" dir="ltr">${esc(m.phone)}</a>` : ''}${m.mail ? ` · <a href="mailto:${esc(m.mail)}" dir="ltr">${esc(m.mail)}</a>` : ''}</small></div>
             <div class="edit"><div data-mlbox="${esc(m.id)}"><p class="hint">בודק אם יש קישור פעיל…</p></div><div class="emp-b"><button class="btn primary" data-mlmk="${esc(m.id)}" ${n ? '' : 'disabled'}>${ic('link')}קישור אישי</button><button class="btn quiet" data-mlrv="${esc(m.id)}">${ic('x')}ביטול הקישור</button></div></div></li>`; }).join('') || '<li class="hint">עוד לא נרשמו מנטורים</li>'}</ul>
           <div class="emp-b edit"><button class="btn" data-act="mt-add">${ic('plus')}הוספת מנטור.ית</button></div></div>`; })()}
@@ -1105,7 +1218,7 @@ window.startApp = function (R) {
         if (!inn && ms.length && canEdit()) {
           let LS = [];
           const linkOf = m => LS.find(x => x.emp === id && (x.mid === m.id || (!x.mid && ms.length === 1)));
-          const showLink = m => { const box = el.querySelector(`[data-mlbox="${m.id}"]`); if (!box) return; const L = linkOf(m), now = studsOfMentor(id, m).map(s => s.id).sort().join();
+          const showLink = m => { const box = el.querySelector(`[data-mlbox="${m.id}"]`); if (!box) return; const L = linkOf(m), now = studsOfMentor(id, m).map(sidOf).sort().join();
             box.innerHTML = L ? `<div class="ml-row"><input class="find" readonly dir="ltr" value="${esc(L.url)}" aria-label="הקישור של ${esc(m.name)}"><button class="btn" data-mlcp="${esc(m.id)}">${ic('file')}העתקה</button>${L.created ? `<small class="hint">נוצר ${esc(L.created)}</small>` : ''}</div>${(L.ids || []).slice().sort().join() !== now ? '<p class="hint warn">רשימת התלמידים השתנתה מאז שהקישור נוצר · להפיק קישור חדש</p>' : ''}` : '<p class="hint">אין קישור פעיל</p>';
             const c = box.querySelector('[data-mlcp]'); if (c) c.onclick = () => { box.querySelector('input').select(); copyTxt(L.url, 'הקישור הועתק · לשלוח רק ל' + m.name); }; };
           const showAll = () => { if (el.isConnected) ms.forEach(showLink); };
@@ -1114,7 +1227,7 @@ window.startApp = function (R) {
             const m = ms.find(x => x.id === b.dataset.mlmk), l = studsOfMentor(id, m);
             if (!window.Mentor) return toast('הקישור למנטור.ית לא זמין'); if (!l.length) return toast('אין תלמידים משויכים ל' + m.name);
             b.disabled = true;
-            try { await Store.flush(); const url = await Mentor.createLink(id, l.map(s => ({ id: s.id, name: s.name, cls: s.cls, mg: s.mg })), m.id);
+            try { await Store.flush(); const url = await Mentor.createLink(id, l.map(s => ({ id: sidOf(s), name: s.name, cls: s.cls, mg: s.mg })), m.id);
               toast('הקישור נוצר · לשלוח רק ל' + m.name); LS = await Mentor.links().catch(() => LS); showAll(); }
             catch (err) { toast('הקישור לא נוצר (' + (err.message || err) + ')'); }
             b.disabled = false;
@@ -1131,9 +1244,9 @@ window.startApp = function (R) {
   function assignSpec(id) {
     const e = EMPS[id] || INS[id], MTS = EMPS[id] ? mentorsOf(e) : [];
     return { title: () => 'שיוך תלמידים · ' + esc(e.name), html: () => { const groups = {}; active().forEach(s => { const c = s.cls || 'בלי קבוצה'; (groups[c] = groups[c] || []).push(s); }); const names = Object.keys(groups).sort(clsSort);
-      return `<div class="sub-card"><p class="hint">מסמנים את מי שעובד.ת אצל ${esc(e.name)} ולוחצים "שמירה". הסרת סימון מסירה מהמעסיק.${MTS.length > 1 ? ' ליד כל תלמיד.ה בוחרים מנטור.ית.' : ''}</p>${names.map(c => `<details class="grp" open><summary>${esc(c)}<small>${groups[c].filter(s => s.emp === id).length} מתוך ${groups[c].length}</small></summary><ul class="chk-items asg">${groups[c].map(s => `<li><label><input type="checkbox" data-asg="${s.id}" ${s.emp === id ? 'checked' : ''}>${esc(s.name)}${s.emp && s.emp !== id ? ` <small class="hint">אצל ${esc(empName(s.emp))}</small>` : ''}</label>${MTS.length > 1 ? `<select data-asgm="${s.id}" aria-label="מנטור.ית"><option value="">מנטור.ית</option>${MTS.map(m => `<option value="${esc(m.id)}" ${s.emp === id && s.mid === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</li>`).join('')}</ul></details>`).join('') || '<p class="empty">אין תלמידים.</p>'}
+      return `<div class="sub-card"><p class="hint">מסמנים את מי שעובד.ת אצל ${esc(e.name)} ולוחצים "שמירה". הסרת סימון מסירה מהמעסיק.${MTS.length > 1 ? ' ליד כל תלמיד.ה בוחרים מנטור.ית.' : ''}</p>${names.map(c => `<details class="grp" open><summary>${esc(c)}<small>${groups[c].filter(s => s.emp === id).length} מתוך ${groups[c].length}</small></summary><ul class="chk-items asg">${groups[c].map(s => `<li><label><input type="checkbox" data-asg="${s.id}" ${s.emp === id || s.emp2 === id ? 'checked' : ''} ${s.emp2 === id ? 'disabled' : ''}>${esc(s.name)}${s.emp2 === id ? ' <small class="hint">כאן בשיבוץ נוסף · משנים בתיק</small>' : s.emp && s.emp !== id ? ` <small class="hint">אצל ${esc(empName(s.emp))}</small>` : ''}</label>${MTS.length > 1 ? `<select data-asgm="${s.id}" aria-label="מנטור.ית"><option value="">מנטור.ית</option>${MTS.map(m => `<option value="${esc(m.id)}" ${s.emp === id && s.mid === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</li>`).join('')}</ul></details>`).join('') || '<p class="empty">אין תלמידים.</p>'}
         <div class="emp-b mf-b edit"><button class="btn primary" id="asgSave">${ic('check')}שמירה</button></div></div>`; },
-      bind: el => { $('asgSave').onclick = () => { let n = 0; el.querySelectorAll('[data-asg]').forEach(c => { const s = STU.find(x => x.id === c.dataset.asg); if (!s) return; if (c.checked && s.emp !== id) { if (setEmp(s, id)) n++; } else if (!c.checked && s.emp === id) { setEmp(s, ''); n++; } const mg = el.querySelector(`[data-asgm="${s.id}"]`); if (mg && c.checked && s.emp === id && (s.mid || '') !== mg.value) { s.mid = mg.value; n++; } }); renderEmps(); closeSub(); toast(n ? `השיבוץ אצל ${e.name} עודכן · ${n} תלמידים` : 'אין שינוי'); }; } };
+      bind: el => { $('asgSave').onclick = () => { let n = 0; el.querySelectorAll('[data-asg]').forEach(c => { const s = STU.find(x => x.id === c.dataset.asg); if (!s || c.disabled) return; if (c.checked && s.emp !== id) { if (setEmp(s, id)) n++; } else if (!c.checked && s.emp === id) { if (setEmp(s, '')) n++; } const mg = el.querySelector(`[data-asgm="${s.id}"]`); if (mg && c.checked && s.emp === id && (s.mid || '') !== mg.value) { s.mid = mg.value; n++; } }); renderEmps(); closeSub(); toast(n ? `השיבוץ אצל ${e.name} עודכן · ${n} תלמידים` : 'אין שינוי'); }; } };
   }
   /* עריכת פרטים של מעסיק (ומנטור.ית) או עסק בית-ספרי קיימים */
   /* draft = עסק בית-ספרי חדש: נוצר רק בשמירה. הסוג תמיד "עסק בית-ספרי" (מיטל, 1.11.26) — אין בחירה */
@@ -1166,9 +1279,9 @@ window.startApp = function (R) {
             if (mts.some(m => !m.name && (m.phone || m.mail))) return toast('למנטור.ית צריך שם');
             mts = mts.filter(m => m.name);
             if (mts.some(m => m.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.mail))) return toast('המייל של המנטור.ית לא תקין');
-            const gone = STU.filter(s => s.emp === id && s.mid && !mts.some(m => m.id === s.mid));
+            const gone = placedAt(id).filter(s => s.mid && !mts.some(m => m.id === s.mid));
             if (gone.length && !confirm(`${gone.length} ${gone.length === 1 ? 'תלמיד.ה משויך.ת' : 'תלמידים משויכים'} למנטור.ית שהוסר.ה. להסיר את השיוך?`)) return;
-            gone.forEach(s => { s.mid = ''; });
+            gone.forEach(s => { s.mid = ''; });   /* בשיבוץ נוסף: s.mid = mid2 */
           }
           if (!inn && v.slots && !/^\d+$/.test(v.slots)) return toast('תקנים: רק מספר');
           if (v.hpd && numIn(v.hpd) == null) return toast('שעות: רק מספר'); if (v.hpd) v.hpd = numIn(v.hpd);
@@ -1550,7 +1663,7 @@ window.startApp = function (R) {
   /* דוח שכר (15.11.26): רק תלמידים בעסק בית-ספרי עם שעות בחודש המוצג. שכר = Σ שעות היום × תעריף היום;
      סה"כ ידני = סה"כ × התעריף הקבוע. בלי תעריף → "לא הוגדר תעריף" ולא נכנס לסה"כ. הנתונים נשארים בדפדפן */
   function payRows() {
-    return STU.filter(isIn).map(s => {
+    return allPlaces().filter(isIn).map(s => {   /* גם שיבוץ נוסף בעסק בית-ספרי: רק השעות שלו */
       const o = hoursOf(s); if (!(o.h > 0)) return null;
       const ds = dates(s).filter(d => present(ATT[s.id][d]));
       let pay = 0, miss = false; const rates = new Set();
@@ -1570,7 +1683,7 @@ window.startApp = function (R) {
   /* ייצוא לקובץ CSV (נפתח באקסל). נבנה בדפדפן — השמות לא עוברים בשרת */
   function exportMonth() {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [['תלמיד.ה', 'כיתה', 'מגמה', 'מעסיק', 'סיבת אי-העסקה', 'ימי עבודה', 'הגיע.ה', 'סומנו', 'שעות', 'מצב', 'שלב בפירמידה', 'הגשה']].concat(active().map(s => { const st = attStat([s]); return [s.name, s.cls, s.mg, s.emp ? empName(s.emp) : '', s.emp ? '' : s.why || '', dates(s).length, st.p, st.t, fmtH(hoursOf(s).h), s.status, STAGES[s.stage], SUBMITTED[s.mg] ? 'הוגש' : 'טרם']; }));
+    const rows = [['תלמיד.ה', 'כיתה', 'מגמה', 'מעסיק', 'סיבת אי-העסקה', 'ימי עבודה', 'הגיע.ה', 'סומנו', 'שעות', 'מצב', 'שלב בפירמידה', 'הגשה']].concat(active().map(s => { const st = attStat([s]); return [s.name, s.cls, s.mg, s.emp ? empNames(s) : '', s.emp ? '' : s.why || '', allPlaces([s]).reduce((n, x) => n + dates(x).length, 0), st.p, st.t, fmtH(hoursAll(s)), s.status, STAGES[s.stage], SUBMITTED[s.mg] ? 'הוגש' : 'טרם']; }));
     const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `דוח תעסוקה · ${SCHOOL} · ${MONTH.label}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -1580,11 +1693,11 @@ window.startApp = function (R) {
     const R0 = REPORTS.find(r => r[0] === k);
     const specs = {
       month: { html: () => { const L = active(), none = L.filter(s => !s.emp && !s.why).length, lab = ['תלמיד.ה', 'מגמה', 'מעסיק', 'ימי עבודה', 'נוכחות', 'שעות', 'מצב', 'הגשה']; return `<div class="sub-card"><div class="rep-row"><select class="view-ok"><option>${esc(MONTH.label)}</option></select><button class="btn primary edit" id="repExport">${ic('download')}ייצוא</button></div>${none ? `<p class="hint warn">${none} תלמידים בלי מקום עבודה ובלי "סיבת אי-העסקה". צריך להשלים בתיק לפני הייצוא.</p>` : ''}
-          <div class="mg-table cards"><div class="mg-row mg-head rep8">${lab.map(x => `<span>${x}</span>`).join('')}</div>${L.map(s => { const ds = dates(s), p = ds.filter(d => present(ATT[s.id][d])).length; return `<div class="mg-row rep8">${cellsRow([`<a href="#" data-open="${s.id}">${esc(s.name)}</a>`, esc(s.mg), esc(empName(s.emp)) + (!s.emp && s.why ? ' · ' + esc(s.why) : ''), ds.length, (st => `${st.p}/${st.t}`)(attStat([s])), fmtH(hoursOf(s).h), s.status === 'לומד' ? 'לומד.ת' : esc(s.status), SUBMITTED[s.mg] ? '<em class="tag ok">הוגש</em>' : '<em class="tag no">טרם</em>'], lab)}</div>`; }).join('')}</div></div>`; }, bind: () => { const b = $('repExport'); if (b) b.onclick = () => { exportMonth(); toast('הקובץ ירד · ' + MONTH.label); }; } },
-      manager: { html: () => { const L = active(), out = L.filter(s => PLACE(s.emp) === 'out').length, inn = L.filter(s => PLACE(s.emp) === 'in').length, cnt = STAGES.map((_, i) => L.filter(s => s.stage === i).length), lab = ['מגמה', 'תלמידים', 'בחוץ', 'עסק בית-ספרי', 'לא מועסקים', 'נוכחות', 'שעות', 'הגשה']; return `<div class="sub-card"><p class="hint">מה שהמנהל.ת מקבל.ת במייל בסוף כל חודש</p><div class="kpis">${[[L.length, 'תלמידים בחניכות'], [out, 'עובדים בחוץ'], [inn, 'עובדים בעסק בית-ספרי'], [L.length - out - inn, 'לא מועסקים'], [attPct(L) + '%', 'נוכחות ' + MONTH.name], [`${MGS.filter(m => SUBMITTED[m]).length}/${MGS.length}`, 'מגמות הוגשו']].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-          <h3 class="sub-h">לפי מגמה</h3><div class="mg-table cards"><div class="mg-row mg-head m8">${lab.map(x => `<span>${x}</span>`).join('')}</div>${MGS.map(m => { const l = L.filter(s => s.mg === m), o = l.filter(s => PLACE(s.emp) === 'out').length, n = l.filter(s => PLACE(s.emp) === 'in').length; return `<div class="mg-row m8">${cellsRow([`<b>${esc(m)}</b>`, l.length, o, n, l.length - o - n, attPct(l) + '%', fmtH(l.reduce((q, s) => q + hoursOf(s).h, 0)), SUBMITTED[m] ? 'הוגש' : 'טרם'], lab)}</div>`; }).join('')}</div>
+          <div class="mg-table cards"><div class="mg-row mg-head rep8">${lab.map(x => `<span>${x}</span>`).join('')}</div>${L.map(s => { const ds = allPlaces([s]).flatMap(x => dates(x)); return `<div class="mg-row rep8">${cellsRow([`<a href="#" data-open="${s.id}">${esc(s.name)}</a>`, esc(s.mg), esc(s.emp2 ? empNames(s) : empName(s.emp)) + (!s.emp && s.why ? ' · ' + esc(s.why) : ''), ds.length, (st => `${st.p}/${st.t}`)(attStat([s])), fmtH(hoursAll(s)), s.status === 'לומד' ? 'לומד.ת' : esc(s.status), SUBMITTED[s.mg] ? '<em class="tag ok">הוגש</em>' : '<em class="tag no">טרם</em>'], lab)}</div>`; }).join('')}</div></div>`; }, bind: () => { const b = $('repExport'); if (b) b.onclick = () => { exportMonth(); toast('הקובץ ירד · ' + MONTH.label); }; } },
+      manager: { html: () => { const L = active(), out = L.filter(s => placeOf(s) === 'out').length, inn = L.filter(s => placeOf(s) === 'in').length, cnt = STAGES.map((_, i) => L.filter(s => s.stage === i).length), lab = ['מגמה', 'תלמידים', 'בחוץ', 'עסק בית-ספרי', 'לא מועסקים', 'נוכחות', 'שעות', 'הגשה']; return `<div class="sub-card"><p class="hint">מה שהמנהל.ת מקבל.ת במייל בסוף כל חודש</p><div class="kpis">${[[L.length, 'תלמידים בחניכות'], [out, 'עובדים בחוץ'], [inn, 'עובדים בעסק בית-ספרי'], [L.length - out - inn, 'לא מועסקים'], [attPct(L) + '%', 'נוכחות ' + MONTH.name], [`${MGS.filter(m => SUBMITTED[m]).length}/${MGS.length}`, 'מגמות הוגשו']].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+          <h3 class="sub-h">לפי מגמה</h3><div class="mg-table cards"><div class="mg-row mg-head m8">${lab.map(x => `<span>${x}</span>`).join('')}</div>${MGS.map(m => { const l = L.filter(s => s.mg === m), o = l.filter(s => placeOf(s) === 'out').length, n = l.filter(s => placeOf(s) === 'in').length; return `<div class="mg-row m8">${cellsRow([`<b>${esc(m)}</b>`, l.length, o, n, l.length - o - n, attPct(l) + '%', fmtH(l.reduce((q, s) => q + hoursAll(s), 0)), SUBMITTED[m] ? 'הוגש' : 'טרם'], lab)}</div>`; }).join('')}</div>
           <h3 class="sub-h">הפירמידה</h3><div class="pyr-bar">${STAGES.map((st, i) => cnt[i] ? `<span class="pyr-seg s${i}" style="flex:${cnt[i]}">${cnt[i]}</span>` : '').join('')}</div><div class="pyr-leg">${STAGES.map((st, i) => `<span><i class="s${i}"></i>${st} · ${cnt[i]}</span>`).join('')}</div></div>`; } },
-      days: { html: () => `<div class="sub-card"><div class="rep-row"><select id="daysCls" class="view-ok">${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>${LEGEND}<div id="daysOut" class="fold-rep"></div></div>`, bind: () => { const paint = () => { const cls = $('daysCls').value, l = active().filter(s => s.cls === cls); $('daysOut').innerHTML = l.map(s => { const ds = dates(s); return `<div class="row"><div class="who"><b>${esc(s.name)}</b>${statusTag(s)}<small>${esc(empName(s.emp))}</small></div><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><div class="sum">${ds.filter(d => present(ATT[s.id][d])).length} מתוך ${ds.length}</div>${dayLines(s)}</div>`; }).join('') || '<p class="empty">אין תלמידים בכיתה.</p>'; }; $('daysCls').onchange = paint; paint(); } },
+      days: { html: () => `<div class="sub-card"><div class="rep-row"><select id="daysCls" class="view-ok">${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>${LEGEND}<div id="daysOut" class="fold-rep"></div></div>`, bind: () => { const paint = () => { const cls = $('daysCls').value, l = active().filter(s => s.cls === cls); $('daysOut').innerHTML = allPlaces(l).map(s => { const ds = dates(s); return `<div class="row ${s.isV2 ? 'row2' : ''}"><div class="who"><b>${esc(s.name)}</b>${s.isV2 ? ' <em class="tag">שיבוץ נוסף</em>' : statusTag(s)}<small>${esc(empName(s.emp))}</small></div><div class="cells">${ds.map(d => cellHtml(s, d, false)).join('')}</div><div class="sum">${ds.filter(d => present(ATT[s.id][d])).length} מתוך ${ds.length}</div>${dayLines(s)}</div>`; }).join('') || '<p class="empty">אין תלמידים בכיתה.</p>'; }; $('daysCls').onchange = paint; paint(); } },
       pay: { html: () => { const L = payRows(), T = payTot(L), lab = ['שם', 'ת"ז', 'כיתה', 'מעסיק', 'ימי עבודה', 'שעות', 'תעריף', 'סה"כ שכר'];
         return `<div class="sub-card print-doc"><div class="pd-head"><div><b>${esc(SCHOOL)}</b><br>דוח שעות ושכר לחשבת השכר · עסק בית-ספרי<br><small>${esc(MONTH.label)}</small></div>${LOGO.replace('class="lg"', 'class="pd-logo"')}</div>
           <div class="rep-row noprint"><button class="btn primary edit" id="payExport">${ic('download')}ייצוא לאקסל</button><button class="btn view-ok" id="payPrint">${ic('print')}הדפסה</button></div>
@@ -1998,7 +2111,7 @@ window.startApp = function (R) {
       const M = Store.monthInfo(b); if (M.ym === MONTH.ym || done.has(M.ym)) continue;
       if (!STU.some(s => s.emp && !(s.hy && M.ym in s.hy))) { done.add(M.ym); changed = true; continue; }
       let r; try { r = await Store.monthAtt(M.ym); } catch (e) { continue; }
-      STU.forEach(s => { if (s.hy && M.ym in s.hy) return; const h = monthHours(s, M.ym, r.ATT[s.id], r.TIMES[s.id], r.HRS[s.id]).h; if (!s.emp && !h) return; s.hy = Object.assign({}, s.hy, { [M.ym]: h }); });
+      STU.forEach(s => { if (s.hy && M.ym in s.hy) return; const v = v2Of(s), x = v && r.ATTX && r.ATTX[s.id] && r.ATTX[s.id][s.emp2], h = Math.round((monthHours(s, M.ym, r.ATT[s.id], r.TIMES[s.id], r.HRS[s.id]).h + (x ? monthHours(v, M.ym, x.a, x.t, x.h).h : 0)) * 10) / 10; if (!s.emp && !h) return; s.hy = Object.assign({}, s.hy, { [M.ym]: h }); });
       done.add(M.ym); changed = true;
     }
     if (!changed) return;

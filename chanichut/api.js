@@ -100,7 +100,8 @@
   function nowS() { return new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 16).replace('T', ' '); }
   function ymOf(back) { var t = today().split('-'), y = +t[0], m = +t[1] - (back || 0); while (m < 1) { m += 12; y--; } return y + '-' + (m < 10 ? '0' : '') + m; }
   function okCipher(v) { return v === '' || /^v1\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+$/.test(String(v || '')); }
-  var STU_PLAIN = ['id', 'mg', 'mgc', 'cls', 'track', 'emp', 'days', 'dayHist', 'status', 'statusSrc', 'start', 'docs', 'stage', 'stageManual', 'why', 'formsMeta', 'created', 'hy'];
+  /* emp2/days2/dayHist2 = שיבוץ נוסף (22.12.26), כמו בשרת */
+  var STU_PLAIN = ['id', 'mg', 'mgc', 'cls', 'track', 'emp', 'days', 'dayHist', 'status', 'statusSrc', 'start', 'docs', 'stage', 'stageManual', 'why', 'formsMeta', 'created', 'hy', 'emp2', 'days2', 'dayHist2'];
   var EMP_PLAIN = ['name', 'mentor', 'mentors', 'manager', 'phone', 'mail', 'addr', 'slots', 'slotsRaw', 'mg', 'mas', 'recheck', 'visit', 'talk', 'contact', 'lead', 'status', 'kind', 'client', 'hours', 'min'];
   var MON_PLAIN = ['sub', 'off', 'conf'];
   function pick(o, keys) { var r = {}; keys.forEach(function (k) { if (o && o[k] !== undefined) r[k] = o[k]; }); return r; }
@@ -147,13 +148,15 @@
   function hrsTot(hy, months) { var t = 0; months.forEach(function (m) { var v = hy && +hy[m]; if (v > 0 && isFinite(v)) t += v; }); return Math.round(t * 10) / 10; }
   function countStats(recs, ym) {
     var cur = ymOf(0), upto = ym === cur ? +today().slice(8, 10) : ym < cur ? lastDay(ym) : 0, stus = [], att = {}, mon = {}, hM = syMonths(ym), hE = hrsExp(ym);
-    Object.keys(recs).forEach(function (k) { var p = recs[k].p || {}; if (/^stu:/.test(k)) stus.push(p); else if (k.indexOf('att:' + ym + ':') === 0) att[k.split(':')[2]] = p.a || {}; else if (k === 'mon:' + ym) mon = p; });
+    var attx = {};
+    Object.keys(recs).forEach(function (k) { var p = recs[k].p || {}; if (/^stu:/.test(k)) stus.push(p); else if (k.indexOf('att:' + ym + ':') === 0) { att[k.split(':')[2]] = p.a || {}; if (p.x) attx[k.split(':')[2]] = p.x; } else if (k === 'mon:' + ym) mon = p; });
     var sub = mon.sub || {}, all = zero(), mg = {}, places = {}, mgP = {}, marked = false;
     Object.keys(att).forEach(function (id) { Object.keys(att[id]).forEach(function (x) { if (att[id][x]) marked = true; }); });
-    var add = function (o, s, a, place, ds, ht) {
+    var attDays = function (o, a, ds) { ds.forEach(function (x) { var v = a[x]; if (!v) { o.att.u++; return; } if (v === 'n' || v === 'x') return; o.att.t++; if (v === 'p' || v === 's') o.att.p++; }); };
+    var add = function (o, s, a, place, ds, ht, a2, ds2) {
       o.n++; if (place === 'out') o.out++; else if (place === 'in') o.in++; else if (s.why) { var w = WHY.indexOf(s.why) >= 0 ? s.why : 'אחר'; o.why[w] = (o.why[w] || 0) + 1; } else o.noData++;
       var st = +s.stage; o.stage[st >= 0 && st <= 4 ? st : 0]++;
-      ds.forEach(function (x) { var v = a[x]; if (!v) { o.att.u++; return; } if (v === 'n' || v === 'x') return; o.att.t++; if (v === 'p' || v === 's') o.att.p++; });
+      attDays(o, a, ds); if (a2) attDays(o, a2, ds2);
       if (ht != null) { o.hrs.n++; o.hrs.sum += ht; if (ht >= hE) o.hrs.ok++; }
     };
     stus.forEach(function (s) {
@@ -161,8 +164,11 @@
       if (!o.code && s.mgc) o.code = String(s.mgc);
       if (s.status === 'עזב') return;
       var a = att[s.id] || {}, emp = String(s.emp || ''), place = !emp ? '' : emp[0] === 'I' ? 'in' : 'out', ht = emp ? hrsTot(s.hy, hM) : null;
-      var ds = workDays(s, a, ym, upto); add(all, s, a, place, ds, ht); add(o, s, a, place, ds, ht);
+      var ds = workDays(s, a, ym, upto), emp2 = emp ? String(s.emp2 || '') : '', a2 = null, ds2 = null;
+      if (emp2) { if (emp2[0] !== 'I') place = 'out'; a2 = ((attx[s.id] || {})[emp2] || {}).a || {}; ds2 = workDays({ days: s.days2, dayHist: s.dayHist2 }, a2, ym, upto); }
+      add(all, s, a, place, ds, ht, a2, ds2); add(o, s, a, place, ds, ht, a2, ds2);
       if (emp) { places[emp] = 1; (mgP[name] = mgP[name] || {})[emp] = 1; }
+      if (emp2) { places[emp2] = 1; mgP[name][emp2] = 1; }
     });
     all.places = Object.keys(places).length; Object.keys(mg).forEach(function (k) { mg[k].places = Object.keys(mgP[k] || {}).length; mg[k].hrs.sum = Math.round(mg[k].hrs.sum * 10) / 10; });
     all.hrs.sum = Math.round(all.hrs.sum * 10) / 10; all.hrsExp = hE;
@@ -254,9 +260,10 @@
     var mon = {}; Object.keys(recs).forEach(function (key) { if (key.indexOf('mon:') === 0) mon[key.slice(4)] = recs[key].p || {}; });
     var mine = [];
     L.ids.forEach(function (id) {
-      var s = (recs['stu:' + id] || {}).p; if (!s || String(s.emp || '') !== L.emp || s.status === 'עזב') return;
-      var locked = {}; Object.keys(mon).forEach(function (ym) { if ((mon[ym].sub || {})[s.mg]) locked[ym] = true; });
-      mine.push({ id: id, days: Array.isArray(s.days) ? s.days : [], mg: s.mg || '', cls: s.cls || '', locked: locked });
+      var s = (recs['stu:' + id] || {}).p, two = !!s && !!s.emp && String(s.emp || '') !== L.emp && String(s.emp2 || '') === L.emp;
+      if (!s || (String(s.emp || '') !== L.emp && !two) || s.status === 'עזב') return;
+      var locked = {}, dd = two ? s.days2 : s.days; Object.keys(mon).forEach(function (ym) { if ((mon[ym].sub || {})[s.mg]) locked[ym] = true; });
+      mine.push({ id: id, days: Array.isArray(dd) ? dd : [], mg: s.mg || '', cls: s.cls || '', locked: locked });
     });
     return { k: k, school: school, recs: recs, emp: L.emp, employer: String(((recs['emp:' + L.emp] || {}).p || {}).name || ''), roster: ml.e || '', mine: mine,
       has: function (sid) { return mine.filter(function (x) { return x.id === sid; })[0] || null; } };
@@ -432,7 +439,7 @@
       var stus = Object.keys(recs).filter(function (k) { return /^stu:/.test(k); }).map(function (k) { return recs[k].p; })
         .filter(function (p) { return mgIn(sca, school, p.mg, p.mgc); })
         .sort(function (a, b) { return String(a.created || '').localeCompare(String(b.created || '')) || String(a.id).localeCompare(String(b.id)); });
-      return { ok: true, school: school, ym: yy, stu: stus.map(function (p, i) { return { n: i + 1, mg: p.mg || '', mgc: p.mgc || '', cls: p.cls || '', emp: p.emp || '', status: p.status || '', stage: p.stage == null ? null : p.stage, why: p.why || '', a: att[p.id] || {} }; }) };
+      return { ok: true, school: school, ym: yy, stu: stus.map(function (p, i) { return { n: i + 1, mg: p.mg || '', mgc: p.mgc || '', cls: p.cls || '', emp: p.emp || '', emp2: p.emp ? p.emp2 || '' : '', status: p.status || '', stage: p.stage == null ? null : p.stage, why: p.why || '', a: att[p.id] || {} }; }) };
     }
     if (q.action === 'schoolsAdmin') {
       var all = P;
@@ -517,8 +524,9 @@
         for (var i = 0; i < (q.recs || []).length; i++) {
           var r = q.recs[i], key = String(r.k || ''), pl = r.p || {}, e = String(r.e || '');
           if (!okCipher(e)) return { ok: false, error: 'notencrypted', key: key };
-          if (/^stu:/.test(key)) { if (!e) return { ok: false, error: 'notencrypted', key: key }; pl = pick(pl, STU_PLAIN); if (Array.isArray(pl.docs)) pl.docs = pl.docs.map(function (x) { return { s: x && x.s || 'miss' }; }); }
-          else if (/^att:\d{4}-\d{2}:/.test(key)) { pl = pick(pl, ['a', 't', 'ob', 'sb', 'h']); e = ''; }
+          /* כמו בשרת: דפדפן ישן בלי emp2 / x לא מוחק את השיבוץ הנוסף */
+          if (/^stu:/.test(key)) { if (!e) return { ok: false, error: 'notencrypted', key: key }; pl = pick(pl, STU_PLAIN); if (Array.isArray(pl.docs)) pl.docs = pl.docs.map(function (x) { return { s: x && x.s || 'miss' }; }); if (pl.emp2 === undefined && sc1.recs[key]) ['emp2', 'days2', 'dayHist2'].forEach(function (f) { if (sc1.recs[key].p[f] !== undefined) pl[f] = sc1.recs[key].p[f]; }); }
+          else if (/^att:\d{4}-\d{2}:/.test(key)) { pl = pick(pl, ['a', 't', 'ob', 'sb', 'h', 'x']); e = ''; if (pl.x === undefined && sc1.recs[key] && sc1.recs[key].p.x) pl.x = sc1.recs[key].p.x; }
           else if (/^emp:/.test(key)) pl = pick(pl, EMP_PLAIN);
           else if (/^lead:/.test(key)) { if (!e) return { ok: false, error: 'notencrypted', key: key }; pl = pick(pl, ['id']); }
           else if (/^mon:\d{4}-\d{2}$/.test(key)) { pl = pick(pl, MON_PLAIN); e = ''; if (pl.conf === undefined && sc1.recs[key] && sc1.recs[key].p.conf) pl.conf = sc1.recs[key].p.conf; }
