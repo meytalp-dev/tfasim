@@ -50,10 +50,22 @@
 
   /* ===== נתוני התוכנית ===== */
   /* סוגי הפריטים בלוז: סוג, מספר מקום, שם. צבע לכל סוג, מהפלטה של מנור */
+  /* מיטל, 22.12.26: לוז של חודש וחצי. 5 ביקורים ו-2 ועדות, לכל אחד חלון זמן. ביוני: מפגש סיכום שנה ומסיבת סיום לכל בית ספר */
   var KINDS = [
-    ['visit', 0, 'ביקור'], ['vaada', 1, 'ועדה מלווה ראשונה'], ['vaada', 2, 'ועדה מלווה שנייה'],
+    ['visit', 1, 'ביקור 1'], ['visit', 2, 'ביקור 2'], ['vaada', 1, 'ועדה מלווה ראשונה'], ['visit', 3, 'ביקור 3'], ['visit', 4, 'ביקור 4'], ['visit', 5, 'ביקור 5'], ['vaada', 2, 'ועדה מלווה שנייה'],
+    ['sum', 1, 'מפגש סיכום שנה'], ['party', 1, 'מסיבת סיום'],
     ['proj', 1, 'צפייה בפרויקט ראשון'], ['proj', 2, 'צפייה בפרויקט שני'], ['staff', 1, 'פגישת הנהלה'], ['staff', 2, 'פגישת צוות'], ['task', 0, 'משימה אחרת']];
-  var LEG = [['visit', 'ביקורים'], ['vaada', 'ועדות מלוות'], ['proj', 'צפייה בפרויקטים'], ['staff', 'הנהלה וצוות'], ['task', 'משימות אחרות'], ['action', 'דד ליין של מטרות']];
+  /* חלון הזמן: מתאריך, עד תאריך, שם קצר לשורת החלונות בלוח */
+  var WIN = {
+    visit1: ['2026-09-01', '2026-10-15', 'ביקור 1'], visit2: ['2026-10-16', '2026-11-15', 'ביקור 2'], vaada1: ['2026-11-16', '2026-12-31', 'ועדה 1'],
+    visit3: ['2027-01-01', '2027-02-15', 'ביקור 3'], visit4: ['2027-02-16', '2027-03-31', 'ביקור 4'], visit5: ['2027-04-01', '2027-05-15', 'ביקור 5'],
+    vaada2: ['2027-05-16', '2027-06-30', 'ועדה 2'], sum1: ['2027-06-01', '2027-06-30', 'סיכום וסיום'], party1: ['2027-06-01', '2027-06-30', '']
+  };
+  function win(k) { return WIN[k[0] + k[1]] || null; }
+  function dm(d) { return +d.slice(8) + '.' + +d.slice(5, 7); }
+  function winTxt(w) { return dm(w[0]) + '–' + dm(w[1]); }
+  function outWin(k, d) { var w = win(k); return !!(w && d && (d < w[0] || d > w[1])); }
+  var LEG = [['visit', 'ביקורים'], ['vaada', 'ועדות מלוות'], ['sum', 'סיכום שנה'], ['party', 'מסיבת סיום'], ['proj', 'צפייה בפרויקטים'], ['staff', 'הנהלה וצוות'], ['task', 'משימות אחרות'], ['action', 'דד ליין של מטרות']];
   var DOW = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
   var YEAR = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08'];
   var MN = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -86,8 +98,9 @@
   function status(semel, supId) {
     var its = items(semel, '', supId), n = function (k) { return its.filter(function (x) { return x.kind === k && x.date; }).length; }, miss = [];
     if (!(its.some(function (g) { return g.kind === 'goal' && g.text; }) && n('action'))) miss.push('מטרות');
-    if (!n('visit')) miss.push('ביקורים');
+    if (n('visit') < 5) miss.push('ביקורים');
     if (!noVaada(semel) && n('vaada') < 2) miss.push('ועדות');
+    if (!n('sum') || !n('party')) miss.push('סיכום וסיום');
     if (n('proj') < 2) miss.push('פרויקטים');
     if (!n('staff')) miss.push('הנהלה וצוות');
     return { miss: miss, started: its.some(function (x) { return x.text || x.date; }) };
@@ -237,13 +250,27 @@
   }
   window.addEventListener('hashchange', function () { flush(); closeDlg(); route(); });
 
-  function roBar() { return edit() ? '' : '<div class="ro"><span>התוכנית של ' + esc(supObj().name) + ' · לקריאה בלבד</span><a href="#/">חזרה למעקב</a></div>'; }
+  function roBar() { return edit() ? '' : '<div class="ro"><span>התוכנית של ' + esc(supObj().name) + '. במבט מטה אפשר רק לצפות. הוספה ושינוי נעשים במבט המפקח.ת.</span><a href="#/">חזרה למעקב</a></div>'; }
   function title(t, note) { return roBar() + '<div class="ph"><div><h1>' + t + '</h1>' + (note ? '<p>' + note + '</p>' : '') + '</div></div>'; }
   /* שורת בתי הספר: לחיצה מחליפה בית ספר באותו דף */
   function schoolBar(base) {
-    return '<nav class="sbar" aria-label="בתי הספר שלי">' + mySchools().map(function (s) { var on = s.semel === S.sem; return '<a href="' + base + esc(s.semel) + '" class="' + (on ? 'on' : '') + (s.red ? ' isred' : '') + '"' + (on ? ' aria-current="true"' : '') + (s.red ? ' title="בית ספר אדום"' : '') + '>' + esc(s.name) + '</a>'; }).join('') + '</nav>';
+    return '<nav class="sbar" aria-label="בתי הספר שלי">' + mySchools().map(function (s) { var on = s.semel === S.sem; return '<a style="--ln:' + lineOf(s.semel) + '" href="' + base + esc(s.semel) + '" class="' + (on ? 'on' : '') + (s.red ? ' isred' : '') + '"' + (on ? ' aria-current="true"' : '') + (s.red ? ' title="בית ספר אדום"' : '') + '>' + esc(s.name) + '</a>'; }).join('') + '</nav>';
   }
   function center(sel) { var a = $(sel), p = a && a.parentNode; if (p && p.scrollWidth > p.clientWidth) { var x = a.getBoundingClientRect(), y = p.getBoundingClientRect(); p.scrollLeft += x.left + x.width / 2 - y.left - y.width / 2; } }
+
+  /* צבע קבוע לכל בית ספר, לפי מקומו ברשימה של המפקח.ת */
+  var LINES = ['#2F86C5', '#8E5FA3', '#4F8F5B', '#D9960F', '#D9603F', '#168C8C', '#B5487A', '#6B7FD1', '#83932A', '#C27432', '#4A5F9E', '#2C7566', '#A05A5A', '#5B8FA8'];
+  function lineOf(sem) { var i = mySchools().map(function (s) { return s.semel; }).indexOf(sem); return i < 0 ? '#4F6E7A' : LINES[i % LINES.length]; }
+  /* השנה של בית הספר בשורה אחת: חודש לעמודה, וכל מועד במקומו */
+  function yearStrip(sem) {
+    var all = dated().filter(function (x) { return x.semel === sem && x.kind !== 'action'; }), cur = S.plan.today.slice(0, 7);
+    return '<div class="yr" tabindex="0" role="region" aria-label="המועדים השנה">' + YEAR.map(function (m) {
+      return '<div class="yr-m' + (m === cur ? ' now' : m < cur ? ' past' : '') + '"><small>' + monthShort(m) + '</small><span>' + all.filter(function (x) { return x.date.slice(0, 7) === m; }).map(function (x) {
+        var t = esc(label(x) + ', ' + D.fmtDate(x.date));
+        return '<button type="button" class="mk k-' + x.kind + (x.done ? ' done' : x.date < S.plan.today ? ' late' : '') + '" data-yr="' + esc(x.id) + '" title="' + t + '" aria-label="' + t + '">' + (+x.date.slice(8)) + '</button>';
+      }).join('') + '</span></div>';
+    }).join('') + '</div>';
+  }
 
   /* ===== דשבורד של בית ספר ===== */
   var SECS = ['talmidim', 'tichnunGap', 'maarachot', 'rasmi', 'aklim', 'chosarim', 'hatmada', 'mipui', 'chanichut'];
@@ -257,23 +284,34 @@
     var sc = schoolOf(S.sem), sem = S.sem, next = dated().filter(function (x) { return x.semel === sem && !x.done && x.date >= S.plan.today; });
     var goals = items(sem, 'goal').filter(function (g) { return g.text; }), nx = next.filter(function (x) { return x.kind !== 'action'; })[0];
     APP.innerHTML = roBar() + schoolBar('#/s/') +
-      '<section class="hero' + (sc.red ? ' hred' : '') + '"><div><h1>' + esc(sc.name) + '</h1><p>' + esc([sc.network, sc.district].filter(Boolean).join(' · ')) + '</p>' + (sc.red ? '<span class="redflag">בית ספר אדום</span>' : '') + '</div>' +
-      '<a class="nextv" href="#/luz"><small>הבא בלוז</small>' + (nx ? '<b>' + nx.date.slice(8) + '.' + nx.date.slice(5, 7) + '</b><span>' + esc(nx.kind === 'task' ? label(nx) : kindOf(nx)[2]) + ' · ' + inDays(nx.date) + '</span>' : '<b>—</b><span>' + (edit() ? 'קביעת ביקור' : 'לא נקבע') + '</span>') + '</a></section>' +
+      '<section class="hero' + (sc.red ? ' hred' : '') + '" style="--ln:' + lineOf(sem) + '"><div class="h-name"><h1>' + esc(sc.name) + '</h1><p>' + esc([sc.network, sc.district].filter(Boolean).join(' · ')) + '</p>' + (sc.red ? '<span class="redflag">בית ספר אדום</span>' : '') + '</div>' +
+      '<a class="nextv" href="#/luz"><small>הבא בלוז</small>' + (nx ? '<b>' + nx.date.slice(8) + '.' + nx.date.slice(5, 7) + '</b><span>' + esc(nx.kind === 'task' ? label(nx) : kindOf(nx)[2]) + ' · ' + inDays(nx.date) + '</span>' : '<b>—</b><span>לא נקבע</span>') + '</a>' + (edit() ? '<button type="button" class="btn addv" data-addv>' + I.plus + 'הוספת פגישה</button>' : '') + yearStrip(sem) + '</section>' +
       '<div id="body"><div class="loading">טוען…</div></div>' +
       '<div class="two"><section class="card c-sage"><h2>' + I.target + 'המטרות שלי כאן</h2>' + (goals.length ? dots(goals.map(function (g) { return g.text; })) : '<p class="muted">עוד לא נכתבו מטרות.</p>') + '<a class="more" href="#/goals/' + esc(sem) + '">למטרות ולפעולות</a></section>' +
       '<section class="card c-sky"><h2>' + I.cal + 'מה מתוכנן כאן</h2>' + (next.length ? '<ul class="mlist">' + next.slice(0, 4).map(function (x) { return mline(x, true); }).join('') + '</ul>' : '<p class="muted">אין תאריכים קרובים.</p>') + '<a class="more" href="#/luz">ללוז המלא</a></section></div>';
-    center('.sbar .on');
+    center('.sbar .on'); center('.yr .now');
+    $$('[data-yr]', APP).forEach(function (b) { b.onclick = function () { openDlg(find(b.dataset.yr)); }; });
+    /* הביקור הבא שעוד אין לו תאריך */
+    if ($('[data-addv]')) $('[data-addv]').onclick = function () {
+      var k = KINDS.map(function (x, i) { return i; }).filter(function (i) { var x = KINDS[i]; return x[0] === 'visit' && !items(sem, 'visit').some(function (y) { return y.slot === x[1] && y.date; }); })[0];
+      NEW = { k: k == null ? 0 : k, semel: sem, date: '', text: '' }; location.hash = '#/luz';
+    };
     school(sem).then(function (r) {
       if (S.sem !== sem || page() !== 'dash' || !$('#body')) return;
       var n = sys(r, 'nispach'), miss = n && Array.isArray(n.missing) ? n.missing.map(function (x) { return x && x[0]; }).filter(function (x) { return x && !(r.school.noChanichut && x === 'רכז.ת חניכות'); }) : [];
       var other = ((r.sections.chosarim && r.sections.chosarim.rows) || []).filter(function (x) { var d = x.data || {}; return !d.closedAt && d.status !== 'סגור' && !/nispach/.test(x.sub); }).map(function (x) { return x.data && x.data.text || x.sub; });
       var m = D.metricsSlide(r.sections.hatmada, sc.semel, sc.network);
-      $('#body').innerHTML = D.dashRow(r.school, r.sections).replace(/<a class="kn/g, '<a target="_blank" rel="noopener" class="kn') +
+      $('#body').innerHTML = '<h2 class="d-h">המצב בבית הספר</h2>' + D.dashRow(r.school, r.sections).replace(/<a class="kn/g, '<a target="_blank" rel="noopener" class="kn') +
         (sc.red ? '<section class="card c-coral"><h2>' + I.alert + 'למה בית הספר אדום</h2><div class="tags">' + D.redTags(sc.red, sc.semel, sc.network) + '</div></section>' : '') +
         '<div class="two"><section class="card c-coral"><h2>' + I.users + 'בעלי תפקידים שחסרים</h2>' + (!n ? '<p class="muted">אין עדיין נתון מהנספח.</p>' : !n.sent ? '<p class="miss">נספח בעלי התפקידים טרם הוגש.</p>' : miss.length ? '<div class="pills">' + miss.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<p class="good">כל התפקידים אוישו.</p>') + '</section>' +
         '<section class="card c-sand"><h2>' + I.alert + 'חוסרים נוספים</h2>' + (other.length ? dots(other) : '<p class="muted">אין חוסרים פתוחים במערכות המחוברות.</p>') + '</section></div>' +
         '<section class="card c-lilac"><details class="fold"><summary><h2>' + D.ic('cap') + 'נתוני גמר</h2></summary>' + D.renderRasmi(r.sections.rasmi || { rows: [] }, r.school, r.sections.chanichut, false, true) + '</details></section>' +
         (m ? '<section class="card c-sky"><details class="fold"><summary><h2>' + D.ic('trend') + 'מדדי צמיחה והתמדה</h2></summary>' + m + '</details></section>' : '');
+      /* אחוז מוצג גם כמקום על קו מ-0 עד 100 */
+      $$('#body .kn', APP).forEach(function (k) {
+        var v = $('.v', k), m = v && /^\s*(\d{1,3})%/.exec(v.textContent);
+        if (m && +m[1] <= 100) { k.classList.add('pct'); k.insertAdjacentHTML('beforeend', '<i class="trk" aria-hidden="true"><s style="right:' + m[1] + '%"></s></i>'); }
+      });
     }, function (e) { if (e && e.message !== 'session' && S.sem === sem && $('#body')) $('#body').innerHTML = D.stateBox('info', errText(e), ''); });
   }
 
@@ -282,8 +320,8 @@
   function luzView() {
     var L = mySchools(), all = dated().filter(function (x) { return !x.semel || schoolOf(x.semel); }), n = {};
     all.forEach(function (x) { n[x.kind] = (n[x.kind] || 0) + 1; });
-    var need = { vaada: 2 * L.filter(function (s) { return !noVaada(s.semel); }).length, proj: 2 * L.length };
-    var form = edit() ? '<form class="quick" id="qf" novalidate><label><span>מה</span><select id="qk">' + KINDS.map(function (k, i) { return '<option value="' + i + '"' + (i === NEW.k ? ' selected' : '') + '>' + k[2] + '</option>'; }).join('') + '</select></label>' +
+    var need = { visit: 5 * L.length, vaada: 2 * L.filter(function (s) { return !noVaada(s.semel); }).length, sum: L.length, party: L.length, proj: 2 * L.length };
+    var form = edit() ? '<form class="quick" id="qf" novalidate><h2 class="q-h">הוספת פגישה, ביקור או משימה</h2><label><span>מה</span><select id="qk">' + KINDS.map(function (k, i) { var w = win(k); return '<option value="' + i + '"' + (i === NEW.k ? ' selected' : '') + '>' + k[2] + (w ? ' (' + winTxt(w) + ')' : '') + '</option>'; }).join('') + '</select></label>' +
       '<label><span>בית ספר</span><select id="qs"><option value="">בחירה</option>' + L.map(function (s) { return '<option value="' + esc(s.semel) + '"' + (s.semel === NEW.semel ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select></label>' +
       '<label><span>מתי</span><input type="date" id="qd" min="2026-08-01" max="2027-08-31" value="' + esc(NEW.date) + '"></label>' +
       '<label class="w"><span>פירוט</span><input type="text" id="qt" maxlength="300" value="' + esc(NEW.text) + '"></label><button class="btn">' + I.plus + 'הוספה</button><p class="hint" id="qh" role="status"></p></form>' : '';
@@ -303,17 +341,18 @@
       luzView(); $('#qf').scrollIntoView({ block: 'center' }); $(p[1] ? '#qt' : '#qd').focus();
     }; });
     $('#qf').onsubmit = function (e) { e.preventDefault(); addQuick(); };
-    $('#qk').onchange = $('#qs').onchange = function () { keep(); hint(); };
+    $('#qk').onchange = $('#qs').onchange = $('#qd').onchange = function () { keep(); hint(); };
     hint();
   }
   function keep() { if ($('#qf')) NEW = { k: +$('#qk').value, semel: $('#qs').value, date: $('#qd').value, text: $('#qt').value }; }
   /* ועדה: אין השנה / כבר נקבעה / מועד שרשום במעגל (מוצע, לא נכתב לבד) */
   function hint() {
-    var k = KINDS[NEW.k], el = $('#qh'), sem = NEW.semel; el.textContent = '';
+    var k = KINDS[NEW.k], el = $('#qh'), sem = NEW.semel, w = win(k);
+    el.textContent = outWin(k, NEW.date) ? 'שימו לב: התאריך מחוץ לחלון של ' + k[2] + ' (' + winTxt(w) + ').' : w ? k[2] + ': בין ' + winTxt(w) + '.' : '';
     if (!sem || !k[1] || k[0] === 'staff') return;
     if (k[0] === 'vaada' && noVaada(sem)) { el.textContent = 'בבית הספר הזה אין ועדה מלווה השנה.'; return; }
     var was = items(sem, k[0]).filter(function (x) { return x.slot === k[1] && x.date; })[0];
-    if (was) { el.textContent = 'כבר נקבע ל-' + D.fmtDate(was.date) + '. תאריך חדש יחליף אותו.'; return; }
+    if (was) { el.textContent += ' כבר נקבע ל-' + D.fmtDate(was.date) + '. תאריך חדש יחליף אותו.'; return; }
     if (k[0] === 'vaada') school(sem).then(function (r) {
       var v = sys(r, 'vaada'), o = v && v[k[1] === 1 ? 'a' : 'b'], d = o && o.date;
       if (!d || NEW.semel !== sem || KINDS[NEW.k] !== k || !$('#qh')) return;
@@ -331,11 +370,20 @@
     var it = k[1] && k[0] !== 'staff' ? items(NEW.semel, k[0]).filter(function (x) { return x.slot === k[1]; })[0] : null;
     if (it) { it.date = NEW.date; if (NEW.text.trim()) it.text = NEW.text.trim(); } else it = add({ kind: k[0], slot: k[1], semel: NEW.semel, date: NEW.date, text: NEW.text.trim() });
     touch(it, true); NEW.date = ''; NEW.text = ''; OFF[k[0]] = false;
+    if (outWin(k, it.date)) toast('נשמר. שימו לב: ' + k[2] + ' מתוכנן בין ' + winTxt(win(k)) + '.');
     if (S.month && YEAR.indexOf(it.date.slice(0, 7)) > -1) S.month = it.date.slice(0, 7);
     luzView(); var b = $('[data-it="' + it.id + '"]'); if (b) b.classList.add('pop');
   }
   /* הלוח: שורה לבית ספר. כל השנה = עמודה לחודש; חודש = עמודה ליום. הסימון בצבע של הסוג, ובתצוגת שנה כתוב בו היום בחודש */
-  var MKI = { visit: I.walk, vaada: I.users, proj: I.eye, staff: I.chat, action: I.target, task: I.tick };
+  var MKI = { visit: I.walk, vaada: I.users, proj: I.eye, staff: I.chat, action: I.target, task: I.tick, sum: I.list, party: I.check };
+  /* שורת החלונות מעל בתי הספר: איזה ביקור או ועדה מתוכננים בכל חודש (בתצוגת חודש: בכל יום) */
+  function winRow(cols, m) {
+    return '<div class="g-row g-win"><div class="g-name">חלון זמן</div>' + cols.map(function (c) {
+      var a = m ? c : c + '-01', b = m ? c : c + '-' + days(c);
+      var hit = Object.keys(WIN).filter(function (key) { var w = WIN[key]; return w[2] && w[0] <= b && w[1] >= a; });
+      return '<div class="g-cell">' + hit.map(function (key) { return '<span class="wn k-' + key.replace(/\d/, '') + '" title="' + esc(WIN[key][2] + ': ' + winTxt(WIN[key])) + '">' + esc(m ? WIN[key][2].replace(/[^\d]/g, '') || '★' : WIN[key][2]) + '</span>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
   function gantt(L, all) {
     var m = S.month, cols = m ? Array.apply(null, Array(days(m))).map(function (_, i) { return m + '-' + ('0' + (i + 1)).slice(-2); }) : YEAR, today = S.plan.today;
     var vis = all.filter(function (x) { return !OFF[x.kind]; }), tcol = cols.indexOf(m ? today : today.slice(0, 7));
@@ -345,11 +393,11 @@
     };
     var cls = function (c, i) { return 'g-cell' + (i === tcol ? ' now' : '') + (m && dow(c) > 4 ? ' we' : ''); };
     var line = function (sem, name, red) {
-      return '<div class="g-row"><div class="g-name' + (red ? ' isred' : '') + '">' + (sem ? '<a href="#/s/' + esc(sem) + '">' + esc(name) + '</a>' : esc(name)) + '</div>' + cols.map(function (c, i) {
+      return '<div class="g-row" style="--ln:' + lineOf(sem) + '"><div class="g-name' + (red ? ' isred' : '') + '">' + (sem ? '<a href="#/s/' + esc(sem) + '">' + esc(name) + '</a>' : esc(name)) + '</div>' + cols.map(function (c, i) {
         return '<div class="' + cls(c, i) + '" data-cell="' + esc(sem) + '|' + (m ? c : '') + '">' + vis.filter(function (x) { return x.semel === sem && (m ? x.date === c : x.date.slice(0, 7) === c); }).map(mark).join('') + '</div>';
       }).join('') + '</div>';
     };
-    return '<div class="gantt ' + (m ? 'bym' : 'byy') + '" style="--n:' + cols.length + '" tabindex="0" role="region" aria-label="לוח גאנט"><div class="g-row g-head"><div class="g-name">בית ספר</div>' + cols.map(function (c, i) { return '<div class="' + cls(c, i) + (i === tcol ? ' g-today' : '') + '">' + (m ? '<small>' + DOW[dow(c)] + '</small>' + +c.slice(8) : monthShort(c)) + '</div>'; }).join('') + '</div>' +
+    return '<div class="gantt ' + (m ? 'bym' : 'byy') + '" style="--n:' + cols.length + '" tabindex="0" role="region" aria-label="לוח גאנט"><div class="g-row g-head"><div class="g-name">בית ספר</div>' + cols.map(function (c, i) { return '<div class="' + cls(c, i) + (i === tcol ? ' g-today' : '') + '">' + (m ? '<small>' + DOW[dow(c)] + '</small>' + +c.slice(8) : monthShort(c)) + '</div>'; }).join('') + '</div>' + winRow(cols, m) +
       L.map(function (s) { return line(s.semel, s.name, s.red); }).join('') + line('', 'משימות אחרות') + '</div>';
   }
   /* חלונית לשינוי פריט */
@@ -366,6 +414,7 @@
     $('#dsave').onclick = function () {
       if (!okDate($('#dd').value)) { toast('התאריך צריך להיות בין אוגוסט 2026 לאוגוסט 2027.'); return; }
       x.date = $('#dd').value; x.text = $('#dt').value.trim(); x.done = $('#dc').checked ? x.done || S.plan.today : ''; touch(x, true); closeDlg(); render();
+      var k = kindOf(x); if (k && outWin(k, x.date)) toast('נשמר. שימו לב: ' + k[2] + ' מתוכנן בין ' + winTxt(win(k)) + '.');
     };
     $('#ddel').onclick = function () { if (confirm('למחוק?')) { closeDlg(); remove(x); } };
   }
