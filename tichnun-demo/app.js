@@ -321,13 +321,17 @@
         return '<button type="button" class="chip' + (S.filter === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + esc(c[1]) + '<b>' + (cnt[c[0]] || 0) + '</b></button>';
       }).join('') + '</div>' +
       '<div class="tools"><input type="text" id="q" placeholder="חיפוש בית ספר, רשת או מפקח.ת" value="' + esc(S.q) + '">' +
-      '<div class="vtoggle" id="vt"><button type="button" data-m="table"' + (S.mode !== 'kanban' ? ' class="on"' : '') + '>טבלה</button><button type="button" data-m="kanban"' + (S.mode === 'kanban' ? ' class="on"' : '') + '>לוח שלבים</button></div></div>' +
+      '<div class="vtoggle" id="vt"><button type="button" data-m="table"' + (S.mode !== 'kanban' && S.mode !== 'sum' ?' class="on"' : '') + '>טבלה</button><button type="button" data-m="kanban"' + (S.mode === 'kanban' ? ' class="on"' : '') + '>לוח שלבים</button><button type="button" data-m="sum"' + (S.mode === 'sum' ? ' class="on"' : '') + '>סיכום התכנון</button></div></div>' +
       '<div class="kanban" id="kb"' + (S.mode === 'kanban' ? '' : ' hidden') + '></div>' +
-      '<div class="tablewrap" id="tw"' + (S.mode === 'kanban' ? ' hidden' : '') + '><table class="grid board"><thead><tr><th>בית ספר</th><th>רשת</th><th>מפקח.ת פדגוגי.ת</th><th>שלב</th>' +
+      '<div class="tablewrap" id="tw"' + (S.mode !== 'kanban' && S.mode !== 'sum' ? '' : ' hidden') + '><table class="grid board"><thead><tr><th>בית ספר</th><th>רשת</th><th>מפקח.ת פדגוגי.ת</th><th>שלב</th>' +
       '<th class="n">תכנון ' + esc(PY) + '<br><small>מאושר</small></th><th class="n">נוכחות נובמבר<br><small>לתשלום, ' + esc(PY) + '</small></th><th class="n">תכנון ' + esc(Y) + '<br><small>המשרד, לפי הנוסחה</small></th>' +
       '<th class="n">מדד<br>צמיחה</th><th class="n">מדד<br>התמדה</th>' +
       '<th>ועדת תכנון</th><th class="n">תכנון ' + esc(Y) + '<br><small>מאושר סופי</small></th><th class="n">כיתות קטנות</th><th>סימונים</th></tr></thead><tbody id="tb"></tbody>' +
-      '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(novTot) + '</td><td class="n">' + fmtN(fcTot) + '</td><td></td><td></td><td></td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>';
+      '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(novTot) + '</td><td class="n">' + fmtN(fcTot) + '</td><td></td><td></td><td></td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>' +
+      /* סיכום התכנון אחרי ועדת התכנון (דורית, 22.12.26): שורה לכל בית ספר, לחיצה פותחת את סיכום התכנון המלא */
+      '<div class="tablewrap" id="sw"' + (S.mode === 'sum' ? '' : ' hidden') + '><table class="grid board sumt"><thead><tr><th>מחוז</th><th>בית ספר</th><th class="n">סמל</th><th>כיתות לפי שכבה</th>' +
+      '<th class="n">תלמידים<br><small>מאושר, ' + esc(Y) + '</small></th><th>מגמות</th><th>פעילויות נוספות</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table>' +
+      '<p class="muted sumnote">הפירוט מופיע אחרי שהתכנון עבר את ועדת התכנון. לחיצה על בית ספר פותחת את כל פירוט התכנון.</p></div>';
     var notSent = real.filter(function (r) { return r.status === 'draft'; });
     if (notSent.length) h += '<details class="fold"><summary>טרם הגישו (' + notSent.length + ')</summary><div>' +
       '<button type="button" class="btn ghost" id="copyMissing">' + ic('copy') + 'העתקת הרשימה</button>' +
@@ -341,7 +345,7 @@
       S.mode = b.dataset.m; try { localStorage.setItem('tichnun_mode', S.mode); } catch (er) {}
       drawBoard();
     };
-    $('#xls').onclick = exportXls;
+    $('#xls').onclick = function () { if (S.mode === 'sum') exportSum(); else exportXls(); };
     if ($('#copyMissing')) $('#copyMissing').onclick = function () {
       var t = notSent.map(function (r) { return r.name + ' — ' + r.sups.join(', '); }).join('\n');
       copyText(t).then(function () { toast('הרשימה הועתקה (' + notSent.length + ')'); });
@@ -354,7 +358,7 @@
       if (S.filter === 'new' && !(r.status === 'draft' && !r.started)) return false;
       if (S.filter === 'draft' && !(r.status === 'draft' && r.started)) return false;
       if (['all', 'mine', 'new', 'draft'].indexOf(S.filter) < 0 && r.status !== S.filter) return false;
-      if (q && (r.name + ' ' + r.network + ' ' + r.sups.join(' ')).indexOf(q) < 0) return false;
+      if (q && (r.name + ' ' + r.network + ' ' + r.sups.join(' ') + ' ' + (r.district || '') + ' ' + r.semel).indexOf(q) < 0) return false;
       return true;
     });
     rows.sort(function (a, b) { return (b.demo - a.demo) || (b.mine - a.mine) || a.name.localeCompare(b.name, 'he'); });
@@ -386,6 +390,67 @@
           (r.started ? ' · <span class="kn">' + fmtN(r.approvedN != null ? r.approvedN : r.total) + '</span> תלמידים' : '') + (r.small ? ' · <span class="tag small">' + r.small + ' כיתות קטנות</span>' : '') + '</small></a>';
       }).join('') + '</div>';
     }).join('');
+    drawSum(rows);
+  }
+  /* ===== סיכום התכנון אחרי ועדת התכנון (דורית, 22.12.26) =====
+     מחוז, שם וסמל, כיתות, תלמידים, מגמות ופעילויות נוספות. מי שעוד לא עבר את הוועדה מסומן, בלי פירוט */
+  var GL = { 'ט': "ט'", 'י': "י'", 'יא': 'יא\'', 'יב': 'יב\'' };
+  function sumPassed(r) { return !!r.plan && (r.status === 'fin' || r.status === 'done'); }
+  function sumRows(rows) {
+    return rows.slice().sort(function (a, b) { return (b.demo - a.demo) || String(a.district).localeCompare(String(b.district), 'he') || a.name.localeCompare(b.name, 'he'); });
+  }
+  function sumState(r) {
+    if (r.status === 'done') return '<span class="tag grow">אושר סופית</span>';
+    if (r.status === 'fin') return '<span class="tag rabbi">הוועדה החליטה · בסיום אצל רכזת הוועדה</span>';
+    return '<span class="tag q">טרם עבר את הוועדה</span> <span class="muted">' + stageLabel(r.status, r.started) + '</span>';
+  }
+  function drawSum(rows) {
+    if (!$('#sb')) return;
+    var B = S.board, list = sumRows(rows), cls = 0, stu = 0, ofek = 0, passed = 0;
+    $('#sb').innerHTML = list.length ? list.map(function (r) {
+      var p = sumPassed(r) ? r.plan : null;
+      if (p && !r.demo) { passed++; cls += p.cls; stu += r.approvedN != null ? r.approvedN : p.total; ofek += p.ofek[1]; }
+      var head = '<td data-l="מחוז">' + esc(r.district || '—') + '</td>' +
+        '<td class="first"><a class="sch" href="#s/' + r.semel + '/send">' + esc(r.name) + '</a>' + (r.demo ? ' <span class="tag q">לדוגמה · לא נספר</span>' : '') + '<div class="sumst">' + sumState(r) + '</div></td>' +
+        '<td class="n" data-l="סמל">' + esc(r.semel) + '</td>';
+      if (!p) return '<tr class="go nopass" data-s="' + r.semel + '">' + head + '<td class="nil">—</td><td class="n nil">—</td><td class="nil">—</td><td class="nil">—</td></tr>';
+      var n = r.approvedN != null ? r.approvedN : p.total;
+      var gl = Object.keys(GL).filter(function (g) { return p.g[g] && p.g[g][0]; }).map(function (g) {
+        return '<li><b>' + GL[g] + '</b> ' + p.g[g][0] + ' כיתות · ' + fmtN(p.g[g][1]) + ' תלמידים</li>';
+      });
+      gl.push('<li class="tot">סה"כ ' + p.cls + ' כיתות</li>');
+      if (p.ofek[0]) gl.push('<li class="muted">אופק תעסוקתי: ' + p.ofek[0] + ' כיתות · ' + fmtN(p.ofek[1]) + ' תלמידים</li>');
+      return '<tr class="go" data-s="' + r.semel + '">' + head +
+        '<td data-l="כיתות לפי שכבה"><ul class="sumli">' + gl.join('') + '</ul></td>' +
+        '<td class="n" data-l="תלמידים"><b>' + fmtN(n) + '</b>' + (p.ofek[1] ? '<br><small class="muted">+' + fmtN(p.ofek[1]) + ' באופק</small>' : '') + '</td>' +
+        '<td data-l="מגמות"><ul class="sumli">' + (p.megs.length ? p.megs.map(function (m) { return '<li>' + esc(m[0]) + ' <span class="muted">· ' + m[1] + ' כיתות · ' + fmtN(m[2]) + '</span></li>'; }).join('') : '<li class="muted">—</li>') + '</ul></td>' +
+        '<td data-l="פעילויות נוספות">' + (p.acts.length ? '<ul class="sumli">' + p.acts.map(function (k) { return '<li>' + esc(actTitle(k)) + '</li>'; }).join('') + '</ul>' : '<span class="muted">אין</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted">אין בתי ספר בסינון הזה.</td></tr>';
+    $('#sf').innerHTML = '<tr><td>סה"כ</td><td>' + passed + ' בתי ספר עברו את הוועדה</td><td></td><td>' + fmtN(cls) + ' כיתות</td><td class="n">' + fmtN(stu) + (ofek ? '<br><small>+' + fmtN(ofek) + ' באופק</small>' : '') + '</td><td></td><td></td></tr>';
+    $$('#sb tr.go').forEach(function (tr) { tr.onclick = function (e) { if (!e.target.closest('a')) location.hash = '#s/' + tr.dataset.s + '/send'; }; });
+  }
+  /* אותו סיכום באקסל: שורה לכל בית ספר */
+  function exportSum() {
+    var B = S.board, Y = B.me.year;
+    var head = ['מחוז', 'סמל', 'בית ספר', 'מצב', "כיתות ט'", "תלמידים ט'", "כיתות י'", "תלמידים י'", "כיתות יא'", "תלמידים יא'", "כיתות יב'", "תלמידים יב'", 'סה"כ כיתות', 'תלמידים מאושר ' + Y, 'כיתות אופק תעסוקתי', 'תלמידי אופק תעסוקתי', 'מגמות', 'פעילויות נוספות'];
+    var lines = [head].concat(sumRows(filtered()).filter(function (r) { return !r.demo; }).map(function (r) {
+      var p = sumPassed(r) ? r.plan : null;
+      var st = r.status === 'done' ? 'אושר סופית' : r.status === 'fin' ? 'הוועדה החליטה, בסיום' : 'טרם עבר את הוועדה';
+      if (!p) return [r.district, r.semel, r.name, st];
+      var a = [r.district, r.semel, r.name, st];
+      Object.keys(GL).forEach(function (g) { a.push(p.g[g][0] || '', p.g[g][0] ? p.g[g][1] : ''); });
+      return a.concat([p.cls, r.approvedN != null ? r.approvedN : p.total, p.ofek[0] || '', p.ofek[0] ? p.ofek[1] : '',
+        p.megs.map(function (m) { return m[0] + ' (' + m[1] + ' כיתות, ' + m[2] + ' תלמידים)'; }).join('; '),
+        p.acts.map(actTitle).join('; ')]);
+    }));
+    downloadCsv(lines, 'סיכום תכנון ' + Y.replace(/"/g, '') + ' - כל בתי הספר.csv');
+  }
+  function downloadCsv(lines, name) {
+    var csv = lines.map(function (l) { return l.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   /* הורדה לאקסל: שורה לכל בית ספר (מיטל, 9.12.26). CSV עם BOM — נפתח באקסל בעברית תקינה */
   function pctCsv(v) { return v == null || v === '' ? '' : Math.round(v * 100) + '%'; }
