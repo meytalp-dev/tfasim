@@ -179,6 +179,8 @@ body.hide-cm .cm{display:none}
 /* ===== הערות משותפות ===== */
 .cm{background:color-mix(in srgb,var(--c,#d9a400) 12%,#fff);border-color:color-mix(in srgb,var(--c,#d9a400) 45%,#fff);color:var(--ink)}
 .cm b{color:var(--c,#7a5a06)}
+article [data-b]{cursor:text;border-radius:6px;transition:background .15s}
+@media (hover:hover){article [data-b]:hover{background:#f6f9ff}}
 mark.hl{background:color-mix(in srgb,var(--c) 22%,transparent);color:inherit;border-bottom:2px solid var(--c);border-radius:3px;padding:0 1px;cursor:pointer;transition:background .2s}
 mark.hl.flash,mark.hl:hover{background:color-mix(in srgb,var(--c) 40%,transparent)}
 .cwrap{display:block;margin:8px 0 12px;font-size:14.5px;line-height:1.6}
@@ -268,7 +270,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
   <button class="btn" id="bPrint" type="button"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></svg><span class="lbl">הדפסה / PDF</span></button>
 </div></header>
 
-<div class="howto"><div class="in"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>כדי להעיר: מסמנים מילה או משפט במסמך ולוחצים "הוספת הערה". ההערות נשמרות עם השם שלכם, וכל מי שפותח את הקישור רואה אותן.</span></div></div>
+<div class="howto"><div class="in"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>כדי להעיר: לוחצים על מילה במשפט ואז על "הערה על המשפט". כדי להעיר על קטע מדויק, מסמנים אותו ולוחצים "הוספת הערה". ההערות נשמרות עם השם שלכם, וכל מי שפותח את הקישור רואה אותן.</span></div></div>
 
 <div class="hero">
   <img class="print-logo" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
@@ -287,7 +289,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
   </main>
 </div>
 
-<button id="addBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/><path d="M12 8v4M10 10h4"/></svg>הוספת הערה</button>
+<button id="addBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/><path d="M12 8v4M10 10h4"/></svg><span id="addLbl">הוספת הערה</span></button>
 
 <aside class="drawer" id="drawer" aria-label="הערות">
   <div class="dh"><h3>הערות במסמך</h3><button class="btn" id="bShow" type="button">הסתרה במסמך</button><button class="btn" id="bClose" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -316,7 +318,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
   var NAME_KEY = 'hearchut-name', ROUTE_KEY = 'hearchut-route';
   var PAL = ['#2D5BB0','#C2410C','#0F766E','#7C3AED','#B91C1C','#A16207','#0E7490','#BE185D','#4D7C0F','#475569'];
   var doc = document.getElementById('doc'), body = document.body;
-  var comments = [], me = localStorage.getItem(NAME_KEY) || '', filter = '';
+  var comments = [], hidden = [], me = localStorage.getItem(NAME_KEY) || '', filter = '';
 
   function $(id){ return document.getElementById(id) }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
@@ -414,9 +416,9 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
     if(c.quote && c.orphan) h += '<span class="q">על: "'+esc(c.quote)+'"</span>';
     h += '<span class="ctext">'+esc(c.text)+'</span>';
     replies.forEach(function(r){
-      h += '<span class="reply cbox-r" data-c="'+esc(r.id)+'" style="--c:'+color(r.by)+'"><span class="ch"><b>'+esc(r.by)+'</b><span class="when">'+(r.pending?'שומר...':when(r.ts))+'</span>'+(r.by===me&&!r.pending?'<button class="lnk del" data-del="'+esc(r.id)+'" type="button">מחיקה</button>':'')+'</span><span class="ctext">'+esc(r.text)+'</span></span>';
+      h += '<span class="reply cbox-r" data-c="'+esc(r.id)+'" style="--c:'+color(r.by)+'"><span class="ch"><b>'+esc(r.by)+'</b><span class="when">'+(r.pending?'שומר...':when(r.ts))+'</span>'+(!r.pending?'<button class="lnk del" data-del="'+esc(r.id)+'" type="button">מחיקה</button>':'')+'</span><span class="ctext">'+esc(r.text)+'</span></span>';
     });
-    h += '<span class="cact"><button class="lnk" data-reply="'+esc(c.id)+'" type="button">'+(c.word?'תשובה':'תגובה')+'</button>'+(c.by===me&&!c.pending&&!c.word?'<button class="lnk" data-edit="'+esc(c.id)+'" type="button">עריכה</button><button class="lnk del" data-del="'+esc(c.id)+'" type="button">מחיקה</button>':'')+'</span>';
+    h += '<span class="cact"><button class="lnk" data-reply="'+esc(c.id)+'" type="button">'+(c.word?'תשובה':'תגובה')+'</button>'+(c.word?'<button class="lnk del" data-hide="'+esc(c.id)+'" type="button">מחיקה</button>':'')+(!c.pending&&!c.word?(c.by===me?'<button class="lnk" data-edit="'+esc(c.id)+'" type="button">עריכה</button>':'')+'<button class="lnk del" data-del="'+esc(c.id)+'" type="button">מחיקה</button>':'')+'</span>';
     el.innerHTML = h; return el;
   }
   function render(){
@@ -433,7 +435,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
     });
     /* הערות מגרסת ה-Word: כרטיס עם אפשרות לענות */
     doc.querySelectorAll('.cm').forEach(function(w){
-      var id = 'w' + w.dataset.w, blk = w.closest('[data-b]') || (w.closest('h2, h3') || w.parentElement).querySelector('[data-b]'); if(!blk) return;
+      var id = 'w' + w.dataset.w; if(hidden.indexOf(id)>=0) return; var blk = w.closest('[data-b]') || (w.closest('h2, h3') || w.parentElement).querySelector('[data-b]'); if(!blk) return;
       var reps = comments.filter(function(r){ return r.parent===id }).sort(function(a,b){ return a.ts-b.ts });
       wrapFor(blk).appendChild(card({ id:id, by:w.dataset.a, text:(w.querySelector('.ct')||w).textContent, ts:0, word:true }, reps));
     });
@@ -449,7 +451,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
   }
   function renderList(){
     var tops = comments.filter(function(c){ return !c.parent });
-    var word = Array.prototype.slice.call(doc.querySelectorAll('.cm'));
+    var word = Array.prototype.slice.call(doc.querySelectorAll('.cm')).filter(function(w){ return hidden.indexOf('w'+w.dataset.w)<0 });
     $('cnt').textContent = tops.length + word.length;
     var authors = {}; tops.forEach(function(c){ authors[c.by]=1 }); word.forEach(function(w){ authors[w.dataset.a||'']=1 });
     var f = $('filters'); f.innerHTML='';
@@ -504,7 +506,7 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
     return api('GET').then(function(j){
       setNet(true);
       var pend = comments.filter(function(c){ return c.pending });
-      comments = (j.comments||[]).concat(pend);
+      comments = (j.comments||[]).concat(pend); hidden = j.hidden||[];
       if(!document.querySelector('.rform') && !$('dlgBack').classList.contains('show')) render(); else renderList();
     }).catch(function(){ setNet(false) }).then(function(){ loading = false });
   }
@@ -523,16 +525,44 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
     var raw = fragText(r.cloneContents()); var lead = raw.length - raw.replace(/^\s+/,'').length;
     return { block: b.dataset.b, quote: quote.slice(0, 600), off: off + lead, rect: r.getBoundingClientRect() };
   }
+  var clickMode = false;
+  function showBtn(label){ $('addLbl').textContent = label; addBtn.style.left = (sel.rect.left + sel.rect.width/2) + 'px'; addBtn.style.top = Math.max(sel.rect.top, 70) + 'px'; addBtn.classList.add('show') }
   function placeBtn(){
-    sel = readSel();
-    if(!sel){ addBtn.classList.remove('show'); return }
+    var s = readSel();
+    if(!s){ if(!clickMode){ sel = null; addBtn.classList.remove('show') } return }
+    clickMode = false; sel = s; showBtn('הוספת הערה'); return;
     addBtn.style.left = (sel.rect.left + sel.rect.width/2) + 'px'; addBtn.style.top = Math.max(sel.rect.top, 70) + 'px';
     addBtn.classList.add('show');
   }
   var st; document.addEventListener('selectionchange', function(){ clearTimeout(st); st = setTimeout(placeBtn, 180) });
-  window.addEventListener('scroll', function(){ if(addBtn.classList.contains('show')) placeBtn() }, {passive:true});
+  window.addEventListener('scroll', function(){ if(!addBtn.classList.contains('show')) return; if(clickMode){ clickMode=false; sel=null; addBtn.classList.remove('show') } else placeBtn() }, {passive:true});
+  /* לחיצה על מילה: הערה על המשפט שהיא בתוכו, בלי צורך לסמן */
+  function caretAt(x, y){
+    if(document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if(document.caretPositionFromPoint){ var p = document.caretPositionFromPoint(x, y); if(!p) return null; var r = document.createRange(); r.setStart(p.offsetNode, p.offset); return r }
+    return null;
+  }
+  doc.addEventListener('click', function(e){
+    if(e.target.closest('.cwrap, mark.hl, a, button, .cm')) return;
+    var s = window.getSelection(); if(s && !s.isCollapsed && String(s).trim()) return;
+    var r = caretAt(e.clientX, e.clientY); if(!r) return;
+    var n = r.startContainer, el = n.nodeType===1 ? n : n.parentElement; if(!el || el.closest('.cwrap, .cm')) return;
+    var b = el.closest('[data-b]'); if(!b){ clickMode=false; sel=null; addBtn.classList.remove('show'); return }
+    var pre = document.createRange(); pre.setStart(b, 0); pre.setEnd(r.startContainer, r.startOffset);
+    var off = fragText(pre.cloneContents()).length, tx = blockText(b);
+    /* סוף משפט: ?!; או שורה חדשה תמיד; נקודה ונקודתיים רק לפני רווח או בסוף (לא "מנהל.ת") */
+    var isEnd = function(i){ var c = tx[i]; if(c===undefined) return false; if(/[?!;\n]/.test(c)) return true; return /[.:]/.test(c) && (i+1 >= tx.length || /\s/.test(tx[i+1])) };
+    var st0 = off; while(st0 > 0 && !isEnd(st0-1)) st0--;
+    var en = off; while(en < tx.length && !isEnd(en)) en++; if(en < tx.length) en++;
+    var piece = tx.slice(st0, en), lead = piece.length - piece.replace(/^\s+/,'').length;
+    var quote = piece.trim();
+    if(quote.replace(/[\s.?!;:]/g,'').length < 2){ quote = tx.trim(); st0 = tx.indexOf(quote); lead = 0 }
+    if(!quote) return;
+    sel = { block: b.dataset.b, quote: quote.slice(0, 600), off: st0 + lead, rect: { left: e.clientX, top: e.clientY - 6, width: 0 } };
+    clickMode = true; showBtn('הערה על המשפט');
+  });
   addBtn.addEventListener('mousedown', function(e){ e.preventDefault() });
-  addBtn.onclick = function(){ if(sel) openDlg('add', sel) };
+  addBtn.onclick = function(){ if(sel){ clickMode=false; openDlg('add', sel) } };
 
   /* ---------- חלון ---------- */
   var mode = null, ctx = null;
@@ -593,6 +623,10 @@ body.hide-cm mark.hl{background:none;border-bottom:0;cursor:text}
       var id=t.dataset.del, keep=comments;
       comments = comments.filter(function(c){ return c.id!==id && c.parent!==id }); render();
       api('POST', {a:'del', id:id, by:me}).then(function(j){ if(!j.ok) throw 0; toast('נמחק') }).catch(function(){ comments=keep; render(); toast('המחיקה לא הצליחה') });
+    } else if(t.dataset.hide){
+      if(!confirm('למחוק את ההערה מגרסת ה-Word מהדף? היא תוסתר אצל כולם.')) return;
+      var hid=t.dataset.hide; hidden.push(hid); render();
+      api('POST', {a:'hide', id:hid, by:me||''}).then(function(j){ if(!j.ok) throw 0; toast('נמחק') }).catch(function(){ hidden=hidden.filter(function(x){ return x!==hid }); render(); toast('המחיקה לא הצליחה') });
     } else if(t.dataset.edit){
       var c = comments.filter(function(x){ return x.id===t.dataset.edit })[0]; if(c) openDlg('edit', c);
     }
