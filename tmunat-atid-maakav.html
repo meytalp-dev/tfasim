@@ -187,17 +187,26 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
     var head = ["מילא/ה", "בית ספר", "שם מלא", "מייל"].concat(labels);
     LISTS.people = [head.join("\t")].concat(sorted.map(function (r) {
       return [fdate(r["חותמת זמן"]), SN.canon(col(r, "בית ספר")), col(r, "שם מלא"), col(r, "מייל")]
-        .concat(labels.map(function (k) { return col(r, k); })).join("\t");
+        .concat((f.fields || []).map(function (x) { return val(x, r[x.label], col(r, x.label)); })).join("\t");
     })).join("\n");
     return fold("מי מילא ומה כתבו", '<span class="tag ok">' + rows.length + "</span>",
       rows.length ? '<div class="acts">' + copyBtn("people", "העתקה לאקסל (עם כל הנתונים)") + "</div>" +
-        '<p class="sub" style="margin:10px 0 0">הנתונים מוצגים בדיוק כפי שנכתבו בטופס.</p>' + sorted.map(function (r) {
+        '<p class="sub" style="margin:10px 0 0">מספרים בשדות האחוזים מוצגים באחוזים. מילים מוצגות כפי שנכתבו.</p>' + sorted.map(function (r) {
         return '<div class="person"><b>' + esc(SN.canon(col(r, "בית ספר"))) + "</b> · " + esc(col(r, "שם מלא")) +
           '<div class="row">' + (col(r, "מייל") ? '<bdi dir="ltr">' + esc(col(r, "מייל")) + "</bdi> · " : "") + "מילא/ה " + esc(fdate(r["חותמת זמן"])) + "</div>" +
           answersHtml(f, r, col) + "</div>";
       }).join("") : '<div class="empty">עדיין אף אחד לא מילא.</div>', true);
   }
   /* מה כתבו: שורה לכל שנה (לפי השנה שבשם השדה), ובה כמה סיימו י״ב ואחריו האחוזים. ריק = "—" */
+  /* שדה אחוזים (כל שדה חוץ מ"כמה סיימו", שמפתחו נגמר ב-n): הגיליון שומר "74%" כ-0.74, ו-"80" נשאר 80.
+     שבר בין 0 ל-1 (כולל 1 = 100%) → כפול 100; מספר אחר → עם %. מילים ("אין נתון", "כ70") — כפי שנכתבו */
+  function val(x, raw, txt) {
+    if (/n$/.test(String(x.k)) || txt === "") return txt;
+    var n = typeof raw === "number" ? raw : (/^-?\d+(\.\d+)?$/.test(txt) ? Number(txt) : NaN);
+    if (isNaN(n)) return txt;
+    if (n > 0 && n <= 1 && (typeof raw === "number" || txt.indexOf(".") > -1 || n === 1)) n = n * 100;
+    return (Math.round(n * 10) / 10) + "%";
+  }
   var SHORT = { n: "סיימו י״ב", g: "מתגייסים", h: "י״ג-י״ד", m: "מכינה", s: "שירות לאומי", l: "לא מתגייסים" };
   function answersHtml(f, r, col) {
     var years = [], by = {};
@@ -208,7 +217,7 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
     });
     return '<div class="yrs">' + years.map(function (y) {
       return '<div class="yr">' + (y ? "<b>" + esc(y) + "</b>" : "") + by[y].map(function (x) {
-        var v = col(r, x.label), name = SHORT[String(x.k).slice(-1)] || x.label;
+        var v = val(x, r[x.label], col(r, x.label)), name = SHORT[String(x.k).slice(-1)] || x.label;
         return '<span class="kv"><span>' + esc(name) + ":</span> " + (v ? esc(v) : "—") + "</span>";
       }).join("") + "</div>";
     }).join("") + "</div>";
