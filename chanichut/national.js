@@ -75,14 +75,14 @@
   }
   /* 150 שעות בשנה: ממוצע השעות למועסק.ת מתוך 150, סימון של הצפי עד עכשיו, וכמה בקצב */
   const HRS_GOAL = 150;
-  const hrsSum = l => { const H = l.filter(x => x.hrs).map(x => x.hrs); return H.length ? { n: sum(H, 'n'), sum: Math.round(sum(H, 'sum') * 10) / 10, ok: sum(H, 'ok'), mrep: sum(H, 'mrep'), m15: sum(H, 'm15') } : null; };
+  const hrsSum = l => { const H = l.filter(x => x.hrs).map(x => x.hrs); return H.length ? { n: sum(H, 'n'), sum: Math.round(sum(H, 'sum') * 10) / 10, ok: sum(H, 'ok'), mrep: sum(H, 'mrep'), m15: sum(H, 'm15'), u15: sum(H, 'u15') } : null; };
   /* הגדרת משרד העבודה (מיטל 23.12.26): מועסק.ת = 15 שעות ומעלה בחודש, ובית ספר בלי דיווח שעות = 0%. השרת מסמן rule15, גם בחודש הפתוח */
   const RULE_T = '15 שעות ומעלה', OPEN_T = 'החודש עוד פתוח';
   /* 15 שעות ומעלה בחודש (מיטל 17.12.26): רק בבתי ספר שדיווחו שעות באותו חודש. בלי mrep = "לא דיווח שעות" */
   const hasH15 = x => !!(x && x.hrs && x.hrs.mrep > 0);
-  const h15Of = x => x && x.h15n !== undefined ? (x.h15n ? { n: x.h15n, m: x.h15m } : null) : hasH15(x) ? { n: x.n || 0, m: x.hrs.m15 } : null;
+  const h15Of = x => x && x.h15n !== undefined ? (x.h15n ? { n: x.h15n, m: x.h15m } : null) : hasH15(x) ? { n: x.n || 0, m: x.hrs.m15 + (x.hrs.u15 || 0) } : null;
   const h15Pct = x => { const h = h15Of(x); return h && h.n ? Math.round(h.m / h.n * 100) : null; };
-  const h15Agg = R => { const H = R.filter(hasH15); return { h15n: sum(H, 'n'), h15m: H.reduce((a, x) => a + (x.hrs.m15 || 0), 0), h15s: H.length, h15no: R.length - H.length }; };
+  const h15Agg = R => { const H = R.filter(hasH15); return { h15n: sum(H, 'n'), h15m: H.reduce((a, x) => a + (x.hrs.m15 || 0) + (x.hrs.u15 || 0), 0), h15s: H.length, h15no: R.length - H.length }; };
   const hrsAvg = x => { const h = x && x.hrs; return h && h.n && h.sum ? h.sum / h.n : null; };
   const hrsGap = x => { const a = hrsAvg(x); return a == null || x.hrsExp == null ? null : x.hrsExp - a; };
   function hrsBar(x) {
@@ -269,7 +269,7 @@
       x.w = (+st.out || 0) + (+st.in || 0); x.out = +st.out || 0; x.inn = +st.in || 0; x.none = (x.n || 0) - x.w; x.noData = st.noData == null ? null : +st.noData; x.places = st.places == null ? null : +st.places;
       x.att = st.attPct == null ? null : +st.attPct; x.attP = st.att ? +st.att.p || 0 : 0; x.attT = st.att ? +st.att.t || 0 : 0; x.stage = st.stage || null; x.why = st.why || null;
       /* שעות: תמונת מצב ישנה בלי hrs → null ("טרם דווחו שעות") */
-      const hr = h => h ? { n: +h.n || 0, sum: +h.sum || 0, ok: +h.ok || 0, mrep: +h.mrep || 0, m15: +h.m15 || 0 } : null;
+      const hr = h => h ? { n: +h.n || 0, sum: +h.sum || 0, ok: +h.ok || 0, mrep: +h.mrep || 0, m15: +h.m15 || 0, u15: +h.u15 || 0 } : null;
       x.hrs = hr(st.hrs); x.hrsExp = st.hrsExp == null ? null : +st.hrsExp;
       x.mgs = Object.keys(st.mg || {}).map(k => { const m = st.mg[k], w = (+m.out || 0) + (+m.in || 0), code = m.code ? String(m.code) : ''; return { mg: k, code, key: code || nkey(k), label: code && MG_NAME[code] || k, ps: psOf(x.semel, code, k) || NO_PS, rep: true, rule, n: +m.n || 0, w, out: +m.out || 0, inn: +m.in || 0, none: (+m.n || 0) - w, noData: m.noData == null ? null : +m.noData, places: m.places == null ? null : +m.places, att: m.attPct == null ? null : +m.attPct, attP: m.att ? +m.att.p || 0 : 0, attT: m.att ? +m.att.t || 0 : 0, sub: !!m.sub, sch: x, hrs: hr(m.hrs), hrsExp: x.hrsExp }; });
       return x;
@@ -459,7 +459,7 @@
       const who = x => `<button class="nx-fl" ${att(x)}>${esc(x.label)}</button> ${pc(empPct(x))}`;
       const hav = hrsAvg(A);
       /* תעסוקה לפי שעות: הערה בולטת שזה רק מבתי הספר שדיווחו שעות */
-      const h15Box = F.mon === EXT || !A.rep ? '' : A.rule ? `<div class="nx-h15"><div class="nx-h15-t"><b>מועסק.ת = ${RULE_T} בחודש</b> · לפי הגדרת משרד העבודה</div><p class="nx-warn">${heb(A.hrs ? A.hrs.n - A.hrs.m15 : 0)} תלמידים שמשובצים כיום ${F.mon === NOW ? 'עוד ' : ''}לא השלימו 15 שעות ב${esc(mLbl(F.mon))}, ולכן לא נספרים כמועסקים.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button> ונספרים כ-0%.` : ''}${F.mon === NOW ? ' החודש עוד פתוח, והאחוז עולה ככל שמדווחים שעות.' : ''}</p></div>` : `<div class="nx-h15"><div class="nx-h15-t"><b>לפי שעות: ${A.h15n ? Math.round(A.h15m / A.h15n * 100) + '%' : '—'}</b>${A.h15n ? ` · <b>${heb(A.h15m)}</b> מתוך <b>${heb(A.h15n)}</b> לומדים עבדו 15 שעות ומעלה ב${esc(mLbl(F.mon))}` : ''}</div><p class="nx-warn">שימו לב: רק לפי ${A.h15s} בתי הספר שדיווחו שעות ב${esc(mLbl(F.mon))}. מועסק.ת = עבד.ה לפחות 15 שעות בחודש.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button>` : ''}${F.mon === NOW ? ' החודש עוד פתוח: אחוז התעסוקה למעלה לפי שיבוץ, וכשהחודש ייסגר הוא יחושב לפי 15 שעות ומעלה.' : ''}</p></div>`;
+      const h15Box = F.mon === EXT || !A.rep ? '' : A.rule ? `<div class="nx-h15"><div class="nx-h15-t"><b>מועסק.ת = ${RULE_T} בחודש</b> · לפי הגדרת משרד העבודה</div><p class="nx-warn">${heb(A.hrs ? A.hrs.n - A.hrs.m15 : 0)} תלמידים שמשובצים כיום ${F.mon === NOW ? 'עוד ' : ''}לא השלימו 15 שעות ב${esc(mLbl(F.mon))}, ולכן לא נספרים כמועסקים.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button> ונספרים כ-0%.` : ''}${A.hrs && A.hrs.u15 ? ` תלמידים שהשלימו 15 שעות והמעסיק כבר לא רשום בתיק: ${heb(A.hrs.u15)}. נספרים כמועסקים, בתעסוקת חוץ.` : ''}${F.mon === NOW ? ' החודש עוד פתוח, והאחוז עולה ככל שמדווחים שעות.' : ''}</p></div>` : `<div class="nx-h15"><div class="nx-h15-t"><b>לפי שעות: ${A.h15n ? Math.round(A.h15m / A.h15n * 100) + '%' : '—'}</b>${A.h15n ? ` · <b>${heb(A.h15m)}</b> מתוך <b>${heb(A.h15n)}</b> לומדים עבדו 15 שעות ומעלה ב${esc(mLbl(F.mon))}` : ''}</div><p class="nx-warn">שימו לב: רק לפי ${A.h15s} בתי הספר שדיווחו שעות ב${esc(mLbl(F.mon))}. מועסק.ת = עבד.ה לפחות 15 שעות בחודש.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button>` : ''}${F.mon === NOW ? ' החודש עוד פתוח: אחוז התעסוקה למעלה לפי שיבוץ, וכשהחודש ייסגר הוא יחושב לפי 15 שעות ומעלה.' : ''}</p></div>`;
       const facts = [
         R.length > 1 && ['הכי גבוה', who(hi)],
         R.length > 1 && ['הכי נמוך', who(lo)],

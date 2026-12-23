@@ -354,7 +354,8 @@ window.startApp = function (R) {
   const sNone = STU.find(s => !s.emp && s.status !== 'עזב') || STU[STU.length - 1];
   const active = () => STU.filter(s => s.status !== 'עזב');
   /* הגדרת משרד העבודה (מיטל 23.12.26): מועסק.ת = 15 שעות ומעלה בחודש המוצג. מי שמשובץ.ת עם פחות נספר.ת "לא מועסק.ת" */
-  const workOut = s => hoursAll(s) >= MONTH_GOAL ? placeOf(s) : '';
+  /* גם מי שהשלים.ה 15 שעות והמעסיק הוסר מהתיק אחר כך: מועסק.ת באותו חודש, נספר.ת בחוץ (מיטל 23.12.26) */
+  const workOut = s => placeOf(s) ? (hoursAll(s) >= MONTH_GOAL ? placeOf(s) : '') : Math.max(hoursAll(s), +((s.hy || {})[MONTH.ym]) || 0) >= MONTH_GOAL ? 'out' : '';
   const under15 = l => l.filter(s => placeOf(s) && !workOut(s)).length;
   /* 16.11.26 (מיטל): התלמידים לפי שם משפחה, בסדר האלף-בית. השם שמור כשדה אחד "פרטי משפחה", ולכן שם המשפחה = כל מה שאחרי המילה הראשונה ("בן דוד", "אבו ראס" נשארים שלמים) */
   const lastKey = n => { const w = String(n || '').trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') : w[0]; };
