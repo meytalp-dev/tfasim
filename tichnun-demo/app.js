@@ -36,6 +36,7 @@
     signsopen: 'עדיין חסרים אישורים.', missing: 'חסרים פרטים.',
     eligopen: 'מסמנים זכאות לתקצוב לכל רכז.ת שהתבקש.ה.',
     megopen: 'בוחרים המלצה או החלטה לכל בקשה לפתיחת מגמה.', megnote: 'בבקשה לפתיחת מגמה שלא מומלצת או לא מאושרת כותבים הערה.',
+    megno: 'סימנת "לא מאשר.ת" על פתיחת המגמה, ולכן התכנון חוזר למנהל.ת לעדכון.',
     actsopen: 'מסמנים המלצה ליד כל פעילות נוספת.', actnote: 'ליד פעילות שלא מומלצת כותבים הערה.', nosig: 'חותמים בתיבת החתימה.',
     secopen: 'עדיין חסרה המלצה באחת הלשוניות.', secno: 'סימנת "לא ממליץ.ה" באחת הלשוניות. אפשר להחזיר למנהל.ת, או להעביר לוועדה עם "לא ממליץ.ה".', secnote: 'ב"ממליץ.ה עם הערה" וב"לא ממליץ.ה" כותבים הערה.',
     bad: 'הבקשה לא תקינה.'
@@ -93,14 +94,14 @@
     ['101', 'קליטה ושילוב עולים', 'שעות לעברית כשפה שנייה ולהשלמת פערים.'],
     ['110', 'בית ספר קטן / צומח', 'השלמת משרות בעלי תפקידים. בית ספר קטן = עד 100 תלמידים.'],
     ['113', 'העשרה לבית ספר עם פנימייה', 'תכניות חינוכיות וחברתיות לשעות אחר הצהריים.'],
+    ['114', 'תוספת רב / ראש ישיבה', 'לימודי יהדות בבית ספר שאוכלוסייתו דתית או חרדית.'],
     ['116', 'חינוך גופני לכיתה מפוצלת', 'ש"ש אחת לכל כיתה מעורבת של בנים ובנות.'],
     ['106', 'סל תפעולי', 'תקציב לפי מספר התלמידים, בלי מסלולים 59/63/64/69.'],
     ['119', 'רכז.ת חברתי.ת', 'עד 150 תלמידים: 4 ש"ש. מעל 150: 5 ש"ש.'],
-    ['114', 'תוספת רב / ראש ישיבה', 'לימודי יהדות בבית ספר שאוכלוסייתו דתית או חרדית.'],
     ['118', 'רכז.ת פדגוגי.ת', 'לבתי ספר ברפורמת החינוך היוצר.'],
-    ['117', 'עסק בית ספרי', 'הקמה או הפעלה של עסק בית ספרי. כולל טופס הגשת המועמדות.'],
+    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.'],
     ['tik', 'רכז.ת תקשוב', '1 ש"ש לכל בית ספר.'],
-    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.']
+    ['117', 'עסק בית ספרי', 'הקמה או הפעלה של עסק בית ספרי. כולל טופס הגשת המועמדות.']
   ];
   /* הסל התפעולי בלשונית הסלים, לא בפעילויות (מיטל, 21.12.26) */
   var ACT_LIST = ACTS.filter(function (a) { return a[0] !== '106'; });
@@ -123,12 +124,13 @@
   /* מי מאשר.ת מה (מיטל, 21.12.26). אותם סוגים כמו KINDS בשרת */
   var KIND = {
     prof: { by: 'המפקח.ת המקצועי.ת' },
+    newmeg: { by: 'המפקח.ת המקצועי.ת', what: 'פתיחת מגמה', go: 'המלצה על פתיחת מגמה', role: 'מפקח מקצועי' },
     ther: { by: 'המפקח.ת הטיפולי.ת', what: 'חינוך מיוחד', go: 'אישור החינוך המיוחד', role: 'מפקח טיפולי' },
     ofek: { by: 'רפרנט אופק תעסוקתי', what: 'כיתות אופק תעסוקתי', go: 'אישור כיתות האופק', role: 'רפרנט אופק' },
     olim: { by: 'מאשרת שעות העולים', what: 'שעות עולים (101)', go: 'אישור שעות העולים', role: 'ספיאנס' },
     sal: { by: 'מאשר הסלים', what: 'כל הסלים', go: 'אישור כל הסלים', role: 'מאשר סלים' }
   };
-  function signLbl(x) { return x.kind === 'prof' ? 'הצהרה · ' + x.megama : 'אישור ' + KIND[x.kind].what; }
+  function signLbl(x) { return x.kind === 'prof' ? 'הצהרה · ' + x.megama : x.kind === 'newmeg' ? 'המלצה על פתיחת מגמה · ' + x.megama : 'אישור ' + KIND[x.kind].what; }
   var REC_LBL = { 'מאשר.ת': 'ממליץ.ה', 'מאשר.ת עם הערה': 'ממליץ.ה עם הערה', 'לא מאשר.ת': 'לא ממליץ.ה', 'מאושר': 'ממליץ.ה', 'לא מאושר': 'לא ממליץ.ה' };
   function recLbl(v) { return REC_LBL[v] || v; }
   var KSHORT = { draft: 'בהכנה', pro: 'אישורים מקצועיים', sup: 'מפקח.ת פדגוגי.ת', net: 'רשת', mateh: 'רכזת הוועדה', vaada: 'ועדת תכנון', fin: 'סיום אצל רכזת הוועדה', done: 'אושר סופית' };
@@ -326,7 +328,7 @@
       '<div class="vtoggle" id="vt"><button type="button" data-m="table"' + (S.mode !== 'kanban' && S.mode !== 'sum' ?' class="on"' : '') + '>טבלה</button><button type="button" data-m="kanban"' + (S.mode === 'kanban' ? ' class="on"' : '') + '>לוח שלבים</button><button type="button" data-m="sum"' + (S.mode === 'sum' ? ' class="on"' : '') + '>סיכום התכנון</button></div></div>' +
       '<div class="kanban" id="kb"' + (S.mode === 'kanban' ? '' : ' hidden') + '></div>' +
       '<div class="tablewrap" id="tw"' + (S.mode !== 'kanban' && S.mode !== 'sum' ? '' : ' hidden') + '><table class="grid board"><thead><tr><th>בית ספר</th><th>רשת</th><th>מפקח.ת פדגוגי.ת</th><th>שלב</th>' +
-      '<th class="n">תכנון ' + esc(PY) + '<br><small>מאושר</small></th><th class="n">נוכחות נובמבר<br><small>לתשלום, ' + esc(PY) + '</small></th><th class="n">תכנון ' + esc(Y) + '<br><small>המשרד, לפי הנוסחה</small></th>' +
+      '<th class="n">תכנון ' + esc(PY) + '<br><small>מאושר</small></th><th class="n">נוכחות נובמבר<br><small>' + esc(PY) + '</small></th><th class="n">תכנון ' + esc(Y) + '<br><small>המשרד, לפי הנוסחה</small></th>' +
       '<th class="n">מדד<br>צמיחה</th><th class="n">מדד<br>התמדה</th>' +
       '<th>ועדת תכנון</th><th class="n">תכנון ' + esc(Y) + '<br><small>מאושר סופי</small></th><th class="n">כיתות קטנות</th><th>סימונים</th></tr></thead><tbody id="tb"></tbody>' +
       '<tfoot><tr><td>סה"כ</td><td></td><td></td><td></td><td class="n">' + fmtN(prev) + '</td><td class="n">' + fmtN(novTot) + '</td><td class="n">' + fmtN(fcTot) + '</td><td></td><td></td><td></td><td class="n">' + fmtN(approved) + '</td><td class="n">' + smallTot + '</td><td></td></tr></tfoot></table></div>' +
@@ -374,7 +376,7 @@
         '<td data-l="רשת">' + esc(r.network) + '</td><td data-l="מפקח.ת">' + esc(r.sups.join(', ')) + '</td>' +
         '<td>' + stageLabel(r.status, r.started) + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(PY) + ' מאושר">' + fmtN(r.prev) + '</td>' +
-        '<td class="n" data-l="נוכחות נובמבר לתשלום ' + esc(PY) + '">' + (r.nov == null ? '—' : fmtN(r.nov)) + '</td>' +
+        '<td class="n" data-l="נוכחות נובמבר ' + esc(PY) + '">' + (r.nov == null ? '—' : fmtN(r.nov)) + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(Y) + ' לפי הנוסחה">' + (r.fc == null ? '—' : fmtN(r.fc)) + '</td>' +
         '<td class="n" data-l="מדד צמיחה">' + (r.isNew ? '<span class="hebn">חדש</span>' : pctTxt(r.growth)) + '</td><td class="n" data-l="מדד התמדה">' + pctTxt(r.pers) + '</td>' +
         '<td data-l="ועדת תכנון"' + (r.vaada ? '' : ' class="nil"') + '>' + vaadaTag(r.vaada) + '</td>' +
@@ -458,7 +460,7 @@
   function pctCsv(v) { return v == null || v === '' ? '' : Math.round(v * 100) + '%'; }
   function exportXls() {
     var B = S.board, Y = B.me.year, PY = B.me.prevYear;
-    var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ' + PY + ' מאושר', 'נוכחות נובמבר לתשלום ' + PY, 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'מדד צמיחה', 'מדד התמדה', 'עמידה במדדי נוהל ההכרה', 'תלמידים בכיתות (בלי אופק)', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
+    var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ' + PY + ' מאושר', 'נוכחות נובמבר ' + PY, 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'מדד צמיחה', 'מדד התמדה', 'עמידה במדדי נוהל ההכרה', 'תלמידים בכיתות (בלי אופק)', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
     var stageName = function (r) { if (r.status === 'draft' && !r.started) return 'טרם התחיל'; var s = B.stages.filter(function (x) { return x.key === r.status; })[0]; return s ? s.label : r.status; };
     var lines = [head].concat(filtered().filter(function (r) { return !r.demo; }).map(function (r) {
       return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.isNew ? 'חדש' : pctCsv(r.growth), pctCsv(r.pers), markCsv(r.mark), r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
@@ -566,7 +568,7 @@
   function lastReject() {
     var st = S.sc.steps.slice().reverse();
     for (var i = 0; i < st.length; i++) {
-      if (/^נשלח/.test(st[i].act) || /^אושר|^נחתם|^הועבר/.test(st[i].act)) return null;
+      if (/^(נשלח|תוקן)/.test(st[i].act) || /^אושר|^נחתם|^הועבר/.test(st[i].act)) return null;
       if (/נדחה|הוחזר|לא אושר|נפתח מחדש/.test(st[i].act)) return st[i];
     }
     return null;
@@ -579,7 +581,11 @@
     if (sn) {
       SUP_SECS.forEach(function (x) { var r = sn.sec[x[0]]; if (r && r.note) items.push('<li><a href="#s/' + sch + '/' + x[0] + '">' + esc(x[1]) + '</a>: ' + esc(r.note) + '</li>'); });
       Object.keys(sn.acts || {}).forEach(function (k) { var a = sn.acts[k]; items.push('<li><a href="#s/' + sch + '/acts">' + esc(actTitle(k)) + '</a>: לא מומלץ' + (a.note ? ' · ' + esc(a.note) : '') + '</li>'); });
+      (sn.megs || []).forEach(function (g) { items.push('<li><a href="#s/' + sch + '/classes">פתיחת מגמת ' + esc(g.megama) + '</a>: ' + esc(g.res === 'לא מאשר.ת' ? 'לא אושרה' : 'לא מומלצת') + (g.note ? ' · ' + esc(g.note) : '') + '</li>'); });
     }
+    /* הוועדה לא אישרה מגמה (מיטל, 23.12.26): עדכון, ואז ישר לוועדה */
+    if (rt.stage === 'vaada') return '<div class="fixlist"><b>מה לעדכן:</b><ul><li><a href="#s/' + sch + '/classes">הבקשה לפתיחת מגמה</a>: מעדכנים את הבקשה או מוחקים אותה, ומעדכנים את הכיתות בהתאם.</li></ul></div>' +
+      '<p class="hint">אחרי העדכון שולחים שוב מ"סיכום ושליחה". התכנון חוזר לוועדה דרך רכזת הוועדה, והאישורים שכבר ניתנו נשמרים. אם משנים משהו שכבר אושר, רק מי שאישר.ה אותו מתבקש.ת לאשר מחדש. שינוי במספר התלמידים חוזר גם לחתימת הרשת.</p>';
     return (items.length ? '<div class="fixlist"><b>מה לתקן:</b><ul>' + items.join('') + '</ul></div>' : '') +
       '<p class="hint">אחרי התיקון שולחים שוב מ"סיכום ושליחה". התכנון חוזר רק למי שהחזיר.ה' + (rt.stage !== 'pro' && rt.name ? ' (' + esc(rt.name) + ')' : '') +
       ', והאישורים שכבר ניתנו נשמרים. אם משנים משהו שכבר אושר (כיתות, חינוך מיוחד, עולים או סלים), רק מי שאישר.ה אותו מתבקש.ת לאשר מחדש. שינוי במספר התלמידים חוזר גם לחתימת הרשת.</p>';
@@ -916,6 +922,15 @@
       supSave('act', { k: k, res: r.value, note: note }).then(function (x) { if (x.ok) toast('נשמר'); });
       return;
     }
+    var ms = e.target.closest('.megsup');
+    if (ms) {
+      var mi = Number(ms.dataset.i), mr = $('input[type=radio]:checked', ms), mn = $('.adnote', ms).value.trim(), good = mr && (mr.value === MEG_REC[0] || mr.value === MEG_APR[0]);
+      if (!mr) return;
+      ms.classList.toggle('yes', good); ms.classList.toggle('no', !good);
+      if (!good && !mn) { toast('כותבים הערה, ואז הסימון נשמר.'); $('.adnote', ms).focus(); return; }
+      supSave('meg', { megama: newMegs()[mi].megama, res: mr.value, note: mn }).then(function (x) { if (x.ok) toast('נשמר'); });
+      return;
+    }
     if (e.target.classList.contains('eligLive')) supSave('elig', { k: e.target.dataset.ek, v: e.target.value }).then(function (x) { if (x.ok) toast('נשמר'); });
   });
   window.addEventListener('beforeprint', function () { $$('details.sdet').forEach(function (d) { d.open = true; }); });
@@ -934,10 +949,11 @@
   /* זכאות לפעילויות ולסל התפעולי (hours.js): תכנון המשרד לפי הנוסחה, ואם אין — התלמידים בכיתות. תמיד בלי אופק תעסוקתי */
   function fcBase() { var mt = S.sc.metrics || {}; return mt.novHas ? mt.novTotal : classTotal(); }
   function ofekN(d) { var t = 0; (d || S.d).classes.forEach(function (r) { if (r.ofek) t += Number(r.n || 0); }); return t; }
-  function hoursCtx() { var t = S.d.tags; return { n: fcBase(), boarding: t.boarding, rabbi: t.rabbi, growing: t.growing, openYear: t.openYear, year: S.me.year, biz: S.sc.biz || [] }; }
+  function hoursCtx() { var t = S.d.tags; return { n: fcBase(), boarding: t.boarding, rabbi: t.rabbi, growing: t.growing, openYear: t.openYear, year: S.me.year, prevYear: S.me.prevYear, biz: S.sc.biz || [] }; }
   function entHtml(k) {
     var e = H.check(k, S.d.acts[k], hoursCtx()), on = S.d.acts[k];
     if (e.need) return '<div class="ent">כדי לחשב את הזכאות חסר: ' + esc(e.need) + '</div>';
+    if (e.denied) return '<div class="bad noTrain"><b>תוספת השעות לא מאושרת</b> · ' + esc(e.why) + '</div>';
     /* מיטל, 9.12.26: הזכאות בולטת. "סה"כ בטבלה" = מה שהמנהל.ת מילא.ה בטבלה של הסעיף (לא בקשה של מישהו אחר) */
     var h = '<div class="ent">' + (e.val == null ? esc(e.why) : '<span class="entv"><span>זכאות</span><b>' + esc(e.text) + '</b></span><small>' + esc(e.why) + (e.note ? ' · ' + esc(e.note) : '') + '</small>') +
       (on && e.req != null && k !== '106' ? '<span class="entr">סה"כ בטבלה: <b>' + esc(H.fmt(e.req, e.unit)) + '</b></span>' : '') + '</div>';
@@ -970,7 +986,7 @@
     if (!mt) return '';
     var inCls = S.sc.netView ? S.sc.summary.total : classTotal();
     var h = '<div class="card"><h2>מדדי בית הספר</h2><div class="tablewrap"><table class="grid metr"><thead><tr>' +
-      '<th class="n">' + esc(me.prevYear) + '<br><small>נוכחות לתשלום (נובמבר)</small></th><th class="n">' + esc(me.prevYear) + '<br><small>מצבת תלמידים</small></th>' +
+      '<th class="n">' + esc(me.prevYear) + '<br><small>נוכחות נובמבר</small></th><th class="n">' + esc(me.prevYear) + '<br><small>מצבת תלמידים</small></th>' +
       '<th class="n">' + esc(me.year) + '<br><small>תכנון המשרד לפי הנוסחה</small></th><th class="n">' + esc(me.year) + '<br><small>שובצו בכיתות</small></th></tr></thead><tbody><tr>' +
       '<td class="n">' + (mt.novHas ? fmtN(mt.nov) : '—') + '</td><td class="n">' + (mt.roster != null ? fmtN(mt.roster) : '—') + '</td>' +
       '<td class="n"><b>' + (mt.novHas ? fmtN(mt.novTotal) : '—') + '</b></td><td class="n"><b>' + fmtN(inCls || '') + '</b></td></tr></tbody></table></div>';
@@ -1133,7 +1149,7 @@
     ['need', 'צורך קהילתי-סביבתי', 'הפוטנציאל והאתגרים בסביבת בית הספר שהמגמה נותנת להם מענה: סיפור עירוני, תעשייה ייחודית, צורך חברתי-סביבתי. מגמות דומות בבתי ספר סמוכים (גם של משרד החינוך), והיתרון היחסי של המגמה המבוקשת.'],
     ['appr', 'חניכות ולמידה דואלית', 'אפשרויות החניכות לפי המודלים (פנים בית ספרי, חוץ בית ספרי, צמוד מפעל / בסיס), והאם החניכה עומדת בתנאי הסף ומשלימה את הלמידה במקצוע.']
   ];
-  var MEG_REC = ['ממליץ.ה', 'לא ממליץ.ה'], MEG_RES = ['מאושר', 'מאושר בתנאים', 'לא מאושר'];
+  var MEG_REC = ['ממליץ.ה', 'לא ממליץ.ה'], MEG_APR = ['מאשר.ת', 'לא מאשר.ת'], MEG_RES = ['מאושר', 'מאושר בתנאים', 'לא מאושר'];
   function megOpts() {
     var R = (window.TichnunSal || {}).RATES || {};
     return Object.keys(R).filter(function (k) { return R[k].c && !/כללית/.test(k); }).sort().map(function (k) { return [k, R[k].c]; });
@@ -1152,26 +1168,44 @@
       ' · ' + (x.pre ? '<span class="okt">יש אישור עקרוני של המפקחים</span>' : '<span class="opent">אין אישור עקרוני של המפקחים</span>') +
       '<dl class="kv sm">' + MEG_Q.map(function (q) { return '<dt>' + esc(q[1]) + '</dt><dd style="white-space:pre-wrap">' + esc(x[q[0]] || '—') + '</dd>'; }).join('') + '</dl></div>';
   }
-  /* המלצת רכזת הוועדה והחלטת הוועדה לבקשה i */
-  function megDecHtml(i) {
-    var m = S.sc.meg || {}, h = '';
+  /* ההמלצות והחלטת הוועדה לבקשה i. live = המפקח.ת הפדגוגי.ת מסמן.ת כאן */
+  function megDecHtml(i, live) {
+    var m = S.sc.meg || {}, h = '', rc = (S.sc.megRec || [])[i];
     var pick = function (w) { return w && w.list && w.list[i]; };
-    var r = pick(m.mateh), v = pick(m.vaada);
-    if (r) h += '<div class="actdec ' + (r.res === 'ממליץ.ה' ? 'yes' : 'no') + '"><b>רכזת הוועדה: ' + esc(r.res) + '</b>' + (r.note ? ' · ' + esc(r.note) : '') + '</div>';
-    if (v) h += '<div class="actdec ' + (v.res === 'לא מאושר' ? 'no' : 'yes') + '"><b>ועדת תכנון תקציבים ונוער: ' + esc(v.res) + '</b>' + (v.note ? ' · ' + esc(v.note) : '') + '</div>';
+    var row = function (who, x, good) { return '<div class="actdec ' + (good ? 'yes' : 'no') + '"><b>' + who + ': ' + esc(x.res) + '</b>' + (x.by ? ' · ' + esc(x.by) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div>'; };
+    if (rc && S.sc.status !== 'draft') {
+      if (rc.pro) h += row('המפקח.ת המקצועי.ת', rc.pro, rc.pro.res === 'ממליץ.ה');
+      else h += '<div class="actdec info"><b>המפקח.ת המקצועי.ת:</b> ' + (rc.noPro ? 'אין מפקח.ת מקצועי.ת למגמה הזו' : 'ממתין · ' + esc(rc.who.join(', '))) + '</div>';
+      if (supMode()) h += megSupHtml(i, rc, live);
+      else if (rc.sup) h += row('המפקח.ת הפדגוגי.ת', rc.sup, rc.sup.res === 'ממליץ.ה' || rc.sup.res === 'מאשר.ת');
+    }
+    var r = pick(m.mateh), p = pick(m.prev), v = pick(m.vaada);
+    if (r) h += row('רכזת הוועדה', r, r.res === 'ממליץ.ה');
+    if (p) h += row('החלטת הוועדה בסבב הקודם', p, p.res !== 'לא מאושר');
+    if (v) h += row('ועדת תכנון תקציבים ונוער', v, v.res !== 'לא מאושר');
     return h;
+  }
+  /* המפקח.ת הפדגוגי.ת: ממליץ.ה / לא ממליץ.ה. אין מפקח.ת מקצועי.ת למגמה = מאשר.ת / לא מאשר.ת (מיטל, 23.12.26) */
+  function megSupHtml(i, rc, live) {
+    var x = ((supW() || {}).megs || {})[rc.key] || {}, o = rc.noPro ? MEG_APR : MEG_REC, cls = x.res === o[0] ? ' yes' : x.res === o[1] ? ' no' : '';
+    if (!live) return '<div class="actdec ' + (cls.trim() || 'info') + '"><b>' + (rc.noPro ? 'ההחלטה שלך' : 'ההמלצה שלך') + ':</b> ' + esc(o.indexOf(x.res) > -1 ? x.res : 'עוד לא סומנה') + (x.note ? ' · ' + esc(x.note) : '') + ' · <a class="noprint" href="#s/' + S.sc.school.semel + '/classes">לסימון</a></div>';
+    return '<div class="actdec2 megsup noprint' + cls + '" data-i="' + i + '"><b>' + (rc.noPro ? 'ההחלטה שלך על פתיחת המגמה' : 'ההמלצה שלך על פתיחת המגמה') + '</b>' +
+      (rc.noPro ? '<p class="hint">אין מפקח.ת מקצועי.ת למגמה, ולכן ההחלטה שלך. "לא מאשר.ת" מחזיר את התכנון למנהל.ת לעדכון.</p>' : '') +
+      '<div class="seg">' + o.map(function (v) { return '<label class="rad"><input type="radio" name="mgs' + i + '" value="' + v + '"' + (x.res === v ? ' checked' : '') + '> ' + v + '</label>'; }).join('') + '</div>' +
+      '<input class="adnote" placeholder="הערה (חובה ב&quot;' + o[1] + '&quot;)" value="' + esc(x.note || '') + '"></div>';
   }
   function bindNewMeg() {
     var box = $('#newMegCard'); if (!box) return;
     var list = newMegs();
     if (!canEdit()) {
       if (!list.length) { box.remove(); return; }
-      box.innerHTML = '<h2>בקשה לפתיחת מגמה חדשה</h2>' + list.map(function (x, i) { return newMegReview(x) + megDecHtml(i); }).join('');
+      box.innerHTML = '<h2>בקשה לפתיחת מגמה חדשה</h2>' + list.map(function (x, i) { return newMegReview(x) + megDecHtml(i, true); }).join('');
       return;
     }
     var draw = function () {
       box.innerHTML = '<h2>בקשה לפתיחת מגמה חדשה</h2>' +
-        '<p class="hint">רק אם בית הספר מבקש לפתוח מגמה חדשה, לפי נוהל בחירת מגמה בית ספרית. ממלאים את נספח א\' של הנוהל. הבקשה עוברת עם התכנון לרכזת הוועדה, שממליצה עליה, ולוועדת תכנון תקציבים ונוער, שמחליטה. לפני ההגשה צריך אישור עקרוני חתום של המפקח.ת המקצועי.ת והפדגוגי.ת.</p>' +
+        '<p class="hint">רק אם בית הספר מבקש לפתוח מגמה חדשה, לפי נוהל בחירת מגמה בית ספרית. ממלאים את נספח א\' של הנוהל. המפקח.ת המקצועי.ת והמפקח.ת הפדגוגי.ת ממליצים על הבקשה, וועדת תכנון תקציבים ונוער מחליטה. אם המגמה לא אושרה, התכנון חוזר אליך לעדכון. לפני ההגשה צריך אישור עקרוני חתום של המפקח.ת המקצועי.ת והפדגוגי.ת.</p>' +
+        (S.sc.ret && S.sc.ret.stage === 'vaada' ? list.map(function (x, i) { return megDecHtml(i); }).join('') : '') +
         '<datalist id="megAll">' + megOpts().map(function (o) { return '<option value="' + esc(o[0]) + '">'; }).join('') + '</datalist>' +
         list.map(newMegEdit).join('') +
         (list.length < 3 ? '<div class="btns"><button type="button" class="btn ghost" id="addNewMeg">' + ic('plus') + (list.length ? 'עוד בקשה' : 'בקשה לפתיחת מגמה חדשה') + '</button></div>' : '');
@@ -1232,17 +1266,19 @@
       (R.fixed || !canEdit() ? '' : '<div class="btns" style="margin-top:6px"><button type="button" class="btn ghost" data-radd="1">' + ic('plus') + esc(R.add) + '</button></div>');
     return h;
   }
+  /* מיטל, 23.12.26: רק השתתף.ה או לא, בשנה הנוכחית, בלי אחוז נוכחות */
+  function trainSel(a) { return '<label class="f"><span>השתתף.ה בהשתלמות הייעודית ב' + esc(S.me.prevYear) + '</span>' + sel('data-k="trainedPy"', YN, a.trainedPy) + '</label>'; }
   function coordHtml(k, a) {
     var who = k === '119' ? 'הרכז.ת החברתי.ת' : 'הרכז.ת הפדגוגי.ת';
     /* מיטל, 9.12.26: השעות מחושבות לפי מספר התלמידים; "זכאי.ת לתקצוב" מסמן.ת המפקח.ת הפדגוגי.ת */
-    var e = H.entitle(k, hoursCtx()), sd = (S.sc.supd || {}).elig || {};
+    var e = H.check(k, a, hoursCtx()), sd = (S.sc.supd || {}).elig || {};
     return '<div class="grid2">' + fld('שם ' + who, 'coord', a.coord) +
-      '<div class="f"><span>תוספת השעות</span><div class="autov">' + (e.val != null ? esc(H.fmt(e.val, e.unit)) + ' <small>(' + esc(e.why) + ')</small>' : '—') + '</div></div></div>' +
-      '<div class="grid2"><label class="f"><span>השתתף.ה בהשתלמות בשנתיים האחרונות</span>' + sel('data-k="trained"', YN, a.trained) + '</label>' +
+      '<div class="f"><span>תוספת השעות</span><div class="autov">' + (e.denied ? '<small>' + esc(e.text) + '</small>' : e.val != null ? esc(H.fmt(e.val, e.unit)) + ' <small>(' + esc(e.why) + ')</small>' : '—') + '</div></div></div>' +
+      '<div class="grid2">' + trainSel(a) +
       '<label class="f"><span>מתחייב.ת להשתתף בהכשרה השנה</span>' + sel('data-k="commitTrain"', YN, a.commitTrain) + '</label></div>' +
       '<label class="check"><input type="checkbox" data-k="plan"' + (a.plan ? ' checked' : '') + dis() + '><span><b>' + who + ' מתחייב.ת להגיש תכנית עבודה</b><small>מטרות, פעולות ומשאבים, בתחילת שנת הלימודים, ולהציג את העשייה בוועדה המלווה פעמיים בשנה</small></span></label>' +
-      (supMode() ? '<label class="f noprint"><span>זכאות לתקצוב (את.ה מסמן.ת)</span><select class="eligLive" data-ek="' + k + '"><option value="">בוחרים</option>' + ['כן', 'לא'].map(function (v) { return '<option' + (supW().elig[k] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' : '') +
-      '<p class="hint">זכאות לתקצוב: ' + (sd[k] ? '<b>' + esc(sd[k]) + '</b> (סימן.ה המפקח.ת הפדגוגי.ת)' : 'המפקח.ת הפדגוגי.ת מסמן.ת בשלב שלו.ה') + '.</p>';
+      (e.denied ? '' : supMode() ? '<label class="f noprint"><span>זכאות לתקצוב (את.ה מסמן.ת)</span><select class="eligLive" data-ek="' + k + '"><option value="">בוחרים</option>' + ['כן', 'לא'].map(function (v) { return '<option' + (supW().elig[k] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' : '') +
+      '<p class="hint">זכאות לתקצוב: ' + (e.denied ? '<b>לא</b>, כי הרכז.ת לא השתתף.ה בהשתלמות ב' + esc(S.me.prevYear) : sd[k] ? '<b>' + esc(sd[k]) + '</b> (סימן.ה המפקח.ת הפדגוגי.ת)' : 'המפקח.ת הפדגוגי.ת מסמן.ת בשלב שלו.ה') + '.</p>';
   }
   function bizHtml(a) {
     var biz = S.sc.biz || [];
@@ -1271,7 +1307,7 @@
     if (k === '110') h += '<label class="f"><span>הזכאות (מסמנים מתוך הרשימה)</span>' + sel('data-k="kind"', [['', 'בוחרים']].concat(KIND110), a.kind) + '</label>';
     if (k === '114') h += fld('שם רב בית הספר', 'rabbi', a.rabbi);
     if (k === '118' || k === '119') h += coordHtml(k, a);
-    if (k === 'tik') h += '<div class="grid2">' + fld('שם רכז.ת התקשוב', 'coord', a.coord) + '<div class="f"><span>תוספת השעות</span><div class="autov">' + esc(H.check('tik', a, hoursCtx()).text) + '</div></div></div>';
+    if (k === 'tik') h += '<div class="grid2">' + fld('שם רכז.ת התקשוב', 'coord', a.coord) + '<div class="f"><span>תוספת השעות</span><div class="autov">' + esc(H.check('tik', a, hoursCtx()).text) + '</div></div></div><div class="grid2">' + trainSel(a) + '</div>';
     if (k === '117') h += canEdit() ? bizHtml(a) : actReview('117', a);   /* קריאה בלבד: התצוגה המתומצתת */
     if (k === '101') h += olimCntHtml(a);
     if (ROWS[k]) h += rowsHtml(k, a);
@@ -1332,7 +1368,7 @@
         } else if (el.dataset.k) {
           var key = el.dataset.k;
           a[key] = el.type === 'checkbox' ? el.checked : key === 'units' ? num(el.value.replace(/\D/g, '')) : el.value;
-          if (key === 'model' && e.type === 'change') { redraw(); changed(); return; }
+          if ((key === 'model' || key === 'trainedPy') && e.type === 'change') { redraw(); changed(); return; }
         } else return;
         ent.innerHTML = entHtml(k); changed();
       };
@@ -1349,15 +1385,16 @@
   /* ===== סיכום לקריאה (גם להדפסה / PDF) ===== */
   function actReview(k, x) {
     var e = H.check(k, x, hoursCtx()), R = ROWS[k];
-    var h = '<div class="arev"><b>' + esc(actTitle(k)) + '</b>' + (e.text ? ' · זכאות: <b>' + esc(e.text) + '</b>' : '') +
+    var h = '<div class="arev"><b>' + esc(actTitle(k)) + '</b>' + (e.denied ? ' · <span class="tag small">' + esc(e.text) + '</span>' : e.text ? ' · זכאות: <b>' + esc(e.text) + '</b>' : '') +
       (e.req != null ? ' · סה"כ בטבלה: ' + esc(H.fmt(e.req, e.unit)) : x.amount ? ' · היקף: ' + esc(x.amount) : '') +
       (e.over ? ' <span class="tag small">' + (k === '106' ? 'חריגה של ' + esc(H.fmt(e.req - e.val, e.unit)) : 'מעל הזכאות') + '</span>' : '');
     var kv = [], sd = (S.sc.supd || {}).elig || {};
     if (k === '110' && x.kind) kv.push(['זכאות', (KIND110.filter(function (z) { return z[0] === x.kind; })[0] || ['', x.kind])[1]]);
-    if (k === 'tik') kv.push(['רכז.ת', x.coord || '—']);
+    var trKv = ['השתתפות בהשתלמות ב' + S.me.prevYear, x.trainedPy || '—'];
+    if (k === 'tik') kv.push(['רכז.ת', x.coord || '—'], trKv);
     if (k === '114' && x.rabbi) kv.push(['רב בית הספר', x.rabbi]);
     if (k === '101' && x.cnt) OLIM.forEach(function (o) { if (x.cnt[o[0]]) kv.push([o[1], x.cnt[o[0]]]); });
-    if (k === '118' || k === '119') { kv.push(['רכז.ת', x.coord || '—'], ['השתלמות בשנתיים האחרונות', x.trained || '—'], ['מתחייב.ת להכשרה', x.commitTrain || '—'], ['זכאות לתקצוב (מפקח.ת פדגוגי.ת)', sd[k] || '—'], ['תכנית עבודה', x.plan ? 'מתחייב.ת' : '—']); }
+    if (k === '118' || k === '119') { kv.push(['רכז.ת', x.coord || '—'], trKv, ['מתחייב.ת להכשרה', x.commitTrain || '—'], ['זכאות לתקצוב (מפקח.ת פדגוגי.ת)', e.denied ? 'לא' : sd[k] || '—'], ['תכנית עבודה', x.plan ? 'מתחייב.ת' : '—']); }
     if (k === '117') {
       /* מיטל, 10.12.26: תצוגה מתומצתת — עיקרי הבקשה בשורה אחת, התשובות הארוכות בלחיצה */
       var biz = S.sc.biz || [], hrs = H.entitle('117', { biz: biz }).val;
@@ -1387,10 +1424,11 @@
       var who = x.who.join(', ') || x.whoName || '', missing = !x.who.length;
       var dt = x.data || {}, det = [];
       if (x.kind === 'prof' && x.state === 'ok') { det.push('סדנה: ' + (dt.shop || '—')); if (dt.safety) det.push('ציוד ובטיחות: ' + dt.safety); det.push('מצבת מורים: ' + (dt.teachers || '—')); if (dt.certified) det.push('הסמכה: ' + dt.certified); if (dt.shortage) det.push('חוסר: ' + dt.shortage); if (dt.biz) det.push('המלצה לעסק בית ספרי: ' + dt.biz); }
+      if (x.kind === 'newmeg' && dt.res) det.push(dt.res);
       if (dt.note) det.push(dt.note);
       if (x.state === 'no' && dt.reason) det.push('סיבה: ' + dt.reason);
       return '<tr><td>' + esc(signLbl(x)) + '</td>' +
-        '<td>' + (who ? esc(who) : '—') + (missing ? ' <span class="tag small">' + (who ? 'לא במערכת' : x.kind === 'prof' || x.kind === 'ther' ? 'אין מפקח.ת' : 'לא הוגדר') + '</span>' : '') + (x.by ? '<div class="muted">' + esc(x.by) + ' · ' + esc(fmtAt(x.at)) + '</div>' : '') + '</td>' +
+        '<td>' + (who ? esc(who) : '—') + (missing ? ' <span class="tag small">' + (who ? 'לא במערכת' : x.kind === 'prof' || x.kind === 'newmeg' || x.kind === 'ther' ? 'אין מפקח.ת' : 'לא הוגדר') + '</span>' : '') + (x.by ? '<div class="muted">' + esc(x.by) + ' · ' + esc(fmtAt(x.at)) + '</div>' : '') + '</td>' +
         '<td><span class="tag ' + (x.state === 'ok' ? 'grow' : x.state === 'wait' ? '' : 'small') + '">' + esc(SIGN_ST[x.state]) + '</span>' + (!x.block && x.state !== 'ok' ? '<div class="muted" style="font-size:.78rem">לא עוצר את השרשרת</div>' : '') + '</td>' +
         '<td style="white-space:pre-wrap;font-size:.82rem">' + esc(det.join('\n')) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -1449,7 +1487,7 @@
     return '<div class="actdec info"><b>אישור ' + esc(K.what) + ':</b> ' + esc(SIGN_ST[x.state] || 'ממתין') + (who ? ' · ' + esc(who) : '') + '</div>';
   }
   /* לאן התכנון עובר אחרי כל האישורים: לרשת, או ישר למפקח.ת אם הרשת כבר חתמה */
-  function nextAfterSigns() { return S.sc.toNet ? 'לחתימת הרשת' : 'למפקח.ת הפדגוגי.ת'; }
+  function nextAfterSigns() { return S.sc.toMateh ? 'לרכזת הוועדה' : S.sc.toNet ? 'לחתימת הרשת' : 'למפקח.ת הפדגוגי.ת'; }
   /* ===== סיכום קריא (מיטל, 10.12.26: "לא מסודר ולא קריא"): שורת מספרים, כרטיס לכל לשונית, הפירוט מקופל ===== */
   function scard(k, title, line, body, extra) {
     var isSec = SUP_SECS.some(function (x) { return x[0] === k; }), r = isSec ? secOf(k) : null, sm = supMode(), showDec = isSec && (sm || ((S.sc.supd || {}).sec));
@@ -1532,18 +1570,22 @@
   function supDecideCard() {
     var w = supW(), open = S.sc.supOpen || [], sch = S.sc.school.semel;
     var no = SUP_SECS.filter(function (x) { return (w.sec[x[0]] || {}).res === 'לא מאשר.ת'; });
+    /* אין מפקח.ת מקצועי.ת למגמה, וסומן "לא מאשר.ת": רק החזרה למנהל.ת */
+    var mno = (S.sc.megRec || []).map(function (rc) { return (w.megs || {})[rc.key]; }).filter(function (g) { return g && g.res === MEG_APR[1]; });
     /* ההערות שכבר נכתבו ב"לא ממליץ.ה" ממולאות מראש */
     var noText = !no.length ? '' : no.map(function (x) { return x[1] + ': ' + w.sec[x[0]].note; }).concat(Object.keys(w.acts).filter(function (k) { return w.acts[k].res === 'לא מאושר'; }).map(function (k) { return actTitle(k) + ': ' + (w.acts[k].note || 'לא ממליץ.ה'); })).join('\n');
+    if (mno.length) noText = (noText ? noText + '\n' : '') + mno.map(function (g) { return 'פתיחת מגמת ' + g.megama + ': ' + g.note; }).join('\n');
     var h = '<div class="card now supdec"><h2>ההמלצה שלך</h2>';
-    if (no.length) h += '<div class="bad">סימנת "לא ממליץ.ה" ב' + no.map(function (x) { return '"' + esc(x[1]) + '"'; }).join(', ') + '. אפשר להחזיר למנהל.ת לתיקון, או להעביר לוועדה עם "לא ממליץ.ה". ההערות שלך כבר מולאו.</div>';
+    if (mno.length) h += '<div class="bad">סימנת "לא מאשר.ת" על פתיחת מגמה, ולכן התכנון חוזר למנהל.ת לעדכון. ההערות שלך כבר מולאו.</div>';
+    else if (no.length) h += '<div class="bad">סימנת "לא ממליץ.ה" ב' + no.map(function (x) { return '"' + esc(x[1]) + '"'; }).join(', ') + '. אפשר להחזיר למנהל.ת לתיקון, או להעביר לוועדה עם "לא ממליץ.ה". ההערות שלך כבר מולאו.</div>';
     else if (open.length) h += '<div class="warn"><b>לפני "ממליץ.ה" חסר:</b><ul>' + open.map(function (o) { return '<li><a href="#s/' + sch + '/' + o.sec + '">' + esc(o.what) + '</a></li>'; }).join('') + '</ul></div>';
     else h += '<div class="good">סימנת המלצה בכל הלשוניות, וכל החריגות אושרו.</div>';
-    h += '<label class="f"><span>נימוק ההמלצה (חובה בהעברה לוועדה)</span><textarea id="dRec" rows="' + (noText ? 3 : 2) + '" placeholder="יוצג לרכזת הוועדה ולוועדת תכנון תקציבים ונוער">' + esc(noText) + '</textarea></label>';
+    if (!mno.length) h += '<label class="f"><span>נימוק ההמלצה (חובה בהעברה לוועדה)</span><textarea id="dRec" rows="' + (noText ? 3 : 2) + '" placeholder="יוצג לרכזת הוועדה ולוועדת תכנון תקציבים ונוער">' + esc(noText) + '</textarea></label>';
     h += '<label class="f"><span>סיבת ההחזרה למנהל.ת (רק אם מחזירים)</span><textarea id="dR" rows="' + (noText ? 3 : 2) + '">' + esc(noText) + '</textarea></label>';
-    h += '<div class="btns">' + (no.length ? '' : '<button type="button" class="btn ok" id="dOk"' + (open.length ? ' disabled' : '') + '>ממליץ.ה · העברה לרכזת הוועדה</button>') +
-      '<button type="button" class="btn no" id="dAg">לא ממליץ.ה · העברה לרכזת הוועדה</button>' +
+    h += '<div class="btns">' + (no.length || mno.length ? '' : '<button type="button" class="btn ok" id="dOk"' + (open.length ? ' disabled' : '') + '>ממליץ.ה · העברה לרכזת הוועדה</button>') +
+      (mno.length ? '' : '<button type="button" class="btn no" id="dAg">לא ממליץ.ה · העברה לרכזת הוועדה</button>') +
       '<button type="button" class="btn no" id="dNo">החזרה למנהל.ת</button>' + printBtn() + '</div>' +
-      '<p class="hint">בהעברה לרכזת הוועדה התכנון ממשיך לוועדה עם ההמלצה והנימוק שלך, והוועדה מחליטה.</p></div>';
+      (mno.length ? '' : '<p class="hint">בהעברה לרכזת הוועדה התכנון ממשיך לוועדה עם ההמלצה והנימוק שלך, והוועדה מחליטה.</p>') + '</div>';
     return h;
   }
   function bindSupDecide() {
@@ -1565,7 +1607,7 @@
       send({ semel: sch, ok: true, against: against, stage: 'sup', rec: rec }, against ? 'להעביר את התכנון לרכזת הוועדה עם "לא ממליץ.ה"?' : 'להעביר את התכנון לרכזת הוועדה עם "ממליץ.ה"?', 'ההמלצה נשמרה והתכנון הועבר לרכזת הוועדה');
     };
     if ($('#dOk')) $('#dOk').onclick = function () { pass(false); };
-    $('#dAg').onclick = function () { pass(true); };
+    if ($('#dAg')) $('#dAg').onclick = function () { pass(true); };
     $('#dNo').onclick = function () {
       var reason = $('#dR').value.trim();
       if (!reason) { toast(ERR.noreason); $('#dR').focus(); return; }
@@ -1613,6 +1655,7 @@
           btn.disabled = false;
           if (!r.ok) { toast(r.error === 'missing' ? 'חסר: ' + r.missing.join(', ') : errText(r.error)); return; }
           S.loadedAt = 0; S.board = null;
+          if (r.status === 'mateh') { toast('התכנון נשלח שוב לוועדה, דרך רכזת הוועדה'); location.hash = '#s/' + sch.semel; return; }
           if (r.status === 'sup') { toast('התכנון נשלח שוב למפקח.ת הפדגוגי.ת'); location.hash = '#s/' + sch.semel; return; }
           if (r.status === 'net') { toast('התכנון נשלח לחתימת הרשת'); location.hash = '#s/' + sch.semel; return; }
           toast(S.sc.ret ? 'התכנון נשלח שוב, רק למי שצריך לאשר' : 'התכנון נשלח לאישורים המקצועיים'); location.hash = '#s/' + sch.semel + '/signs';
@@ -1636,14 +1679,14 @@
     if (st === 'vaada') form += '<div class="grid2"><label class="f"><span>החלטת הוועדה</span>' + '<select id="dRes"><option value="">בוחרים</option>' + VAADA_RES.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select></label>' +
       '<label class="f"><span>מועד הוועדה</span><input type="date" id="dDate"></label></div>';
     if (st === 'mateh' && s.vaada && s.vaada.res === 'לא מאושר') form += '<div class="bad"><b>ועדת תכנון תקציבים ונוער לא אישרה:</b> ' + esc(s.vaada.note) + '<br>אפשר להחזיר למפקח.ת הפדגוגי.ת, או להעביר שוב לוועדה.</div>';
-    /* בקשה לפתיחת מגמה (מיטל, 22.12.26): רכזת הוועדה ממליצה, הוועדה מחליטה. נפרד מההחלטה על התכנון */
-    var nmg = (S.d.newMegs || []), megOpt = st === 'mateh' ? MEG_REC : st === 'vaada' ? MEG_RES : null;
-    if (megOpt && nmg.length) form += '<div class="megdec"><h3>בקשה לפתיחת מגמה חדשה</h3><p class="hint">' + (st === 'mateh' ? 'ההמלצה שלך על כל בקשה עוברת לוועדה. ההמלצה לא עוצרת את התכנון.' : 'החלטה על כל בקשה בנפרד. "לא מאושר" על המגמה לא מחזיר את התכנון.') + ' הפירוט המלא בכרטיס "בקשה לפתיחת מגמה חדשה" למטה.</p>' +
+    /* בקשה לפתיחת מגמה (מיטל, 22.12.26): הוועדה מחליטה על כל בקשה. לא אושרה = חוזר למנהל.ת (23.12.26) */
+    var nmg = (S.d.newMegs || []), megOpt = st === 'vaada' ? MEG_RES : null;
+    if (megOpt && nmg.length) form += '<div class="megdec"><h3>בקשה לפתיחת מגמה חדשה</h3><p class="hint">' + 'החלטה על כל בקשה בנפרד. "לא מאושר" על המגמה מחזיר את התכנון למנהל.ת לעדכון, ואחרי העדכון הוא חוזר לוועדה. הפירוט המלא בכרטיס "בקשה לפתיחת מגמה חדשה" למטה.</p>' +
       nmg.map(function (x, i) {
         var prev = ((S.sc.meg || {})[st] || {}).list, pv = prev && prev[i] ? prev[i] : {};
-        return '<div class="grid2"><label class="f"><span>' + esc(x.megama || 'בקשה ' + (i + 1)) + (st === 'mateh' ? ' · ההמלצה שלך' : ' · החלטת הוועדה') + '</span><select data-mg="' + i + '"><option value="">בוחרים</option>' +
+        return megDecHtml(i) + '<div class="grid2"><label class="f"><span>' + esc(x.megama || 'בקשה ' + (i + 1)) + ' · החלטת הוועדה' + '</span><select data-mg="' + i + '"><option value="">בוחרים</option>' +
           megOpt.map(function (v) { return '<option' + (pv.res === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>' +
-          '<label class="f"><span>הערה (חובה כש' + (st === 'mateh' ? 'לא ממליצים' : 'לא מאושר או בתנאים') + ')</span><input data-mgn="' + i + '" value="' + esc(pv.note || '') + '"></label></div>';
+          '<label class="f"><span>הערה (חובה כשלא מאושר או בתנאים)</span><input data-mgn="' + i + '" value="' + esc(pv.note || '') + '"></label></div>';
       }).join('') + '</div>';
     if (withN) form += '<label class="f"><span>מספר התלמידים המאושר</span><input class="num" inputmode="numeric" id="dN" value="' + esc(cur) + '"><small>המנהל.ת ביקש.ה ' + fmtN((s.origSum || s.summary).total) + ((s.metrics || {}).novHas ? ' (תכנון המשרד ' + fmtN(s.metrics.novTotal) + ')' : '') + (s.origSum ? ', ואחרי העדכון של הוועדה: ' + fmtN(s.summary.total) : '') + '. משנים רק אם מאשרים מספר אחר.</small></label>';
     form += '<label class="f"><span>' + (st === 'vaada' ? 'הערות הוועדה (חובה כשלא מאושר או מאושר בתנאים)' : 'הערה / סיבה') + '</span><textarea id="dR" placeholder="' + (st === 'vaada' ? '' : 'בהחזרה חובה לכתוב סיבה') + '"></textarea></label>';
@@ -1651,7 +1694,7 @@
       : '<button type="button" class="btn ok" id="dOk">' + okTxt + '</button><button type="button" class="btn no" id="dNo">החזרה ' + backTo + '</button>';
     /* מיטל, 10.12.26: למעלה "מה מבקשים ממך" והטופס; הסיכום מתחת */
     var vd = s.vaada || {};
-    var ask = { mateh: 'לבדוק את הבקשה, ואם היא תקינה להעביר לוועדת תכנון תקציבים ונוער. אם משהו חסר או לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה. אפשר לעדכן את מספר התלמידים המאושר.' + (nmg.length ? ' בית הספר מבקש גם לפתוח מגמה חדשה: מסמנים המלצה על הבקשה.' : ''),
+    var ask = { mateh: 'לבדוק את הבקשה, ואם היא תקינה להעביר לוועדת תכנון תקציבים ונוער. אם משהו חסר או לא נכון, מחזירים למפקח.ת הפדגוגי.ת עם סיבה. אפשר לעדכן את מספר התלמידים המאושר.' + (nmg.length ? ' בית הספר מבקש גם לפתוח מגמה חדשה. ההמלצות של המפקחים מופיעות בסיכום למטה.' : ''),
       vaada: 'לרשום את החלטת הוועדה: מאושר, מאושר בתנאים או לא מאושר, ואת מועד הוועדה. אם הוועדה קבעה שינויים, קודם מעדכנים אותם בתכנון. "לא מאושר" מחזיר לרכזת הוועדה עם ההערות.',
       fin: 'ועדת תכנון תקציבים ונוער החליטה: ' + (vd.res || 'מאושר') + (vd.note ? ' · ' + vd.note : '') + '. נשאר לאשר סופית את מספר התלמידים, או להחזיר למפקח.ת הפדגוגי.ת עם סיבה.' }[st] || '';
     var formCard = '<div class="card now decide-top"><h2>מה מבקשים ממך</h2>' + (ask ? '<p>' + esc(ask) + '</p>' : '') + form +
@@ -1666,15 +1709,15 @@
         if (body.res !== 'מאושר' && !reason) { toast('כותבים את הערות הוועדה.'); $('#dR').focus(); return; }
         body.ok = body.res !== 'לא מאושר';
       } else if (!ok && !reason) { toast(ERR.noreason); $('#dR').focus(); return; }
-      if (megOpt && nmg.length && (st === 'vaada' || ok)) {
-        var yes = st === 'mateh' ? 'ממליץ.ה' : 'מאושר';
+      if (megOpt && nmg.length) {
+        var yes = 'מאושר';
         body.meg = nmg.map(function (x, i) { return { res: $('[data-mg="' + i + '"]').value, note: $('[data-mgn="' + i + '"]').value.trim() }; });
         var bad = body.meg.filter(function (m) { return !m.res; })[0], noN = body.meg.filter(function (m) { return m.res && m.res !== yes && !m.note; })[0];
         if (bad) { toast(ERR.megopen); return; }
         if (noN) { toast(ERR.megnote); return; }
       }
       if (withN && $('#dN')) body.approvedN = $('#dN').value;
-      if (!confirm(st === 'vaada' ? 'לשמור את החלטת הוועדה (' + body.res + ')?' : ok ? 'לאשר ולהעביר את התכנון הלאה?' : 'להחזיר את התכנון ' + backTo + '?')) return;
+      if (!confirm(st === 'vaada' ? (body.meg || []).some(function (m) { return m.res === 'לא מאושר'; }) ? 'המגמה לא אושרה, ולכן התכנון חוזר למנהל.ת לעדכון. לשמור?' : 'לשמור את החלטת הוועדה (' + body.res + ')?' : ok ? 'לאשר ולהעביר את התכנון הלאה?' : 'להחזיר את התכנון ' + backTo + '?')) return;
       $$('#dOk,#dNo').forEach(function (b) { b.disabled = true; });
       flush().then(function () { return api('decide', body); }).then(function (r) {
         $$('#dOk,#dNo').forEach(function (b) { b.disabled = false; });
@@ -2102,7 +2145,13 @@
   }
   function signForm(x, i) {
     var s = S.sc, d = S.d, sp = s.sped || {};
-    var h = '<div class="card signf" data-i="' + i + '"><h2>' + (x.kind === 'prof' ? 'הצהרת מפקח.ת מקצועי.ת · ' + esc(x.megama) : esc(KIND[x.kind].go)) + '</h2>';
+    var h = '<div class="card signf" data-i="' + i + '"><h2>' + (x.kind === 'prof' ? 'הצהרת מפקח.ת מקצועי.ת · ' + esc(x.megama) : esc(KIND[x.kind].go) + (x.kind === 'newmeg' ? ' · ' + esc(x.megama) : '')) + '</h2>';
+    if (x.kind === 'newmeg') {
+      var rq = (d.newMegs || []).filter(function (m) { return m.megama === x.megama; })[0];
+      return h + (rq ? newMegReview(rq) : '') + '<div class="grid2"><label class="f"><span>ההמלצה שלך</span><select data-f="res"><option value="">בוחרים</option>' + MEG_REC.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="f"><span>הערה (חובה ב"לא ממליץ.ה")</span><textarea data-f="note" rows="2"></textarea></label><p class="hint">ההמלצה עוברת לוועדה, שמחליטה על הבקשה.</p>' +
+        '<div class="btns"><button type="button" class="btn ok" data-go="1">שמירת ההמלצה</button></div></div>';
+    }
     if (x.kind === 'ther') {
       h += '<div class="sumline"><span>סך הכל תלמידי חינוך מיוחד: <b>' + fmtN(d.sped.now) + '</b></span><span>25% מ' + esc(BASIS_T[sp.basis] || 'התכנון ל') + esc(S.me.year) + ': <b>' + fmtN(sp.cap) + '</b></span></div>' +
         (sp.room < 0 ? '<div class="bad">חריגה של ' + fmtN(-sp.room) + ' תלמידים. נימוק המנהל.ת: ' + esc(d.sped.why || '—') + '</div>' : '<div class="good">בתוך 25%: אפשר לקלוט עוד ' + fmtN(sp.room) + '.</div>') +
@@ -2142,12 +2191,12 @@
     var me = S.me, has = function (r) { return me.roles.indexOf(r) > -1; };
     var signer = !me.admin && !s.can.toSup && (has('מפקח מקצועי') || has('מפקח טיפולי') || has('רפרנט אופק') || has('מאשר סלים') || (has('ספיאנס') && own.length > 0));
     if (signer) {
-      M.innerHTML = pageHead(own.length && own[0].x.kind !== 'prof' ? KIND[own[0].x.kind].go : own.length || has('מפקח מקצועי') ? 'הצהרת מפקח.ת מקצועי.ת' : 'אישורים', s.status === 'pro' ? 'ממלאים ומאשרים. אם משהו לא תקין, מחזירים למנהל.ת עם סיבה.' : '') +
+      M.innerHTML = pageHead(own.length && own[0].x.kind !== 'prof' ? KIND[own[0].x.kind].go : own.some(function (o) { return o.x.kind === 'newmeg'; }) ? 'הצהרה והמלצה' : own.length || has('מפקח מקצועי') ? 'הצהרת מפקח.ת מקצועי.ת' : 'אישורים', s.status === 'pro' ? own.length && own.every(function (o) { return o.x.kind === 'newmeg'; }) ? 'ממליצים על הבקשה. ההחלטה מתקבלת בוועדה.' : 'ממלאים ומאשרים. אם משהו לא תקין, מחזירים למנהל.ת עם סיבה.' : '') +
         mine.map(function (o) { return signForm(o.x, o.i); }).join('') +
         (own.length && !mine.length ? '<div class="card now ok"><h2>האישור שלך נשמר</h2><p>תודה. אין עוד מה למלא בבית הספר הזה.</p></div>' : '') +
         /* מיטל, 10.12.26: כל עוד התכנון בשלב הזה, אפשר לשנות את ההחלטה ואת ההערה */
         own.filter(function (o) { return o.x.state === 'ok'; }).map(function (o) {
-          return '<details class="sdet card chg"><summary>אישרת' + (o.x.kind === 'prof' ? ' · ' + esc(o.x.megama) : ' · ' + esc(KIND[o.x.kind].what)) + (o.x.at ? ' · ' + esc(fmtAt(o.x.at)) : '') + ' · לשינוי האישור או ההערה</summary>' + signForm(o.x, o.i) + '</details>';
+          return '<details class="sdet card chg"><summary>' + (o.x.kind === 'newmeg' ? 'המלצת' : 'אישרת') + (o.x.kind === 'prof' ? ' · ' + esc(o.x.megama) : ' · ' + esc(KIND[o.x.kind].what) + (o.x.kind === 'newmeg' ? ' ' + esc(o.x.megama) : '')) + (o.x.at ? ' · ' + esc(fmtAt(o.x.at)) : '') + ' · לשינוי האישור או ההערה</summary>' + signForm(o.x, o.i) + '</details>';
         }).join('') +
         (!own.length ? '<p class="muted">אין כאן טופס שממתין לך.</p>' : '');
     } else M.innerHTML = pageHead('אישורים', 'כל האישורים ניתנים במקביל. מגמה בלי מפקח.ת מקצועי.ת במערכת מסומנת ולא עוצרת.') +
@@ -2157,7 +2206,7 @@
       (s.status === 'pro' && !mine.length && !s.can.toSup ? '<p class="muted">ממתינים לאישורים.</p>' : '');
     if ($('#toSup')) $('#toSup').onclick = function () {
       if (!confirm('להעביר את התכנון ' + nextAfterSigns() + '?')) return;
-      api('toSup', { semel: sch.semel }).then(function (r) { if (!r.ok) { toast(errText(r.error)); return; } toast(r.status === 'net' ? 'נשלח לחתימת הרשת' : 'נשלח למפקח.ת הפדגוגי.ת'); S.loadedAt = 0; S.board = null; location.hash = '#s/' + sch.semel; });
+      api('toSup', { semel: sch.semel }).then(function (r) { if (!r.ok) { toast(errText(r.error)); return; } toast(r.status === 'mateh' ? 'נשלח לרכזת הוועדה' : r.status === 'net' ? 'נשלח לחתימת הרשת' : 'נשלח למפקח.ת הפדגוגי.ת'); S.loadedAt = 0; S.board = null; location.hash = '#s/' + sch.semel; });
     };
     $$('.signf').forEach(function (box) {
       var x = s.signs.items[Number(box.dataset.i)];
@@ -2169,7 +2218,9 @@
           $$('[data-f]', box).forEach(function (el) { data[el.dataset.f] = el.value.trim(); });
           if (!ok && !data.reason) { toast(ERR.noreason); return; }
           if (ok && x.kind === 'prof' && (!data.shop || !data.teachers)) { toast('בוחרים את תקינות הסדנה ואת מצבת המורים.'); return; }
-          if (!confirm(ok ? 'לאשר?' : 'להחזיר את התכנון למנהל.ת?')) return;
+          if (x.kind === 'newmeg' && !data.res) { toast('בוחרים: ממליץ.ה או לא ממליץ.ה.'); return; }
+          if (x.kind === 'newmeg' && data.res !== MEG_REC[0] && !data.note) { toast(ERR.megnote); return; }
+          if (!confirm(x.kind === 'newmeg' ? 'לשמור את ההמלצה?' : ok ? 'לאשר?' : 'להחזיר את התכנון למנהל.ת?')) return;
           api('sign', { semel: sch.semel, kind: x.kind, megama: x.megama, ok: ok, reason: data.reason, data: data }).then(function (r) {
             if (!r.ok) { toast(r.error === 'missing' ? 'חסר: ' + r.missing.join(', ') : errText(r.error)); return; }
             toast(ok ? 'נשמר' : 'הוחזר למנהל.ת'); S.loadedAt = 0; S.board = null; location.hash = '#s/' + sch.semel + (ok ? '/signs' : ''); route();
