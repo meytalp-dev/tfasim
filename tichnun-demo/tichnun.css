@@ -562,3 +562,48 @@ table.sumt tr.nopass td { color: var(--mute); }
 .nmeg .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .nmeg .f small.hint { display: block; margin: 2px 0 4px; font-weight: 400; }
 .megdec { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+
+/* ===== סל תוכניות לפי תוכנית — הדגמה (23.12.26, build.mjs מוסיף לסוף tichnun.css של ההדגמה) ===== */
+#sitBox h3 { margin: 18px 0 6px; }
+table.prg td { vertical-align: top; }
+table.prg tr.grp td { background: var(--navyBg); color: var(--navy); font-weight: 600; }
+table.prg tr.grp td .muted { font-weight: 400; }
+table.prg .pn { font-weight: 600; }
+table.prg details summary { cursor: pointer; color: var(--navy2); font-size: .8rem; }
+table.prg details p { margin: 4px 0 0; color: var(--ink2); font-size: .84rem; }
+table.prg select { min-width: 8.5em; }
+table.prg tr.cont > td { background: var(--okBg); }
+table.prg tr.addrow td { border-top: 0; padding-top: 2px; }
+table.prg tr.addrow .btn { font-size: .84rem; padding: 3px 10px; }
+table.nxt input.nm { min-width: 13em; }
+table.nxt input.sm { width: 7em; }
+table.nxt input.sitS { width: 7.5em; }
+table.prg .from { font-size: .76rem; color: var(--ink2); margin-top: 2px; }
+.prog { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .87rem; color: var(--ink2); margin: 4px 0 10px; }
+.prog b { font-weight: 600; color: var(--ink); }
+.sitap .seg { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.sitap .sanote { width: 100%; margin-top: 4px; font-size: .84rem; }
+.sitap.yes { border-inline-start: 3px solid var(--ok); padding-inline-start: 6px; }
+.sitap.no { border-inline-start: 3px solid var(--brick); padding-inline-start: 6px; }
+@media (max-width: 700px) {
+  table.prg thead { display: none; }
+  table.prg, table.prg tbody, table.prg tr, table.prg td { display: block; width: 100%; }
+  table.prg { border: 0; background: none; }
+  table.prg tr { border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 8px; padding: 6px 8px; background: #fff; }
+  table.prg tr.grp, table.prg tr.addrow { border: 0; background: none; padding: 10px 2px 2px; }
+  table.prg tr.grp td, table.prg tr.addrow td { background: none; padding: 0; }
+  table.prg td { padding: 3px 0; border: 0 !important; text-align: right !important; }
+  table.prg tr.cont { background: var(--okBg); }
+  table.prg tr.cont > td { background: none; }
+  table.prg td[data-l]::before { content: attr(data-l); display: block; font-size: .78rem; color: var(--mute); font-weight: 600; }
+  /* כרטיס קומפקטי: שם בשורה אחת, כיתה וסכום בשורה שנייה, שלוש הבחירות בשורה שלישית */
+  table.prg tbody tr:not(.grp):not(.addrow):not(.tot) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; }
+  table.prg tbody tr:not(.grp):not(.addrow):not(.tot) > td:first-child { grid-column: 1 / -1; }
+  table.prg:not(.nxt) tbody tr:not(.grp) > td:nth-child(3) { grid-column: span 2; }
+  table.nxt tbody tr:not(.grp):not(.addrow):not(.tot) > td:nth-child(3) { grid-column: span 2; }
+  table.nxt tbody tr:not(.grp):not(.addrow):not(.tot) > td:nth-child(4) { grid-column: 1 / -1; }
+  table.nxt tbody tr:not(.grp):not(.addrow):not(.tot) > td:nth-child(5):empty { display: none; }
+  table.prg select { padding-inline: 6px; font-size: .9rem; }
+  table.prg tr.tot td { display: inline-block; width: auto; margin-inline-end: 10px; }
+  table.prg select, table.nxt input.nm, table.nxt input.sm, table.nxt input.sitS { width: 100%; min-width: 0; }
+}
