@@ -76,8 +76,8 @@
   /* 150 שעות בשנה: ממוצע השעות למועסק.ת מתוך 150, סימון של הצפי עד עכשיו, וכמה בקצב */
   const HRS_GOAL = 150;
   const hrsSum = l => { const H = l.filter(x => x.hrs).map(x => x.hrs); return H.length ? { n: sum(H, 'n'), sum: Math.round(sum(H, 'sum') * 10) / 10, ok: sum(H, 'ok'), mrep: sum(H, 'mrep'), m15: sum(H, 'm15') } : null; };
-  /* הגדרת משרד העבודה (מיטל 23.12.26): בחודש שהסתיים מועסק.ת = 15 שעות ומעלה, ובית ספר בלי דיווח שעות = 0%. השרת מסמן rule15; החודש הפתוח לפי שיבוץ */
-  const RULE_T = '15 שעות ומעלה', PLACE_T = 'לפי שיבוץ, החודש פתוח';
+  /* הגדרת משרד העבודה (מיטל 23.12.26): מועסק.ת = 15 שעות ומעלה בחודש, ובית ספר בלי דיווח שעות = 0%. השרת מסמן rule15, גם בחודש הפתוח */
+  const RULE_T = '15 שעות ומעלה', OPEN_T = 'החודש עוד פתוח';
   /* 15 שעות ומעלה בחודש (מיטל 17.12.26): רק בבתי ספר שדיווחו שעות באותו חודש. בלי mrep = "לא דיווח שעות" */
   const hasH15 = x => !!(x && x.hrs && x.hrs.mrep > 0);
   const h15Of = x => x && x.h15n !== undefined ? (x.h15n ? { n: x.h15n, m: x.h15m } : null) : hasH15(x) ? { n: x.n || 0, m: x.hrs.m15 } : null;
@@ -89,7 +89,7 @@
     const h = x && x.hrs, a = hrsAvg(x), e = x && x.hrsExp;
     if (a == null) return '<span class="hb-no">טרם דווחו שעות</span>';
     const av = Math.round(a), pct = v => Math.min(100, Math.max(0, v / HRS_GOAL * 100)).toFixed(1);
-    return `<span class="hb" data-tip="ממוצע ${a.toFixed(1)} שעות למועסק.ת${e != null ? ` · הצפי עד עכשיו ${e} מתוך ${HRS_GOAL}` : ''} · ${h.ok} מתוך ${h.n} בקצב"><span class="hb-t"><i class="hb-f" style="width:${pct(a)}%"></i>${e != null ? `<i class="hb-m" style="inset-inline-start:${pct(e)}%"></i>` : ''}</span><small><span>ממוצע ${av} מתוך ${HRS_GOAL}</span> · <span>${h.ok} מתוך ${h.n} בקצב</span></small></span>`;
+    return `<span class="hb" data-tip="ממוצע ${a.toFixed(1)} שעות למשובץ.ת${e != null ? ` · הצפי עד עכשיו ${e} מתוך ${HRS_GOAL}` : ''} · ${h.ok} מתוך ${h.n} בקצב"><span class="hb-t"><i class="hb-f" style="width:${pct(a)}%"></i>${e != null ? `<i class="hb-m" style="inset-inline-start:${pct(e)}%"></i>` : ''}</span><small><span>ממוצע ${av} מתוך ${HRS_GOAL}</span> · <span>${h.ok} מתוך ${h.n} בקצב</span></small></span>`;
   }
   const hrsCol = ['שעות חניכות', hrsBar, 'hc'];
   const covTxt = A => A.rule ? `${A.h15s} מתוך ${A.rep} בתי ספר דיווחו שעות` + (A.h15no ? ' · השאר נספרים כ-0%' : '') : A.ext ? `דיווח חיצוני · ${A.rep} מתוך ${A.cnt} בתי ספר בקובץ` : (A.cnt === A.rep ? `דיווחו כל ${A.cnt} בתי הספר` : `דיווחו ${A.rep} מתוך ${A.cnt} בתי ספר` + (A.n != null && A.nRep != null ? ` · ${heb(A.nRep)} מתוך ${heb(A.n)} תלמידים` : '')) + (A.rep ? ` · ${A.attS} סימנו נוכחות` : '');
@@ -293,7 +293,7 @@
     const hrsCols = () => F.mon === EXT ? [] : [hrsCol];   /* בחודש החיצוני אין שעות */
     const mLbl = ym => monName(ym) + (YEARS > 1 ? ' ' + String(ym).slice(0, 4) : '');
     const isRule = m => rows(m).some(x => x.rule), cmpAble = m => m !== F.mon && m !== EXT && isRule(m) === isRule(F.mon);   /* השוואה רק בין חודשים שנספרו באותה שיטה */
-    const monTag = () => F.mon === EXT ? `<em class="tag mid">${esc(mLbl(F.mon))} · דיווח חיצוני</em>` : `<em class="tag ok">${esc(mLbl(F.mon))}</em>${isRule(F.mon) ? ` <em class="tag mid">מועסק.ת = ${RULE_T}</em>` : F.mon === NOW ? ` <em class="tag mid">${PLACE_T}</em>` : ''}`;
+    const monTag = () => F.mon === EXT ? `<em class="tag mid">${esc(mLbl(F.mon))} · דיווח חיצוני</em>` : `<em class="tag ok">${esc(mLbl(F.mon))}</em>${isRule(F.mon) ? ` <em class="tag mid">מועסק.ת = ${RULE_T}</em>` : ''}${F.mon === NOW ? ` <em class="tag part">${OPEN_T}</em>` : ''}`;
     const NOREP = () => F.mon === EXT ? 'לא בקובץ' : 'טרם דיווחו';
     const prevMap = () => { const m = {}; if (F.cmp) rows(F.cmp).forEach(x => { m[x.name] = x; }); return m; };
     const withPrev = L => { const pm = prevMap(); return L.map(x => Object.assign({}, x, { prev: F.cmp && pm[x.name] && pm[x.name].rep ? pm[x.name] : null })); };
@@ -392,7 +392,7 @@
       $('natMonths').innerHTML = monBar();
       { const G = gapLists(); $('natGap').innerHTML = G.off.length || G.idle.length ? `<button class="nat-gap" data-act="gap">${ic('building')}<span><b>בתי ספר שלא הופעלו או לא שיבצו</b><small>${G.off.length} לא הופעלו · ${G.idle.length} הופעלו ולא שיבצו אף תלמיד.ה</small></span><small class="kpi-go">לרשימה ${chev}</small></button>` : ''; }
       $('natHome').innerHTML =`<div class="nh-card nh-hero"><h3>תעסוקה בחניכות</h3><b class="nh-big">${pc(empPct(A))}</b><p>${A.w == null ? 'אף בית ספר טרם דיווח' : `<b>${heb(A.w)}</b> מועסקים מתוך <b>${heb(A.nRep)}</b> לומדים`}</p><p class="nh-cov">${covTxt(A)}</p>${P && P.rep1 ? `<small class="kd">${dl(empPct(A), empPct(P), ' נק׳')} מול ${esc(mLbl(F.cmp))}</small>` : ''}</div>
-      <div class="nh-card"><h3>התעסוקה לפי חודש</h3><div class="nh-cols">${months.map(r => { const p = empPct(r.A); return `<button class="nh-col ${p == null ? 'none' : ''} ${r.m === EXT ? 'ext' : ''} ${r.m === F.mon ? 'cur' : ''}" data-mon="${r.m}" data-tip="${esc(mLbl(r.m))}: ${p == null ? 'טרם דיווח' : `${heb(r.A.w)} מתוך ${heb(r.A.nRep)} מועסקים · ${covTxt(r.A)}`}"><b>${p == null ? '—' : p + '%'}</b><i style="height:${p == null ? 2 : Math.max(2, Math.round(p / maxP * 110))}px"></i><span>${esc(mLbl(r.m))}<small>${r.m === EXT ? 'דיווח חיצוני' : r.A.rule ? RULE_T : r.m === NOW ? 'לפי שיבוץ' : `${r.A.rep} מתוך ${r.A.cnt} דיווחו`}</small></span></button>`; }).join('')}</div><div class="nh-cmp noprint">${cmpBar()}</div></div>
+      <div class="nh-card"><h3>התעסוקה לפי חודש</h3><div class="nh-cols">${months.map(r => { const p = empPct(r.A); return `<button class="nh-col ${p == null ? 'none' : ''} ${r.m === EXT ? 'ext' : ''} ${r.m === F.mon ? 'cur' : ''}" data-mon="${r.m}" data-tip="${esc(mLbl(r.m))}: ${p == null ? 'טרם דיווח' : `${heb(r.A.w)} מתוך ${heb(r.A.nRep)} מועסקים · ${covTxt(r.A)}`}"><b>${p == null ? '—' : p + '%'}</b><i style="height:${p == null ? 2 : Math.max(2, Math.round(p / maxP * 110))}px"></i><span>${esc(mLbl(r.m))}<small>${r.m === EXT ? 'דיווח חיצוני' : r.m === NOW ? OPEN_T : r.A.rule ? RULE_T : `${r.A.rep} מתוך ${r.A.cnt} דיווחו`}</small></span></button>`; }).join('')}</div><div class="nh-cmp noprint">${cmpBar()}</div></div>
       <div class="nh-card nh-tl"><h3>רמזור בתי הספר</h3><div class="tl">${BANDS.map(([k, l]) => `<button class="tl-l ${k}" data-band="${k}"><b>${band(k)}</b><span>${l}</span></button>`).join('')}<button class="tl-l x tl-x" data-band="x"><b>${unrep}</b><span>${NOREP()}</span></button></div></div>`;
       $('natBase').innerHTML = '';   /* כרטיס נקודת הפתיחה הוסר מהמבט (מיטל, 11.11.26). ספטמבר נשאר בבורר החודשים */
       /* בגלוי רק "בתי ספר" ו"מגמות". שאר החיתוכים בשורה מקופלת "חיתוכים נוספים" (15.11.26) */
@@ -459,7 +459,7 @@
       const who = x => `<button class="nx-fl" ${att(x)}>${esc(x.label)}</button> ${pc(empPct(x))}`;
       const hav = hrsAvg(A);
       /* תעסוקה לפי שעות: הערה בולטת שזה רק מבתי הספר שדיווחו שעות */
-      const h15Box = F.mon === EXT || !A.rep ? '' : A.rule ? `<div class="nx-h15"><div class="nx-h15-t"><b>מועסק.ת = ${RULE_T} בחודש</b> · לפי הגדרת משרד העבודה</div><p class="nx-warn">${heb(A.hrs ? A.hrs.n - A.hrs.m15 : 0)} תלמידים שמשובצים כיום לא השלימו 15 שעות ב${esc(mLbl(F.mon))}, ולכן לא נספרים כמועסקים.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button> ונספרים כ-0%.` : ''}</p></div>` : `<div class="nx-h15"><div class="nx-h15-t"><b>לפי שעות: ${A.h15n ? Math.round(A.h15m / A.h15n * 100) + '%' : '—'}</b>${A.h15n ? ` · <b>${heb(A.h15m)}</b> מתוך <b>${heb(A.h15n)}</b> לומדים עבדו 15 שעות ומעלה ב${esc(mLbl(F.mon))}` : ''}</div><p class="nx-warn">שימו לב: רק לפי ${A.h15s} בתי הספר שדיווחו שעות ב${esc(mLbl(F.mon))}. מועסק.ת = עבד.ה לפחות 15 שעות בחודש.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button>` : ''}${F.mon === NOW ? ' החודש עוד פתוח: אחוז התעסוקה למעלה לפי שיבוץ, וכשהחודש ייסגר הוא יחושב לפי 15 שעות ומעלה.' : ''}</p></div>`;
+      const h15Box = F.mon === EXT || !A.rep ? '' : A.rule ? `<div class="nx-h15"><div class="nx-h15-t"><b>מועסק.ת = ${RULE_T} בחודש</b> · לפי הגדרת משרד העבודה</div><p class="nx-warn">${heb(A.hrs ? A.hrs.n - A.hrs.m15 : 0)} תלמידים שמשובצים כיום ${F.mon === NOW ? 'עוד ' : ''}לא השלימו 15 שעות ב${esc(mLbl(F.mon))}, ולכן לא נספרים כמועסקים.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button> ונספרים כ-0%.` : ''}${F.mon === NOW ? ' החודש עוד פתוח, והאחוז עולה ככל שמדווחים שעות.' : ''}</p></div>` : `<div class="nx-h15"><div class="nx-h15-t"><b>לפי שעות: ${A.h15n ? Math.round(A.h15m / A.h15n * 100) + '%' : '—'}</b>${A.h15n ? ` · <b>${heb(A.h15m)}</b> מתוך <b>${heb(A.h15n)}</b> לומדים עבדו 15 שעות ומעלה ב${esc(mLbl(F.mon))}` : ''}</div><p class="nx-warn">שימו לב: רק לפי ${A.h15s} בתי הספר שדיווחו שעות ב${esc(mLbl(F.mon))}. מועסק.ת = עבד.ה לפחות 15 שעות בחודש.${A.h15no ? ` <button class="nx-fl" data-hr="n">${A.h15no} בתי ספר לא דיווחו שעות</button>` : ''}${F.mon === NOW ? ' החודש עוד פתוח: אחוז התעסוקה למעלה לפי שיבוץ, וכשהחודש ייסגר הוא יחושב לפי 15 שעות ומעלה.' : ''}</p></div>`;
       const facts = [
         R.length > 1 && ['הכי גבוה', who(hi)],
         R.length > 1 && ['הכי נמוך', who(lo)],
@@ -468,7 +468,7 @@
         zero.length && ['בלי אף מועסק.ת', `<button class="nx-fl" data-zero="1">${zero.length} ${UNIT[sl]}</button>`],
         A.out != null && R.length && ['תעסוקת חוץ ופנים', `חוץ ${heb(A.out)} · פנים ${heb(A.inn)}`],
         A.none != null && ['לא מועסקים', heb(A.none)],
-        F.mon !== EXT && hav != null && ['שעות למועסק.ת', `${Math.round(hav)}${A.hrsExp != null ? ` <span class="nx-fs">מתוך צפי ${Math.round(A.hrsExp)}</span>` : ''}`],
+        F.mon !== EXT && hav != null && ['שעות למשובץ.ת', `${Math.round(hav)}${A.hrsExp != null ? ` <span class="nx-fs">מתוך צפי ${Math.round(A.hrsExp)}</span>` : ''}`],
         CH.length && ['מול ' + mLbl(F.cmp), `<span class="dl nx-up">${up} עלו</span> · <span class="dl nx-dn">${dn} ירדו</span> · ${CH.length - up - dn} ללא שינוי`]
       ].filter(Boolean);
       $('natSum').innerHTML = `<h3 class="nx-gt">${esc(grpT)} <small>${items.length} ${UNIT[sl]}${bySch ? '' : ` · ${L.length} בתי ספר`}</small></h3>
@@ -564,7 +564,7 @@
       const months = MONTHS.map(m => Object.assign({ m }, agg(rows(m).filter(x => L.some(y => y.name === x.name))))), maxM = Math.max(1, ...months.map(r => r.w || 0));
       const nets = groupRows(L, 'net').sort((a, b) => (b.w || 0) - (a.w || 0) || (b.n || 0) - (a.n || 0)), pn = c ? Object.fromEntries(groupRows(rows(F.cmp).filter(x => L.some(y => y.name === x.name)), 'net').map(g => [g.k, g])) : {}, maxN = Math.max(1, ...nets.flatMap(g => [g.w || 0, pn[g.k] ? pn[g.k].w || 0 : 0]));
       const bar = (r, max) => `<span class="ios" style="width:${r.w ? Math.max(1.5, r.w / max * 100) : 0}%">${ioSeg(r.out, r.inn)}</span>`;
-      return `<div class="mgc nc" role="img" aria-label="תעסוקת חוץ ותעסוקת פנים לפי חודש"><h3 class="mgc-h">תעסוקת חוץ ותעסוקת פנים לפי חודש</h3>${leg}${months.map(r => `<button class="mgc-r ${r.m === F.mon ? 'cur' : ''}" data-mon="${r.m}" data-tip="${esc(ioTip(mLbl(r.m), r))}"><span class="mgc-l">${esc(mLbl(r.m))} <small>${r.m === EXT ? 'דיווח חיצוני' : r.rule ? RULE_T : r.m === NOW ? 'לפי שיבוץ' : `${r.rep} מתוך ${r.cnt} דיווחו`}</small></span><span class="nc-t">${bar(r, maxM)}</span><span class="mgc-v">${ioVal(r)}</span></button>`).join('')}</div>
+      return `<div class="mgc nc" role="img" aria-label="תעסוקת חוץ ותעסוקת פנים לפי חודש"><h3 class="mgc-h">תעסוקת חוץ ותעסוקת פנים לפי חודש</h3>${leg}${months.map(r => `<button class="mgc-r ${r.m === F.mon ? 'cur' : ''}" data-mon="${r.m}" data-tip="${esc(ioTip(mLbl(r.m), r))}"><span class="mgc-l">${esc(mLbl(r.m))} <small>${r.m === EXT ? 'דיווח חיצוני' : r.m === NOW ? OPEN_T : r.rule ? RULE_T : `${r.rep} מתוך ${r.cnt} דיווחו`}</small></span><span class="nc-t">${bar(r, maxM)}</span><span class="mgc-v">${ioVal(r)}</span></button>`).join('')}</div>
       <div class="mgc nc" role="img" aria-label="תעסוקת חוץ ותעסוקת פנים לפי רשת"><h3 class="mgc-h">לפי רשת · ${esc(mLbl(F.mon))}</h3>${c ? `<div class="mgc-leg"><span><i class="nb-p nb-key"></i>סך המועסקים ב${esc(c)}</span></div>` : ''}${nets.map(g => { const p = pn[g.k]; return `<button class="mgc-r" data-grp="net" data-k="${esc(g.k)}" data-tip="${esc(ioTip(g.label, g))}${p && p.w != null ? ` · ב${esc(c)} ${p.w} מועסקים` : ''}"><span class="mgc-l">${esc(g.label)} <small>${g.sc === 1 ? 'בית ספר אחד' : g.sc + ' בתי ספר'}${g.rep < g.cnt ? ` · דיווחו ${g.rep}` : ''}</small></span><span class="nc-t">${bar(g, maxN)}${p && p.w != null ? `<i class="nb-p" style="width:${p.w / maxN * 100}%"></i>` : ''}</span><span class="mgc-v">${ioVal(g)}</span></button>`; }).join('')}</div>
       <h3 class="sub-h">לפי בית ספר</h3>`;
     }
@@ -621,7 +621,7 @@
        "לא שיבצו" = הופעל, ואין אף תלמיד.ה משובץ.ת אצל מעסיק (w ריק או 0). תמיד לפי החודש הנוכחי */
     function gapLists() {
       const L = rows(NOW).slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
-      return { off: L.filter(x => x.state === 'pending' || x.state === 'none'), idle: L.filter(x => x.state !== 'pending' && x.state !== 'none' && !(x.w > 0)) };
+      return { off: L.filter(x => x.state === 'pending' || x.state === 'none'), idle: L.filter(x => x.state !== 'pending' && x.state !== 'none' && !((x.rule && x.hrs ? x.hrs.n : x.w) > 0)) };
     }
     function natGapSpec() {
       const G = gapLists(), sch = x => `<button class="name" data-natsch="${esc(x.name)}">${esc(x.name)}</button>`;
@@ -690,7 +690,7 @@
         const L = S.stu, live = L.filter(s => s.status !== 'עזב'), attOf = s => { let p = 0, t = 0; Object.values(s.a || {}).forEach(v => { if (!v || v === 'n' || v === 'x') return; t++; if (v === 'p' || v === 's') p++; }); return t ? `${p} מתוך ${t}` : '—'; };
         const cols = [['תלמיד.ה', s => `<b>תלמיד.ה ${s.n}</b>${s.status && s.status !== 'לומד' ? ` <em class="tag ${s.status === 'עזב' ? 'x' : 'susp'}">${esc(s.status)}</em>` : ''}`], ['מגמה', s => esc(s.mg || '—')], ['קבוצה', s => esc(s.cls || '—')],
           /* שיבוץ נוסף (22.12.26): שיבוץ בחוץ באחד מהשניים → "תעסוקת חוץ", כמו בספירה */
-          ...(x.rep ? [['תעסוקה', s => placeOf(s.emp) === 'out' || placeOf(s.emp2) === 'out' ? 'תעסוקת חוץ' : placeOf(s.emp) === 'in' ? 'תעסוקת פנים' : s.why ? `<span class="hint">לא מועסק.ת · ${esc(s.why)}</span>` : '<span class="hint">אין מידע</span>'], ['שלב', s => esc(STAGES[+s.stage] || '—')], ['נוכחות ' + mLbl(S.ym), s => attOf(s)]] : [])];
+          ...(x.rep ? [['שיבוץ', s => placeOf(s.emp) === 'out' || placeOf(s.emp2) === 'out' ? 'משובץ.ת בחוץ' : placeOf(s.emp) === 'in' ? 'משובץ.ת בבית הספר' : s.why ? `<span class="hint">לא משובץ.ת · ${esc(s.why)}</span>` : '<span class="hint">אין מידע</span>'], ['שלב', s => esc(STAGES[+s.stage] || '—')], ['נוכחות ' + mLbl(S.ym), s => attOf(s)]] : [])];
         return `<details class="grp stu-l"><summary>תלמידים <small>${live.length}${L.length - live.length ? ` · ${L.length - live.length} עזבו` : ''} · בלי שמות</small></summary>${tbl(cols, L)}</details>`;
       }
       function empSection(x) {

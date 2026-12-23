@@ -576,7 +576,9 @@
     var m = DS.month, rows = act.map(function (s) { return { s: s, r: (s.data && s.data.months && s.data.months[m]) || null, d: s.data || {} }; });
     var rep = rows.filter(function (x) { return x.r && (x.r.state === 'done' || x.r.state === 'partial'); });
     var sum = function (arr, f) { var t = 0, any = false; arr.forEach(function (x) { var v = f(x); if (isNum(v)) { t += v; any = true; } }); return any ? t : null; };
-    var L = sum(rep, function (x) { return x.r.n; }), E = sum(rep, function (x) { return (x.r.out || 0) + (x.r['in'] || 0); });
+    /* מועסק.ת = 15 שעות ומעלה בחודש (מיטל 23.12.26). מאוקטובר 2026 גם מי שלא דיווח נספר, כ-0% — כמו במבט הארצי */
+    var base = m >= '2026-10' ? rows.filter(function (x) { return x.r && isNum(x.r.n) && isNum(x.r.out); }) : rep;
+    var L = sum(base, function (x) { return x.r.n; }), E = sum(base, function (x) { return (x.r.out || 0) + (x.r['in'] || 0); });
     var aP = sum(rep, function (x) { return x.r.attP; }), aT = sum(rep, function (x) { return x.r.attT; });
     var hOk = sum(rows, function (x) { return x.d.hrsOk; }), hN = sum(rows, function (x) { return x.d.hrsN; });
     var h = '<div class="ctrl"><div class="seg" role="group" aria-label="חודש">' + ms.map(function (k) { return '<button type="button" data-month="' + k + '"' + (k === m ? ' class="on"' : '') + '>' + heYm(k) + '</button>'; }).join('') + '</div></div>';
@@ -598,7 +600,7 @@
       }).join('') + '</tbody></table></div>';
     h += dashTabs('טרם דיווחו', miss.length, missH, tbl);
     var no = list.length - act.length;
-    return h + (no ? '<p class="small muted">' + (no === 1 ? 'בית ספר אחד לא בחניכות ולא נספר.' : no + ' בתי ספר לא בחניכות ולא נספרו.') + '</p>' : '') + '<p class="small muted">מדד חניכות = מועסקים מתוך הלומדים בחודש. מספרים בלבד, בלי שמות.</p>';
+    return h + (no ? '<p class="small muted">' + (no === 1 ? 'בית ספר אחד לא בחניכות ולא נספר.' : no + ' בתי ספר לא בחניכות ולא נספרו.') + '</p>' : '') + '<p class="small muted">מדד חניכות = מועסקים מתוך הלומדים בחודש. מאוקטובר, מועסק.ת = 15 שעות ומעלה בחודש, ובית ספר בלי דיווח שעות נספר כ-0%. מספרים בלבד, בלי שמות.</p>';
   }
   /* תכנון: (1) פער תשפ"ז = נוכחות נובמבר מול מה שאושר · (2) תוכנית תשפ"ח לפי שלב בשרשרת האישור */
   function dashTichnun(list, on) {
@@ -1048,7 +1050,7 @@
       var ms = Object.keys(d.months || {}).sort().reverse();
       /* מיטל 15.12.26: כל חודש נפתח לפירוט התעסוקה (בחוץ / בבית הספר / אחוז) */
       if (ms.length) {
-        h += '<h2 class="section-title">תעסוקה לפי חודש</h2><p class="small muted">לוחצים על חודש כדי לפתוח את פירוט התעסוקה.</p>' +
+        h += '<h2 class="section-title">תעסוקה לפי חודש</h2><p class="small muted">מועסק.ת = 15 שעות ומעלה בחודש (מאוקטובר). לוחצים על חודש כדי לפתוח את הפירוט.</p>' +
           ms.map(function (m, i) {
             var r = d.months[m] || {}, st = CHAN_STATE[r.state] || '', cls = r.state === 'done' ? 'green' : r.state === 'partial' ? 'amber' : 'grey';
             if (r.state === 'silent') st = chanSilentText(m, r);
