@@ -42,6 +42,11 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
 .person b{font-size:16.5px}
 .person .row{color:var(--muted);font-size:14.5px}
 .person .note{margin-top:6px;background:#fffbea;border-radius:8px;padding:6px 10px;font-size:15px;white-space:pre-wrap}
+.yrs{display:grid;gap:6px;margin-top:10px}
+.yr{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.8}
+.yr b{color:var(--blue);margin-inline-end:12px}
+.kv{display:inline-block;margin-inline-end:14px}
+.kv span{color:var(--muted)}
 .empty,.loading{color:var(--muted);text-align:center;padding:26px 10px}
 .err{color:#b42318}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:9px 18px;font-size:15px;z-index:9}
@@ -184,11 +189,29 @@ ul.list li span{display:block;color:var(--muted);font-size:13.5px}
       return [fdate(r["חותמת זמן"]), SN.canon(col(r, "בית ספר")), col(r, "שם מלא"), col(r, "מייל")]
         .concat(labels.map(function (k) { return col(r, k); })).join("\t");
     })).join("\n");
-    return fold("מי מילא", '<span class="tag ok">' + rows.length + "</span>",
-      rows.length ? '<div class="acts">' + copyBtn("people", "העתקה לאקסל (עם כל הנתונים)") + "</div>" + sorted.map(function (r) {
+    return fold("מי מילא ומה כתבו", '<span class="tag ok">' + rows.length + "</span>",
+      rows.length ? '<div class="acts">' + copyBtn("people", "העתקה לאקסל (עם כל הנתונים)") + "</div>" +
+        '<p class="sub" style="margin:10px 0 0">הנתונים מוצגים בדיוק כפי שנכתבו בטופס.</p>' + sorted.map(function (r) {
         return '<div class="person"><b>' + esc(SN.canon(col(r, "בית ספר"))) + "</b> · " + esc(col(r, "שם מלא")) +
-          '<div class="row">' + (col(r, "מייל") ? '<bdi dir="ltr">' + esc(col(r, "מייל")) + "</bdi> · " : "") + "מילא/ה " + esc(fdate(r["חותמת זמן"])) + "</div></div>";
+          '<div class="row">' + (col(r, "מייל") ? '<bdi dir="ltr">' + esc(col(r, "מייל")) + "</bdi> · " : "") + "מילא/ה " + esc(fdate(r["חותמת זמן"])) + "</div>" +
+          answersHtml(f, r, col) + "</div>";
       }).join("") : '<div class="empty">עדיין אף אחד לא מילא.</div>', true);
+  }
+  /* מה כתבו: שורה לכל שנה (לפי השנה שבשם השדה), ובה כמה סיימו י״ב ואחריו האחוזים. ריק = "—" */
+  var SHORT = { n: "סיימו י״ב", g: "מתגייסים", h: "י״ג-י״ד", m: "מכינה", s: "שירות לאומי", l: "לא מתגייסים" };
+  function answersHtml(f, r, col) {
+    var years = [], by = {};
+    (f.fields || []).forEach(function (x) {
+      var m = String(x.label).match(/תשפ[^\s:]+/), y = m ? m[0] : "";
+      if (!by[y]) { by[y] = []; years.push(y); }
+      by[y].push(x);
+    });
+    return '<div class="yrs">' + years.map(function (y) {
+      return '<div class="yr">' + (y ? "<b>" + esc(y) + "</b>" : "") + by[y].map(function (x) {
+        var v = col(r, x.label), name = SHORT[String(x.k).slice(-1)] || x.label;
+        return '<span class="kv"><span>' + esc(name) + ":</span> " + (v ? esc(v) : "—") + "</span>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
   }
 
   function load() {
