@@ -118,11 +118,11 @@ footer a{color:inherit}
 <script src="common.js"></script>
 <script>
 const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-const T = 'k';
+const T = trackFromUrl();
 const K = /^[A-Za-z0-9]{6,40}$/.test(H.k || '') ? H.k : '';
 let cur = Math.max(0, (+H.s || 1) - 1);
 let steps = [];
-const LS = 'm06_' + (K || 'local') + '_';
+const LS = (T === 'h' ? 'm06h_' : 'm06_') + (K || 'local') + '_';
 const store = { get:k=>{ try{ return localStorage.getItem(LS+k) || ''; }catch(e){ return ''; } }, set:(k,v)=>{ try{ localStorage.setItem(LS+k,v); }catch(e){} } };
 const CID = (function(){ try{ let c = localStorage.getItem('shag-cid'); if(!c){ c = 'c' + Math.random().toString(36).slice(2,10); localStorage.setItem('shag-cid', c); } return c; }catch(e){ return 'c' + Date.now(); } })();
 /* מאדווה מגיעים שם ובית ספר: ממלאים מראש את שורת הבמה ואת שם בית הספר */
@@ -130,13 +130,13 @@ if(H.n && !store.get('st_name')) store.set('st_name', H.n + (H.sc ? ', ' + H.sc 
 if(H.sc && !store.get('school')) store.set('school', H.sc);
 
 /* כל השדות של הרכז/ת → תיק ההטמעה, פרק 6 (רק עם המפתח האישי מאדווה) */
-const ALL_KEYS = ['st_name','st_what','st_link','myq','school','clauses','test','second','trlink','f_who','f_what','f_clause','fb_clear','fb_pace','fb_useful','fb_stuck'].concat(DILEMMAS.map(d=>d.id));
+const ALL_KEYS = ['st_name','st_what','st_link','myq','school','clauses','test','second','trlink','f_who','f_what','f_clause','p_owner','p_approve','p_newtool','fb_clear','fb_pace','fb_useful','fb_stuck'].concat(DILEMMAS.map(d=>d.id));
 let tikTimer, liveTimer;
 function saveTik(){
   if(!K) return;
   clearTimeout(tikTimer);
   tikTimer = setTimeout(() => {
-    const v = { track:'כלים' }; ALL_KEYS.forEach(k => { const x = store.get(k); if(x) v[k] = x; });
+    const v = { track: T === 'h' ? 'הובלה' : 'כלים' }; ALL_KEYS.forEach(k => { const x = store.get(k); if(x) v[k] = x; });
     postLive({ kind:'tik', track:T, s:SNUM, k:K, name:H.n||'', school:H.sc||'', value:v });
   }, 900);
 }

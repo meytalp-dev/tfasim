@@ -217,10 +217,10 @@ h2{font-weight:900;font-size:88px;line-height:1.05;margin:14px 0 0}
 <script src="common.js"></script>
 <script>
 const params = new URLSearchParams(location.hash.slice(1));
-const T = 'k';
+const T = trackFromUrl();
 let cur = Math.max(0, (+params.get('s') || 1) - 1);
 let list = [];
-const stepById = id => STEPS.find(s => s.id === id);
+const stepById = id => STEPS.find(s => s.id === id && s.t.includes(T));
 const refLine = (id, light) => { const n = stepNo(id, T); return n ? `<div class="ref"${light?' style="color:#cfd9ff"':''}>${ICON.book}בדף המלווה: שלב ${n}</div>` : ''; };
 const LOGO = '<img class="logo" src="img/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">';
 const BRAND = '<div class="brand">נבנה על ידי impactos · <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos.co.il</a></div>';
@@ -325,6 +325,7 @@ function poll(){
 
 function build(){
   list = SLIDES.filter(s => s.t.includes(T));
+  if(T === 'h') document.getElementById('melave').href = 'melave.html#t=h';
   document.getElementById('stage').innerHTML = list.map(render).join('');
   cur = Math.min(cur, list.length-1);
   show();

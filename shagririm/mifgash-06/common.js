@@ -40,7 +40,7 @@ function postLive(o){
   try{ return fetch(API, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(o) }); }catch(e){ return Promise.resolve(); }
 }
 async function getLive(){
-  const r = await fetch(API + '?api=data&t=k&s=' + SNUM + '&_=' + Date.now());
+  const r = await fetch(API + '?api=data&t=' + T + '&s=' + SNUM + '&_=' + Date.now());
   return r.json();
 }
 
