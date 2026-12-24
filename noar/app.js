@@ -934,6 +934,11 @@
       ch.rows = (ch.rows || []).concat({ sub: 'tofes:menor', data: { status: 'פתוח', text: 'מנור: ' + (left === 1 ? 'מורה אחד.ת טרם נכנס.ה' : left + ' מורים טרם נכנסו') + ' (נכנסו ' + (md.registered || 0) + ' מתוך ' + md.teachers + ')' } });
       ch.state = 'ok';
     }
+    /* מקצועות ליבה בלי אף מורה פעיל במנור (מיטל, 24.12.26). לבדיקה: ייתכן שהמורה לא נרשמ.ה או שהמקצוע לא נלמד השנה */
+    if (ch && md && (md.noTeach || []).length && (ch.state === 'ok' || ch.state === 'empty')) {
+      ch.rows = (ch.rows || []).concat({ sub: 'tofes:morim', data: { status: 'פתוח', text: 'מורים, לבדיקה: אין במנור מורה פעיל.ה ל' + md.noTeach.map(function (x) { return x[0] + (x[1] === 'leave' ? ' (המורה בחופשה)' : ''); }).join(', ל') } });
+      ch.state = 'ok';
+    }
     /* בעלי תפקידים = חוסר אחד, עם שמות התפקידים, או "טרם הוגשה" (מיטל, 24.12.26). אם השרת עוד לא פתח את החוסר, נגזר כאן */
     if (ch && (ch.state === 'ok' || ch.state === 'empty')) {
       var nx = msIndex(S2.maarachot).nispach || {}, np = nx.on ? nx.data : null, nm = np && np.sent ? nispMiss(r.school || {}, np) : [];
