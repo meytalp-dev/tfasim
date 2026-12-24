@@ -339,7 +339,7 @@
     var req = Object.assign({ semel: semel }, asArg());
     /* תעודת הזהות מציגה גם את המספרים המרכזיים מהמערכות (SPEC-2 §2.6). שני המקטעים פתוחים לכל החמישה */
     /* נתוני המשרד מציגים גם את שורת החניכות החיה (תשפ"ז). שני המקטעים פתוחים לכל החמישה */
-    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'talmidim' || sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
+    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' || sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
     return api('school', req).then(function (r) {
       if (!r.ok) throw r;
       cleanSchool(r);
@@ -1083,7 +1083,7 @@
     if (s.state === 'new') return stateBox('sparkle', NEW_TEXT, '');
     if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
       sec === 'tuvaPearim' ? stateBox('info', 'מוצג רק לבתי ספר אדומים וכתומים', 'הפערים מתובה נאספו לבתי הספר שלא עמדו ביעד הצמיחה או ההתמדה.') : stateBox('info', 'טרם מולא', '');
-    if (sec === 'aklim') return '<div id="aklimBox"></div>';
+    if (sec === 'aklim') return '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" id="akBtn" aria-expanded="false" aria-controls="akIns">' + ic('target') + '<span>תובנות: תוכנית העבודה מול האקלים</span></button></div><div id="akIns" aria-live="polite"></div><div id="aklimBox"></div>';
     if (sec === 'chanichut') return renderChan(s);
     if (sec === 'hatmada') return renderHatmada(s);
     if (sec === 'yeadim') return renderYeadim(s);
@@ -1094,7 +1094,7 @@
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
-  function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') aklimUI(s); if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
+  function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
 
   /* ----- מהמערכות: בורר גלולות, מערכת אחת בכל פעם ----- */
   function msUI(s, sc) {
@@ -1355,6 +1355,88 @@
   }
 
   /* ----- אקלים: קהל אחד בכל פעם, ציון לכל ממד בלבד. אין ממוצע ואין ציון כולל ----- */
+  /* ----- תובנות: התוכניות שבסל ויעדי הוועדה מול האקלים (מיטל, 24.12.26). בלי AI: התאמה לפי מילים בשם התוכנית, בפירוט ובנוסח היעד.
+     נושא = [שם, ממדי האקלים, מילים, s: t = תוכנית לצוות בלבד · x = לא לצוות · '' = כולם, רכיב סל שכולו שייך לנושא, מילים ליעדים] */
+  var AKT = [
+    ['שייכות לבית הספר', /^תחושת שייכות/, /שייכות|גיבוש|אקלים|טקס|מסיב|הפסק|ימי הולדת|יום הולדת|טיול|מועצת|קהילה של/, 'x', '', /שייכות|מועצת|אקלים מיטבי/],
+    ['יחסים בין תלמידים', /^יחסים בין תלמידים/, /בין תלמידים|בין-אישי|גיבוש|גישור|קבוצתי|חברתיו?ת|ODT|קבלת האחר|קיקבוקס|כעסים|אלימות|בריונות/, 'x', '', /בין תלמידים|תוכנית חברתית|(?:ב|ל)תחום החברתי|חינוך ה?חברתי|פעילויות החברתיות|אלימות/],
+    ['מסוגלות ומימוש עצמי', /^תחושת מסוגלות/, /מסוגלות|העצמ|ביטחון עצמי|חוסן|כישרונות|כישורי חיים|מצטיינים|תרפיה|טיפול|תיק עבודות|מסלול אישי|תחרות|תחרויות/, 'x', '', /מסוגלות|מענה טיפולי|קבוצה טיפולית|מסלול אישי|תיק עבודות|מעטפת הרגשית/],
+    ['אוטונומיה', /^תחושת אוטונומיה/, /מועצת|מנהיגות|יוזמות|יזמות|בחירה|נציגי|תלמידים מובילים|הנהגת/, 'x', '', /מועצת|מנהיגות|הנהגת התל|השתתפות התלמידים/],
+    ['מוגנות ומניעת אלימות', /^תחושת מוגנות/, /מוגנות|אלימות|סמים|אלכוהול|סיכון|התמכרו|מיניות|מיני(?![א-ת])|ברשת|בטוח|פוגעני|בריונות|מניעת התאבדויות|הגנה עצמית|עישון|פסיכואקטיב|12 צעדים/, 'x', '', /מוגנות|אלימות|התנהגויות סיכון/],
+    ['קשר בין מבוגרים לתלמידים', /^מערכת היחסים בין מבוגרים|^יחסי קירבה/, /שיח[הת] אישי|שיחות אישי|שיחת מעקב|שיחות וליווי|ליווי אישי|ליווי פרטני|מנטור|מחנכ|סמינרי כיתה|מכיל|אמפתי|אח"מ/, '', '', /שיח[הת] אישי|שיחות אישי|שיחת מעקב|שיחות וליווי|ליווי אישי|מנטורים עם/],
+    ['חוויית הלמידה והפדגוגיה', /^חוויית הלמידה|^פדגוגיה/, /פדגוג|הערכה חלופית|PBL|פרויקט|למידה|הוראה/, '', 'p', /פדגוג|הערכה חלופית|דואלי|פרויקט|למידת חקר|יחיד[הת] הוראה|יחידת הוראה|איכות ההוראה|למידה (?:עצמאית|פעילה|מרחוק|פרטנית)/],
+    ['יחסים, מסוגלות ומוגנות בצוות', /^יחסי מורים|^תפיסת ה?מ|^תחושת שייכות לבית הספר$/, /צוות|מורים|סגל|למורה|מורה מ/, 't', '', /פיתוח (?:ה)?צוות|ישיבת צוות|ישיבה מקצועית|השתלמות צוות|של הצוות החל|של צוות בית הספר|למורים את נתוני|צפיות הדדיות|למידת עמיתים/],
+    ['שותפות הורים', /^שותפות הורים/, /הורים|ההורי|אמהות|משפח|אבא, אמא/, '', '', /הורים|אי?מהות/],
+    ['התנאים הפיזיים', /^תנאים פיזיים/, /תשתיות|שיפוץ|צביעה|מרחבי למידה|עיצוב פני המרחב|סביבת בית הספר|ריהוט|מראה בית הספר|(?:^|[^א-ת]|[^א-ת][הול])גינ[הת](?![א-ת])/, '', '', /תשתיות|מראה בית הספר|מבנה חדש|מרחבי עבודה/],
+    ['ערכים', /ערכים/, /ערכים|ערכי(?!ם)|התנדב|תרומה לקהילה|מורשת|זיכרון|זהות/, '', '', /ערכי(?!ם)|ערכית/],
+    ['אקלים הפנימייה', /^אקלים פנימייה/, /פנימי(?:יה|ה|ית)/, '', '', /פנימי(?:יה|ה|ית)/]
+  ];
+  /* ליעדים מילים משלהם: הנוסח חופשי, ומילה כמו "טיפול" או "סיכון" לא מעידה על התחום */
+  function akGoal(t, d) { return !/הציגה תמונה/.test(d.text) && t[5].test((d.text + ' ' + (d.m || '')).replace(/מערכי|(?:ה)?רכז(?:ת|ים|ות)? (?:ה)?פדגוגי?(?:ת|ם|ים)?/g, '')); }
+  var AKT_STAFF = /צוות|מורים|סגל|למורה/;
+  function akMatch(t, text, comp) {
+    var staff = AKT_STAFF.test(text);
+    if (t[3] === 't' && !staff || t[3] === 'x' && staff) return false;
+    return !!(t[4] && comp === t[4]) || t[2].test(String(text).replace(/מערכי|(רשתות|ברשתות|מדיה|במדיה) (ה)?חברתיו?ת/g, function (m) { return /^ב?רשתות/.test(m) ? 'ברשת' : ''; }));
+  }
+  /* ממדים חלשים: בשנה האחרונה שיש בה נתון, נמוך מבתי ספר דומים ב-2 נקודות לפחות. אין כאלה = שלושת הציונים הנמוכים */
+  function akWeak(s) {
+    var L = [];
+    ['morim', 'talmidim'].forEach(function (a) {
+      var r = (s.rows || []).filter(function (x) { return x.sub === a && x.data; }).sort(function (x, y) { return y.year - x.year; })[0];
+      if (!r) return;
+      var U = r.data.units || { '': r.data };
+      Object.keys(U).forEach(function (u) { Object.keys((U[u] && U[u].dims) || {}).forEach(function (k) {
+        var d = U[u].dims[k]; if (d && isNum(d.v)) L.push({ a: a, u: u, k: k, v: d.v, c: isNum(d.cmp) ? d.cmp : null, y: r.year, lowN: !!(U[u].lowN || d.lowN) });
+      }); });
+    });
+    var low = L.filter(function (x) { return x.c != null && x.c - x.v >= 2; }).sort(function (a, b) { return (b.c - b.v) - (a.c - a.v); });
+    return { list: low.length ? low : L.slice().sort(function (a, b) { return a.v - b.v; }).slice(0, 3), below: low.length > 0, any: L.length > 0, cmp: L.some(function (x) { return x.c != null; }) };
+  }
+  function akInsights(secs) {
+    var w = akWeak(secs.aklim || {});
+    if (!w.any) return stateBox('info', 'אין נתוני אקלים', '');
+    var sr = ((secs.sal && secs.sal.rows) || [])[0], items = (sr && sr.data && sr.data.items) || [], goals = ((secs.yeadim && secs.yeadim.rows) || []).filter(function (r) { return r.data && r.data.text; });
+    var T = [];
+    w.list.forEach(function (x) {
+      var t = AKT.filter(function (q) { return q[1].test(x.k) && !(x.a === 'morim' && q[0] === AKT[0][0]) && !(x.a === 'talmidim' && q[3] === 't'); })[0];
+      if (!t) return;
+      var o = T.filter(function (q) { return q.t === t; })[0]; if (!o) T.push(o = { t: t, d: [] }); o.d.push(x);
+    });
+    if (!T.length) return stateBox('info', 'אין תחומים להשוואה', '');
+    var no = [], body = T.map(function (o) {
+      var P = items.filter(function (i) { return akMatch(o.t, i.n + ' ' + (i.d || ''), i.k); }), Y = goals.filter(function (g) { return akGoal(o.t, g.data); });
+      var c = function (f, v) { return P.filter(function (i) { return i[f] === v; }).length; }, say = [];
+      if (!P.length && !Y.length) { if (items.length) no.push(o.t[0]); say.push(items.length ? 'לא נמצאו תוכנית בסל או יעד ועדה שנוגעים בתחום הזה.' : 'לא נמצא יעד ועדה בתחום. אין פירוט סל, ולכן לא ידוע אם יש תוכנית.'); }
+      else {
+        if (!P.length && items.length) say.push('יש יעד, אבל אין בסל תוכנית שתומכת בו.');
+        else if (P.length && !Y.length) say.push('יש תוכניות בסל, אבל אין יעד ועדה בתחום.');
+        if (P.length && c('dn', 'y') + c('dn', 'n') + c('dn', 'w') === 0) say.push('עוד לא סומן במעגל אם התוכניות בוצעו.');
+        else if (P.length && !c('dn', 'y')) say.push('אף תוכנית בתחום עוד לא סומנה כבוצעה.');
+        if (P.some(function (i) { return i.ok === 'n' && i.go === 'y'; })) say.push('יש תוכנית שסומנה לא מוצלחת, וממשיכים איתה לתשפ"ח.');
+        if (P.some(function (i) { return i.ok === 'y' && i.go === 'n'; })) say.push('יש תוכנית שסומנה מוצלחת, ולא ממשיכים איתה לתשפ"ח.');
+      }
+      var li = function (i) { return '<li>' + esc(i.n) + (SAL_TXT.dn[i.dn] ? ' <span class="tag ' + SAL_TXT.dn[i.dn][1] + '">' + SAL_TXT.dn[i.dn][0] + '</span>' : '') + (SAL_TXT.ok[i.ok] ? ' <span class="tag ' + SAL_TXT.ok[i.ok][1] + '">' + SAL_TXT.ok[i.ok][0] + '</span>' : '') + '</li>'; };
+      return '<div class="card aki"><h3>' + esc(o.t[0]) + (items.length && !P.length && !Y.length ? ' <span class="tag red">אין מענה</span>' : '') + '</h3>' +
+        o.d.map(function (x) { return '<div class="small">' + esc(x.k.replace(' (*)', '')) + ' · ' + (x.a === 'morim' ? 'מורים' : 'תלמידים') + (x.u ? ' ' + esc(x.u) : '') + ': <b class="n">' + Math.round(x.v) + '</b>' + (x.c != null ? ' · דומים <span class="n">' + Math.round(x.c) + '</span>' : '') + (x.lowN ? ' · פחות מ-10 משיבים' : '') + '</div>'; }).join('') +
+        (say.length ? '<p>' + say.join(' ') + '</p>' : '') +
+        (Y.length ? '<b class="small">יעדי הוועדה</b><ul class="list">' + Y.map(function (g) { return '<li>' + esc(g.data.text) + ' <span class="muted small">' + hy(g.year) + (g.data.p ? ' · הצעה' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
+        (P.length ? '<details class="grp"><summary>תוכניות בסל<span class="c">' + P.length + '</span></summary><div class="in"><ul class="list">' + P.map(li).join('') + '</ul></div></details>' : '') + '</div>';
+    }).join('');
+    return '<h2 class="section-title">תוכנית העבודה מול האקלים</h2>' +
+      '<div class="note">' + (w.below ? 'תחומים שבהם בית הספר נמוך מבתי ספר דומים: ' + T.length + '. ' + (no.length ? 'בלי מענה בתוכנית העבודה: ' + esc(no.join(' · ')) + '.' : items.length ? 'לכולם נמצאה תוכנית או יעד.' : '') : (w.cmp ? 'אין תחום שבו בית הספר נמוך מבתי ספר דומים.' : 'אין השוואה לבתי ספר דומים.') + ' מוצגים התחומים עם הציונים הנמוכים.') +
+      (items.length ? '' : ' לבית הספר אין פירוט תוכניות בסל, ולכן נבדקו רק היעדים.') + (goals.length ? '' : ' אין יעדי ועדה.') + '</div>' + body +
+      '<p class="small muted">אקלים ' + hy(w.list[0].y) + ', מול תוכניות הסל תשפ"ז ויעדי הוועדה. ההתאמה נעשית לפי מילים בשם התוכנית, בפירוט ובנוסח היעד, ולכן כדאי לבדוק אותה מול בית הספר.</p>';
+  }
+  function akInsUI() {
+    var b = $('#akBtn'), box = $('#akIns'), r = S.schools[S.cur];
+    if (!b || !r) return;
+    b.onclick = function () {
+      var open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open)); box.innerHTML = open ? akInsights(r.sections) : '';
+      b.lastChild.textContent = open ? 'סגירת התובנות' : 'תובנות: תוכנית העבודה מול האקלים';
+    };
+  }
   var AK = { aud: '', unit: '' };
   function aklimUI(s) {
     var rows = s.rows || [];
@@ -1609,8 +1691,10 @@
     if (!ys.length) return stateBox('info', 'טרם מולא', '');
     return ys.map(function (y) {
       var list = by[y].sort(function (a, b) { return Number(a.sub) - Number(b.sub); });
-      return '<h2 class="section-title">' + hy(y) + ' · ' + list.length + ' יעדים</h2><div class="card">' + list.map(function (r, i) {
-        return '<div class="goal"><span class="no">' + (i + 1) + '</span><p>' + esc(r.data.text) + '</p></div>';
+      /* תשפ"ז (מיטל, 24.12.26): הצעות להחלטות מהדוח, p=1 עד שהמנהל.ת מאשרים. m = מדד הצלחה, w = מועד */
+      var pr = list.some(function (r) { return r.data.p; });
+      return '<h2 class="section-title">' + hy(y) + ' · ' + list.length + (pr ? ' הצעות להחלטה' : ' יעדים') + '</h2>' + (pr ? '<p class="small muted">הצעות לפי מה שנכתב במעגל. עוד לא אושרו.</p>' : '') + '<div class="card">' + list.map(function (r, i) {
+        return '<div class="goal"><span class="no">' + (i + 1) + '</span><p>' + esc(r.data.text) + (r.data.m ? '<span class="gm"><b>מדד הצלחה:</b> ' + esc(r.data.m) + '</span>' : '') + (r.data.w ? '<span class="gm"><b>מועד:</b> ' + esc(r.data.w) + '</span>' : '') + '</p></div>';
       }).join('') + '</div>';
     }).join('');
   }

@@ -126,6 +126,7 @@ table.mt td.mk-good{background:var(--ok-soft);color:var(--ok);font-weight:600}
 table.mt td.mk-bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
 .avgline{display:block;flex-basis:100%;font-size:.82rem;color:var(--muted,#555);line-height:1.5;margin-top:2px}
 .avgline .mk-good{color:var(--ok);font-weight:600}.avgline .mk-bad{color:var(--bad);font-weight:600}
+.goal .gm{display:block;font-size:.88rem;color:var(--muted)}.aki{margin-bottom:10px}.aki h3{margin:0 0 6px;color:var(--navy)}.aki p{margin:8px 0}
 .megt .d{display:block;font-size:.78rem;font-weight:400;color:var(--muted)}.kn .hint .ltr,.megt .ltr{direction:ltr;unicode-bidi:isolate}
 .kn .v .mk-good{color:var(--ok)}.kn .v .mk-bad{color:var(--bad)}
 .tag.violet{background:var(--blue-soft);color:var(--navy)}
