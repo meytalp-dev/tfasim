@@ -1665,6 +1665,12 @@
     var rows = s.rows || [];
     var per = rows.filter(function (r) { return r.sub === 'persist' && r.data; }).sort(function (a, b) { return b.year - a.year; });
     var sum = rows.filter(function (r) { return r.sub === 'summary' && r.data; })[0];
+    /* המדדים מהקובץ החדש (oz6r1), אותם מספרים כמו ברשימה ובמצגת; שורת הסיכום הישנה רק כשאין (מיטל, 24.12.26) */
+    var oz = rows.filter(function (r) { return r.sub === 'oz6r1' && r.data; })[0];
+    if (oz) {
+      var og = oz.data.g, op = oz.data.p, live = !!(og && og[4]);
+      sum = live || op ? { year: oz.year, data: { ratio: op ? op[6] : null, growth: live ? og[5] : null, avg3: live ? og[4] : null } } : null;
+    }
     var h = neshiraTable(s);
     /* יחס ההתמדה = ממוצע שני מחזורים. עם מחזור אחד בלבד (כמו מסעדה) הקובץ ממצע עם 0, ולכן קו (מיטל, 24.12.26) */
     if (sum) {

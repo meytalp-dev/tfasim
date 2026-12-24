@@ -183,7 +183,7 @@ window.NoarDash = (function () {
   }
   function neshiraCls(d) { var c = neshiraCmp(d); return (c[1].t !== '—' ? c[1] : c[0]).c; }
   function gapOf(s) { var r = ((s && s.rows) || []).filter(function (x) { return x.data; }).sort(function (a, b) { return b.year - a.year; })[0]; return r ? r.data : null; }
-  function growthText(g) { return isNum(g) ? '<span class="n">' + fmtPct(Math.abs(g)) + '</span>' : ''; }
+  function growthText(g) { return isNum(g) ? '<span class="n">' + gWords(g) + '</span>' : ''; }
   function splitRed(home) {
     var n = 0, o = 0;
     (home.schools || []).forEach(function (s) {
@@ -196,7 +196,7 @@ window.NoarDash = (function () {
   function redTags(red, semel, net) {
     if (!red) return '';
     var bad = red.fails.length > 1 ? 'red' : 'amber', t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
-    if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? bad : 'green') + '">צמיחה ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
+    if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? bad : 'green') + '">צמיחה: ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
     if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? bad : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
     /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר. בלי צבע על הממוצעים; הצבע בתגית של בית הספר (24.12.26) */
     if (semel) {
