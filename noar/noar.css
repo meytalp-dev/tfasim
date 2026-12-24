@@ -100,8 +100,6 @@ svg{flex:none}
 .page-head{margin-bottom:16px}
 .page-head .meta{margin-top:6px;color:var(--muted)}
 .section-title{display:flex;align-items:center;gap:8px;font:800 1.3rem var(--head);color:var(--navy);margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--navy)}
-.section-title.lv-red{color:var(--bad);border-color:var(--bad)}
-.section-title.lv-orange{color:var(--warn);border-color:var(--warn)}
 .section-title svg{width:20px;height:20px}
 .section-title+.card,.section-title+.nums,.section-title+.pstats{margin-top:12px}
 
@@ -153,6 +151,13 @@ table.mt td.mk-bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
 .stile .nm{font-weight:700;color:var(--navy);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .stile:hover .nm{text-decoration:underline;text-underline-offset:3px}
 .stile .nm .n{font-weight:500;font-size:.85rem;color:var(--muted)}
+/* צבע בית הספר לפי יעדי הצמיחה וההתמדה (מיטל, 24.12.26) */
+.stile.lvl .nm::before{content:'';flex:none;align-self:center;width:11px;height:11px;border-radius:50%;background:var(--ok)}
+.stile.lvl.orange .nm::before{background:var(--warn)}
+.stile.lvl.red .nm::before{background:var(--bad)}
+.stile.lvl.green .nm{color:var(--ok)}
+.stile.lvl.orange .nm{color:var(--warn)}
+.stile.lvl.red .nm{color:var(--bad)}
 .stile .sub{color:var(--muted);font-size:.88rem}
 .stile .tags{margin-top:3px}
 details.grp{border-top:1px solid var(--line);padding:4px 0}
@@ -313,6 +318,8 @@ ol.steps li.cur{border-color:var(--navy);background:var(--navy);color:#fff}
 .kn .v .ltr{direction:ltr;unicode-bidi:isolate}
 .head-btns{margin-top:12px}
 .nav a .cnt{margin-inline-start:auto;font-size:.8rem;background:var(--bad-soft);color:var(--bad);border-radius:999px;padding:1px 8px}
+.nav a .cnt.orange{background:var(--warn-soft);color:var(--warn)}
+.nav a .cnt.green{background:var(--ok-soft);color:var(--ok)}
 .nav a.on .cnt{background:#fff}
 .pre{white-space:pre-line;margin:0 0 8px;line-height:1.7}
 .sum-part{margin-top:18px;break-inside:avoid-page}
