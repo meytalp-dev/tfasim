@@ -183,11 +183,20 @@ window.NoarDash = (function () {
   }
   function gapOf(s) { var r = ((s && s.rows) || []).filter(function (x) { return x.data; }).sort(function (a, b) { return b.year - a.year; })[0]; return r ? r.data : null; }
   function growthText(g) { return isNum(g) ? '<span class="n">' + fmtPct(Math.abs(g)) + '</span>' : ''; }
+  function splitRed(home) {
+    var n = 0, o = 0;
+    (home.schools || []).forEach(function (s) {
+      if (s.red && s.red.fails.length < 2) { s.orange = s.red; delete s.red; }
+      if (s.red) n++; else if (s.orange) o++;
+    });
+    if (home.summary) { home.summary.red = n; home.summary.orange = o; }
+    return home;
+  }
   function redTags(red, semel, net) {
     if (!red) return '';
-    var t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
-    if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? 'red' : 'green') + '">צמיחה ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
-    if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? 'red' : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
+    var bad = red.fails.length > 1 ? 'red' : 'amber', t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
+    if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? bad : 'green') + '">צמיחה ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
+    if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? bad : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
     /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר. בלי צבע על הממוצעים; הצבע בתגית של בית הספר (24.12.26) */
     if (semel) {
       var who = avgWho(semel, net), line = function (label, val, get, words) {
@@ -356,5 +365,5 @@ window.NoarDash = (function () {
     }
     return h;
   }
-  return { dashRow: dashRow, redTags: redTags, renderRasmi: renderRasmi, stateBox: stateBox, fmtDate: fmtDate, esc: esc, hy: hy, metricsSlide: metricsSlide, cleanSchool: cleanSchool, ic: ic };
+  return { dashRow: dashRow, redTags: redTags, splitRed: splitRed, renderRasmi: renderRasmi, stateBox: stateBox, fmtDate: fmtDate, esc: esc, hy: hy, metricsSlide: metricsSlide, cleanSchool: cleanSchool, ic: ic };
 })();
