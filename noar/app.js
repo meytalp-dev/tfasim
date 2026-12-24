@@ -889,11 +889,13 @@
     if (home.summary) { home.summary.red = n; home.summary.orange = o; }
     return home;
   }
+  /* מחזור אחד בלבד: מציגים את השיעור שלו עם כוכבית, לא קו ולא ממוצע עם 0 (מיטל, 24.12.26) */
+  var ONE_NOTE = '* לפי מחזור אחד בלבד';
   function redTags(red, semel, net) {
     if (!red) return '';
     var bad = red.fails.length > 1 ? 'red' : 'amber', t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
     if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? bad : 'green') + '">צמיחה: ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
-    if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? bad : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
+    if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? bad : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span>' + (red.one ? '*' : '') + ' · יעד: 50%</span>');
     /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר. בלי צבע על הממוצעים; הצבע בתגית של בית הספר (24.12.26) */
     if (semel) {
       var who = avgWho(semel, net), line = function (label, val, get, words) {
@@ -902,7 +904,8 @@
           var x = avgCmp(val, get(k[1]), words); return x.t === '—' ? '' : '<span>' + k[0] + ' ' + x.t + '</span>';
         }).filter(Boolean).join(' · ') + '</span>';
       };
-      t.push(line('צמיחה', red.growth, gAvg, true) + line('התמדה', red.ratio, function (k) { return pAvg(k, null); }));
+      t.push(line('צמיחה', red.growth, gAvg, true) + line('התמדה', red.ratio, function (k) { return pAvg(k, red.one ? 1 : null); }));
+      if (red.one) t.push('<span class="avgline">' + ONE_NOTE + '</span>');
     }
     return t.join('');
   }
@@ -1606,8 +1609,8 @@
       if (p[3]) rows.push(['מחזור תשפ"ד (מסיימים תשפ"ו)', p[3], p[4], p[5], 1]);
       if (rows.length) {
         h += '<h3 class="sum-sub">מדד התמדה</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>מספר מתחילים</th><th>מספר מסיימים</th><th>שיעור התמדה</th>' + avgHeads(who) + '</tr></thead><tbody>' +
-          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td>' + schoolTd(x[3], pAvg('nat', x[4]), pc(x[3])) + avgTds(x[3], who, function (k) { return pAvg(k, x[4]); }) + '</tr>'; }).join('') +
-          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td>' + schoolTd(p[6], pAvg('nat', null), pc(p[6])) + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>';
+          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + (rows.length === 1 ? '*' : '') + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td>' + schoolTd(x[3], pAvg('nat', x[4]), pc(x[3])) + avgTds(x[3], who, function (k) { return pAvg(k, x[4]); }) + '</tr>'; }).join('') +
+          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td>' + schoolTd(p[6], pAvg('nat', null), pc(p[6])) + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>' + (rows.length === 1 ? '<p class="small muted">' + ONE_NOTE + '</p>' : '');
       }
     }
     return h ? h + '<p class="src rs-src">מקור: ' + esc(r.src || 'מדדי צמיחה והתמדה') + ' · כמו בשקף של הוועדה המלווה.</p>' : '';
@@ -1668,18 +1671,18 @@
     /* המדדים מהקובץ החדש (oz6r1), אותם מספרים כמו ברשימה ובמצגת; שורת הסיכום הישנה רק כשאין (מיטל, 24.12.26) */
     var oz = rows.filter(function (r) { return r.sub === 'oz6r1' && r.data; })[0];
     if (oz) {
-      var og = oz.data.g, op = oz.data.p, live = !!(og && og[4]);
-      sum = live || op ? { year: oz.year, data: { ratio: op ? op[6] : null, growth: live ? og[5] : null, avg3: live ? og[4] : null } } : null;
+      var og = oz.data.g, op = oz.data.p, live = !!(og && og[4]), one = !!(op && !(op[0] && op[3]));
+      sum = live || op ? { year: oz.year, data: { one: one, ratio: op ? (!one ? op[6] : op[0] ? op[2] : op[3] ? op[5] : null) : null, growth: live ? og[5] : null, avg3: live ? og[4] : null } } : null;
     }
     var h = neshiraTable(s);
     /* יחס ההתמדה = ממוצע שני מחזורים. עם מחזור אחד בלבד (כמו מסעדה) הקובץ ממצע עם 0, ולכן קו (מיטל, 24.12.26) */
     if (sum) {
       var d = sum.data;
       h += (h ? '<h2 class="section-title">התמדה ויציבות</h2>' : '') + '<div class="nums">' +
-        (isNum(d.ratio) ? '<div class="numc"><div class="t">יחס התמדה</div><div class="v n">' + (per.filter(function (r) { return r.data.starters > 0; }).length > 1 ? fmtPct(d.ratio) : '—') + '</div></div>' : '') +
+        (isNum(d.ratio) ? '<div class="numc"><div class="t">יחס התמדה</div><div class="v n">' + (d.one ? fmtPct(d.ratio) + '*' : per.filter(function (r) { return r.data.starters > 0; }).length > 1 ? fmtPct(d.ratio) : '—') + '</div></div>' : '') +
         (isNum(d.growth) ? '<div class="numc"><div class="t">יחס צמיחה / יציבות</div><div class="v">' + growthText(d.growth) + '</div></div>' : '') +
         (isNum(d.avg3) ? '<div class="numc"><div class="t">ממוצע 3 השנים הקודמות</div><div class="v n">' + fmtN(d.avg3) + '</div></div>' : '') +
-        '</div><p class="small muted">' + hy(sum.year) + ' · כפי שבקובץ מדדי ההתמדה והיציבות.</p>';
+        '</div><p class="small muted">' + hy(sum.year) + ' · כפי שבקובץ מדדי ההתמדה והיציבות.' + (d.one ? ' ' + ONE_NOTE + '.' : '') + '</p>';
     }
     if (per.length) {
       h += '<h2 class="section-title">התמדה לפי מחזור</h2><div class="card"><ul class="list">' + per.map(function (r) {
