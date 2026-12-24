@@ -1079,7 +1079,7 @@
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
-  function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') aklimUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
+  function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') aklimUI(s); if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
 
   /* ----- מהמערכות: בורר גלולות, מערכת אחת בכל פעם ----- */
   function msUI(s, sc) {
@@ -1597,7 +1597,45 @@
       '<dt>הסכום הצפוי</dt><dd class="n">' + (isNum(d.expected) ? fmtMoney(d.expected) : empty()) + '</dd>' +
       '<dt>בדיקת החישוב</dt><dd>' + val(d.calc) + '</dd>' +
       '<dt>מוכן לתשלום</dt><dd>' + (d.payOk === 1 ? '<span class="tag green">החישוב תקין והסל מאושר</span>' : d.payOk === 0 ? '<span class="tag grey">עוד לא</span>' : empty()) + '</dd>' +
-      '</dl></div>';
+      '</dl></div><div id="salBox"></div>';
+  }
+  /* ----- התוכניות בסל לפי רכיב (מיטל, 24.12.26): רכיב אחד בכל פעם. items מגיע מהמעגל עם הסימונים של המנהל.ת:
+     dn ביצוע (y/n/w) · ok הצלחה (רק כשבוצע) · go ממשיכים לתשפ"ח. c חסר = לא צוין סכום ----- */
+  var SAL_COMP = [['a', 'מקצוע וחניכות', 35, ''], ['t', 'ייעוצי-טיפולי', 20, 'פיתוח חוסן ומיטביות, מניעת התנהגויות סיכון וטיפוח אקלים'], ['p', 'פדגוגיה חדשנית', 25, ''], ['h', 'חברתי-ערכי', 20, '']];
+  var SAL_TXT = { dn: { y: ['בוצע', 'green'], n: ['לא בוצע', 'red'], w: ['עדיין לא', 'grey'] }, ok: { y: ['מוצלח', 'green'], n: ['לא מוצלח', 'red'] }, go: { y: ['ממשיכים לתשפ"ח', 'green'], n: ['לא ממשיכים', 'grey'] } };
+  var SL = { k: 'a' };
+  function salUI(s) {
+    var box = $('#salBox'), r = (s.rows || [])[0], items = r && r.data && Array.isArray(r.data.items) ? r.data.items : null;
+    if (!box) return;
+    if (!items) { box.innerHTML = '<h2 class="section-title">התוכניות בסל</h2>' + stateBox('info', 'אין פירוט תוכניות', 'הפירוט יופיע אחרי שהמנהל.ת יוסיפו את התוכניות במעגל.'); return; }
+    var of = function (k) { return items.filter(function (x) { return x.k === k; }); };
+    var cnt = function (l, f, v) { return l.filter(function (x) { return x[f] === v; }).length; };
+    var tags = function (x) {
+      var h = ['dn', 'ok', 'go'].map(function (f) { var m = SAL_TXT[f][x[f]]; return m ? '<span class="tag ' + m[1] + '">' + esc(m[0]) + '</span>' : ''; }).join('');
+      return '<span class="salm">' + (h || '<span class="tag grey">טרם סומן</span>') + '</span>';
+    };
+    var draw = function () {
+      var h = '<h2 class="section-title">התוכניות בסל, לפי רכיב</h2><div class="pstats salc" role="group" aria-label="רכיב בסל">' + SAL_COMP.map(function (c) {
+        var l = of(c[0]);
+        return '<button type="button" class="pstat' + (c[0] === SL.k ? ' on' : '') + '" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === SL.k) + '"><span class="t">' + c[1] + '</span><span class="v n">' + l.length + '</span>' +
+          '<span class="hint">תוכניות · בוצעו ' + cnt(l, 'dn', 'y') + '</span></button>';
+      }).join('') + '</div>';
+      var c = SAL_COMP.filter(function (x) { return x[0] === SL.k; })[0], l = of(c[0]);
+      h += '<h3 class="sum-sub">' + c[1] + '</h3><p class="small muted">' + (c[3] ? c[3] + '. ' : '') + 'חלק הרכיב בסל לפי מסמך ההיערכות: ' + c[2] + '%</p>';
+      if (!l.length) h += stateBox('info', 'אין תוכניות ברכיב הזה', '');
+      else {
+        var g = l.some(function (x) { return x.g; }), un = l.filter(function (x) { return !x.dn; }).length;
+        h += '<p class="salsum">בוצעו <b>' + cnt(l, 'dn', 'y') + '</b> · מוצלחות <b>' + cnt(l, 'ok', 'y') + '</b> · ממשיכות לתשפ"ח <b>' + cnt(l, 'go', 'y') + '</b>' + (un ? ' · טרם סומנו <b>' + un + '</b>' : '') + '</p>' +
+          '<div class="tscroll"><table class="mt fit salt"><thead><tr><th>תוכנית</th>' + (g ? '<th>שכבות</th>' : '') + '<th>עלות</th></tr></thead><tbody>' + l.map(function (x) {
+          return '<tr><th class="mg"><b>' + esc(x.n) + '</b>' + (x.d ? '<span class="d">' + esc(x.d) + '</span>' : '') + tags(x) + '</th>' + (g ? '<td>' + esc(x.g || '') + '</td>' : '') + '<td class="n">' + (isNum(x.c) ? fmtMoney(x.c) : '<span class="muted">לא צוין</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      }
+      box.innerHTML = h;
+      $$('#salBox [data-comp]').forEach(function (b) {
+        b.onclick = function () { SL.k = b.dataset.comp; draw(); var n = $('#salBox [data-comp="' + SL.k + '"]'); if (n) n.focus({ preventScroll: true }); };
+      });
+    };
+    draw();
   }
 
   /* ----- פערים פדגוגיים מתובה (מיטל, 10.12.26): כמו שהם, בלי סיכום. ishit = החסם מהתוכנית האישית · visit = פעולות למעקב מהביקור האחרון ----- */

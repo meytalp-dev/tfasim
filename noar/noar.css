@@ -431,3 +431,13 @@ table.aksum td.far{font-size:.86rem;line-height:1.4}
 @media (min-width:760px){.nums.n5{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .zak table.mt tr>td.mk-good:nth-child(5){background:var(--ok-soft);color:var(--ok)}.zak table.mt tr>td.mk-bad:nth-child(5){background:var(--bad-soft);color:var(--bad)}
 .zakh.mk-good{background:var(--ok-soft);border-color:var(--ok)}.zakh.mk-good .v{color:var(--ok)}.zakh.mk-bad{background:var(--bad-soft);border-color:var(--bad)}.zakh.mk-bad .v{color:var(--bad)}
+/* סל תוכניות לפי רכיב */
+button.pstat{font:inherit;color:inherit;text-align:right;cursor:pointer}
+.salc .pstat .v{font-size:1.35rem}
+.salc .pstat.on{border-color:var(--navy);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--navy)}
+table.salt tbody th b{display:block;font-weight:700}
+table.salt tbody th .d{display:block;color:var(--muted);font-size:.9em;margin-top:2px}
+table.salt td{vertical-align:top}
+table.salt td.n{white-space:nowrap}
+.salm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.salsum{margin:0 0 10px}
