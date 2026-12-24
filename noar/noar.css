@@ -427,3 +427,5 @@ table.aksum td.far{font-size:.86rem;line-height:1.4}
 .pstat.k-miss .v,.pstat.k-miss .hint{color:var(--bad)}
 .nums.n5{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:760px){.nums.n5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.zak table.mt tr>td.mk-good:nth-child(5){background:var(--ok-soft);color:var(--ok)}.zak table.mt tr>td.mk-bad:nth-child(5){background:var(--bad-soft);color:var(--bad)}
+.zakh.mk-good{background:var(--ok-soft);border-color:var(--ok)}.zakh.mk-good .v{color:var(--ok)}.zakh.mk-bad{background:var(--bad-soft);border-color:var(--bad)}.zakh.mk-bad .v{color:var(--bad)}

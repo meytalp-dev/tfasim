@@ -22,7 +22,8 @@ window.NoarDash = (function () {
   function pAvg(key, c) { var a = PAVG.AVG && PAVG.AVG[key]; if (!a) return null; if (c != null) return a[c] && a[c][1] > 1 ? a[c][0] : null; return a[0] && a[1] && a[0][1] > 1 && a[1][1] > 1 ? (a[0][0] + a[1][0]) / 2 : null; }
   function gAvg(key) { var a = PAVG.GAVG && PAVG.GAVG[key]; return a && a[1] > 1 ? a[0] : null; }
   function avgHeads(who) { return '<th>ממוצע ארצי</th><th>ממוצע רשת' + (who[0] ? ' ' + esc(who[0]) : '') + '</th><th>ממוצע מגזר' + (who[1] ? ' ' + esc(who[1]) : '') + '</th>'; }
-  function avgTds(val, who, get, words) { return ['nat', 'net:' + who[0], 'sec:' + who[1]].map(function (k) { var x = avgCmp(val, get(k), words); return '<td class="n ' + x.c + '">' + x.t + '</td>'; }).join(''); }
+  function avgTds(val, who, get, words) { return ['nat', 'net:' + who[0], 'sec:' + who[1]].map(function (k) { return '<td class="n">' + avgCmp(val, get(k), words).t + '</td>'; }).join(''); }
+  function schoolTd(val, nat, txt) { return '<td class="n ' + avgCmp(val, nat).c + '"><b>' + txt + '</b></td>'; }
   var IC = {
     back: '<path d="M9 6l6 6-6 6"/>',
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
@@ -142,7 +143,10 @@ window.NoarDash = (function () {
     if (secs.hatmada) out.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
     return '<div class="knums dash">' + out.join('') + '</div>';
   }
-  var GMAR_ALL = { 5782: [2764, 1877], 5783: [2658, 1689], 5784: [2797, 1983], 5785: [2918, 2097], 5786: [2496, 1532] };   /* בלי מסעדה (52923): אין לה עדיין נתוני זכאות (מיטל, 24.12.26) */
+  var GMAR_ALL = { 5782: [2764, 1877], 5783: [2658, 1689], 5784: [2797, 1983], 5785: [2918, 2097], 5786: [2507, 1532] };   /* בלי שורות שלא היו בהן נבחנים (24.12.26) */
+  var GMAR_SEC = {"חרדי":{"5782":[212,104],"5783":[253,105],"5784":[268,134],"5785":[333,175],"5786":[298,152]},"כללי":{"5782":[997,701],"5783":[1047,684],"5784":[1151,775],"5785":[1192,908],"5786":[965,644]},"ערבי":{"5782":[1555,1072],"5783":[1358,900],"5784":[1378,1074],"5785":[1393,1014],"5786":[1244,736]}};
+  function gmarSim(sector, y) { var a = GMAR_SEC[sector] && GMAR_SEC[sector][y]; return a && a[0] ? Math.round(100 * a[1] / a[0]) : null; }
+  function gmarCls(v, sim) { return !isNum(v) || !isNum(sim) ? '' : Math.round(v) >= sim ? 'mk-good' : 'mk-bad'; }
   function cmpMark(v, c) {
     if (!isNum(v) || !isNum(c)) return '';
     var up = v >= c;
@@ -184,12 +188,12 @@ window.NoarDash = (function () {
     var t = [], gBad = red.fails.indexOf('growth') > -1, qBad = red.fails.indexOf('ratio') > -1;
     if (isNum(red.growth)) t.push('<span class="tag ' + (gBad ? 'red' : 'green') + '">צמיחה ' + growthText(red.growth) + ' · יעד: ירידה של עד 15%</span>');
     if (isNum(red.ratio)) t.push('<span class="tag ' + (qBad ? 'red' : 'green') + '">התמדה <span class="n">' + fmtPct(red.ratio) + '</span> · יעד: 50%</span>');
-    /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר — ירוק כשבית הספר מעל, אדום כשמתחת */
+    /* מול הממוצע (מיטל, 17.12.26): ארצי, רשת, מגזר. בלי צבע על הממוצעים; הצבע בתגית של בית הספר (24.12.26) */
     if (semel) {
       var who = avgWho(semel, net), line = function (label, val, get, words) {
         if (!isNum(val)) return '';
         return '<span class="avgline"><b>' + label + ' מול הממוצע:</b> ' + [['ארצי', 'nat'], ['רשת', 'net:' + who[0]], ['מגזר', 'sec:' + who[1]]].map(function (k) {
-          var x = avgCmp(val, get(k[1]), words); return x.t === '—' ? '' : '<span class="' + x.c + '">' + k[0] + ' ' + x.t + '</span>';
+          var x = avgCmp(val, get(k[1]), words); return x.t === '—' ? '' : '<span>' + k[0] + ' ' + x.t + '</span>';
         }).filter(Boolean).join(' · ') + '</span>';
       };
       t.push(line('צמיחה', red.growth, gAvg, true) + line('התמדה', red.ratio, function (k) { return pAvg(k, null); }));
@@ -200,15 +204,15 @@ window.NoarDash = (function () {
   function cleanSchool(r) {
     var S2 = r.sections || {}, c = (msIndex(S2.maarachot).chanichut || {}).data, f = S2.chanichut, fr = f && f.rows && f.rows[0], fd = fr && fr.data;
     delete S2.mipui;
-    /* נוכחות כללית בחניכות מתחילת השנה (מיטל, 24.12.26): כל הנוכחויות חלקי כל הסימונים, כולל החודש שעוד פתוח. מחושב לפני שהחודש הנוכחי יורד */
+    /* נוכחות כללית בחניכות מתחילת השנה (מיטל, 24.12.26): כל הנוכחויות חלקי כל הסימונים, רק בחודשים שהסתיימו ודווחו */
     if (c && c.months && f) {
       var at = { p: 0, t: 0, to: '' };
-      Object.keys(c.months).sort().forEach(function (m) { var q = c.months[m]; if (q && !q.ext && m >= schoolYearStart() && isNum(q.attP) && q.attT > 0) { at.p += q.attP; at.t += q.attT; at.to = m; } });
+      Object.keys(c.months).sort().forEach(function (m) { var q = c.months[m]; if (q && !q.ext && chanPastMonth(m) && (q.state === 'done' || q.state === 'partial') && m >= schoolYearStart() && isNum(q.attP) && q.attT > 0) { at.p += q.attP; at.t += q.attT; at.to = m; } });
       if (at.t) f.att = at;
     }
-    /* גמר (מיטל, 24.12.26): בלי נתון = קו ולא 0, כדי שלא ייכנס לממוצע. אין נתון = לא היו נבחנים, או שלבית הספר עוד לא היה אף זכאי (בית ספר חדש, כמו מסעדה) */
-    var zr = ((S2.rasmi && S2.rasmi.rows) || []).filter(function (x) { return x.sub === 'zakaut' && x.data; }), zAny = zr.some(function (x) { return x.data.zakaim > 0; });
-    zr.forEach(function (x) { if (!x.data.zakaim && (!zAny || !x.data.nivchanim)) { x.data = Object.assign({}, x.data, { zakaim: null, pct: null, nivchanim: x.data.nivchanim || null }); } });
+    /* גמר (מיטל, 24.12.26): בלי נתון = קו ולא 0, כדי שלא ייכנס לממוצע. אין נתון = לא היו נבחנים. 0 זכאים כשהיו נבחנים הוא נתון אמיתי ונשאר */
+    var zr = ((S2.rasmi && S2.rasmi.rows) || []).filter(function (x) { return x.sub === 'zakaut' && x.data; });
+    zr.forEach(function (x) { if (!x.data.zakaim && !x.data.nivchanim) { x.data = Object.assign({}, x.data, { zakaim: null, pct: null, nivchanim: null }); } });
     if (r.menu) r.menu = r.menu.filter(function (m) { return m.id !== 'mipui'; });
     if (c && c.months) Object.keys(c.months).forEach(function (m) { if (!chanPastMonth(m)) delete c.months[m]; });
     /* מורים שטרם נכנסו למנור = חוסר (מיטל, 24.12.26). נגזר כאן מנתוני מנור, לא נשמר בגיליון החוסרים */
@@ -307,15 +311,15 @@ window.NoarDash = (function () {
       '<tr><th>מספר לומדים</th><td class="n">' + n0(g[3]) + '</td><td class="n">' + n0(g[2]) + '</td><td class="n">' + n0(g[1]) + '</td><td class="n">' + n0(g[0]) + '</td><td class="n">' + n0(g[4]) + '</td><td class="n"><b>' + (g[4] ? pc(g[5]) : '') + '</b></td></tr></tbody></table></div>';
     var who = avgWho(semel, net);
     if (g && g[4] && isNum(g[5])) h += '<h3 class="sum-sub">צמיחה / יציבות מול הממוצע</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>בית הספר</th>' + avgHeads(who) + '</tr></thead><tbody>' +
-      '<tr><th>תשפ"ז מול ממוצע 3 השנים שקדמו</th><td class="n"><b>' + gWords(g[5]) + '</b></td>' + avgTds(g[5], who, gAvg, true) + '</tr></tbody></table></div>';
+      '<tr><th>תשפ"ז מול ממוצע 3 השנים שקדמו</th>' + schoolTd(g[5], gAvg('nat'), gWords(g[5])) + avgTds(g[5], who, gAvg, true) + '</tr></tbody></table></div>';
     if (p) {
       var rows = [];
       if (p[0]) rows.push(['מחזור תשפ"ג (מסיימים תשפ"ה)', p[0], p[1], p[2], 0]);
       if (p[3]) rows.push(['מחזור תשפ"ד (מסיימים תשפ"ו)', p[3], p[4], p[5], 1]);
       if (rows.length) {
         h += '<h3 class="sum-sub">מדד התמדה</h3><div class="tscroll"><table class="mt fit"><thead><tr><th></th><th>מספר מתחילים</th><th>מספר מסיימים</th><th>שיעור התמדה</th>' + avgHeads(who) + '</tr></thead><tbody>' +
-          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td><td class="n">' + pc(x[3]) + '</td>' + avgTds(x[3], who, function (k) { return pAvg(k, x[4]); }) + '</tr>'; }).join('') +
-          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td><td class="n"><b>' + pc(p[6]) + '</b></td>' + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>';
+          rows.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td>' + schoolTd(x[3], pAvg('nat', x[4]), pc(x[3])) + avgTds(x[3], who, function (k) { return pAvg(k, x[4]); }) + '</tr>'; }).join('') +
+          (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td>' + schoolTd(p[6], pAvg('nat', null), pc(p[6])) + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>';
       }
     }
     return h ? h + '<p class="src rs-src">מקור: ' + esc(r.src || 'מדדי צמיחה והתמדה') + ' · כמו בשקף של הוועדה המלווה.</p>' : '';
@@ -344,11 +348,11 @@ window.NoarDash = (function () {
     if (!gmarOnly) h += hd('גמר לאורך השנים');
     if (!gys.length && !gmarOnly) h += '<p class="small muted">אין נתוני גמר בדוחות המשרד.</p>';
     else {
-      h += rsTable(['לומדים', 'נבחנים', 'זכאים', '% זכאות', 'ממוצע ציונים', '% ציון 60 ומעלה'], rsYears(gys, 5782, 5786).map(function (y) {
+      h += rsTable(['לומדים', 'נבחנים', 'זכאים', '% זכאות', '% זכאות בדומים', 'ממוצע ציונים', '% ציון 60 ומעלה'], rsYears(gys, 5782, 5786).map(function (y) {
         var z = by.zakaut[y] ? by.zakaut[y].data : {}, g = by.grades[y] ? by.grades[y].data : {};
-        return '<tr><th>' + hy(y) + '</th>' + rsCell(z.lomdim) + rsCell(z.nivchanim) + rsCell(z.zakaim) + rsCell(z.pct, 'p') + rsCell(g.avg, 'd') + rsCell(g.p60, 'p') + '</tr>';
+        return '<tr><th>' + hy(y) + '</th>' + rsCell(z.lomdim) + rsCell(z.nivchanim) + rsCell(z.zakaim) + rsCell(z.pct, 'p').replace('class="n"', 'class="n ' + gmarCls(z.pct, gmarSim(sc.sector, y)) + '"') + rsCell(gmarSim(sc.sector, y), 'p') + rsCell(g.avg, 'd') + rsCell(g.p60, 'p') + '</tr>';
       }));
-      h += '<p class="src rs-src">מקור: ' + rsSrc(by, 'zakaut', 'לומדים בפעולות מסיימות, נבחנים וזכאים לתעודת גמר; % זכאות = זכאים מתוך לומדים') + '. ' + rsSrc(by, 'grades', 'ממוצע הציונים ואחוז הציונים 60 ומעלה') + '.</p>';
+      h += '<p class="src rs-src">מקור: ' + rsSrc(by, 'zakaut', 'לומדים בפעולות מסיימות, נבחנים וזכאים לתעודת גמר; % זכאות = זכאים מתוך לומדים; דומים = כל הזכאים מתוך כל הלומדים בבתי הספר באותו מגזר') + '. ' + rsSrc(by, 'grades', 'ממוצע הציונים ואחוז הציונים 60 ומעלה') + '.</p>';
     }
     return h;
   }
