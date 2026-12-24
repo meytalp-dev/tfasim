@@ -273,10 +273,10 @@
   }
 
   /* ===== דשבורד של בית ספר ===== */
-  var SECS = ['talmidim', 'tichnunGap', 'maarachot', 'rasmi', 'aklim', 'chosarim', 'hatmada', 'mipui', 'chanichut'];
+  var SECS = ['talmidim', 'tichnunGap', 'maarachot', 'rasmi', 'aklim', 'chosarim', 'hatmada', 'chanichut'];
   function school(semel) {
     if (S.schools[semel]) return Promise.resolve(S.schools[semel]);
-    return api('school', { semel: semel, sections: SECS }).then(function (r) { if (!r.ok) throw r; S.schools[semel] = r; return r; });
+    return api('school', { semel: semel, sections: SECS }).then(function (r) { if (!r.ok) throw r; D.cleanSchool(r); S.schools[semel] = r; return r; });
   }
   function sys(r, id) { return ((r.sections.maarachot && r.sections.maarachot.rows) || []).filter(function (x) { return x.sub === id && x.data; }).map(function (x) { return x.data; })[0] || null; }
   function dots(a) { return '<ul class="dots">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }

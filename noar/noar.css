@@ -375,17 +375,6 @@ bdi.n{unicode-bidi:isolate}
 .rcard .stile{flex:1}
 .rcard .btn{align-self:flex-start;margin-bottom:12px}
 .nums+.src.rs-src{margin-top:8px}
-.mpo{margin:4px 0 12px}
-.mpo .tag{font-size:.95rem}
-.mpc{display:grid;gap:10px;align-items:start}
-@media (min-width:760px){.mpc{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mpcol{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;background:var(--bg)}
-.mpcol h3{display:flex;justify-content:space-between;gap:8px}
-.mpcol.red{background:var(--bad-soft)}.mpcol.red h3{color:var(--bad)}
-.mpcol.amber{background:var(--warn-soft)}.mpcol.amber h3{color:var(--warn)}
-.mpcol.green{background:var(--ok-soft)}.mpcol.green h3{color:var(--ok)}
-.mpcol ul{margin:6px 0 0;padding-inline-start:18px;font-size:.92rem;line-height:1.45}
-.mpcol li{margin-bottom:3px}
 table.aksum td.big{font:800 1.2rem var(--head)}
 table.aksum td.far{font-size:.86rem;line-height:1.4}
 @media (max-width:640px){table.aksum td.far{font-size:.76rem}table.mt.aksum tbody th{white-space:normal}}
