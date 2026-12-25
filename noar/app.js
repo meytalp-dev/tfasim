@@ -551,6 +551,8 @@
   var TQ_W = { 15: 3, 18: 3, 20: 3, 21: 3, 22: 3 };
   var TQ_Z = { 12: [0, 70], 15: [0, 70], 16: [2, 3], 18: [0, 70], 20: [-25, -15], 21: [0, 50], 22: [25, 8] };
   function tqPart(i, v) { var z = TQ_Z[i] || [2.5, 3.5]; return Math.max(0, Math.min(1, (v - z[0]) / (z[1] - z[0]))); }
+  /* ממוצע עם חץ לידו (מיטל, 25.12.26): ירוק למעלה = הציון של בית הספר מעל הממוצע, אדום למטה = מתחתיו, שווה = בלי חץ */
+  function tqAvg(score, name, avg) { return '<span class="tq-av">' + name + ' ' + avg + (score === avg ? ' (שווה)' : cmpMark(score, avg)) + '</span>'; }
   function tqCount(m, ids) {
     var c = { ok: 0, low: 0, info: 0, na: 0, no: 0 }, w = 0, wt = 0;
     ids.forEach(function (i) {
@@ -580,7 +582,7 @@
         return '<div class="th-mt tq-top">' + (c.t ? '<div class="tq-sq"><small>ציון כולל</small><b>' + c.score + '</b></div>' : '') + '<div class="tq-in"><div class="th-mt-t"><b>' + c.ok + ' מתוך ' + c.t + '</b><span>' + t + '</span></div>' + bar(c, l) +
           '<p><span class="y">' + c.ok + ' עומדים בסף</span><span class="r">' + c.low + ' מתחת לסף</span><span class="o">' + (c.info + c.na + c.no) + ' לא נכנסו לחישוב: בלי סף או בלי נתון</span></p>' + (c.t ? '<p class="tq-ex">בציון הכולל, מדד שקרוב לסף מקבל ניקוד חלקי. זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3</p>' : '') + (c.t && c.t < 10 ? '<p class="tq-few">הציון מבוסס על ' + c.t + ' מדדים בלבד, ולכן בית הספר לא בדירוג</p>' : '') + '</div>' +
           (rk ? '<dl class="tq-rk">' + [['בארץ', rk.n, 'ממוצע ארצי'], ['בין הדומים', rk.d, 'ממוצע הדומים']].map(function (x) {
-            return '<div><dt>מקום ' + x[0] + '</dt><dd><b>' + x[1][1] + '</b> מתוך ' + x[1][2] + '<small>' + x[2] + ' ' + x[1][0] + '</small></dd></div>';
+            return '<div><dt>מקום ' + x[0] + '</dt><dd><b>' + x[1][1] + '</b> מתוך ' + x[1][2] + '<small>' + tqAvg(rk.s, x[2], x[1][0]) + '</small></dd></div>';
           }).join('') + '</dl>' : '') + '</div>';
       };
       var draw = function () {
@@ -1001,8 +1003,9 @@
     }
     /* בעלי תפקידים: בלי קובייה נפרדת, רק בתוך החוסרים כשיש (מיטל, 24.12.26). ר' cleanSchool */
     /* תהודה בית ספרית במקום המיפוי (מיטל, 24.12.26): ריק בינתיים, לאותו קהל כמו המיפוי (מטה ומפקחים) */
-    var tq = tqOf(secs.tehuda), tc = tq && tqCount(tq, TQ_ALL);
-    if (tc && tc.t) cell('tehuda', 'תהודה בית ספרית', '<span class="tq-sq"><b>' + tc.score + '</b></span>', 'ציון כולל · ' + tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף');
+    var tq = tqOf(secs.tehuda), tc = tq && tqCount(tq, TQ_ALL), tk = tqRank(secs.tehuda);
+    if (tc && tc.t) cell('tehuda', 'תהודה בית ספרית', '<span class="tq-sq"><b>' + tc.score + '</b></span>', 'ציון כולל · ' + tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף' +
+      (tk ? '<span class="avgline">' + tqAvg(tc.score, 'ממוצע ארצי', tk.n[0]) + tqAvg(tc.score, 'ממוצע הדומים', tk.d[0]) + '</span>' : ''));
     else if (tc) cell('tehuda', 'תהודה בית ספרית', tx('אין עדיין נתון'), '');
     else if (secs.hatmada) out.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
     return '<div class="knums dash">' + out.join('') + '</div>';
