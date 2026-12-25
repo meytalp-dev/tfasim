@@ -546,13 +546,16 @@
      m[מספר מדד] = [ערך, ארצי, דומים (אותו מגזר), מצב]. ok | low | info = אין סף להשוואה | same = לא נספר שוב | na = לא בחניכות */
   function tqOf(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.m) || null; }
   function tqRank(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.r && r.data.r.n) ? r.data.r : null; }
-  /* משקל בציון הכולל (מיטל, 25.12.26): חניכות, זכאות, התמדה ונשירה נספרות פי 3. אותם משקלים ב-build/seed-tehuda.py (WGT) */
-  var TQ_W = { 15: 3, 18: 3, 21: 3, 22: 3 };
+  /* הציון הכולל (מיטל, 25.12.26): חניכות, זכאות, צמיחה, התמדה ונשירה נספרות פי 3. עומד בסף = ניקוד מלא; מתחת לסף = ניקוד חלקי לפי הקרבה אליו.
+     TQ_Z[מדד] = [אפס ניקוד, הסף]; שאר המדדים הם שאלון: 2.5 עד 3.5. אותם מספרים בדיוק ב-build/seed-tehuda.py (WGT, ZER), כי משם באים הדירוג והממוצעים */
+  var TQ_W = { 15: 3, 18: 3, 20: 3, 21: 3, 22: 3 };
+  var TQ_Z = { 12: [0, 70], 15: [0, 70], 16: [2, 3], 18: [0, 70], 20: [-25, -15], 21: [0, 50], 22: [25, 8] };
+  function tqPart(i, v) { var z = TQ_Z[i] || [2.5, 3.5]; return Math.max(0, Math.min(1, (v - z[0]) / (z[1] - z[0]))); }
   function tqCount(m, ids) {
     var c = { ok: 0, low: 0, info: 0, na: 0, no: 0 }, w = 0, wt = 0;
     ids.forEach(function (i) {
       var k = m[i] ? (m[i][3] === 'same' ? 'info' : m[i][3]) : 'no', q = TQ_W[i] || 1; c[k]++;
-      if (k === 'ok') w += q;
+      if (k === 'ok') w += q; else if (k === 'low') w += q * tqPart(i, m[i][0]);
       if (k === 'ok' || k === 'low') wt += q;
     });
     c.t = c.ok + c.low; c.score = wt ? Math.round(100 * w / wt) : null;
@@ -575,7 +578,7 @@
       var bar = function (c, l) { return '<span class="th-bar" aria-hidden="true"><i class="y" style="width:' + c.ok / l * 100 + '%"></i><i class="r" style="width:' + c.low / l * 100 + '%"></i></span>'; };
       var meter = function (c, l, t) {
         return '<div class="th-mt tq-top">' + (c.t ? '<div class="tq-sq"><small>ציון כולל</small><b>' + c.score + '</b></div>' : '') + '<div class="tq-in"><div class="th-mt-t"><b>' + c.ok + ' מתוך ' + c.t + '</b><span>' + t + '</span></div>' + bar(c, l) +
-          '<p><span class="y">' + c.ok + ' עומדים בסף</span><span class="r">' + c.low + ' מתחת לסף</span><span class="o">' + (c.info + c.na + c.no) + ' לא נכנסו לחישוב: בלי סף או בלי נתון</span></p>' + (c.t ? '<p class="tq-ex">בציון הכולל זכאות, התמדה, נשירה וחניכות נספרות פי 3</p>' : '') + (c.t && c.t < 10 ? '<p class="tq-few">הציון מבוסס על ' + c.t + ' מדדים בלבד, ולכן בית הספר לא בדירוג</p>' : '') + '</div>' +
+          '<p><span class="y">' + c.ok + ' עומדים בסף</span><span class="r">' + c.low + ' מתחת לסף</span><span class="o">' + (c.info + c.na + c.no) + ' לא נכנסו לחישוב: בלי סף או בלי נתון</span></p>' + (c.t ? '<p class="tq-ex">בציון הכולל, מדד שקרוב לסף מקבל ניקוד חלקי. זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3</p>' : '') + (c.t && c.t < 10 ? '<p class="tq-few">הציון מבוסס על ' + c.t + ' מדדים בלבד, ולכן בית הספר לא בדירוג</p>' : '') + '</div>' +
           (rk ? '<dl class="tq-rk">' + [['בארץ', rk.n, 'ממוצע ארצי'], ['בין הדומים', rk.d, 'ממוצע הדומים']].map(function (x) {
             return '<div><dt>מקום ' + x[0] + '</dt><dd><b>' + x[1][1] + '</b> מתוך ' + x[1][2] + '<small>' + x[2] + ' ' + x[1][0] + '</small></dd></div>';
           }).join('') + '</dl>' : '') + '</div>';
@@ -629,7 +632,7 @@
         if (!list.length) h += stateBox('info', 'אין עדיין דירוג', '');
         else {
           var g = list[0].data[K];
-          h += '<div class="th-mt tq-top"><div class="tq-sq"><small>' + (cur ? 'ממוצע הדומים' : 'ממוצע ארצי') + '</small><b>' + g[0] + '</b></div><div class="tq-in"><p class="tq-ex">הציון הכולל בודק כמה מהמדדים עומדים בסף, מתוך המדדים שיש להם נתון וסף. זכאות, התמדה, נשירה וחניכות נספרות פי 3, וכל מדד אחר פעם אחת. מדד שחסר לא נכנס לחישוב. בתי ספר עם אותו ציון נמצאים באותו מקום.' +
+          h += '<div class="th-mt tq-top"><div class="tq-sq"><small>' + (cur ? 'ממוצע הדומים' : 'ממוצע ארצי') + '</small><b>' + g[0] + '</b></div><div class="tq-in"><p class="tq-ex">בציון הכולל, מדד שעומד בסף מקבל ניקוד מלא, ומדד שקרוב לסף מקבל ניקוד חלקי. זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3, וכל מדד אחר פעם אחת. מדד שחסר לא נכנס לחישוב. בתי ספר עם אותו ציון נמצאים באותו מקום.' +
             (list.length < g[2] ? ' <b>מוצגים ' + list.length + ' בתי ספר שבאחריותכם, והמקום הוא מתוך כל ' + g[2] + '.</b>' : '') + '</p></div></div>';
           h += '<div class="card"><table class="mt fit tq-tb"><thead><tr><th>מקום</th><th>בית ספר</th><th>ציון</th><th>' + (cur ? 'מול הדומים' : 'מול הארצי') + '</th><th>' + (cur ? 'מקום בארץ' : 'מקום בדומים') + '</th></tr></thead><tbody>' + list.map(function (s) {
             var d = s.data, f = d.s - d[K][0];
