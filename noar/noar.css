@@ -472,6 +472,16 @@ table.salt td.n{white-space:nowrap}
 .th-mt p .y::before{background:var(--ok)}.th-mt p .h::before{background:var(--amber)}
 .th-mt small{color:var(--muted);align-self:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.th-bar .r{background:var(--bad)}.th-mt p .r::before{background:var(--bad)}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 18px;margin-bottom:8px}
+.tq h3{margin:0;font-size:1rem;line-height:1.35}
+.tq small{display:block;color:var(--muted)}
+.tq-v b{font-family:var(--head);font-size:1.25rem;color:var(--navy)}
+.tq.low .tq-v b{color:var(--bad)}
+.tq-v small span{white-space:nowrap}
+.tq-v{grid-column:1/-1}.tq .tag{grid-column:2;grid-row:1;align-self:start}
+.tq.no h3,.tq.na h3{color:var(--muted);font-weight:600}
+@media (min-width:900px){.tq{grid-template-columns:minmax(0,1fr) 330px 110px}.tq-v{grid-column:2;grid-row:1}.tq .tag{grid-column:3;justify-self:end;align-self:center}}
 .th-m{padding:4px 18px;margin-bottom:10px}
 .th-h{cursor:pointer;list-style:none;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .th-h::-webkit-details-marker{display:none}

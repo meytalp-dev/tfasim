@@ -349,6 +349,7 @@
       /* raw = הנתונים כפי שהשרת שלח, לפני הניקוי לתצוגה: מסך העריכה עובד מולם. _ed = העריכות, צמודות לנתונים של השורה */
       r.raw = JSON.parse(JSON.stringify(r.sections || {}));
       cleanSchool(r);
+      (r.menu || []).forEach(function (m) { if (m.id === 'tehuda') m.title = 'תהודה בית ספרית'; });
       if (!sec) r.full = true;
       else if (c) { r.sections = Object.assign({}, c.sections, r.sections); r.raw = Object.assign({}, c.raw, r.raw); r.full = c.full; }
       S.schools[semel] = r;
@@ -534,11 +535,67 @@
     if (window.TEHUDA_MADADIM) return Promise.resolve(window.TEHUDA_MADADIM);
     return new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = 'tehuda-madadim.js?v=3';
+      s.src = 'tehuda-madadim.js?v=4';
       s.onload = function () { ok(window.TEHUDA_MADADIM); };
       s.onerror = function () { s.remove(); no({ error: 'net' }); };
       document.head.appendChild(s);
     });
+  }
+  /* ===== התהודה של בית ספר אחד (מיטל, 25.12.26) =====
+     הערכים מהשרת (מקטע tehuda, נבנה ב-build/seed-tehuda.py); השמות, הספים והעקרונות מ-tehuda-madadim.js.
+     m[מספר מדד] = [ערך, ארצי, דומים (אותו מגזר), מצב]. ok | low | info = אין סף להשוואה | same = לא נספר שוב | na = לא בחניכות */
+  function tqOf(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.m) || null; }
+  function tqCount(m, ids) {
+    var c = { ok: 0, low: 0, info: 0, na: 0, no: 0 };
+    ids.forEach(function (i) { var x = m[i]; if (!x) c.no++; else if (x[3] === 'same') c.info++; else c[x[3]]++; });
+    c.t = c.ok + c.low;
+    return c;
+  }
+  var TQ_ALL = []; for (var tqi = 1; tqi <= 37; tqi++) TQ_ALL.push(tqi);
+  var TQ_THR = { 15: '70%', 18: '70%', 19: '70%', 21: '50%', 20: 'ירידה של עד 15%', 22: 'עד 8%' };
+  function tqVal(i, v) {
+    if (!isNum(v)) return '—';
+    if (i === 20) return v === 0 ? 'יציב' : (v > 0 ? 'עלייה ' : 'ירידה ') + Math.abs(v) + '%';
+    if (i === 12) return String(v);
+    return [15, 18, 19, 21, 22].indexOf(i) > -1 ? v + '%' : v.toFixed(2);
+  }
+  function tehudaSchool(s) {
+    var box = $('#tqBox'), m = tqOf(s); if (!box || !m) return;
+    loadTehuda().then(function (P) {
+      if (!document.body.contains(box)) return;
+      var cur = 1, n = 0, IDS = P.map(function (p) { return p.m.map(function () { return ++n; }); });
+      var ST = { ok: ['green', 'עומד בסף'], low: ['red', 'מתחת לסף'], info: ['violet', 'בלי סף'], same: ['violet', 'לא נספר שוב'], na: ['grey', 'לא בחניכות'], no: ['grey', 'אין נתון'] };
+      var bar = function (c, l) { return '<span class="th-bar" aria-hidden="true"><i class="y" style="width:' + c.ok / l * 100 + '%"></i><i class="r" style="width:' + c.low / l * 100 + '%"></i></span>'; };
+      var meter = function (c, l, t) {
+        return '<div class="th-mt"><div class="th-mt-t"><b>' + c.ok + ' מתוך ' + c.t + '</b><span>' + t + '</span></div>' + bar(c, l) +
+          '<p><span class="y">' + c.ok + ' עומדים בסף</span><span class="r">' + c.low + ' מתחת לסף</span><span class="o">' + (c.info + c.na + c.no) + ' בלי סף או בלי נתון</span></p></div>';
+      };
+      var draw = function () {
+        var p = P[cur - 1], ids = IDS[cur - 1], topic = '';
+        var h = meter(tqCount(m, TQ_ALL), 37, 'מהמדדים שאפשר לבדוק עומדים בסף') +
+          '<div class="seg th-tabs" role="group" aria-label="עקרונות">' + P.map(function (x, i) {
+            var c = tqCount(m, IDS[i]), on = i + 1 === cur;
+            return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span class="th-tl">' + esc(x.t) + '</span><span class="th-tp">' + bar(c, IDS[i].length) + '<em>' + (c.t ? c.ok + ' מתוך ' + c.t : 'אין נתון') + '</em></span></button>';
+          }).join('') + '</div>';
+        p.m.forEach(function (d, k) {
+          var i = ids[k], x = m[i], st = x ? x[3] : 'no', thr = TQ_THR[i] || d.thrp || (d.parts[0].thr || ''), v = '', sub = [];
+          if (d.topic !== topic) { topic = d.topic; h += '<h2 class="section-title">' + esc(topic) + '</h2>'; }
+          if (i === 17 && x && x[3] !== 'na') v = x[4] && x[4].length ? esc(x[4].join(' + ')) : 'לא נמצאה פעולה';
+          else if (x && isNum(x[0])) v = '<span class="n">' + tqVal(i, x[0]) + '</span>';
+          if (x && (st === 'ok' || st === 'low' || st === 'same') && i !== 17) sub.push((d.thrp ? 'סף מוצע ' : 'סף ') + esc(thr));
+          if (x && isNum(x[2])) sub.push('דומים ' + tqVal(i, x[2]));
+          if (x && isNum(x[1])) sub.push('ארצי ' + tqVal(i, x[1]));
+          var note = !x ? (d.have.n ? 'אין נתון לבית הספר' : 'המדד עוד לא נאסף באף בית ספר') : st === 'na' ? '' : i === 4 ? 'עוד לא הוחלט איך מחשבים את הציון' : i === 20 || i === 21 ? 'הסף כמו ברשימת בתי הספר בנוער' : i === 17 && !x[0] ? 'אין לנו עדיין רשימה של תוכנית סולם' : i === 15 ? 'אחוז המועסקים בתשפ"ו בלבד. תנאי הסף עצמם עוד לא נאספו' : i === 18 ? 'הדוח חלקי, נכון ל-10.12.26' : d.have.calc || '';
+          h += '<div class="card tq ' + st + '"><div class="tq-n"><h3>' + esc(d.name) + '</h3>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>' +
+            (v ? '<div class="tq-v"><b>' + v + '</b>' + (sub.length ? '<small>' + sub.map(function (z) { return '<span>' + z + '</span>'; }).join(' · ') + '</small>' : '') + '</div>' : '') +
+            '<span class="tag ' + ST[st][0] + '">' + ST[st][1] + '</span></div>';
+        });
+        h += '<p class="src"><a href="#/tehuda/' + cur + '">מה מודדים ואיך, בכל המדדים</a></p>';
+        box.innerHTML = h;
+        [].forEach.call(box.querySelectorAll('.th-tabs button'), function (b) { b.onclick = function () { cur = +b.dataset.p; draw(); box.querySelector('.th-tabs .on').focus({ preventScroll: true }); }; });
+      };
+      draw();
+    }).catch(function () { box.innerHTML = stateBox('info', 'הנתונים לא נטענו', 'כדאי לרענן את הדף.'); });
   }
   function tehudaView(n) {
     sideMenu({ page: 'tehuda' });
@@ -890,7 +947,10 @@
     }
     /* בעלי תפקידים: בלי קובייה נפרדת, רק בתוך החוסרים כשיש (מיטל, 24.12.26). ר' cleanSchool */
     /* תהודה בית ספרית במקום המיפוי (מיטל, 24.12.26): ריק בינתיים, לאותו קהל כמו המיפוי (מטה ומפקחים) */
-    if (secs.hatmada) out.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
+    var tq = tqOf(secs.tehuda), tc = tq && tqCount(tq, TQ_ALL);
+    if (tc && tc.t) cell('tehuda', 'תהודה בית ספרית', '<span class="n">' + tc.ok + '</span> מתוך <span class="n">' + tc.t + '</span>', 'מדדים עומדים בסף');
+    else if (tc) cell('tehuda', 'תהודה בית ספרית', tx('אין עדיין נתון'), '');
+    else if (secs.hatmada) out.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
     return '<div class="knums dash">' + out.join('') + '</div>';
   }
   /* ממוצע אקלים ב-3 השנים האחרונות שיש בהן נתון. פדגוגי = "פדגוגיה" (מורים) + "חוויית הלמידה" (תלמידים), כמו בדוח הפדגוגיה של האקלים.
@@ -1119,6 +1179,7 @@
     return '';
   }
   function tileLine(sec, s, sc, secs) {
+    if (sec === 'tehuda' && tqOf(s)) { var tc = tqCount(tqOf(s), TQ_ALL); return tc.t ? tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף' : 'אין עדיין נתון'; }
     if (sec === 'gmar' && secs && secs.rasmi) {
       var gz = rasmiBy(secs.rasmi).zakaut, gy = Object.keys(gz).filter(function (y) { return isNum(gz[y].data.pct); }).sort().pop();
       return gy ? 'זכאות ' + hy(gy) + ': ' + Math.round(gz[gy].data.pct) + '%' : '—';
@@ -1191,6 +1252,7 @@
     if (sec === 'chanichut' && !sc.noChanichut && secs && secs.rasmi) return chanSchool(sc, secs);
     if (sec === 'bikurim') return renderBikurim(s);
     if (sec === 'maarachot') return '<div id="msBox"></div>';
+    if (sec === 'tehuda' && s.state === 'ok') return '<div id="tqBox"></div>';
     if (s.state === 'soon') return stateBox('clock', 'בקרוב', 'המקטע ייפתח בשלב הבא של המערכת.');
     if (s.state === 'new') return stateBox('sparkle', NEW_TEXT, '');
     if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
@@ -1206,7 +1268,7 @@
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
-  function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
+  function bindSection(sec, s, sc) { if (sec === 'tehuda') tehudaSchool(s); if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
 
   /* ----- מהמערכות: בורר גלולות, מערכת אחת בכל פעם ----- */
   function msPick(X) { if (!MS.sys) MS.sys = (MS_ORDER.filter(function (x) { return X[x[0]] && X[x[0]].on; })[0] || MS_ORDER[0])[0]; }
