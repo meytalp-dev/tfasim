@@ -747,7 +747,7 @@
         try { const b = await api('natBaseline'); const rowsB = b.rows || []; BASE = rowsB.length ? { rows: rowsB, source: rowsB[0].source || 'קובץ חיצוני', date: rowsB[0].date || '', mon: monName((rowsB[0].date || '').slice(0, 7)) } : null; } catch (e) { BASE = null; }
         { const ym = BASE ? String(BASE.date).slice(0, 7) : ''; if (/^\d{4}-\d{2}$/.test(ym) && !MONTHS.includes(ym)) { EXT = ym; DATA[ym] = extRows(rows(F.mon)); MONTHS = MONTHS.concat(ym).sort(); YEARS = new Set(MONTHS.map(m => m.slice(0, 4))).size; } }
         renderAll();
-        go(HOME, { replace: true });
+        if (cur() === HOME) go(HOME, { replace: true });   /* מי שכבר עבר.ה למסך אחר בזמן הטעינה נשאר.ת בו (25.12.26) */
       } catch (e) {
         if (String(e.message) === 'badsession') return;
         $(LOADBOX).innerHTML = `<p class="warn">הנתונים לא נטענו (${esc(e.message)}). כדאי לרענן את הדף.</p>`;
