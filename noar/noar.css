@@ -473,6 +473,27 @@ table.salt td.n{white-space:nowrap}
 .th-mt small{color:var(--muted);align-self:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .th-bar .r{background:var(--bad)}.th-mt p .r::before{background:var(--bad)}
+.tq-top{display:flex;gap:20px;align-items:center}.tq-in{flex:1;min-width:0}
+.tq-sq{flex:none;width:112px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:var(--r);background:var(--navy);color:#fff}
+.tq-sq small{color:#fff;font-size:.86rem}.tq-sq b{font-family:var(--head);font-size:2.6rem;line-height:1}
+.kn .tq-sq{width:52px;height:52px}.kn .tq-sq b{font-size:1.35rem}
+.tq-few{color:var(--warn);font-weight:600}
+.tq-in .th-mt-t b{white-space:nowrap}
+.tq-rk{flex:none;margin:0;display:flex;gap:12px}
+.tq-rk>div{min-width:124px;padding:12px 14px;border-radius:var(--r);background:var(--paper)}
+.tq-rk dt{font-size:.86rem;color:var(--muted)}.tq-rk dd{margin:0}.tq-rk b{font-family:var(--head);font-size:1.7rem;line-height:1.2;color:var(--navy)}.tq-rk small{display:block}
+.th-nav{margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.th-nav a{min-height:44px;display:inline-flex;align-items:center;padding:6px 18px;border-radius:var(--r);font-weight:700;color:var(--navy);text-decoration:none}
+.th-nav a.on{background:var(--navy);color:#fff}
+.th-tot{margin:0 0 10px;color:var(--muted)}.th-sc{margin-bottom:16px}
+.th-mt p.tq-ex{display:block;margin:0;max-width:70ch}
+.tq-tb td.pl,.tq-tb td.sc{font:800 1.15rem var(--head);color:var(--navy)}
+.tq-tb small{display:block;font:500 .8rem var(--body,inherit);color:var(--muted)}
+.tq-tb tbody th a{color:var(--navy);display:inline-block;padding:4px 0}
+.tq-out{margin:0;padding:0;list-style:none}.tq-out li{padding:8px 0;border-bottom:1px solid var(--line)}
+@media (max-width:640px){table.mt.tq-tb tbody th{white-space:normal}}
+@media (max-width:900px){.tq-top{flex-wrap:wrap}.tq-rk{flex:1 1 100%}.tq-rk>div{flex:1;min-width:0}}
+@media (max-width:560px){.tq-top{flex-direction:column;align-items:stretch;gap:14px}.tq-top .tq-sq{align-self:center}}
 .tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 18px;margin-bottom:8px}
 .tq h3{margin:0;font-size:1rem;line-height:1.35}
 .tq small{display:block;color:var(--muted)}
