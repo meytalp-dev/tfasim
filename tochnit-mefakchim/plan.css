@@ -219,3 +219,4 @@ textarea{resize:none;field-sizing:content;line-height:1.45}
   .saved{font-size:.78rem}
 }
 @media print{.side,.top,.bar-user,.foot,.quick,.zoom,.del,.addl,.sbar,.months{display:none!important}.gantt{overflow:visible;box-shadow:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.edn{display:inline-block;max-width:100%;padding:1px 8px;border-radius:6px;background:#F3E6CF;color:#A4621A;font-weight:600;font-size:.78rem;white-space:normal}

@@ -483,3 +483,22 @@ table.salt td.n{white-space:nowrap}
 .th-i summary::before{content:"+";margin-inline-end:8px;font-size:1.2rem}
 .th-i[open] summary::before{content:"\2212"}
 @media (min-width:980px){.th-g{grid-template-columns:1fr 1.3fr 1fr;gap:24px}}
+
+/* ===== עריכת נתונים (25.12.26) ===== */
+.edn{display:inline-block;max-width:100%;padding:1px 8px;border-radius:6px;background:var(--amber-soft);color:var(--warn);font:600 .78rem/1.6 var(--body);white-space:normal;vertical-align:middle}
+.ed-bar{margin:0 0 14px}
+.ed-log{margin-top:18px}
+.ed.busy{opacity:.6;pointer-events:none}
+.ed .ed-g>.in{padding:6px 16px 10px;margin-bottom:10px}
+.edf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.edf .edt{font-size:.88rem;color:var(--muted)}
+.edf .edv{grid-column:1;font-weight:700;overflow-wrap:anywhere;white-space:pre-line}
+.edf .eda{grid-column:2;grid-row:1/3;display:flex;gap:6px}
+.edf .edm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.edf .edform{grid-column:1/-1;margin:0}
+.ed .lnk{margin:0;min-height:44px;min-width:44px;color:var(--navy)}
+.ed .lnk.del{color:var(--bad)}
+.edform input,.edform select{width:100%;min-height:46px;font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:#fff}
+.edform textarea{font-size:16px}
+.edform input[dir=ltr]{text-align:right}
+@media (min-width:760px){.edf{grid-template-columns:minmax(0,220px) minmax(0,1fr) auto}.edf .edv{grid-column:2}.edf .eda{grid-column:3;grid-row:1}}

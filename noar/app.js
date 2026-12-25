@@ -110,6 +110,7 @@
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10.5 7.5v5l4-2.5z"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -321,11 +322,12 @@
 
   /* ===== טעינת נתונים ===== */
   function loadHome() {
-    if (S.home) return Promise.resolve(S.home);
+    if (S.home && !S.stale) return Promise.resolve(S.home);
     if (!S.homeP) S.homeP = api('home', asArg()).then(function (r) {
       S.homeP = null;
       if (!r.ok) throw r;
       splitRed(r);
+      S.stale = false;
       S.home = r; S.me = r.me || S.me;
       try { var s = readSession(); if (s) { s.me = S.me; localStorage.setItem(KEY, JSON.stringify(s)); } } catch (e) {}
       header();
@@ -343,9 +345,11 @@
     if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' || sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
     return api('school', req).then(function (r) {
       if (!r.ok) throw r;
+      /* raw = הנתונים כפי שהשרת שלח, לפני הניקוי לתצוגה: מסך העריכה עובד מולם. _ed = העריכות, צמודות לנתונים של השורה */
+      r.raw = JSON.parse(JSON.stringify(r.sections || {}));
       cleanSchool(r);
       if (!sec) r.full = true;
-      else if (c) { r.sections = Object.assign({}, c.sections, r.sections); r.full = c.full; }
+      else if (c) { r.sections = Object.assign({}, c.sections, r.sections); r.raw = Object.assign({}, c.raw, r.raw); r.full = c.full; }
       S.schools[semel] = r;
       return r;
     });
@@ -918,7 +922,7 @@
     var num = function (v) { return '<td class="n">' + v + '</td>'; }, cmp = function (k) { return function (d, i) { return num(cmps[i][k].t); }; };
     /* השנים בעמודות, כדי שההשוואות ייראו גם בטלפון בלי גלילה לרוחב */
     return '<h2 class="section-title">נשירה</h2><div class="tscroll"><table class="mt fit"><thead><tr><th></th>' +
-      rows.map(function (r) { return '<th>' + hy(r.year) + '<br>' + (r.data.upto === 'nov' ? 'עד נובמבר' : 'שנה מלאה') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<th>' + hy(r.year) + '<br>' + (r.data.upto === 'nov' ? 'עד נובמבר' : 'שנה מלאה') + edn(r.data) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       line('לומדים', function (d) { return num(fmtN(d.n)); }) + line('נושרים', function (d) { return num(fmtN(d.left)); }) +
       line('אחוז נשירה', function (d) { return '<td class="n ' + neshiraCls(d) + '"><b>' + pct1(d.rate) + '</b></td>'; }) +
       line('ממוצע רשת ' + esc(d0.net), cmp(0)) + line('בתי ספר דומים', cmp(1)) + '</tbody></table></div>' +
@@ -929,9 +933,9 @@
   function renderTichnunGap(s) {
     var d = gapOf(s) || {};
     return '<div class="nums">' +
-      '<div class="numc"><div class="t">אושרו לתשפ"ז</div><div class="v n">' + (isNum(d.plan) ? fmtN(d.plan) : '—') + '</div></div>' +
-      '<div class="numc"><div class="t">נוכחות בנובמבר</div><div class="v n">' + (isNum(d.nov) ? fmtN(d.nov) : '—') + '</div></div>' +
-      '<div class="numc"><div class="t">הפער</div><div class="v n ltr">' + (isNum(d.gap) ? (d.gap > 0 ? '+' : '') + fmtN(d.gap) : '—') + '</div></div></div>' +
+      '<div class="numc"><div class="t">אושרו לתשפ"ז</div><div class="v n">' + (isNum(d.plan) ? fmtN(d.plan) : '—') + '</div>' + edn(d, ['plan']) + '</div>' +
+      '<div class="numc"><div class="t">נוכחות בנובמבר</div><div class="v n">' + (isNum(d.nov) ? fmtN(d.nov) : '—') + '</div>' + edn(d, ['nov']) + '</div>' +
+      '<div class="numc"><div class="t">הפער</div><div class="v n ltr">' + (isNum(d.gap) ? (d.gap > 0 ? '+' : '') + fmtN(d.gap) : '—') + '</div>' + edn(d, ['gap']) + '</div></div>' +
       '<p class="small muted">התכנון שאושר לתשפ"ז (בלי קורסים) מול הנוכחות לתשלום בנובמבר 2026 (בלי קורסים). מינוס = פחות תלמידים ממה שאושר.</p>';
   }
   /* תגיות המדדים של בית ספר אדום או כתום. מגיע מהשרת רק למטה ולמפקחים */
@@ -976,6 +980,7 @@
   function cleanSchool(r) {
     var S2 = r.sections || {}, c = (msIndex(S2.maarachot).chanichut || {}).data, f = S2.chanichut, fr = f && f.rows && f.rows[0], fd = fr && fr.data;
     delete S2.mipui;
+    Object.keys(r.sections || {}).forEach(function (k) { (r.sections[k].rows || []).forEach(function (x) { if (x.ed && x.data) x.data._ed = x.ed; }); });
     /* נוכחות כללית בחניכות מתחילת השנה (מיטל, 24.12.26): כל הנוכחויות חלקי כל הסימונים, רק בחודשים שהסתיימו ודווחו */
     if (c && c.months && f) {
       var at = { p: 0, t: 0, to: '' };
@@ -1002,12 +1007,13 @@
     if (ch && (ch.state === 'ok' || ch.state === 'empty')) {
       var nx = msIndex(S2.maarachot).nispach || {}, np = nx.on ? nx.data : null, nm = np && np.sent ? nispMiss(r.school || {}, np) : [];
       var nt = np && !np.sent ? 'רשימת בעלי התפקידים טרם הוגשה' : nm.length ? 'בעלי תפקידים שחסרים: ' + nm.join(', ') : '', nOpen = false;
-      (ch.rows || []).forEach(function (x) { if (x.sub === 'tofes:nispach' && x.data && !x.data.closedAt) { nOpen = true; x.data.text = nt || String(x.data.text || '').replace('נספח בעלי התפקידים', 'בעלי תפקידים'); } });
+      (ch.rows || []).forEach(function (x) { if (x.sub === 'tofes:nispach' && x.data && !x.data.closedAt) { nOpen = true; if (!edHas(x.data, ['text'])) x.data.text = nt || String(x.data.text || '').replace('נספח בעלי התפקידים', 'בעלי תפקידים'); } });
       if (nt && !nOpen) { ch.rows = (ch.rows || []).concat({ sub: 'tofes:nispach', data: { status: 'פתוח', text: nt } }); ch.state = 'ok'; }
     }
     if (ch && (ch.state === 'ok' || ch.state === 'empty')) hishtalGaps((msIndex(S2.maarachot).hishtal || {}).data).forEach(function (g, i) {
       if (g) { ch.rows = (ch.rows || []).concat({ sub: 'tofes:hishtal-' + HISHTAL[i][0], data: { status: 'פתוח', text: g } }); ch.state = 'ok'; }
     });
+    edLoose(ch, r.canEdit);
     var fm = fd && isNum(fd.month) ? String(fd.month).replace(/^(\d{4})(\d{2})$/, '$1-$2') : '';
     if (!fm || chanPastMonth(fm)) return r;
     var mo = (c && c.months) || {}, last = Object.keys(mo).sort().filter(function (m) { return mo[m] && !mo[m].ext && (mo[m].state === 'done' || mo[m].state === 'partial'); }).pop();
@@ -1015,10 +1021,11 @@
     var x = mo[last], n = {};
     Object.keys(fd).forEach(function (k) { if (['month', 'learners', 'employedOut', 'employedIn', 'attPct'].indexOf(k) < 0) n[k] = fd[k]; });
     n.month = Number(last.replace('-', ''));
-    if (isNum(x.n)) n.learners = x.n;
-    if (isNum(x.out)) n.employedOut = x.out;
-    if (isNum(x['in'])) n.employedIn = x['in'];
-    if (isNum(x.attT) && x.attT > 0 && isNum(x.attP)) n.attPct = Math.round(100 * x.attP / x.attT);
+    var keep = function (k) { if (edHas(fd, [k])) { n[k] = fd[k]; return true; } return false; };
+    if (!keep('learners') && isNum(x.n)) n.learners = x.n;
+    if (!keep('employedOut') && isNum(x.out)) n.employedOut = x.out;
+    if (!keep('employedIn') && isNum(x['in'])) n.employedIn = x['in'];
+    if (!keep('attPct') && isNum(x.attT) && x.attT > 0 && isNum(x.attP)) n.attPct = Math.round(100 * x.attP / x.attT);
     fr.data = n;
     return r;
   }
@@ -1063,6 +1070,7 @@
     return loadSchool(semel).then(function (r) {
       var sc = r.school;
       sideMenu({ semel: semel, school: sc, menu: r.menu });
+      ED.key = '';
       var h = singleSchool() ? '' : backLink('#/', 'חזרה לכל בתי הספר');
       h += schoolHead(sc, r.sections);
       GROUPS.forEach(function (g) {
@@ -1070,7 +1078,7 @@
         if (!items.length) return;
         h += '<h2 class="section-title">' + esc(g[1]) + '</h2><div class="tiles">' + items.map(function (m) {
           var s = r.sections[m.id] || {}, line = tileLine(m.id, s, sc, r.sections), dim = !(m.id === 'gmar' && r.sections.rasmi) && (s.state === 'soon' || s.state === 'empty' || s.state === 'new');
-          return '<a class="tile' + (dim ? ' dim' : '') + '" href="#/s/' + esc(semel) + '/' + esc(m.id) + '" data-sec="' + esc(m.id) + '"><span class="ic">' + ic(SEC_IC[m.id]) + '</span><b>' + esc(m.title) + '</b><span class="st">' + line + '</span></a>';
+          return '<a class="tile' + (dim ? ' dim' : '') + '" href="#/s/' + esc(semel) + '/' + esc(m.id) + '" data-sec="' + esc(m.id) + '"><span class="ic">' + ic(SEC_IC[m.id]) + '</span><b>' + esc(m.title) + '</b><span class="st">' + line + (edAny(s) || (m.id === 'zehut' && (sc.megamotEd || []).length) ? ' <span class="edn">נערך</span>' : '') + '</span></a>';
         }).join('') + '</div>';
       });
       if (singleSchool()) h += systemsBlock(S.home && S.home.systems);
@@ -1119,20 +1127,31 @@
 
   /* ===== דף מקטע ===== */
   var MS = { sys: '' };
-  function sectionView(semel, sec, sub) {
+  function sectionView(semel, sec, sub, keepY) {
     if (sec === 'maarachot' && sub && MS_ORDER.some(function (x) { return x[0] === sub; })) MS.sys = sub;
     return loadSchool(semel, sec).then(function (r) {
       var sc = r.school, m = r.menu.filter(function (x) { return x.id === sec; })[0];
       if (!m || !r.sections[sec]) throw { error: 'forbidden' };
       sideMenu({ semel: semel, school: sc, menu: r.menu, sec: sec });
       S.cur = semel;
-      var s = r.sections[sec];
+      var s = r.sections[sec], key = semel + '/' + sec, y = window.pageYOffset;
+      if (ED.key && ED.key !== key) ED.key = '';
+      if (sec === 'maarachot') msPick(msIndex(s));
+      var can = r.canEdit && (sec === 'maarachot' || edGroups(sec, r).length || edRemoved(sec, r).length), on = can && ED.key === key;
       var h = backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name);
       h += '<div class="page-head"><h1>' + esc(m.title) + '</h1><div class="meta">' + esc(sc.name) + ' · <span class="n">' + esc(sc.semel) + '</span></div></div>';
-      h += '<div id="secBody">' + sectionBody(sec, s, sc, r.sections) + '</div>';
+      if (can) h += '<div class="btns ed-bar"><button type="button" class="btn' + (on ? '' : ' ghost') + '" id="edBtn" aria-pressed="' + on + '">' + ic(on ? 'back' : 'edit') + '<span>' + (on ? 'סיום העריכה' : 'עריכת הנתונים') + '</span></button></div>';
+      if (on) {
+        APP.innerHTML = h + '<div id="secBody" class="ed"></div>';
+        edBar(semel, sec, sub); edUI(semel, sec, sub, r);
+        window.scrollTo(0, keepY ? y : 0);
+        return;
+      }
+      h += '<div id="secBody">' + sectionBody(sec, s, sc, r.sections) + '</div>' + (sec === 'maarachot' ? '' : edLog(sec, r));
       /* נתוני המשרד: שלושה מקורות, שורת מקור מתחת לכל טבלה (renderRasmi) */
       if (s.state === 'ok' && sec !== 'maarachot' && sec !== 'rasmi' && (s.src || s.srcDate)) h += '<div class="src">מקור: ' + esc(s.src || '') + (s.srcDate ? ' · ' + fmtDate(s.srcDate) : '') + '</div>';
       APP.innerHTML = h;
+      if (can) edBar(semel, sec, sub);
       bindSection(sec, s, sc);
       window.scrollTo(0, 0);
     });
@@ -1164,15 +1183,16 @@
   function bindSection(sec, s, sc) { if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
 
   /* ----- מהמערכות: בורר גלולות, מערכת אחת בכל פעם ----- */
+  function msPick(X) { if (!MS.sys) MS.sys = (MS_ORDER.filter(function (x) { return X[x[0]] && X[x[0]].on; })[0] || MS_ORDER[0])[0]; }
   function msUI(s, sc) {
     var X = msIndex(s);
-    if (!MS.sys) MS.sys = (MS_ORDER.filter(function (x) { return X[x[0]] && X[x[0]].on; })[0] || MS_ORDER[0])[0];
+    msPick(X);
     var draw = function () {
       var h = '<div class="ctrl"><div class="seg" role="group" aria-label="מערכת">' + MS_ORDER.map(function (x) {
         var on = X[x[0]] && X[x[0]].on;
         return '<button type="button" data-sys="' + x[0] + '"' + (x[0] === MS.sys ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x[1]) + (on ? '' : ' <span class="soon-dot">· בקרוב</span>') + '</button>';
       }).join('') + '</div></div>';
-      h += msBody(MS.sys, X, sc);
+      h += msBody(MS.sys, X, sc) + (S.schools[sc.semel] ? edLog('maarachot', S.schools[sc.semel]) : '');
       $('#msBox').innerHTML = h;
       $$('#msBox [data-sys]').forEach(function (b) {
         b.onclick = function () { MS.sys = b.dataset.sys; history.replaceState(null, '', '#/s/' + sc.semel + '/maarachot/' + MS.sys); draw(); };
@@ -1227,7 +1247,7 @@
           var hasEmp = isNum(r.out) || isNum(r['in']), emp = hasEmp ? (r.out || 0) + (r['in'] || 0) : null;
           var pct = hasEmp && isNum(r.n) && r.n > 0 ? Math.round(100 * emp / r.n) + '%' : '—';
           var lock = r.lock === 'emp' ? 'נתוני התעסוקה ננעלו' : r.lock === 'all' ? 'החודש נעול' : '';
-          return '<details class="grp chm"' + (i === 0 ? ' open' : '') + '><summary><b>' + heYm(m) + '</b><span class="tag ' + cls + '">' + esc(st) + '</span>' +
+          return '<details class="grp chm"' + (i === 0 ? ' open' : '') + '><summary><b>' + heYm(m) + '</b>' + edn(d, ['months', m]) + '<span class="tag ' + cls + '">' + esc(st) + '</span>' +
             '<span class="c">' + (hasEmp ? 'תעסוקה <span class="n">' + pct + '</span>' : 'אין נתוני תעסוקה') + (/%/.test(att) ? ' · נוכחות <span class="n">' + att + '</span>' : '') + '</span></summary><div class="in">' +
             '<div class="nums n5">' +
             '<div class="numc"><div class="t">לומדים</div><div class="v n">' + (isNum(r.n) ? fmtN(r.n) : '—') + '</div></div>' +
@@ -1278,7 +1298,7 @@
             : !ns.length ? '<p class="small"><span class="tag green">כל המורים נכחו</span></p>'
             : '<div class="tscroll"><table class="mt fit"><thead><tr><th>מקצוע</th><th>לא נכחו</th><th>מתוך</th></tr></thead><tbody>' +
               ns.map(function (x) { return '<tr><th class="mg">' + esc(x[0]) + '</th><td class="n">' + fmtN(x[1]) + '</td><td class="n">' + fmtN(x[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-          return '<details class="grp chm"' + (i === 0 ? ' open' : '') + '><summary><b>' + heYm(k) + '</b><span class="c">' + (r.n ? 'נכחו <span class="n">' + fmtN(r.yes || 0) + '</span> מתוך <span class="n">' + fmtN(r.n) + '</span>' + (isNum(r.pct) ? ' · <span class="n">' + r.pct + '%</span>' : '') : 'אין מפגשים') + '</span></summary><div class="in">' + body + '</div></details>';
+          return '<details class="grp chm"' + (i === 0 ? ' open' : '') + '><summary><b>' + heYm(k) + '</b>' + edn(d, ['months', k]) + '<span class="c">' + (r.n ? 'נכחו <span class="n">' + fmtN(r.yes || 0) + '</span> מתוך <span class="n">' + fmtN(r.n) + '</span>' + (isNum(r.pct) ? ' · <span class="n">' + r.pct + '%</span>' : '') : 'אין מפגשים') + '</span></summary><div class="in">' + body + '</div></details>';
         }).join('');
     } else if (id === 'nispach') {
       var nm = nispMiss(sc, d);
@@ -1288,14 +1308,14 @@
       /* כל בעלי התפקידים, מקופל (מיטל, 24.12.26). people = [תפקיד, פירוט, שם] */
       var pp = d.people || [];
       if (pp.length) h += '<details class="grp"><summary>כל בעלי התפקידים<span class="c">' + fmtN(pp.length) + '</span></summary><div class="in"><div class="tscroll"><table class="mt fit"><thead><tr><th>תפקיד</th><th>שם</th></tr></thead><tbody>' +
-        pp.map(function (x) { return '<tr><th class="mg">' + esc(x[0]) + (x[1] ? '<br><span class="muted small">' + esc(x[1]) + '</span>' : '') + '</th><td>' + (x[2] ? esc(x[2]) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div></details>';
+        pp.map(function (x, i) { return '<tr><th class="mg">' + esc(x[0]) + (x[1] ? '<br><span class="muted small">' + esc(x[1]) + '</span>' : '') + '</th><td>' + (x[2] ? esc(x[2]) : '—') + edn(d, ['people', i]) + '</td></tr>'; }).join('') + '</tbody></table></div></div></details>';
       h += '<p class="small muted">' + NISP_NOTE + '</p>';
     } else if (id === 'hishtal') {
       h += '<div class="pstats">' + HISHTAL.map(function (y) {
         var o = d[y[0]] || {}, p = o.reg && o.of > 0 ? Math.round(100 * (o.yes || 0) / o.of) : null;
         return '<div class="pstat' + (!o.reg || p === 0 ? ' k-miss' : '') + '"><span class="t">' + esc(y[1]) + '</span><span class="v n">' + (p != null ? p + '%' : '—') + '</span><span class="bar"><i style="width:' + (p || 0) + '%"></i></span><span class="hint">' +
           (!o.reg ? 'אין משתתף.ת רשום.ה מבית הספר' : o.of > 0 ? 'נוכחות ב-' + fmtN(o.yes || 0) + ' מתוך ' + fmtN(o.of) + ' מפגשים · ' + (o.reg === 1 ? 'משתתף.ת אחד.ת' : fmtN(o.reg) + ' משתתפים') : 'עוד לא התקיים מפגש') + '</span>' +
-          (o.names && o.names.length ? '<span class="hint">' + (o.names.length === 1 ? 'משתלם.ת: ' : 'משתלמים: ') + '<b>' + o.names.map(function (n) { return esc(n[0]); }).join(', ') + '</b></span>' : '') + '</div>';
+          (o.names && o.names.length ? '<span class="hint">' + (o.names.length === 1 ? 'משתלם.ת: ' : 'משתלמים: ') + '<b>' + o.names.map(function (n) { return esc(n[0]); }).join(', ') + '</b></span>' : '') + edn(d, [y[0]]) + '</div>';
       }).join('') + '</div><p class="small muted">בית הספר נספר כנוכח במפגש אם הגיע לפחות משתתף.ת אחד.ת.</p>';
     } else if (id === 'tichnun') {
       var idx = -1;
@@ -1317,7 +1337,7 @@
     var item = function (r) {
       var d = r.data || {};
       return '<li><b>' + esc(d.text || r.sub) + '</b><div class="small muted">' + (d.owner ? 'באחריות: ' + esc(d.owner) + ' · ' : '') +
-        (d.since ? 'מאז ' + fmtDate(d.since) : '') + (d.closedAt ? ' · נסגר ' + fmtDate(d.closedAt) + (d.unknown ? ' (המצב במערכת לא ידוע)' : '') : '') + '</div></li>';
+        (d.since ? 'מאז ' + fmtDate(d.since) : '') + (d.closedAt ? ' · נסגר ' + fmtDate(d.closedAt) + (d.unknown ? ' (המצב במערכת לא ידוע)' : '') : '') + '</div>' + edn(d) + '</li>';
     };
     var h = open.length ? '<div class="card"><ul class="list">' + open.map(item).join('') + '</ul></div>' : stateBox('info', 'אין חוסרים פתוחים במערכות המחוברות', '');
     if (closed.length) h += '<details class="grp"><summary>נסגרו<span class="c">' + closed.length + '</span></summary><div class="in"><ul class="list">' + closed.map(item).join('') + '</ul></div></details>';
@@ -1342,14 +1362,14 @@
     var h = '';
     ['elig', 'bsubj', 'tracks'].forEach(function (k) {
       var r = known.filter(function (x) { return x.sub === k; })[0];
-      if (r && Array.isArray(r.data.rows)) h += '<h2 class="section-title">' + esc(GM[k][0]) + ' · ' + hy(r.year) + '</h2>' + gmTable(GM[k][1], GM[k][2], r.data.rows);
+      if (r && Array.isArray(r.data.rows)) h += '<h2 class="section-title">' + esc(GM[k][0]) + ' · ' + hy(r.year) + '</h2>' + gmTable(GM[k][1], GM[k][2], r.data.rows) + edn(r.data);
     });
     var ta = known.filter(function (x) { return x.sub === 'taasuka'; })[0];
     if (ta) {
       var cols = ['תלמידים במגמה תשפ"ו', 'מועסקים תשפ"ו', 'תלמידים במגמה תשפ"ז', 'מועסקים תשפ"ז'];
       [['yodA', 'תעסוקה · שכבת י"א'], ['yodB', 'תעסוקה · שכבת י"ב']].forEach(function (y) {
         var list = ta.data[y[0]] || [];
-        if (list.length) h += '<h2 class="section-title">' + esc(y[1]) + '</h2>' + gmTable(null, cols, list);
+        if (list.length) h += '<h2 class="section-title">' + esc(y[1]) + '</h2>' + gmTable(null, cols, list) + edn(ta.data, [y[0]]);
       });
     }
     return h + '<p class="small muted">מתוך טופס הוועדה המלווה (מעגל). מספרים בלבד.</p>';
@@ -1361,12 +1381,12 @@
       '<dt>שם</dt><dd>' + val(sc.name) + '</dd><dt>סמל</dt><dd class="n">' + val(sc.semel) + '</dd>' +
       '<dt>רשת</dt><dd>' + val(sc.network) + '</dd><dt>מחוז</dt><dd>' + val(sc.district) + '</dd><dt>מגזר</dt><dd>' + val(sc.sector) + '</dd>' +
       '<dt>מפקח/ת</dt><dd>' + (sc.sups && sc.sups.length ? esc(sc.sups.join(', ')) : empty()) + '</dd>' +
-      '<dt>מנהל/ת</dt><dd>' + val(d.principal) + '</dd><dt>מועד מינוי</dt><dd>' + val(d.principalSince) + '</dd><dt>שנת הקמה</dt><dd>' + val(d.founded) + '</dd>' +
+      '<dt>מנהל/ת</dt><dd>' + val(d.principal) + edn(d, ['principal']) + '</dd><dt>מועד מינוי</dt><dd>' + val(d.principalSince) + edn(d, ['principalSince']) + '</dd><dt>שנת הקמה</dt><dd>' + val(d.founded) + edn(d, ['founded']) + '</dd>' +
       '</dl></div>';
     var mg = sc.megamot || [];
     h += '<h2 class="section-title">מגמות ומפקחים מקצועיים</h2>';
-    h += mg.length ? '<div class="card"><ul class="list">' + mg.map(function (m) {
-      return '<li><b>' + esc(m.name) + '</b> <span class="muted small n">' + esc(m.code) + '</span><div class="small">' + (m.sups && m.sups.length ? 'מפקח/ת מקצועי/ת: ' + esc(m.sups.join(', ')) : '<span class="muted">מפקח/ת מקצועי/ת: טרם מולא</span>') + '</div></li>';
+    h += mg.length ? '<div class="card"><ul class="list">' + mg.map(function (m, i) {
+      return '<li><b>' + esc(m.name) + '</b> <span class="muted small n">' + esc(m.code) + '</span>' + edn({ _ed: sc.megamotEd }, ['list', i]) + '<div class="small">' + (m.sups && m.sups.length ? 'מפקח/ת מקצועי/ת: ' + esc(m.sups.join(', ')) : '<span class="muted">מפקח/ת מקצועי/ת: טרם מולא</span>') + '</div></li>';
     }).join('') + '</ul></div>' : stateBox('info', 'טרם מולא', '');
     return h;
   }
@@ -1385,7 +1405,7 @@
       if (!d) { h += '<div class="yr"><span class="yl">' + hy(y) + '</span><span class="muted small">' + (sc.isNew && y < top ? 'אין נתוני עבר' : 'טרם מולא') + '</span><span></span></div>'; continue; }
       var aug = /אוגוסט/.test(String(d.kind || ''));
       h += '<div class="yr"><span class="yl">' + hy(y) + '</span><span class="track"><i style="width:' + (max ? Math.round(100 * d.n / max) : 0) + '%"></i></span><span class="yv n">' + fmtN(d.n) + '</span>' +
-        (aug ? '<span class="yk"><span class="tag amber">נתון מאוגוסט</span></span>' : (d.kind && y >= 5787 ? '<span class="yk muted small">' + esc(d.kind) + '</span>' : '')) + '</div>';
+        (aug ? '<span class="yk"><span class="tag amber">נתון מאוגוסט</span></span>' : (d.kind && y >= 5787 ? '<span class="yk muted small">' + esc(d.kind) + '</span>' : '')) + (edHas(d) ? '<span class="yk">' + edn(d) + '</span>' : '') + '</div>';
     }
     return h + '</div>';
   }
@@ -1399,9 +1419,9 @@
   function megTrend(d) {
     var c = function (v) { return '<td class="n">' + (isNum(v) ? fmtN(v) : '—') + '</td>'; };
     return '<h2 class="section-title">תלמידים לפי מגמה · י"א–י"ב</h2><div class="tscroll"><table class="mt fit megt"><thead><tr><th>מגמה</th><th>תשפ"ה</th><th>תשפ"ו</th><th>תשפ"ז</th><th>שינוי</th></tr></thead><tbody>' +
-      d.tr.map(function (x) {
+      d.tr.map(function (x, i) {
         var df = megDiff(x), tag = x[3] === 0 ? '<span class="tag red">אין תלמידים</span>' : x[4] === 0 ? '<span class="tag amber">רק י"ב</span>' : x[1] == null && x[2] == null ? '<span class="tag green">חדשה</span>' : '';
-        return '<tr><th class="mg">' + esc(x[0]) + (tag ? ' ' + tag : '') + (x[3] ? '<span class="d">י"א ' + fmtN(x[4]) + ' · י"ב ' + fmtN(x[3] - x[4]) + '</span>' : '') + (x[6] ? '<span class="d">יחד: ' + esc(x[6]) + '</span>' : '') + '</th>' +
+        return '<tr><th class="mg">' + esc(x[0]) + (tag ? ' ' + tag : '') + (x[3] ? '<span class="d">י"א ' + fmtN(x[4]) + ' · י"ב ' + fmtN(x[3] - x[4]) + '</span>' : '') + (x[6] ? '<span class="d">יחד: ' + esc(x[6]) + '</span>' : '') + edn(d, ['tr', i]) + '</th>' +
           c(x[1]) + c(x[2]) + c(x[3]) + '<td class="n' + (df != null && df <= -5 ? ' mk-bad' : '') + '">' + (df == null ? '—' : sgn(df)) + (isNum(x[5]) ? '<span class="d">בארץ ' + sgn(x[5], '%') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="small muted">שינוי = מתשפ"ה לתשפ"ז. אדום: ירידה של 5 תלמידים ומעלה. מגמה שהוחלפה באחרת נספרת יחד איתה. המקורות של השנים שונים, ולכן הפרש של תלמידים בודדים אינו בהכרח ירידה.</p>' +
       '<p class="src rs-src">מקור: תשפ"ה ותשפ"ו: דוח חניכות R768, ממוצע חודשי. תשפ"ז: מצבת תלמידים' + (d.at ? ', ' + fmtDate(d.at) : '') + '. בארץ: דוח R072, ט\'–י"ב.</p>';
@@ -1515,7 +1535,7 @@
       var units = [];
       mine.forEach(function (r) { if (r.data && r.data.units) Object.keys(r.data.units).forEach(function (u) { if (units.indexOf(u) < 0) units.push(u); }); });
       if (units.length && units.indexOf(AK.unit) < 0) AK.unit = units[0];
-      var cards = mine.map(function (r) { var d = r.data || {}; return { year: r.year, d: d.units ? (d.units[AK.unit] || null) : d }; }).filter(function (c) { return c.d && c.d.dims; });
+      var cards = mine.map(function (r) { var d = r.data || {}; return { year: r.year, r: d, u: d.units ? AK.unit : '', d: d.units ? (d.units[AK.unit] || null) : d }; }).filter(function (c) { return c.d && c.d.dims; });
       var h = '<div class="ctrl"><div class="seg" role="group" aria-label="קהל">' + auds.map(function (a) { return '<button type="button" data-aud="' + esc(a) + '"' + (a === AK.aud ? ' class="on"' : '') + '>' + (AUD[a] || esc(a)) + '</button>'; }).join('') + '</div>' +
         (units.length ? '<div class="seg" role="group" aria-label="יחידה">' + units.map(function (u) { return '<button type="button" data-unit="' + esc(u) + '"' + (u === AK.unit ? ' class="on"' : '') + '>' + esc(u) + '</button>'; }).join('') + '</div>' : '') + '</div>';
       if (!cards.length) { $('#aklimBox').innerHTML = h + stateBox('info', 'טרם מולא', ''); bindAk(); return; }
@@ -1537,7 +1557,7 @@
         if (cur && isNum(cur.cmp)) vals.push('<span>השוואה <span class="n">' + cur.cmp + '</span></span>');
         var meter = cur && isNum(cur.v) ? '<div class="meter' + (fNow ? ' fl' : '') + '" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, cur.v)) + '%"></i>' + (isNum(cur.cmp) ? '<u style="right:calc(' + Math.max(0, Math.min(100, cur.cmp)) + '% - 1px)"></u>' : '') + '</div>' : '';
         var ft = fNow ? '<span class="tag amber">' + (fNow.why === 'drop' ? 'ירידה של ' + fNow.by + ' מהשנה הקודמת' : 'נמוך ב-' + fNow.by + ' מההשוואה') + '</span>' : '';
-        return '<div class="dim"><div class="dn">' + esc(k) + ft + '</div>' + meter + '<div class="vals">' + vals.join('') + '</div></div>';
+        return '<div class="dim"><div class="dn">' + esc(k) + ft + cards.map(function (c) { return edn(c.r, (c.u ? ['units', c.u] : []).concat(['dims', k])); }).join('') + '</div>' + meter + '<div class="vals">' + vals.join('') + '</div></div>';
       }).join('') + '</div>';
       h += '<div class="small muted">השוואה: ' + esc(latest.cmpKind || 'לא צוין') + ' · הקו השחור בפס = ציון ההשוואה. ציון לכל ממד בלבד, בלי ממוצע.</div>';
       $('#aklimBox').innerHTML = h;
@@ -1557,7 +1577,7 @@
     var ks = Object.keys(CHAN_LABELS).filter(function (k) { return isNum(d[k]); });
     Object.keys(d).forEach(function (k) { if (k !== 'month' && isNum(d[k]) && ks.indexOf(k) < 0) ks.push(k); });
     if (!ks.length) return stateBox('info', 'טרם מולא', '');
-    return '<div class="nums">' + ks.map(function (k) { return '<div class="numc"><div class="t">' + esc(CHAN_LABELS[k] || k) + '</div><div class="v n">' + (k === 'attPct' ? d[k] + '%' : fmtN(d[k])) + '</div></div>'; }).join('') + '</div>' +
+    return '<div class="nums">' + ks.map(function (k) { return '<div class="numc"><div class="t">' + esc(CHAN_LABELS[k] || k) + '</div><div class="v n">' + (k === 'attPct' ? d[k] + '%' : fmtN(d[k])) + '</div>' + edn(d, [k]) + '</div>'; }).join('') + '</div>' +
       '<p class="small muted">' + (ym ? 'לפי ' + heYm(ym) + ', החודש האחרון שדווח. ' : '') + 'מספרים בלבד, בלי שמות. הפירוט לפי חודש: <a href="#/s/' + esc(String((S.cur || ''))) + '/maarachot/chanichut">מהמערכות · חניכות</a></p>';
   }
   /* ===== נתוני המשרד (rasmi, 11.12.26): חניכות וגמר לאורך השנים. מספרים ושמות מגמות בלבד, בלי אנשים =====
@@ -1603,7 +1623,7 @@
     var list = (r && r.data && Array.isArray(r.data.megamot)) ? r.data.megamot : [];
     if (!list.length) return '<p class="small muted">אין פירוט מגמות לשנה הזו.</p>';
     return '<div class="tscroll"><table class="mt fit"><thead><tr><th>מגמה</th><th>לומדים</th><th>מועסקים</th><th>% מועסקים</th></tr></thead><tbody>' +
-      list.map(function (m) { return '<tr><th class="mg">' + esc(m[0]) + '</th>' + rsCell(m[2]) + rsCell(m[3]) + rsCell(m[4], 'p') + '</tr>'; }).join('') + '</tbody></table></div>';
+      list.map(function (m) { return '<tr><th class="mg">' + esc(m[0]) + edn(r.data, ['megamot', list.indexOf(m)]) + '</th>' + rsCell(m[2]) + rsCell(m[3]) + rsCell(m[4], 'p') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   /* interactive: בדף המקטע יש פירוט מגמות מקופל עם בחירת שנה. בסיכום (להדפסה) רק שתי הטבלאות */
   /* חניכות בסיכום בית הספר (מיטל, 15.12.26): רק השורה התחתונה. לומדים (י"א–י"ב), % תעסוקה, מועסקים בחוץ ובבית הספר,
@@ -1638,7 +1658,7 @@
     var cys = Object.keys(by.chanichut).sort();
     var rows = rsYears(cys, 5783, 5786).map(function (y) {
       var d = by.chanichut[y] ? by.chanichut[y].data : {};
-      return '<tr><th>' + hy(y) + '</th>' + rsCell(d.learners) + rsCell(d.emp) + rsCell(d.pct, 'p') + rsCell(d['in']) + rsCell(d.out) + '</tr>';
+      return '<tr><th>' + hy(y) + edn(d) + '</th>' + rsCell(d.learners) + rsCell(d.emp) + rsCell(d.pct, 'p') + rsCell(d['in']) + rsCell(d.out) + '</tr>';
     });
     if (lv) rows.push('<tr class="live"><th>' + hy(lv.y) + ' <span class="tag green">חי</span></th>' + rsCell(lv.learners) + rsCell(lv.emp) + rsCell(lv.pct, 'p') + rsCell(lv.inn) + rsCell(lv.out) + '</tr>');
     return rsTable(['לומדים', 'מועסקים', '% מועסקים', 'בתוך ביה"ס', 'מחוץ לביה"ס'], rows) +
@@ -1677,7 +1697,7 @@
           (rows.length === 2 ? '<tr><th>יחס התמדה</th><td></td><td></td>' + schoolTd(p[6], pAvg('nat', null), pc(p[6])) + avgTds(p[6], who, function (k) { return pAvg(k, null); }) + '</tr>' : '') + '</tbody></table></div>' + (rows.length === 1 ? '<p class="small muted">' + ONE_NOTE + '</p>' : '');
       }
     }
-    return h ? h + '<p class="src rs-src">מקור: ' + esc(r.src || 'מדדי צמיחה והתמדה') + ' · כמו בשקף של הוועדה המלווה.</p>' : '';
+    return h ? h + edn(r.data) + '<p class="src rs-src">מקור: ' + esc(r.src || 'מדדי צמיחה והתמדה') + ' · כמו בשקף של הוועדה המלווה.</p>' : '';
   }
   function renderRasmi(s, sc, live, interactive, gmarOnly) {
     var by = rasmiBy(s), lv = sc.noChanichut ? null : rsLive(live);
@@ -1705,7 +1725,7 @@
     else {
       h += rsTable(['לומדים', 'נבחנים', 'זכאים', '% זכאות', '% זכאות בדומים', 'ממוצע ציונים', '% ציון 60 ומעלה'], rsYears(gys, 5782, 5786).map(function (y) {
         var z = by.zakaut[y] ? by.zakaut[y].data : {}, g = by.grades[y] ? by.grades[y].data : {};
-        return '<tr><th>' + hy(y) + '</th>' + rsCell(z.lomdim) + rsCell(z.nivchanim) + rsCell(z.zakaim) + rsCell(z.pct, 'p').replace('class="n"', 'class="n ' + gmarCls(z.pct, gmarSim(sc.sector, y)) + '"') + rsCell(gmarSim(sc.sector, y), 'p') + rsCell(g.avg, 'd') + rsCell(g.p60, 'p') + '</tr>';
+        return '<tr><th>' + hy(y) + (edn(z) || edn(g)) + '</th>' + rsCell(z.lomdim) + rsCell(z.nivchanim) + rsCell(z.zakaim) + rsCell(z.pct, 'p').replace('class="n"', 'class="n ' + gmarCls(z.pct, gmarSim(sc.sector, y)) + '"') + rsCell(gmarSim(sc.sector, y), 'p') + rsCell(g.avg, 'd') + rsCell(g.p60, 'p') + '</tr>';
       }));
       h += '<p class="src rs-src">מקור: ' + rsSrc(by, 'zakaut', 'לומדים בפעולות מסיימות, נבחנים וזכאים לתעודת גמר; % זכאות = זכאים מתוך לומדים; דומים = כל הזכאים מתוך כל הלומדים בבתי הספר באותו מגזר') + '. ' + rsSrc(by, 'grades', 'ממוצע הציונים ואחוז הציונים 60 ומעלה') + '.</p>';
     }
@@ -1746,12 +1766,12 @@
         (isNum(d.ratio) ? '<div class="numc"><div class="t">יחס התמדה</div><div class="v n">' + (d.one ? fmtPct(d.ratio) + '*' : per.filter(function (r) { return r.data.starters > 0; }).length > 1 ? fmtPct(d.ratio) : '—') + '</div></div>' : '') +
         (isNum(d.growth) ? '<div class="numc"><div class="t">יחס צמיחה / יציבות</div><div class="v">' + growthText(d.growth) + '</div></div>' : '') +
         (isNum(d.avg3) ? '<div class="numc"><div class="t">ממוצע 3 השנים הקודמות</div><div class="v n">' + fmtN(d.avg3) + '</div></div>' : '') +
-        '</div><p class="small muted">' + hy(sum.year) + ' · כפי שבקובץ מדדי ההתמדה והיציבות.' + (d.one ? ' ' + ONE_NOTE + '.' : '') + '</p>';
+        '</div><p class="small muted">' + hy(sum.year) + ' · כפי שבקובץ מדדי ההתמדה והיציבות.' + (d.one ? ' ' + ONE_NOTE + '.' : '') + '</p>' + (oz ? edn(oz.data) : '');
     }
     if (per.length) {
       h += '<h2 class="section-title">התמדה לפי מחזור</h2><div class="card"><ul class="list">' + per.map(function (r) {
         var d = r.data;
-        return '<li><b>מחזור ' + esc(d.cohort || hy(r.year)) + '</b><div class="small">התחילו <span class="n">' + fmtN(d.starters) + '</span> · סיימו <span class="n">' + fmtN(d.finishers) + '</span>' + (isNum(d.rate) ? ' · התמדה <b class="n">' + fmtPct(d.rate) + '</b>' : '') + '</div></li>';
+        return '<li><b>מחזור ' + esc(d.cohort || hy(r.year)) + '</b><div class="small">התחילו <span class="n">' + fmtN(d.starters) + '</span> · סיימו <span class="n">' + fmtN(d.finishers) + '</span>' + (isNum(d.rate) ? ' · התמדה <b class="n">' + fmtPct(d.rate) + '</b>' : '') + '</div>' + edn(d) + '</li>';
       }).join('') + '</ul></div>';
     }
     return h || renderGeneric(s);
@@ -1767,7 +1787,7 @@
       /* תשפ"ז (מיטל, 24.12.26): הצעות להחלטות מהדוח, p=1 עד שהמנהל.ת מאשרים. m = מדד הצלחה, w = מועד */
       var pr = list.some(function (r) { return r.data.p; });
       return '<h2 class="section-title">' + hy(y) + ' · ' + list.length + (pr ? ' הצעות להחלטה' : ' יעדים') + '</h2>' + (pr ? '<p class="small muted">הצעות לפי מה שנכתב במעגל. עוד לא אושרו.</p>' : '') + '<div class="card">' + list.map(function (r, i) {
-        return '<div class="goal"><span class="no">' + (i + 1) + '</span><p>' + esc(r.data.text) + (r.data.m ? '<span class="gm"><b>מדד הצלחה:</b> ' + esc(r.data.m) + '</span>' : '') + (r.data.w ? '<span class="gm"><b>מועד:</b> ' + esc(r.data.w) + '</span>' : '') + '</p></div>';
+        return '<div class="goal"><span class="no">' + (i + 1) + '</span><p>' + esc(r.data.text) + (r.data.m ? '<span class="gm"><b>מדד הצלחה:</b> ' + esc(r.data.m) + '</span>' : '') + (r.data.w ? '<span class="gm"><b>מועד:</b> ' + esc(r.data.w) + '</span>' : '') + edn(r.data) + '</p></div>';
       }).join('') + '</div>';
     }).join('');
   }
@@ -1775,12 +1795,12 @@
   function renderSal(s) {
     var r = (s.rows || [])[0], d = r && r.data || {};
     var stc = /^מאושר$/.test(d.status || '') ? 'green' : /אין סל/.test(d.status || '') ? 'red' : 'amber';
-    return '<div class="card"><div class="small muted">' + (r ? hy(r.year) : '') + '</div><div style="margin:6px 0 10px">' + (d.status ? '<span class="tag ' + stc + '" style="font-size:.9rem">' + esc(d.status) + '</span>' : empty()) + '</div><dl class="kv">' +
-      '<dt>תלמידים בסל</dt><dd class="n">' + (isNum(d.students) ? fmtN(d.students) : empty()) + '</dd>' +
-      '<dt>תלמידים מאושרים</dt><dd class="n">' + (isNum(d.approved) ? fmtN(d.approved) : empty()) + '</dd>' +
-      '<dt>הסכום שהתבקש</dt><dd class="n">' + (isNum(d.requested) ? fmtMoney(d.requested) : empty()) + '</dd>' +
-      '<dt>הסכום הצפוי</dt><dd class="n">' + (isNum(d.expected) ? fmtMoney(d.expected) : empty()) + '</dd>' +
-      '<dt>בדיקת החישוב</dt><dd>' + val(d.calc) + '</dd>' +
+    return '<div class="card"><div class="small muted">' + (r ? hy(r.year) : '') + '</div><div style="margin:6px 0 10px">' + (d.status ? '<span class="tag ' + stc + '" style="font-size:.9rem">' + esc(d.status) + '</span>' : empty()) + edn(d, ['status']) + '</div><dl class="kv">' +
+      '<dt>תלמידים בסל</dt><dd class="n">' + (isNum(d.students) ? fmtN(d.students) : empty()) + edn(d, ['students']) + '</dd>' +
+      '<dt>תלמידים מאושרים</dt><dd class="n">' + (isNum(d.approved) ? fmtN(d.approved) : empty()) + edn(d, ['approved']) + '</dd>' +
+      '<dt>הסכום שהתבקש</dt><dd class="n">' + (isNum(d.requested) ? fmtMoney(d.requested) : empty()) + edn(d, ['requested']) + '</dd>' +
+      '<dt>הסכום הצפוי</dt><dd class="n">' + (isNum(d.expected) ? fmtMoney(d.expected) : empty()) + edn(d, ['expected']) + '</dd>' +
+      '<dt>בדיקת החישוב</dt><dd>' + val(d.calc) + edn(d, ['calc']) + '</dd>' +
       '<dt>מוכן לתשלום</dt><dd>' + (d.payOk === 1 ? '<span class="tag green">החישוב תקין והסל מאושר</span>' : d.payOk === 0 ? '<span class="tag grey">עוד לא</span>' : empty()) + '</dd>' +
       '</dl></div><div id="salBox"></div>';
   }
@@ -1812,7 +1832,7 @@
         var g = l.some(function (x) { return x.g; }), un = l.filter(function (x) { return !x.dn; }).length;
         h += '<p class="salsum">בוצעו <b>' + cnt(l, 'dn', 'y') + '</b> · מוצלחות <b>' + cnt(l, 'ok', 'y') + '</b> · ממשיכות לתשפ"ח <b>' + cnt(l, 'go', 'y') + '</b>' + (un ? ' · טרם סומנו <b>' + un + '</b>' : '') + '</p>' +
           '<div class="tscroll"><table class="mt fit salt"><thead><tr><th>תוכנית</th>' + (g ? '<th>שכבות</th>' : '') + '<th>עלות</th></tr></thead><tbody>' + l.map(function (x) {
-          return '<tr><th class="mg"><b>' + esc(x.n) + '</b>' + (x.d ? '<span class="d">' + esc(x.d) + '</span>' : '') + tags(x) + '</th>' + (g ? '<td>' + esc(x.g || '') + '</td>' : '') + '<td class="n">' + (isNum(x.c) ? fmtMoney(x.c) : '<span class="muted">לא צוין</span>') + '</td></tr>';
+          return '<tr><th class="mg"><b>' + esc(x.n) + '</b>' + (x.d ? '<span class="d">' + esc(x.d) + '</span>' : '') + tags(x) + edn(r.data, ['items', items.indexOf(x)]) + '</th>' + (g ? '<td>' + esc(x.g || '') + '</td>' : '') + '<td class="n">' + (isNum(x.c) ? fmtMoney(x.c) : '<span class="muted">לא צוין</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       }
       box.innerHTML = h;
@@ -1829,11 +1849,11 @@
     var ish = one('ishit'), vis = one('visit'), h = '';
     if (!ish && !vis) return stateBox('info', 'אין נתון מתובה', '');
     if (ish) h += '<h2 class="section-title">החסם או האתגר המרכזי</h2><div class="card"><p class="pre">' + esc(ish.data.text) + '</p>' +
-      '<div class="small muted">מהתוכנית האישית של המפקח.ת' + (ish.data.by ? ' · ' + esc(ish.data.by) : '') + '</div></div>';
+      '<div class="small muted">מהתוכנית האישית של המפקח.ת' + (ish.data.by ? ' · ' + esc(ish.data.by) : '') + '</div>' + edn(ish.data) + '</div>';
     /* date = הביקור האחרון שבו נכתבו פעולות למעקב · last = הביקור האחרון בתובה בכלל (כשהוא אחר) */
     var lastLine = vis && vis.data.last && vis.data.last !== vis.data.date ? '<div class="small muted">הביקור האחרון בתובה: ' + fmtDate(vis.data.last) + ' (בלי פעולות למעקב כתובות)</div>' : '';
     if (vis && vis.data.text) h += '<h2 class="section-title">פעולות למעקב · מהביקור האחרון שבו נכתבו</h2><div class="card"><p class="pre">' + esc(vis.data.text) + '</p>' +
-      '<div class="small muted">' + (vis.data.date ? 'ביקור ' + fmtDate(vis.data.date) : '') + (vis.data.by ? ' · ' + esc(vis.data.by) : '') + '</div>' + lastLine + '</div>';
+      '<div class="small muted">' + (vis.data.date ? 'ביקור ' + fmtDate(vis.data.date) : '') + (vis.data.by ? ' · ' + esc(vis.data.by) : '') + '</div>' + edn(vis.data) + lastLine + '</div>';
     else if (vis) h += '<h2 class="section-title">פעולות למעקב</h2><div class="card"><p class="pre muted">בביקורים בתובה לא נכתבו פעולות למעקב לשיתוף כאן.</p>' + (vis.data.last ? '<div class="small muted">הביקור האחרון בתובה: ' + fmtDate(vis.data.last) + '</div>' : '') + '</div>';
     return h + '<p class="small muted">מטה ומפקחים בלבד. הדוחות המלאים בתובה.</p>';
   }
@@ -1968,7 +1988,10 @@
     $$('.deck .ped').forEach(function (box) {
       var k = box.dataset.k, vis = k === 'edVisit', d = (((s && s.rows) || []).filter(function (r) { return r.sub === (vis ? 'visit' : 'ishit') && r.data; })[0] || {}).data || {};
       var show = function (open) {
-        var last = (notes || []).filter(function (n) { return n.slide === k; }).pop(), t = String((last ? last.text : d.text) || ''), meta;
+        /* עריכה מאוחרת יותר מתוך התיק (Edits.js) גוברת על עריכה מהמצגת */
+        var last = (notes || []).filter(function (n) { return n.slide === k; }).pop(), own = (d._ed || []).filter(function (e) { return e.path[0] === 'text' && !(last && (e.id === last.id || e.at < last.at)); }).pop();
+        if (own) last = { text: d.text, name: own.name, at: own.at };
+        var t = String((last ? last.text : d.text) || ''), meta;
         if (last) meta = 'נערך על ידי ' + esc(last.name) + ' · ' + esc(fmtDate(String(last.at).slice(0, 10)));
         else if (vis) meta = [d.text && d.date ? 'ביקור ' + fmtDate(d.date) : '', d.text && d.by ? esc(d.by) : '', d.last && d.last !== d.date ? 'הביקור האחרון בתובה: ' + fmtDate(d.last) : ''].filter(Boolean).join(' · ');
         else meta = d.text ? 'מהתוכנית האישית של המפקח.ת' + (d.by ? ' · ' + esc(d.by) : '') : '';
@@ -2089,10 +2112,248 @@
     if (!rows.length) return stateBox('info', 'טרם מולא', '');
     return '<div class="card"><ul class="list">' + rows.map(function (r) {
       var d = r.data || {};
-      return '<li><b>' + [r.year ? hy(r.year) : '', r.sub ? esc(r.sub) : ''].filter(Boolean).join(' · ') + '</b><div class="small">' + Object.keys(d).map(function (k) {
+      return '<li><b>' + [r.year ? hy(r.year) : '', r.sub ? esc(r.sub) : ''].filter(Boolean).join(' · ') + '</b>' + edn(d) + '<div class="small">' + Object.keys(d).filter(function (k) { return k !== '_ed'; }).map(function (k) {
         var v = d[k]; return esc(k) + ': ' + esc(typeof v === 'object' ? JSON.stringify(v) : v);
       }).join(' · ') + '</div></li>';
     }).join('') + '</ul></div>';
+  }
+
+  /* ===== עריכה ומחיקה של נתונים (מיטל, 25.12.26). השרת: Edits.js. מפקחים בבתי הספר שלהם ואדמין (r.canEdit) =====
+     בתצוגה: תגית "נערך" ליד הערך, עם שם ותאריך (edn), ורשימה בתחתית הדף (edLog).
+     במצב עריכה: כל השדות של הדף לפי נושא, שורה לשדה. הנתיב = המיקום בנתונים שהשרת שלח (r.raw) */
+  var ED = { key: '', open: {} };
+  function edStarts(p, pre) { return !pre || pre.every(function (t, i) { return p[i] === t; }); }
+  function edHas(d, pre) { return ((d && d._ed) || []).some(function (e) { return edStarts(e.path, pre); }); }
+  function edBy(e) { return esc(e.name) + ' · <span class="n">' + fmtDate(e.at) + '</span>' + (e.note ? ' · ' + esc(e.note) : ''); }
+  function edn(d, pre) {
+    var l = ((d && d._ed) || []).filter(function (e) { return edStarts(e.path, pre); }).sort(function (a, b) { return a.at < b.at ? -1 : 1; }), e = l.pop();
+    return e ? ' <span class="edn">' + (e.op === 'del' ? 'נמחק' : 'נערך') + ' · ' + edBy(e) + '</span>' : '';
+  }
+  function edAny(s) { return ((s && s.rows) || []).some(function (r) { return (r.ed || []).length; }); }
+  /* חוסרים שהדף גוזר ואין להם שורה בשרת: העריכה מוחלת כאן */
+  function edLoose(ch, can) {
+    if (!ch) return;
+    (ch.loose || []).forEach(function (e) {
+      var row = (ch.rows || []).filter(function (x) { return x.sub === e.sub; })[0];
+      if (!row || !row.data) return;
+      if (e.op === 'del') {
+        ch.rows = ch.rows.filter(function (x) { return x !== row; });
+        if (can && !(ch.removed || []).some(function (x) { return x.id === e.id; })) ch.removed = (ch.removed || []).concat({ id: e.id, name: e.name, at: e.at, note: e.note || '', was: row.data.text, year: '', sub: e.sub });
+      } else {
+        var o = { id: e.id, name: e.name, at: e.at, note: e.note, op: 'set', path: ['text'] };
+        if (can) o.was = row.data.text;
+        row.data.text = e.val; row.data._ed = row.ed = [o];
+      }
+    });
+  }
+
+  /* תוויות השדות. 'שם' או ['שם', סוג]: f = שבר שמוצג כאחוז · p = אחוז שלם · d = תאריך · t = טקסט · l = טקסט ארוך · {ערך: טקסט} = בחירה.
+     o = אובייקט · c = טבלה (עמודות) · r = טבלה של אובייקטים · m = מפה (מפתח → אובייקט) · a = שורת ערכים. null = לא נערך */
+  var ED_CHM = { n: 'לומדים', out: 'מועסקים מחוץ לבית הספר', 'in': 'מועסקים בבית הספר', attP: 'נוכחויות', attT: 'סך הסימונים', state: ['מצב הדיווח', { none: 'טרם הופעל', pending: 'ממתין', silent: 'טרם דווח', partial: 'דווח חלקית', done: 'דווח' }],
+    mg: { g: 'מגמה', c: [['מגמה', 't'], 'לומדים', 'מחוץ לבית הספר', 'בבית הספר'] } };
+  var ED_COM = { status: ['מצב', { none: 'טרם נפתחה', prep: 'בהכנה', closed: 'התקיימה' }], date: ['מועד', 'd'], done: 'תחומים שהושלמו', total: 'סך התחומים', started: 'תחומים שהתחילו' };
+  var ED_HIS = { reg: 'משתתפים רשומים', yes: 'מפגשים שנכחו בהם', of: 'מפגשים שהתקיימו', names: { g: 'משתלם.ת', c: [['שם', 't']] } };
+  var ED_TA = { g: 'מגמה', c: [['מגמה', 't'], 'תלמידים תשפ"ו', 'מועסקים תשפ"ו', 'תלמידים תשפ"ז', 'מועסקים תשפ"ז'] };
+  var ED_YN = { y: 'כן', n: 'לא' };
+  var ED_AK = { n: 'משיבים', reg: 'רשומים', cmpKind: ['קבוצת ההשוואה', 't'], dims: { g: '', m: { v: 'ציון', cmp: 'בתי ספר דומים', n: 'משיבים', reg: 'רשומים' } } };
+  var ED_SP = {
+    zehut: { '': { principal: ['מנהל/ת', 't'], principalSince: ['מועד מינוי', 't'], founded: ['שנת הקמה', 't'] }, megamot: { list: { g: 'מגמה', r: { name: ['שם המגמה', 't'] }, cells: false } } },
+    talmidim: { '*': { n: 'מספר תלמידים' } },
+    tichnunGap: { '*': { plan: 'אושרו לתשפ"ז', nov: 'נוכחות בנובמבר', gap: 'הפער' } },
+    aklim: { '*': Object.assign({}, ED_AK, { units: { g: '', m: ED_AK } }) },
+    chanichut: { '*': { learners: 'לומדים', employedOut: 'מועסקים מחוץ לבית הספר', employedIn: 'מועסקים בבית הספר', attPct: ['נוכחות', 'p'], hoursSum: 'שעות מספטמבר (סה"כ)', hoursOk: 'עומדים ביעד השעות', hoursN: 'דיווחו שעות' } },
+    rasmi: {
+      chanichut: { learners: 'לומדים', emp: 'מועסקים', pct: ['אחוז מועסקים', 'p'], 'in': 'בתוך בית הספר', out: 'מחוץ לבית הספר', megamot: { g: 'מגמה', c: [['מגמה', 't'], null, 'לומדים', 'מועסקים', ['אחוז מועסקים', 'p']] } },
+      zakaut: { lomdim: 'לומדים', nirshamim: 'נרשמים', nivchanim: 'נבחנים', zakaim: 'זכאים', pct: ['אחוז זכאות', 'p'] },
+      grades: { avg: 'ממוצע ציונים', n: 'מספר ציונים', p60: ['ציון 60 ומעלה', 'p'] }
+    },
+    gmar: {
+      elig: { rows: { g: '', c: GM.elig[2], t: GM.elig[1] } }, bsubj: { rows: { g: '', c: GM.bsubj[2], t: GM.bsubj[1] } }, tracks: { rows: { g: '', c: GM.tracks[2], t: GM.tracks[1] } },
+      taasuka: { yodA: Object.assign({ h: 'שכבת י"א' }, ED_TA), yodB: Object.assign({ h: 'שכבת י"ב' }, ED_TA) }
+    },
+    chosarim: { '*': { text: ['החוסר', 'l'], owner: ['באחריות', 't'], since: ['פתוח מאז', 'd'] } },
+    sal: { '*': { status: ['מצב הסל', 't'], students: 'תלמידים בסל', approved: 'תלמידים מאושרים', requested: 'הסכום שהתבקש', expected: 'הסכום הצפוי', calc: ['בדיקת החישוב', 't'], payOk: ['מוכן לתשלום', { 1: 'כן', 0: 'עוד לא' }],
+      items: { g: 'תוכנית', r: { n: ['שם התוכנית', 't'], g: ['שכבות', 't'], d: ['פירוט', 't'], c: 'עלות', dn: ['ביצוע', { y: 'בוצע', n: 'לא בוצע', w: 'עדיין לא' }], ok: ['מוצלח', ED_YN], go: ['ממשיכים לתשפ"ח', ED_YN] } } } },
+    yeadim: { '*': { text: ['היעד', 'l'], m: ['מדד הצלחה', 'l'], w: ['מועד', 't'] } },
+    hatmada: {
+      neshira: { n: 'לומדים', left: 'נושרים', rate: ['אחוז נשירה', 'f'], netAvg: ['ממוצע הרשת', 'f'], simAvg: ['בתי ספר דומים', 'f'] },
+      persist: { starters: 'התחילו', finishers: 'סיימו', rate: ['התמדה', 'f'], cohort: ['מחזור', 't'] },
+      oz6r1: { g: { h: 'צמיחה', a: ['לומדים תשפ"ז', 'לומדים תשפ"ו', 'לומדים תשפ"ה', 'לומדים תשפ"ד', 'ממוצע 3 השנים שקדמו', ['יחס צמיחה', 'f']] },
+        p: { h: 'התמדה', a: ['מחזור תשפ"ג: התחילו', 'מחזור תשפ"ג: סיימו', ['מחזור תשפ"ג: שיעור', 'f'], 'מחזור תשפ"ד: התחילו', 'מחזור תשפ"ד: סיימו', ['מחזור תשפ"ד: שיעור', 'f'], ['יחס התמדה', 'f']] } },
+      '*': { avg3: 'ממוצע 3 השנים הקודמות', growth: ['יחס צמיחה', 'f'], ratio: ['יחס התמדה', 'f'] }
+    },
+    tuvaPearim: { '*': { text: ['הטקסט', 'l'], date: ['מועד הביקור', 'd'], by: ['נכתב על ידי', 't'], last: ['הביקור האחרון', 'd'] } },
+    maarachot: {
+      menor: { teachers: 'מורים ברשימה', registered: 'נכנסו למנור', done: 'השלימו', leave: 'בחופשה', risk: 'בסיכון', pct: ['נוכחות', 'p'], noTeach: { g: 'מקצוע בלי מורה פעיל.ה', c: [null, null] },
+        months: { g: '', ym: 1, m: { n: 'מורים שהיה להם מפגש', yes: 'נכחו', pct: ['נוכחות', 'p'], noSubj: { g: 'מקצוע', c: [['מקצוע', 't'], 'לא נכחו', 'מתוך'] } } } },
+      chanichut: { learners: 'לומדים', out: 'מועסקים מחוץ לבית הספר', 'in': 'מועסקים בבית הספר', hrsN: 'דיווחו שעות', hrsSum: 'סך השעות', hrsOk: 'עומדים ביעד השעות', months: { g: '', ym: 1, m: ED_CHM } },
+      vaada: { a: { g: 'ועדה א׳', o: ED_COM }, b: { g: 'ועדה ב׳', o: ED_COM }, studentsNov: 'תלמידים בנובמבר' },
+      tichnun: { stage: ['השלב', { none: 'טרם התחילה', draft: 'טיוטה', sup: 'מפקח.ת', mateh: 'מטה', budget: 'תקציב', sapiens: 'ספיינס', done: 'אושרה' }], total: 'סה"כ מתוכנן', approvedN: 'מאושר' },
+      nispach: { sent: ['הרשימה נשלחה', 'd'], filled: 'תפקידים מאוישים', missing: { g: 'תפקיד שלא אויש', c: [null] }, people: { g: 'בעל.ת תפקיד', c: [null, ['פירוט', 't'], ['שם', 't']] } },
+      hishtal: { netivim: { g: 'נתיבים לקריירה', o: ED_HIS }, pedagogi: { g: 'רכזים פדגוגיים', o: ED_HIS }, tikshuv: { g: 'תקשוב ושגרירי חדשנות', o: ED_HIS } },
+      megamot: { tr: { g: 'מגמה', c: [['מגמה', 't'], 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'מתוכם י"א בתשפ"ז', ['שינוי ארצי', 'p'], ['מגמות שחוברו', 't']] }, mg: { g: 'מגמה', c: [['מגמה', 't'], 'תלמידים', 'י"א', 'י"ב'] } }
+    }
+  };
+  var ED_SUB = { rasmi: { chanichut: 'חניכות', zakaut: 'גמר', grades: 'ציונים' }, gmar: { elig: 'נתוני גמר', bsubj: 'בגרות', tracks: 'תכנון לפי מסלול', taasuka: 'תעסוקה' }, hatmada: { neshira: 'נשירה', persist: 'התמדה לפי מחזור', oz6r1: 'צמיחה והתמדה', summary: 'סיכום' },
+    tuvaPearim: { ishit: 'החסם או האתגר המרכזי', visit: 'פעולות למעקב' }, maarachot: { megamot: 'תלמידים לפי מגמה' }, zehut: { '': 'פרטי בית הספר', megamot: 'מגמות' } };
+  /* אילו שורות נערכות בכל דף, לפי מה שמוצג בו */
+  function edGroups(sec, r) {
+    var out = [], raw = r.raw || {};
+    var add = function (k, pick) {
+      ((raw[k] && raw[k].rows) || []).forEach(function (x) {
+        if (!x.data || (pick && !pick(x))) return;
+        var sp = ED_SP[k] && (ED_SP[k][x.sub] || ED_SP[k]['*']);
+        if (!sp) return;
+        var sub = (ED_SUB[k] || {})[x.sub], t = [sub != null ? sub : k === 'aklim' ? AUD[x.sub] || x.sub : k === 'maarachot' ? (MS_ORDER.filter(function (m) { return m[0] === x.sub; })[0] || [])[1] : k === 'yeadim' ? 'יעד ' + x.sub : '', x.year ? hy(x.year) : ''].filter(Boolean).join(' · ');
+        out.push({ sec: k, year: String(x.year || ''), sub: String(x.sub || ''), data: x.data, ed: x.ed || [], calc: x.calc || [], sp: sp, t: t || 'הנתונים' });
+      });
+    };
+    if (sec === 'chosarim') ((r.sections.chosarim || {}).rows || []).forEach(function (x) {
+      var d = x.data || {};
+      if (d.closedAt || d.status === 'סגור') return;
+      out.push({ sec: sec, year: '', sub: x.sub, data: d, ed: x.ed || [], calc: [], sp: ED_SP.chosarim['*'], t: d.text || x.sub, derived: !((raw.chosarim || {}).rows || []).some(function (y) { return y.sub === x.sub; }) });
+    });
+    else if (sec === 'zehut') { add('zehut'); if ((r.school.megamot || []).length) out.push({ sec: 'zehut', year: '', sub: 'megamot', data: { list: r.school.megamot }, ed: r.school.megamotEd || [], calc: [], sp: ED_SP.zehut.megamot, t: 'מגמות', keep: 1 }); }
+    else if (sec === 'talmidim') { add('talmidim'); add('maarachot', function (x) { return x.sub === 'megamot'; }); }
+    else if (sec === 'gmar') { add('rasmi', function (x) { return x.sub !== 'chanichut'; }); add('gmar'); }
+    else if (sec === 'chanichut') { add('chanichut'); add('maarachot', function (x) { return x.sub === 'chanichut'; }); add('rasmi', function (x) { return x.sub === 'chanichut'; }); }
+    else if (sec === 'maarachot') add('maarachot', function (x) { return x.sub === MS.sys; });
+    else if (sec === 'hatmada') { var oz = ((raw.hatmada || {}).rows || []).some(function (x) { return x.sub === 'oz6r1'; }); add('hatmada', function (x) { return x.sub !== 'summary' || !oz; }); }
+    else add(sec);
+    return out;
+  }
+  function edRemoved(sec, r) {
+    var S2 = r.sections || {}, of = function (k, subs) { return ((S2[k] && S2[k].removed) || []).filter(function (x) { return !subs || subs.indexOf(x.sub) > -1; }).map(function (x) { return Object.assign({ sec: k }, x); }); };
+    return sec === 'talmidim' ? of('talmidim').concat(of('maarachot', ['megamot'])) : sec === 'gmar' ? of('rasmi', ['zakaut', 'grades']).concat(of('gmar')) :
+      sec === 'chanichut' ? of('chanichut').concat(of('maarachot', ['chanichut']), of('rasmi', ['chanichut'])) : sec === 'maarachot' ? of('maarachot', [MS.sys]) : of(sec);
+  }
+  function edTitle(v, i, sp, key) {
+    if (sp && sp.t && sp.t[i]) return sp.t[i];
+    var t = Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string' && x; }) : [v.name || v.n || ''];
+    if (key === 'people') t = [v[2], v[0], v[1]].filter(Boolean);
+    return (Array.isArray(v) ? t.slice(0, key === 'people' ? 3 : 1).join(' · ') : t[0]) || (sp && sp.g ? sp.g + ' ' : 'שורה ') + (i + 1);
+  }
+  /* כל השדות והשורות של קבוצה: leaf = שדה, box = שורה או נושא שנפתח */
+  function edTree(data, sp, path) {
+    var out = [], leaf = function (def, v, p) { if (def == null || (v && typeof v === 'object')) return; out.push({ p: p, t: Array.isArray(def) ? def[0] : def, k: Array.isArray(def) ? def[1] : '', v: v === undefined ? null : v }); };
+    Object.keys(sp).forEach(function (key) {
+      var d = sp[key], p = path.concat(key), v = data[key];
+      if (d == null || typeof d === 'string' || Array.isArray(d)) { if (v !== undefined || sp === ED_SP.zehut['']) leaf(d, v, p); return; }
+      if (v == null || typeof v !== 'object') return;
+      if (d.a) { v.forEach(function (x, i) { leaf(d.a[i], x, p.concat(i)); }); return; }
+      if (d.o) { out.push({ box: 1, p: p, t: d.g, kids: edTree(v, d.o, p) }); return; }
+      if (d.m) { Object.keys(v).sort(d.ym ? function (a, b) { return a < b ? 1 : -1; } : undefined).forEach(function (k) { out.push({ box: 1, del: 1, p: p.concat(k), t: d.ym ? heYm(k) : k, kids: edTree(v[k] || {}, d.m, p.concat(k)) }); }); return; }
+      if (d.c || d.r) v.forEach(function (x, i) {
+        var q = p.concat(i), kids = d.r ? edTree(x, d.r, q) : x.map(function (y, j) { var c = d.c[j]; return c == null ? null : { p: q.concat(j), t: Array.isArray(c) ? c[0] : c, k: Array.isArray(c) ? c[1] : '', v: y }; }).filter(Boolean);
+        out.push({ box: 1, del: 1, p: q, t: (d.h ? d.h + ' · ' : '') + edTitle(x, i, d, key), kids: kids });
+      });
+    });
+    return out;
+  }
+  function edShow(v, k) {
+    if (k && typeof k === 'object') return v === '' || v == null ? '—' : esc(k[v] || v);
+    if (v === '' || v == null) return '—';
+    if (k === 'd') return '<span class="n">' + fmtDate(v) + '</span>';
+    if (k === 'f' && isNum(v)) return '<span class="ltr n">' + Math.round(v * 1000) / 10 + '%</span>';
+    if (k === 'p' && isNum(v)) return '<span class="ltr n">' + v + '%</span>';
+    return isNum(v) ? '<span class="ltr n">' + fmtN(v) + '</span>' : esc(v);
+  }
+  function edFlat(nodes, pre, out) { nodes.forEach(function (n) { if (n.box) edFlat(n.kids, pre.concat(n.t), out); else out.push({ n: n, t: pre.concat(n.t).join(' · ') }); }); return out; }
+  /* תחתית הדף: כל מה שנערך בו. הערך במקור וההחזרה מוצגים רק למי שרשאים לערוך */
+  function edLog(sec, r) {
+    var li = [];
+    edGroups(sec, r).forEach(function (g) {
+      if (!g.ed.length) return;
+      var F = edFlat(edTree(g.data, g.sp, []), [], []);
+      g.ed.forEach(function (e) {
+        var f = F.filter(function (x) { return JSON.stringify(x.n.p) === JSON.stringify(e.path); })[0];
+        li.push('<li><b>' + esc(sec === 'chosarim' ? 'חוסר' : g.t) + (f ? ' · ' + esc(f.t) : '') + ':</b> ' + (e.op === 'del' ? 'נמחק' : f ? edShow(f.n.v, f.n.k) : 'נערך') + (r.canEdit && e.was !== undefined ? ' <span class="muted">(' + (e.moved ? 'המקור התעדכן אחרי העריכה, עכשיו: ' : 'במקור: ') + edShow(e.was, f && f.n.k) + ')</span>' : '') + '<div class="small muted">' + edBy(e) + '</div></li>');
+      });
+    });
+    edRemoved(sec, r).forEach(function (x) { li.push('<li><b>נמחק:</b> ' + esc(x.was || '') + '<div class="small muted">' + edBy(x) + '</div></li>'); });
+    return li.length ? '<details class="grp ed-log"><summary>מה נערך בדף הזה<span class="c">' + li.length + '</span></summary><div class="in"><ul class="list">' + li.join('') + '</ul></div></details>' : '';
+  }
+
+  function edBar(semel, sec, sub) {
+    $('#edBtn').onclick = function () { ED.key = ED.key ? '' : semel + '/' + sec; ED.open = {}; sectionView(semel, sec, sec === 'maarachot' ? MS.sys : sub).catch(fail); };
+  }
+  function edUI(semel, sec, sub, r) {
+    var L = [], G = edGroups(sec, r), box = $('#secBody'), gone = edRemoved(sec, r);
+    var h = '';
+    if (sec === 'maarachot') h += '<div class="ctrl"><div class="seg" role="group" aria-label="מערכת">' + MS_ORDER.map(function (x) { return '<button type="button" data-edsys="' + x[0] + '" class="' + (x[0] === MS.sys ? 'on' : '') + '" aria-pressed="' + (x[0] === MS.sys) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
+    var note = function (e) { return e ? '<div class="edm"><span class="edn">' + (e.op === 'del' ? 'נמחק' : 'נערך') + ' · ' + edBy(e) + '</span>' : ''; };
+    var draw = function (g, nodes) {
+      return nodes.map(function (n) {
+        var i = L.push({ g: g, n: n }) - 1, k = g.sec + '|' + g.year + '|' + g.sub + '|' + JSON.stringify(n.p);
+        if (n.box) return '<details class="grp ed-row" data-k="' + esc(k) + '"' + (ED.open[k] ? ' open' : '') + '><summary>' + esc(n.t) + (g.ed.some(function (e) { return edStarts(e.path, n.p); }) ? '<span class="edn">נערך</span>' : '') + '</summary><div class="in">' + draw(g, n.kids) +
+          (n.del ? '<button type="button" class="lnk" data-del="' + i + '">מחיקת כל השורה</button>' : '') + '</div></details>';
+        var e = g.ed.filter(function (x) { return JSON.stringify(x.path) === JSON.stringify(n.p); })[0], cal = g.calc.some(function (p) { return JSON.stringify(p) === JSON.stringify(n.p); });
+        return '<div class="edf" data-f="' + i + '"><div class="edt">' + esc(n.t) + '</div><div class="edv">' + edShow(n.v, n.k) + '</div><div class="eda"><button type="button" class="lnk" data-ed="' + i + '" aria-label="עריכה: ' + esc(n.t) + '">עריכה</button>' +
+          (n.v === '' || n.v == null || g.derived ? '' : '<button type="button" class="lnk del" data-del="' + i + '" aria-label="מחיקה: ' + esc(n.t) + '">מחיקה</button>') + '</div>' +
+          (e ? note(e) + (e.was !== undefined ? '<span class="small muted">' + (e.moved ? 'המקור התעדכן אחרי העריכה, עכשיו: ' : 'במקור: ') + edShow(e.was, n.k) + '</span>' : '') + '<button type="button" class="lnk" data-undo="' + esc(e.id) + '" data-sec="' + g.sec + '">החזרה למקור</button></div>' : cal ? '<div class="edm"><span class="small muted">חושב מחדש לפי העריכה</span></div>' : '') + '</div>';
+      }).join('');
+    };
+    h += G.map(function (g, gi) {
+      var k = 'g|' + g.sec + '|' + g.year + '|' + g.sub, i = L.push({ g: g, n: { p: [], t: g.t, box: 1 } }) - 1, first = !Object.keys(ED.open).length && gi === 0;
+      return '<details class="grp ed-g" data-k="' + esc(k) + '"' + (ED.open[k] || first ? ' open' : '') + '><summary>' + esc(g.t) + (g.ed.length ? '<span class="edn">נערך</span>' : '') + '</summary><div class="in card">' + draw(g, edTree(g.data, g.derived ? { text: g.sp.text } : g.sp, [])) +
+        (g.sec === 'zehut' || g.sec === 'maarachot' ? '' : '<button type="button" class="lnk del" data-del="' + i + '">' + (sec === 'chosarim' ? 'מחיקת החוסר' : 'מחיקת הכול: ' + esc(g.t)) + '</button>') + '</div></details>';
+    }).join('');
+    if (!G.length) h += stateBox('info', 'אין כאן נתונים לעריכה', '');
+    if (gone.length) h += '<h2 class="section-title">נמחקו</h2><div class="card"><ul class="list">' + gone.map(function (x) {
+      return '<li><b>' + esc(x.was || '') + '</b>' + (x.year ? ' <span class="muted small">' + hy(x.year) + '</span>' : '') + '<div class="small muted">נמחק · ' + edBy(x) + '</div><button type="button" class="lnk" data-undo="' + esc(x.id) + '" data-sec="' + x.sec + '">החזרה</button></li>';
+    }).join('') + '</ul></div>';
+    box.innerHTML = h;
+    $$('#secBody details').forEach(function (d) { if (d.open) ED.open[d.dataset.k] = 1; d.addEventListener('toggle', function () { if (d.open) ED.open[d.dataset.k] = 1; else delete ED.open[d.dataset.k]; }); });
+    $$('#secBody [data-edsys]').forEach(function (b) { b.onclick = function () { MS.sys = b.dataset.edsys; ED.open = {}; history.replaceState(null, '', '#/s/' + semel + '/maarachot/' + MS.sys); edUI(semel, sec, MS.sys, r); }; });
+    var EM = { personal: 'אי אפשר לשמור מספר טלפון, תעודת זהות או מייל.', range: 'הערך לא מתאים לשדה הזה.', type: 'הערך לא מתאים לשדה הזה.', required: 'השדה הזה חייב להכיל ערך. אפשר לערוך אותו, אבל לא למחוק.', changed: 'הנתון השתנה בינתיים. הדף התרענן, נסו שוב.',
+      locked: 'את השדה הזה אי אפשר לערוך כאן.', full: 'הגעתם למספר העריכות המרבי לבית הספר.', notfound: 'הנתון כבר לא קיים. הדף התרענן.' };
+    var reload = function () { delete S.schools[semel]; S.stale = true; return sectionView(semel, sec, sec === 'maarachot' ? MS.sys : sub, true).catch(fail); };
+    var send = function (action, data, ok) {
+      if (ED.busy) return;
+      ED.busy = true; box.classList.add('busy');
+      api(action, Object.assign({ semel: semel }, data, asArg())).then(function (x) {
+        ED.busy = false; box.classList.remove('busy');
+        if (!x.ok) { toast(EM[x.error] || ERR[x.error] || 'השמירה לא הצליחה. נסו שוב.'); if (x.error === 'changed' || x.error === 'notfound') return reload(); return; }
+        toast(ok); return reload();
+      }).catch(function () { ED.busy = false; box.classList.remove('busy'); });
+    };
+    var base = function (x) { return { sec: x.g.sec, year: x.g.year, sub: x.g.sub, path: x.n.p }; };
+    var cur = function (x) { return x.n.box || x.g.sec === 'chosarim' ? {} : { cur: x.n.v }; };
+    $$('#secBody [data-del]').forEach(function (b) {
+      b.onclick = function () {
+        var x = L[+b.dataset.del];
+        if (!confirm('למחוק את "' + x.n.t + '"?\nאפשר להחזיר אחר כך.')) return;
+        send('editSave', Object.assign(base(x), cur(x), { op: 'del' }), 'נמחק');
+      };
+    });
+    $$('#secBody [data-undo]').forEach(function (b) { b.onclick = function () { send('editUndo', { sec: b.dataset.sec, id: b.dataset.undo }, 'הוחזר לערך המקורי'); }; });
+    $$('#secBody [data-ed]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.ed, x = L[i], n = x.n, f = $('#secBody [data-f="' + i + '"]'), opt = n.k && typeof n.k === 'object', was = f.innerHTML;
+        var num = !opt && (isNum(n.v) || (n.v == null && ['t', 'l', 'd'].indexOf(n.k) < 0)), frac = n.k === 'f', id = 'ef' + i;
+        var v = n.v == null ? '' : num && frac ? Math.round(n.v * 1000) / 10 : n.v;
+        f.innerHTML = '<form class="nform edform"><label for="' + id + '">' + esc(n.t) + (frac || n.k === 'p' ? ' (באחוזים)' : '') + '</label>' +
+          (opt ? '<select id="' + id + '">' + (n.v == null || n.v === '' ? '<option value="">בחירה</option>' : '') + Object.keys(n.k).map(function (o) { return '<option value="' + esc(o) + '"' + (String(n.v) === o ? ' selected' : '') + '>' + esc(n.k[o]) + '</option>'; }).join('') + '</select>'
+            : n.k === 'l' ? '<textarea id="' + id + '" rows="5" maxlength="4000"></textarea>' : '<input id="' + id + '" type="' + (n.k === 'd' ? 'date' : 'text') + '"' + (num ? ' inputmode="decimal" dir="ltr"' : '') + ' maxlength="4000" autocomplete="off">') +
+          '<label for="' + id + 'n">הערה (לא חובה)</label><input id="' + id + 'n" type="text" maxlength="300" autocomplete="off"><div class="btns"><button class="btn" type="submit">שמירה</button><button class="btn ghost" type="button">ביטול</button></div></form>';
+        var inp = $('#' + id);
+        if (!opt) inp.value = v;
+        inp.focus();
+        /* ביטול: מציירים מחדש, כי הכפתורים שהוחלפו איבדו את הפעולה שלהם */
+        f.querySelector('[type=button]').onclick = function () { edUI(semel, sec, sub, r); };
+        f.querySelector('form').onsubmit = function (ev) {
+          ev.preventDefault();
+          var t = String(inp.value).trim(), out = t;
+          if (!t) { toast('כדי לרוקן את השדה לוחצים על "מחיקה".'); return; }
+          if (num || (opt && isNum(n.v))) {
+            out = Number(t.replace(/[,%₪\s]/g, '').replace('−', '-'));
+            if (!isFinite(out)) { toast('כאן אפשר לכתוב רק מספר.'); inp.focus(); return; }
+            if (frac) out = Math.round(out * 100) / 10000;
+          }
+          send('editSave', Object.assign(base(x), cur(x), { op: 'set', val: out, note: $('#' + id + 'n').value.trim() }), 'נשמר');
+        };
+      };
+    });
   }
 
   route();
