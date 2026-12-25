@@ -253,6 +253,7 @@
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return s[L.k]; }).length + '</span></a>';
       }).join('');
+      if (seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a>';
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
@@ -376,6 +377,7 @@
     APP.innerHTML = '<div class="loading">טוען…</div>';
     loadHome().then(function (home) {
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
+      if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'sikum') return summaryView(p[1], p[3] === 'live');
@@ -517,6 +519,63 @@
     }).join('') + '</div>' : stateBox('info', 'אין ' + L.title + ' בהיקף שלך', '');
     APP.innerHTML = h;
     window.scrollTo(0, 0);
+  }
+
+  /* ===== תהודה בית ספרית (מיטל, 25.12.26) =====
+     המדדים לפי חמשת העקרונות: מה מודדים, איך מודדים ומה הציון. הטקסט כלשונו מהאקסל (13.1), בקובץ tehuda-madadim.js שנבנה ממנו.
+     בלי נתוני בתי ספר. למטה ולמפקחים בלבד, כמו קוביית התהודה */
+  function seesTehuda() { var r = ((S.home || {}).view || {}).role; return r === 'mateh' || r === 'mefakeach'; }
+  function loadTehuda() {
+    if (window.TEHUDA_MADADIM) return Promise.resolve(window.TEHUDA_MADADIM);
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = 'tehuda-madadim.js?v=1';
+      s.onload = function () { ok(window.TEHUDA_MADADIM); };
+      s.onerror = function () { s.remove(); no({ error: 'net' }); };
+      document.head.appendChild(s);
+    });
+  }
+  function tehudaView(n) {
+    sideMenu({ page: 'tehuda' });
+    return loadTehuda().then(function (P) {
+      if (location.hash.indexOf('#/tehuda') !== 0) return;
+      var cur = Math.min(Math.max(parseInt(n, 10) || 1, 1), P.length);
+      var br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
+      var row = function (k, t) { return t ? '<div class="th-r"><dt>' + k + '</dt><dd>' + br(/^\?+$/.test(t) ? 'טרם נקבע' : t) + '</dd></div>' : ''; };
+      var draw = function () {
+        var p = P[cur - 1], topic = '', total = P.reduce(function (a, x) { return a + x.m.length; }, 0);
+        var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה בית ספרית</h1><div class="meta">' + total + ' מדדים לפי חמשת העקרונות</div></div>';
+        h += '<div class="seg th-tabs" role="group" aria-label="עקרונות">' + P.map(function (x, i) {
+          return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + (i + 1 === cur) + '"' + (i + 1 === cur ? ' class="on"' : '') + '>' + esc(x.t) + '<span class="n th-c">' + x.m.length + '</span></button>';
+        }).join('') + '</div>';
+        h += '<p class="th-lead">' + br(p.d) + '</p>';
+        p.m.forEach(function (m, mi) {
+          if (m.topic !== topic) { topic = m.topic; h += '<h2 class="section-title">' + esc(topic) + '</h2>'; }
+          var two = m.parts.length > 1, thr = m.parts.filter(function (x) { return x.thr; });
+          var st = !thr.length ? 'לא הוגדר' : /^\?+$/.test(thr[0].thr) ? 'טרם נקבע' : thr[0].thr;
+          h += '<details class="card th-m"' + (mi ? '' : ' open') + '><summary class="th-h"><h3>' + esc(m.name) + '</h3><span class="tag ' + (thr.length && st !== 'טרם נקבע' ? 'violet' : 'grey') + '">' + (st.length > 12 ? 'סף מילולי' : 'סף: ' + esc(st)) + '</span></summary><div class="th-g">' +
+            '<section><h4>מה מודדים</h4><p>' + (m.what ? br(m.what) : 'לא הוגדר בקובץ') + '</p><dl>' + row('סוג המדד', m.type) + '</dl></section>' +
+            '<section><h4>איך מודדים</h4>' + m.parts.map(function (x) {
+              return '<dl class="th-p">' + row('כלי המדידה', x.tool) + row('אופן החישוב', x.calc) + row('מקור הנתונים', x.src) + row('את מי מודדים', x.pop) + row('מתי', x.when) + '</dl>';
+            }).join('') + '</section>' +
+            '<section><h4>הציון</h4>' + (thr.length ? thr.map(function (x) {
+              var t = /^\?+$/.test(x.thr) ? 'טרם נקבע' : x.thr;
+              return '<div class="th-s' + (t.length > 6 ? ' long' : '') + '"><small>ציון סף</small><b>' + br(t) + '</b></div>';
+            }).join('') : '<div class="th-s long none"><small>ציון סף</small><b>לא הוגדר בקובץ</b></div>') +
+            m.parts.map(function (x) { var d = row('אופן התצוגה', x.show) + row('השוואה', x.cmp); return d ? '<dl class="th-p">' + (two ? row('כלי', x.tool) : '') + d + '</dl>' : ''; }).join('') + '</section></div>' +
+            m.parts.filter(function (x) { return x.items; }).map(function (x) {
+              return '<details class="th-i"><summary>ההיגדים' + (two ? ' · ' + esc(x.tool.replace(/\n/g, ' ')) : '') + '</summary><p>' + br(x.items) + '</p></details>';
+            }).join('') + '</details>';
+        });
+        h += '<p class="src">מקור: תהודה בית ספרית 13.1</p>';
+        APP.innerHTML = h;
+        [].forEach.call(APP.querySelectorAll('.th-tabs button'), function (b) {
+          b.onclick = function () { cur = +b.dataset.p; history.replaceState(null, '', '#/tehuda/' + cur); draw(); APP.querySelector('.th-tabs .on').focus({ preventScroll: true }); };
+        });
+      };
+      draw();
+      window.scrollTo(0, 0);
+    });
   }
 
   /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====

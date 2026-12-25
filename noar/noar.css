@@ -451,3 +451,35 @@ table.salt td{vertical-align:top}
 table.salt td.n{white-space:nowrap}
 .salm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .salsum{margin:0 0 10px}
+
+/* ===== תהודה בית ספרית (25.12.26) ===== */
+.th-tabs{margin-bottom:14px}
+.th-tabs button{text-align:start;line-height:1.25}
+.th-c{margin-inline-start:8px;opacity:.75;font-weight:500}
+.th-lead{margin:0 0 6px;max-width:70ch}
+.th-m{padding:4px 18px;margin-bottom:10px}
+.th-h{cursor:pointer;list-style:none;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.th-h::-webkit-details-marker{display:none}
+.th-h h3{flex:1;min-width:0}
+.th-h h3::before{content:"+";display:inline-block;width:1.1em;color:var(--amber)}
+.th-m[open]>.th-h h3::before{content:"\2212"}
+.th-g{display:grid;gap:16px;margin:8px 0 12px}
+.th-g section{min-width:0}
+.th-m h4{margin:0 0 6px;font-family:var(--head);font-size:.95rem;color:var(--amber)}
+.th-m p{margin:0}
+.th-m dl{margin:0}
+.th-m p+dl{margin-top:8px}
+.th-p+.th-p,.th-s+.th-p{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.th-r{margin-bottom:6px}
+.th-r dt{font-size:.84rem;color:var(--muted)}
+.th-r dd{margin:0;overflow-wrap:anywhere}
+.th-s{background:var(--blue-soft);border-radius:var(--r);padding:10px 14px;color:var(--navy)}
+.th-s small{display:block}
+.th-s b{font-family:var(--head);font-size:1.7rem;line-height:1.2}
+.th-s.long b{font-size:1.02rem}
+.th-s.none{background:var(--paper);color:var(--muted)}
+.th-i{margin-top:12px;border-top:1px solid var(--line)}
+.th-i summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--navy)}
+.th-i summary::before{content:"+";margin-inline-end:8px;font-size:1.2rem}
+.th-i[open] summary::before{content:"\2212"}
+@media (min-width:980px){.th-g{grid-template-columns:1fr 1.3fr 1fr;gap:24px}}
