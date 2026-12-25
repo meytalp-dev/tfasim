@@ -457,6 +457,7 @@
     APP.innerHTML = h;
     var draw = function () { $('#slist').innerHTML = schoolList(list, showSearch, showFilters, supList.length > 1); };
     draw();
+    fillTq(home);
     if (showSearch) $('#fq').oninput = function () { F.q = this.value; draw(); };
     if (showFilters) {
       if ($('#fsup')) $('#fsup').onchange = function () { F.sup = this.value; draw(); };
@@ -470,15 +471,27 @@
       });
     }
   }
-  function schoolTile(s, gapsLive) {
-    var tags = redTags(levelOf(s), s.semel, s.network) + flagTags(s) + (gapsLive && s.gaps && s.gaps.total ? '<span class="tag red">' + s.gaps.total + ' חוסרים</span>' : '');
+  /* ציון התהודה בכרטיס של כל בית ספר (מיטל, 25.12.26). מגיע מקריאת הדירוג, אחרי שהרשימה כבר על המסך; ממלאים את המקום השמור בלי לצייר מחדש. מטה ומפקחים בלבד */
+  function tqTagText(d) { return !d || !d.t ? '' : 'ציון תהודה: ' + d.s + (d.n ? '' : ' · לפי ' + d.t + ' מדדים בלבד'); }
+  function tqSlot(semel) { return seesTehuda() ? '<span class="tag tq-tag" data-tq="' + esc(semel) + '">' + esc(tqTagText(((S.home || {}).tq || {})[semel])) + '</span>' : ''; }
+  function fillTq(home) {
+    if (!seesTehuda() || home.tq || home.tqP) return;
+    home.tqP = api('dash', Object.assign({ sys: 'tehuda' }, asArg())).then(function (r) {
+      home.tqP = null;
+      if (!r.ok) return;
+      home.tq = {}; (r.schools || []).forEach(function (x) { home.tq[x.semel] = x.data; });
+      if (S.home === home) [].forEach.call(document.querySelectorAll('[data-tq]'), function (e) { e.textContent = tqTagText(home.tq[e.dataset.tq]); });
+    }).catch(function () { home.tqP = null; });
+  }
+  /* תגית החוסרים ירדה מהכרטיס (מיטל, 25.12.26); החוסרים עצמם נשארים בתיק ובמניין שבראש הדף */
+  function schoolTile(s) {
+    var tags = tqSlot(s.semel) + redTags(levelOf(s), s.semel, s.network) + flagTags(s);
     return '<a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span>' +
       '<span class="sub">' + esc([s.network, s.district].filter(Boolean).join(' · ')) + (s.sups && s.sups.length ? ' · ' + esc(s.sups.join(', ')) : '') + '</span>' +
       (tags ? '<span class="tags">' + tags + '</span>' : '') +
       '</a>';
   }
   function schoolList(list, filtered, full, hasSups) {
-    var gapsLive = !!(S.home && S.home.summary && S.home.summary.coverage && S.home.summary.coverage.chosarim);
     var q = F.q.trim();
     var rows = !filtered ? list : list.filter(function (s) {
       if (q && !matchSchool(s, q)) return false;
@@ -495,10 +508,10 @@
       rows.forEach(function (s) { (s.sups && s.sups.length ? s.sups : ['בלי מפקח/ת']).forEach(function (x) { (by[x] = by[x] || []).push(s); }); });
       return h + Object.keys(by).sort().map(function (k) {
         var fl = by[k].filter(isBad).length;
-        return '<details class="grp"><summary>' + esc(k) + '<span class="c">' + by[k].length + ' בתי ספר' + (fl ? ' · ' + fl + ' אדומים וכתומים' : '') + '</span></summary><div class="in"><div class="grid">' + by[k].map(function (s) { return schoolTile(s, gapsLive); }).join('') + '</div></div></details>';
+        return '<details class="grp"><summary>' + esc(k) + '<span class="c">' + by[k].length + ' בתי ספר' + (fl ? ' · ' + fl + ' אדומים וכתומים' : '') + '</span></summary><div class="in"><div class="grid">' + by[k].map(function (s) { return schoolTile(s); }).join('') + '</div></div></details>';
       }).join('');
     }
-    return h + '<div class="grid">' + rows.map(function (s) { return schoolTile(s, gapsLive); }).join('') + '</div>';
+    return h + '<div class="grid">' + rows.map(function (s) { return schoolTile(s); }).join('') + '</div>';
   }
   function systemsBlock(sys) {
     if (!sys || !sys.length) return '';
@@ -520,10 +533,11 @@
     h += '<div class="pstats">' + kpi(L.title, list.length, all.length) + '</div>';
     h += '<p class="small muted">יעד הצמיחה: ירידה של עד 15% ממוצע שלוש השנים הקודמות. יעד ההתמדה: לפחות 50%. מתוך קובץ מדדי ההתמדה והיציבות.</p>';
     h += list.length ? '<div class="grid">' + list.map(function (s) {
-      return '<div class="rcard"><a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + redTags(s[L.k], s.semel, s.network) + '</span></a>' +
+      return '<div class="rcard"><a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + tqSlot(s.semel) + redTags(s[L.k], s.semel, s.network) + '</span></a>' +
         '<a class="btn ghost" data-present href="#/s/' + esc(s.semel) + '/sikum/live" aria-label="הצגה במצגת · ' + esc(s.name) + '">' + ic('screen') + 'הצגה במצגת</a></div>';
     }).join('') + '</div>' : stateBox('info', 'אין ' + L.title + ' בהיקף שלך', '');
     APP.innerHTML = h;
+    fillTq(home);
     window.scrollTo(0, 0);
   }
 

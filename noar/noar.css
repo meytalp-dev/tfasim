@@ -476,6 +476,7 @@ table.salt td.n{white-space:nowrap}
 .tq-top{display:flex;gap:20px;align-items:center}.tq-in{flex:1;min-width:0}
 .tq-sq{flex:none;width:112px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:var(--r);background:var(--navy);color:#fff}
 .tq-sq small{color:#fff;font-size:.86rem}.tq-sq b{font-family:var(--head);font-size:2.6rem;line-height:1}
+.tag.tq-tag{background:var(--navy);color:#fff}.tag.tq-tag:empty{display:none}
 .tq-av{white-space:nowrap}.tq-av svg.cmp{width:20px;height:20px;vertical-align:-5px;margin-inline-start:3px}.kn .tq-av{display:block}
 .kn .tq-sq{width:52px;height:52px}.kn .tq-sq b{font-size:1.35rem}
 .tq-few{color:var(--warn);font-weight:600}
