@@ -19,7 +19,11 @@
     '.bz-card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin:4px 0 0;border-top:1px solid var(--line);padding-top:10px}.bz-card dt{font-size:.82em;color:var(--muted)}.bz-card dd{margin:0;font-weight:700;font-family:var(--head);color:var(--ink)}',
     '.bz-g{display:grid;gap:4px;min-width:0}.bz-g small{color:var(--muted);font-size:.85em}',
     '.bz .mg-row>span{min-width:0;overflow-wrap:anywhere}',
-    '@media (max-width:760px){.bz-m{grid-template-columns:1fr auto}.bz-m .bz-t{grid-column:1/-1;order:3}.bz-m small{grid-column:1/-1;order:4}.bz .kpis,#sub .bz .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bz .mg-table.cards .mg-row>span.bz-w{grid-column:1/-1}}'
+    '.bz .kpi.g{background:#DCEEDF;border-color:#A9D0B0}.bz .kpi.g b{color:#1F6B37}.bz .kpi.r{background:#F7D9D6;border-color:#E3A9A3}.bz .kpi.r b{color:#A3271C}.bz .kpi.g span,.bz .kpi.r span{color:var(--text)}',
+    '.bz-rz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.bz-b{background:var(--card);border:1px solid var(--line);border-top:5px solid;border-radius:var(--r-card);padding:12px;min-width:0}.bz-b.g{border-top-color:#2E8049}.bz-b.o{border-top-color:#D08A2C}.bz-b.r{border-top-color:#C2463A}',
+    '.bz-b h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px;font-family:var(--head);color:var(--ink)}.bz-b h4 small{font-weight:400;color:var(--muted)}.bz-b p{margin:0;color:var(--muted)}',
+    '.bz-s{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 12px;border:0;border-radius:10px;font:inherit;text-align:start;cursor:pointer}.bz-s span{min-width:0;overflow-wrap:anywhere}.bz-s small{display:block;font-size:.8em}.bz-s:hover{filter:brightness(.97)}.bz-b.g .bz-s{background:#DCEEDF;color:#1F6B37}.bz-b.o .bz-s{background:#FBE7CC;color:#8F4E00}.bz-b.r .bz-s{background:#F7D9D6;color:#A3271C}',
+    '@media (max-width:760px){.bz-rz{grid-template-columns:1fr}.bz-m{grid-template-columns:1fr auto}.bz-m .bz-t{grid-column:1/-1;order:3}.bz-m small{grid-column:1/-1;order:4}.bz .kpis,#sub .bz .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bz .mg-table.cards .mg-row>span.bz-w{grid-column:1/-1}}'
   ].join('\n');
   function style() { if (document.getElementById('bz-style')) return; var s = document.createElement('style'); s.id = 'bz-style'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -51,9 +55,28 @@
     return '<div class="nat-months noprint"><div class="nm"><b>חודש</b>' + [YEAR].concat(ms).map(function (m) {
       return '<button type="button" class="chip ' + (m === ST.mon ? 'on' : '') + '" data-bzm="' + m + '" aria-pressed="' + (m === ST.mon) + '">' + (m === YEAR ? 'מתחילת השנה' : mName(m) + (m === cur ? ' · החודש פתוח' : '')) + '</button>'; }).join('') + '</div></div>';
   }
-  function kpis(first, x) {
-    var c = first.concat([[num(x.n), 'חניכים משובצים'], [num(x.h), 'סה"כ שעות'], [x.avg == null ? '—' : num(x.avg), 'ממוצע שעות לחניך.ה'], [num(x.m15) + (x.n ? ' <small>(' + pct(x.m15, x.n) + '%)</small>' : ''), L15(ST.mon)]]);
-    return '<div class="kpis">' + c.map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+  /* mid: הקוביות שבין "חניכים משובצים" ל-15+. בארצי: ירוקים ואדומים (מיטל 25.12.26); בבית ספר: שעות וממוצע */
+  function kpis(first, x, mid, e, rm) {
+    var y = rm ? e : x;
+    var c = first.concat([[num(x.n), 'חניכים משובצים']], mid || [[num(x.h), 'סה"כ שעות'], [x.avg == null ? '—' : num(x.avg), 'ממוצע שעות לחניך.ה']], [[num(y.m15) + (y.n ? ' <small>(' + pct(y.m15, y.n) + '%)</small>' : ''), rm ? '15 שעות ומעלה ב' + mName(rm) : L15(ST.mon)]]);
+    return '<div class="kpis">' + c.map(function (k) { return '<div class="kpi' + (k[2] ? ' ' + k[2] : '') + '"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+  }
+  /* מיטל 25.12.26: תעסוקה ורמזור רק לפי חודש שהדיווח עליו הסתיים — אחרי ה-15 בחודש שאחריו. מאוקטובר 2026 (כלל 15 השעות).
+     נבחר חודש כזה → הוא; אחרת (מתחילת השנה, חודש פתוח, ספטמבר) → האחרון שהסתיים */
+  function doneMonth(all) {
+    var d = new Date(), back = d.getDate() > 15 ? 1 : 2, x = new Date(d.getFullYear(), d.getMonth() - back, 1), last = x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2);
+    var ok = all.filter(function (m) { return m >= '2026-10' && m <= last; });
+    return ok.indexOf(ST.mon) > -1 ? ST.mon : ok[ok.length - 1] || '';
+  }
+  /* רמזור לפי תעסוקה = אחוז החניכים עם 15 שעות ומעלה. אותם ספים כמו במבט הארצי (lvl ב-national.js) */
+  var BANDS = [['g', 'ירוק', 'מעל 70%'], ['o', 'כתום', '40%–70%'], ['r', 'אדום', 'מתחת ל-40%']];
+  var emp = function (x) { return pct(x.m15, x.n); }, band = function (x) { var p = emp(x); return p == null ? '' : p > 70 ? 'g' : p >= 40 ? 'o' : 'r'; };
+  function ramzor(R, rm) {
+    if (!rm) return '<p class="bz-note">הרמזור יוצג אחרי שיסתיים הדיווח על החודש הראשון.</p>';
+    return '<div><h3 class="sub-h">רמזור בתי הספר לפי תעסוקה · ' + mName(rm) + '</h3><div class="bz-rz">' + BANDS.map(function (b) {
+      var l = R.filter(function (r) { return band(r.e) === b[0]; }).sort(function (p, q) { return emp(q.e) - emp(p.e) || p.name.localeCompare(q.name, 'he'); });
+      return '<section class="bz-b ' + b[0] + '"><h4><span>' + b[1] + ' <small>' + b[2] + '</small></span><span>' + l.length + '</span></h4>' + (l.length ? l.map(function (r) { return '<button type="button" class="bz-s" data-bzs="' + ESC(r.name) + '"><span>' + ESC(r.name) + (r.e.rep ? '' : '<small>לא דווחו שעות</small>') + '</span><b>' + emp(r.e) + '%</b></button>'; }).join('') : '<p>אין בתי ספר</p>') + '</section>'; }).join('')
+      + '</div><p class="bz-note" style="margin-top:8px">תעסוקה = אחוז החניכים עם 15 שעות ומעלה ב' + mName(rm) + (rm === ST.mon ? '' : ', החודש האחרון שהדיווח עליו הסתיים') + '</p></div>';
   }
   function byMonth(o, ms) {
     var max = Math.max.apply(null, [1].concat(ms.map(function (m) { return tot(o, 'h', m); })));
@@ -93,10 +116,11 @@
     function paint() {
       var S = LAST.schools, A = addUp(S.map(function (s) { return s.stats; })), ms = monthsOf(A, LAST.months, LAST.ym);
       if (ST.mon !== YEAR && ms.indexOf(ST.mon) < 0) ST.mon = YEAR;
-      var R = S.map(function (s) { return { s: s, name: s.school, x: of(s.stats, ST.mon) }; }), no = R.filter(function (r) { return !r.x.rep; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
+      var rm = doneMonth(LAST.months);
+      var R = S.map(function (s) { return { s: s, name: s.school, x: of(s.stats, ST.mon), e: of(s.stats, rm) }; }), no = R.filter(function (r) { return !r.x.rep; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
       var at = S.reduce(function (m, s) { return s.at > m ? s.at : m; }, '');
       el.innerHTML = '<div class="bz">' + head + icon(ctx, 'download', 'הורדה לאקסל', 'xls') + '</div>' + chips(ms, LAST.ym)
-        + kpis([[S.length, 'בתי ספר עם עסק'], [S.reduce(function (n, s) { return n + s.stats.biz.length; }, 0), 'עסקים']], of(A, ST.mon)) + byMonth(A, ms)
+        + kpis([[S.length, 'בתי ספר עם עסק'], [S.reduce(function (n, s) { return n + s.stats.biz.length; }, 0), 'עסקים']], of(A, ST.mon), [['g', 'ירוקים'], ['r', 'אדומים']].map(function (b) { return [rm ? R.filter(function (r) { return band(r.e) === b[0]; }).length : '—', 'בתי ספר ' + b[1] + (rm ? ' ב' + mName(rm) : ''), b[0]]; }), of(A, rm), rm) + ramzor(R, rm) + byMonth(A, ms)
         + '<div><h3 class="sub-h">בתי הספר · ' + period() + '</h3><div class="nx-tools noprint"><label class="nx-search">' + ctx.ic('search') + '<input type="search" autocomplete="off" placeholder="חיפוש בית ספר או עסק" value="' + ESC(ST.q) + '"></label>'
         + '<label class="nx-tb nx-sort">' + ctx.ic('sort') + '<span class="nx-sl">מיון:&nbsp;</span><span data-bz="sl"></span><select aria-label="מיון">' + Object.keys(SORT).map(function (k) { return '<option value="' + k + '"' + (k === ST.sort ? ' selected' : '') + '>' + SORT[k][0] + '</option>'; }).join('') + '</select></label></div><div data-bz="list"></div></div>'
         + (no.length ? '<details class="grp"><summary>טרם דיווחו שעות · ' + period() + '<small>' + no.length + ' בתי ספר</small></summary><ul class="chk-items">' + no.map(function (r) { return '<li><span><b>' + ESC(r.name) + '</b> · ' + r.x.n + ' חניכים</span></li>'; }).join('') + '</ul><button type="button" class="lnk noprint" data-bz="copy">' + ctx.ic('copy') + 'העתקת הרשימה</button></details>' : '')
