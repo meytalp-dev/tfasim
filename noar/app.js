@@ -254,7 +254,6 @@
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return s[L.k]; }).length + '</span></a>';
       }).join('');
-      if (seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a>';
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
@@ -278,6 +277,8 @@
         return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + ic('external') + esc(s.title) + '</a>';
       }).join('') + '</details>';
     }
+    /* אחרי "המערכות" (מיטל, 25.12.26) */
+    if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a>';
     SIDE.innerHTML = h + '</nav>';
     SIDE.hidden = false;
     bindQuickSearch();
@@ -533,7 +534,7 @@
     if (window.TEHUDA_MADADIM) return Promise.resolve(window.TEHUDA_MADADIM);
     return new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = 'tehuda-madadim.js?v=1';
+      s.src = 'tehuda-madadim.js?v=3';
       s.onload = function () { ok(window.TEHUDA_MADADIM); };
       s.onerror = function () { s.remove(); no({ error: 'net' }); };
       document.head.appendChild(s);
@@ -546,18 +547,43 @@
       var cur = Math.min(Math.max(parseInt(n, 10) || 1, 1), P.length);
       var br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
       var row = function (k, t) { return t ? '<div class="th-r"><dt>' + k + '</dt><dd>' + br(/^\?+$/.test(t) ? 'טרם נקבע' : t) + '</dd></div>' : ''; };
+      /* מצב הנתונים: האם קיים, מה המקור ומאיפה (מיטל, 25.12.26) */
+      var HV = { yes: ['green', 'קיים'], part: ['amber', 'קיים חלקית'], wait: ['violet', 'טרם נאסף'], none: ['grey', 'לא קיים'] };
+      /* ההצעות למדידה מלאה: לא מהאקסל, ולכן מסומנות "הצעה" */
+      var planBox = function (p) {
+        return '<div class="th-pl">' + (p.do.length ? '<h4>הצעה לקיום המדד</h4><ul>' + p.do.map(function (d) {
+          return '<li><span>' + esc(d[0]) + '</span><b>באחריות: ' + esc(d[1]) + '</b></li>';
+        }).join('') + '</ul>' : '') + '<h4>מה צריך כדי למדוד במלואו</h4><p>' + esc(p.need) + '</p></div>';
+      };
+      var haveBox = function (v) {
+        return '<div class="th-hv ' + v.s + '"><h4>הנתון: ' + HV[v.s][1] + (v.n ? ' <span class="n">· ' + v.n + ' מתוך 64 בתי ספר</span>' : '') + '</h4><dl>' +
+          row(v.n ? 'המקור' : 'המקור המתוכנן', v.src) + row('מאיפה', v.where) + row(v.s === 'yes' ? 'לתשומת לב' : 'מה חסר', v.miss) + row('החישוב בינתיים', v.calc) + '</dl></div>';
+      };
+      /* מד הנתונים לכל עיקרון: מדד קיים = 1, קיים חלקית = חצי, טרם נאסף או לא קיים = 0 */
+      var cover = function (x) {
+        var c = { yes: 0, part: 0, no: 0 }, l = x.m.length;
+        x.m.forEach(function (m) { c[m.have.s === 'yes' || m.have.s === 'part' ? m.have.s : 'no']++; });
+        c.pct = Math.round((c.yes + c.part / 2) / l * 100); c.y = c.yes / l * 100; c.h = c.part / l * 50;
+        return c;
+      };
+      var bar = function (c) { return '<span class="th-bar" aria-hidden="true"><i class="y" style="width:' + c.y + '%"></i><i class="h" style="width:' + c.h + '%"></i></span>'; };
+      var meter = function (x) {
+        var c = cover(x);
+        return '<div class="th-mt"><div class="th-mt-t"><b>' + c.pct + '%</b><span>מהנתונים הדרושים למדדי העיקרון קיימים</span></div>' + bar(c) +
+          '<p><span class="y">' + c.yes + ' קיימים</span><span class="h">' + c.part + ' חלקיים</span><span class="o">' + c.no + ' חסרים</span><small>מדד חלקי נספר כחצי</small></p></div>';
+      };
       var draw = function () {
         var p = P[cur - 1], topic = '', total = P.reduce(function (a, x) { return a + x.m.length; }, 0);
         var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה בית ספרית</h1><div class="meta">' + total + ' מדדים לפי חמשת העקרונות</div></div>';
         h += '<div class="seg th-tabs" role="group" aria-label="עקרונות">' + P.map(function (x, i) {
-          return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + (i + 1 === cur) + '"' + (i + 1 === cur ? ' class="on"' : '') + '>' + esc(x.t) + '<span class="n th-c">' + x.m.length + '</span></button>';
+          return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + (i + 1 === cur) + '"' + (i + 1 === cur ? ' class="on"' : '') + '>' + '<span class="th-tl">' + esc(x.t) + '<span class="n th-c">' + x.m.length + '</span></span><span class="th-tp">' + bar(cover(x)) + '<em>' + cover(x).pct + '%<span class="sr-only"> מהנתונים קיימים</span></em></span></button>';
         }).join('') + '</div>';
-        h += '<p class="th-lead">' + br(p.d) + '</p>';
+        h += '<p class="th-lead">' + br(p.d) + '</p>' + meter(p);
         p.m.forEach(function (m, mi) {
           if (m.topic !== topic) { topic = m.topic; h += '<h2 class="section-title">' + esc(topic) + '</h2>'; }
           var two = m.parts.length > 1, thr = m.parts.filter(function (x) { return x.thr; });
           var st = !thr.length ? 'לא הוגדר' : /^\?+$/.test(thr[0].thr) ? 'טרם נקבע' : thr[0].thr;
-          h += '<details class="card th-m"' + (mi ? '' : ' open') + '><summary class="th-h"><h3>' + esc(m.name) + '</h3><span class="tag ' + (thr.length && st !== 'טרם נקבע' ? 'violet' : 'grey') + '">' + (st.length > 12 ? 'סף מילולי' : 'סף: ' + esc(st)) + '</span></summary><div class="th-g">' +
+          h += '<details class="card th-m"' + (mi ? '' : ' open') + '><summary class="th-h"><h3>' + esc(m.name) + '</h3><span class="tag ' + HV[m.have.s][0] + '">' + HV[m.have.s][1] + '</span><span class="tag ' + (thr.length && st !== 'טרם נקבע' ? 'violet' : 'grey') + '">' + (m.thrp ? 'סף מוצע: ' + esc(m.thrp) : st.length > 12 ? 'סף מילולי' : 'סף: ' + esc(st)) + '</span></summary>' + haveBox(m.have) + planBox(m.plan) + '<div class="th-g">' +
             '<section><h4>מה מודדים</h4><p>' + (m.what ? br(m.what) : 'לא הוגדר בקובץ') + '</p><dl>' + row('סוג המדד', m.type) + '</dl></section>' +
             '<section><h4>איך מודדים</h4>' + m.parts.map(function (x) {
               return '<dl class="th-p">' + row('כלי המדידה', x.tool) + row('אופן החישוב', x.calc) + row('מקור הנתונים', x.src) + row('את מי מודדים', x.pop) + row('מתי', x.when) + '</dl>';
@@ -565,7 +591,7 @@
             '<section><h4>הציון</h4>' + (thr.length ? thr.map(function (x) {
               var t = /^\?+$/.test(x.thr) ? 'טרם נקבע' : x.thr;
               return '<div class="th-s' + (t.length > 6 ? ' long' : '') + '"><small>ציון סף</small><b>' + br(t) + '</b></div>';
-            }).join('') : '<div class="th-s long none"><small>ציון סף</small><b>לא הוגדר בקובץ</b></div>') +
+            }).join('') : m.thrp ? '<div class="th-s"><small>סף מוצע · באקסל לא הוגדר</small><b>' + esc(m.thrp) + '</b></div>' : '<div class="th-s long none"><small>ציון סף</small><b>לא הוגדר בקובץ</b></div>') +
             m.parts.map(function (x) { var d = row('אופן התצוגה', x.show) + row('השוואה', x.cmp); return d ? '<dl class="th-p">' + (two ? row('כלי', x.tool) : '') + d + '</dl>' : ''; }).join('') + '</section></div>' +
             m.parts.filter(function (x) { return x.items; }).map(function (x) {
               return '<details class="th-i"><summary>ההיגדים' + (two ? ' · ' + esc(x.tool.replace(/\n/g, ' ')) : '') + '</summary><p>' + br(x.items) + '</p></details>';
