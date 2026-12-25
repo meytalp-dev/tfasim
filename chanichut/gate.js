@@ -23,7 +23,7 @@
 
   /* ---------- 1. בית ספר ומי נכנס.ת ---------- */
   /* רשימה סגורה של תפקידים (מסמך ההגדרות, סעיף 2). שלושת הראשונים עם מפתח בית ספר */
-  const ROLE = { rakaz: 'רכז.ת החניכות', principal: 'מנהל.ת בית הספר', pedco: 'רכז.ת פדגוגי.ת', system: 'מנהל.ת המערכת', staff: 'מטה', ped: 'מפקח.ת פדגוגי.ת', pro: 'מפקח.ת מקצועי.ת', net: 'מנהל.ת רשת' };
+  const ROLE = { rakaz: 'רכז.ת החניכות', principal: 'מנהל.ת בית הספר', pedco: 'רכז.ת פדגוגי.ת', system: 'מנהל.ת המערכת', staff: 'מטה', ped: 'מפקח.ת פדגוגי.ת', pro: 'מפקח.ת מקצועי.ת', net: 'מנהל.ת רשת', biz: 'עסקים בית-ספריים' };
   const ROLES = Object.keys(ROLE), KEYED = ['rakaz', 'principal', 'pedco'];
   const noKey = me => !KEYED.includes(me.role);
   const SCH = (window.SCHOOLS || []).map(x => x.name).sort((a, b) => a.localeCompare(b, 'he'));

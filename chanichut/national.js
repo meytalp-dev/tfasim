@@ -107,12 +107,13 @@
   /* ================= המבט ================= */
   window.startMabat = function (me, hooks) {
     const ROLE = me.role, API_ = window.API;
-    const ROLE_LBL = { system: 'מנהל.ת המערכת', staff: 'מטה', ped: 'מפקח.ת פדגוגי.ת', pro: 'מפקח.ת מקצועי.ת', net: 'מנהל.ת רשת', principal: 'מנהל.ת בית הספר' };
+    const ROLE_LBL = { system: 'מנהל.ת המערכת', staff: 'מטה', ped: 'מפקח.ת פדגוגי.ת', pro: 'מפקח.ת מקצועי.ת', net: 'מנהל.ת רשת', principal: 'מנהל.ת בית הספר', biz: 'עסקים בית-ספריים' };
     const TITLE = { system: 'החניכות בכל הארץ', staff: 'המבט שלך · מטה', ped: 'המבט שלך · מפקח.ת פדגוגי.ת', pro: 'המבט שלך · מפקח.ת מקצועי.ת', net: 'המבט שלך · מנהל.ת רשת' };
     const SEE_EMPS = ['system', 'ped', 'pro', 'principal'].includes(ROLE);
     /* מנהל.ת שמחכה לגישה מלאה (gate.js, 11.11.26): בית הספר שלו.ה בלי שמות, עד שהרכז.ת נכנס.ת והגישה נפתחת לבד */
     const PRIN = ROLE === 'principal';
-    const HOME = ROLE === 'pro' ? 'pikuah' : PRIN ? 'pschool' : 'national';
+    const BIZ = ROLE === 'biz';   /* רואה רק את מסך העסקים הבית-ספריים (biz.js), בלי שום קריאה לנתונים הארציים (מיטל 24.12.26) */
+    const HOME = BIZ ? 'mb-biz' : ROLE === 'pro' ? 'pikuah' : PRIN ? 'pschool' : 'national';
     document.body.dataset.role = ROLE;
     const root = $('app');
     root.innerHTML = `
@@ -188,7 +189,7 @@
     const SUBS = []; let subParent = HOME; const SCROLL = {};
     function secFor(id) { let el = $('mb-' + id); if (!el) { el = document.createElement('section'); el.className = 'sec'; el.id = 'mb-' + id; content.insertBefore(el, $('sub')); } return el; }
     function renderNav() {
-      const items = [[HOME, 'chart', 'סקירה']].concat(mine().map(r => ['mb-' + r.id, r.icon || 'building', r.title || r.id]));
+      const items = (BIZ ? [] : [[HOME, 'chart', 'סקירה']]).concat(mine().map(r => ['mb-' + r.id, r.icon || 'building', r.title || r.id]));
       $('nav').innerHTML = items.map(([v, i, l]) => `<a href="#${v}" data-v="${v}">${ic(i)}<span>${esc(l)}</span></a>`).join('');
       $('tabbar').innerHTML = items.map(([v, i, l]) => `<a href="#${v}" data-v="${v}">${ic(i)}<span>${esc(l)}</span></a>`).join('') + `<button type="button" data-act="logout">${ic('out')}<span>יציאה</span></button>`;
       markNav();
@@ -730,6 +731,7 @@
     /* ---------- התחלה: החודשים מהשרת, ואז כל חודש ונקודת הפתיחה ---------- */
     renderNav();
     content.querySelectorAll(':scope>.sec').forEach(s => s.classList.remove('mb-cur'));
+    if (BIZ) { try { history.scrollRestoration = 'manual'; } catch (e) {} go(HOME, { replace: true }); return; }
     $(HOME).classList.add('mb-cur'); document.body.dataset.view = HOME;
     const LOADBOX = HOME === 'pikuah' ? 'pkKpis' : PRIN ? 'psBody' : 'natHome';
     $(LOADBOX).innerHTML = '<p class="mb-load">טוען את הנתונים מהשרת…</p>';
