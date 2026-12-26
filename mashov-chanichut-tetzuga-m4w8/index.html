@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 350'%3E%3Cpath d='M74 300 V118 C74 72 102 44 148 44 H160' fill='none' stroke='%231D4F5E' stroke-width='76' stroke-linecap='round'/%3E%3Crect x='206' y='22' width='80' height='312' rx='40' fill='%237F9A8E'/%3E%3C/svg%3E">
+<title>משוב חניכות · תצוגה בלבד</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* דף המנטור.ית: עומד לבד, באותם צבעים ופונטים של המערכת (נייר חם, פטרול, Rubik/Assistant). בנוי לטלפון. */
+:root{--bg:#F6F2E9;--card:#FFFDF8;--ink:#1D4F5E;--text:#243B42;--muted:#6B7272;--line:#DCD3C2;--tint:#EEF3F0;
+ --ok:#5B6E4F;--no:#B8791C;--off:#7F9A8E;--warn:#A4621A;--warn-bg:#F3E6CF;--focus:#B8791C;
+ --head:'Rubik',sans-serif;--body:'Assistant',sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.2;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.i{width:1.1em;height:1.1em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,a:focus-visible,label:focus-within,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.mock{background:var(--warn-bg);color:var(--warn);text-align:center;font-size:.85em;font-weight:600;padding:6px 12px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:2px solid var(--ink);background:var(--bg)}
+.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);flex:none}
+.mark svg{width:26px;height:28px}
+.brand small{display:block;color:var(--muted);font-size:.85em}
+.brand h1{font-size:1.2em;font-weight:800}
+.wrap{width:100%;max-width:640px;margin:0 auto;padding:16px 16px 32px;flex:1}
+.emp{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.emp b{font-family:var(--head);font-size:1.15em;color:var(--ink)}
+.emp span{color:var(--muted);font-size:.9em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+.tabs button{min-height:44px;border-radius:9px;font-family:var(--head);font-weight:700;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:.4em}
+.tabs button.on{background:var(--ink);color:#fff}
+.hint{color:var(--muted);font-size:.92em;margin:0 0 12px}
+.days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;min-width:52px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;line-height:1.15;color:var(--muted);scroll-snap-align:end}
+.day b{font-family:var(--head);font-size:1.1em;color:var(--ink)}
+.day small{font-size:.72em}
+.day.on{background:var(--ink);border-color:var(--ink);color:#E8EEF0}.day.on b{color:#fff}
+.day.month{min-width:auto;padding:0 12px;border-style:dashed;font-size:.85em}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.dayh h2{font-size:1.1em}
+.dayh .st{font-size:.85em;color:var(--muted);display:inline-flex;align-items:center;gap:.3em}
+.dayh .st.ok{color:var(--ok)}.dayh .st.bad{color:var(--warn)}
+.list{display:grid;gap:8px}
+.stu{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stu .nm{font-weight:700;color:var(--ink);font-size:1.05em}
+.stu .meta{color:var(--muted);font-size:.85em;display:flex;gap:4px 10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.8em;padding:.05em .6em;border-radius:999px;background:var(--tint);color:var(--muted)}
+.tag.ok{background:#E3E9DC;color:var(--ok)}.tag.lock{background:var(--warn-bg);color:var(--warn)}
+.mark-b{grid-row:1/3;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.mark-b .lbl{font-size:.9em;color:var(--muted);min-width:4.6em;text-align:start}
+.cell{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);transition:transform .12s}
+.cell .i{width:1.3em;height:1.3em}
+.cell:not(:disabled):active{transform:scale(.9)}
+.cell.p{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.a{background:var(--no);border-color:var(--no);color:#fff}
+.cell.x{background:var(--off);border-color:var(--off);color:#fff}
+.cell:disabled{opacity:.55;cursor:default}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.85em;color:var(--muted);margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.legend i.p{background:var(--ok);border-color:var(--ok)}.legend i.a{background:var(--no);border-color:var(--no)}.legend i.x{background:var(--off);border-color:var(--off)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.card h3{font-size:1.05em;margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:.55em 1.1em;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.field{display:grid;gap:5px;margin-bottom:12px;color:var(--muted);font-size:.92em}
+.field input,.field textarea{width:100%;padding:.6em .9em;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:1rem;min-height:44px}
+.field textarea{min-height:84px;resize:vertical}
+.fb-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.fb-item:last-child{border-bottom:0}
+.fb-item .q{font-weight:600;margin-bottom:8px;display:flex;gap:8px}.fb-item .q b{color:var(--muted);font-family:var(--head)}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.scale label{display:grid;place-items:center;gap:1px;min-height:50px;border:1px solid var(--line);border-radius:10px;padding:5px 3px;cursor:pointer;font-size:.72em;color:var(--muted);text-align:center;line-height:1.15}
+.scale label b{font-family:var(--head);font-size:1.25rem;color:var(--ink)}
+.scale input{position:absolute;opacity:0;width:0;height:0}
+.scale label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#E8EEF0}
+.scale label:has(input:checked) b{color:#fff}
+.miss{outline:2px solid var(--warn);outline-offset:4px;border-radius:8px}
+.done{text-align:center;padding:26px 16px}
+.done .i{width:44px;height:44px;color:var(--ok)}
+.err{text-align:center;padding:30px 16px}
+.err .i{width:40px;height:40px;color:var(--warn)}
+.toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--ink);color:var(--bg);padding:.6em 1.2em;border-radius:999px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9;opacity:0;transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+.help{text-align:center;margin-top:22px}
+.foot{text-align:center;color:var(--muted);font-size:.82em;padding:20px 16px 28px;border-top:1px solid var(--line)}
+.foot a{color:var(--ink)}
+@media (max-width:420px){.stu{grid-template-columns:1fr auto}.mark-b .lbl{min-width:4.2em}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16M7 17V11M12 17V6.5M17 17v-8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5zM12 10v4.5M12 17.5v.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M11 6l-6 6 6 6"/></symbol>
+</svg>
+<div class="mock" id="mockBanner">תצוגה בלבד · התשובות לא נשלחות ולא נשמרות</div>
+<header class="top" data-lang-host>
+  <div class="mark"><svg viewBox="0 0 320 350" aria-hidden="true"><path d="M74 300 V118 C74 72 102 44 148 44 H160" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round"/><rect x="206" y="22" width="80" height="312" rx="40" fill="#7F9A8E"/></svg></div>
+  <div class="brand"><small>חניכות במקום העבודה · המרחב הפדגוגי</small><h1>נוכחות ומשוב</h1></div>
+</header>
+<main class="wrap">
+  <div id="err" class="card err" hidden></div>
+  <div id="main" hidden>
+    <div class="emp"><b id="emp"></b><span id="school"></span></div>
+    <div class="tabs" role="tablist"><button class="on" data-t="att" role="tab"><svg class="i"><use href="#i-cal"/></svg>נוכחות</button><button data-t="fb" role="tab"><svg class="i"><use href="#i-chart"/></svg>משוב</button></div>
+    <section id="t-att">
+      <p class="hint">לחיצה על העיגול ליד השם מסמנת: הגיע.ה, לא הגיע.ה, לא עבדנו היום. כל לחיצה נשמרת מיד ונכנסת לנוכחות של בית הספר.</p>
+      <div class="days" id="days"></div>
+      <div class="dayh"><h2 id="dayTitle"></h2><span class="st" id="saveSt"></span></div>
+      <div class="list" id="attList"></div>
+      <div class="legend"><span><i class="p"></i>הגיע.ה</span><span><i class="a"></i>לא הגיע.ה</span><span><i class="x"></i>לא עבדנו</span><span><i></i>לא סומן</span></div>
+    </section>
+    <section id="t-fb" hidden><div id="fbBox"></div></section>
+    <div class="help"><a class="btn" id="helpLink" href="#"><svg class="i"><use href="#i-mail"/></svg>נתקלתם בבעיה?</a></div>
+  </div>
+</main>
+<footer class="foot"><svg class="i" style="width:.9em;height:.9em"><use href="#i-lock"/></svg> שמות התלמידים מוצפנים בתוך הקישור הזה ולא נשמרים בשרת.<br>המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה<br><a href="https://impactos.co.il/" dir="ltr" target="_blank" rel="noopener">impactos</a> נבנה על ידי</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>/* ===================================================================
+   הצפנה בדפדפן — מערכת רכזי החניכות (23.10.26)
+
+   מיטל: "השמות של התלמידים מוצפנים ולא נראים לעין שלי, רק לעין של בית הספר".
+   לכן כל פרט מזהה של תלמיד.ה מוצפן כאן, בדפדפן, לפני שהוא יוצא מהמחשב.
+   השרת (Apps Script בחשבון merhav) והגיליון רואים רק תווים מוצפנים.
+
+   המפתחות:
+   - מפתח בית הספר (AES-GCM 256) — אחד לכל בית ספר. מצפין שמות, טלפונים, הערות, יומן שיחות וקבצים.
+   - לכל משתמש.ת זוג מפתחות ECDH P-256. המפתח הפרטי נשמר בשרת רק מוצפן בסיסמה האישית (PBKDF2).
+   - מפתח בית הספר נשמר בשרת "עטוף" בנפרד לכל משתמש.ת מורשה (ECDH + AES-GCM),
+     ועוד עטיפה אחת בקוד השחזור המודפס.
+   - אף סיסמה ואף מפתח לא נשלחים לשרת בגלוי.
+   =================================================================== */
+(function (root) {
+  'use strict';
+  var S = (root.crypto || {}).subtle;
+  var TE = new TextEncoder(), TD = new TextDecoder();
+  var PASS_ITER = 310000;      /* PBKDF2 לסיסמה אישית */
+  var REC_ITER = 100000;       /* קוד השחזור ארוך ואקראי, מספיק פחות */
+  var EC = { name: 'ECDH', namedCurve: 'P-256' };
+
+  function b64(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function unb64(s) {
+    var bin = atob(s), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function rand(n) { return root.crypto.getRandomValues(new Uint8Array(n)); }
+
+  async function aesEnc(key, bytes) {
+    var iv = rand(12);
+    var ct = await S.encrypt({ name: 'AES-GCM', iv: iv }, key, bytes);
+    return { iv: b64(iv), ct: b64(ct) };
+  }
+  async function aesDec(key, box) {
+    return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct)));
+  }
+  async function passKey(pass, salt, iter) {
+    var base = await S.importKey('raw', TE.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return S.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base,
+      { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function importSchoolKey(raw, extractable) {
+    return S.importKey('raw', raw, { name: 'AES-GCM' }, !!extractable, ['encrypt', 'decrypt']);
+  }
+
+  /* ---------- מפתח בית הספר ---------- */
+  async function newSchoolKey() {
+    return S.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  }
+
+  /* ---------- מפתחות אישיים ---------- */
+  /* מחזיר את מה שנשמר בשרת (pub, encPriv) ואת המפתח הפרטי לשימוש בסשן */
+  async function newUserKeys(pass) {
+    var kp = await S.generateKey(EC, true, ['deriveKey']);
+    var pub = await S.exportKey('jwk', kp.publicKey);
+    var pkcs8 = await S.exportKey('pkcs8', kp.privateKey);
+    var salt = rand(16);
+    var box = await aesEnc(await passKey(pass, salt, PASS_ITER), new Uint8Array(pkcs8));
+    return { pub: pubOnly(pub), encPriv: { salt: b64(salt), iter: PASS_ITER, iv: box.iv, ct: box.ct }, priv: kp.privateKey };
+  }
+  function pubOnly(j) { return { kty: j.kty, crv: j.crv, x: j.x, y: j.y }; }
+  /* סיסמה שגויה → זורק שגיאה (AES-GCM מאמת) */
+  async function unlockPriv(encPriv, pass) {
+    var k = await passKey(pass, unb64(encPriv.salt), encPriv.iter || PASS_ITER);
+    var pkcs8 = await aesDec(k, encPriv);
+    return S.importKey('pkcs8', pkcs8, EC, false, ['deriveKey']);
+  }
+
+  /* ---------- עטיפת מפתח בית הספר למשתמש.ת ---------- */
+  async function wrapFor(pubJwk, schoolKey) {
+    var pub = await S.importKey('jwk', pubJwk, EC, false, []);
+    var eph = await S.generateKey(EC, true, ['deriveKey']);
+    var k = await S.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    var raw = new Uint8Array(await S.exportKey('raw', schoolKey));
+    var box = await aesEnc(k, raw);
+    return { eph: pubOnly(await S.exportKey('jwk', eph.publicKey)), iv: box.iv, ct: box.ct };
+  }
+  /* extractable נדרש רק לרכז.ת — כדי לעטוף את המפתח למנהל.ת או לקוד שחזור חדש */
+  async function unwrap(priv, w, extractable) {
+    var eph = await S.importKey('jwk', w.eph, EC, false, []);
+    var k = await S.deriveKey({ name: 'ECDH', public: eph }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return importSchoolKey(await aesDec(k, w), extractable);
+  }
+
+  /* ---------- קוד שחזור ---------- */
+  var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* בלי O/0/I/1 — קל להקליד מדף מודפס */
+  function newRecoveryCode() {
+    var b = rand(20), out = '';
+    for (var i = 0; i < 20; i++) out += ALPHA[b[i] % 32];
+    return out.match(/.{4}/g).join('-');
+  }
+  function normRecovery(code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  async function wrapRecovery(code, schoolKey) {
+    var salt = rand(16);
+    var raw = new Uint8Array(await S.exportKey('raw', schoolKey));
+    var box = await aesEnc(await passKey(normRecovery(code), salt, REC_ITER), raw);
+    return { salt: b64(salt), iter: REC_ITER, iv: box.iv, ct: box.ct };
+  }
+  async function unwrapRecovery(code, w) {
+    var raw = await aesDec(await passKey(normRecovery(code), unb64(w.salt), w.iter || REC_ITER), w);
+    return importSchoolKey(raw, true);
+  }
+
+  /* ---------- טביעת אצבע של מפתח ציבורי ----------
+     מנהל.ת מקריא.ה לרכז.ת את 8 התווים לפני שהרכז.ת מאשר.ת גישה.
+     כך גם מי ששולט בשרת לא יכול להחליף בשקט את המפתח הציבורי בשלו. */
+  async function fingerprint(pubJwk) {
+    var h = new Uint8Array(await S.digest('SHA-256', TE.encode(pubJwk.crv + '|' + pubJwk.x + '|' + pubJwk.y)));
+    var s = '';
+    for (var i = 0; i < 4; i++) s += ('0' + h[i].toString(16)).slice(-2);
+    return (s.slice(0, 4) + '-' + s.slice(4)).toUpperCase();
+  }
+
+  /* ---------- שדות מוצפנים ---------- */
+  /* "v1." + iv + "." + ct — מחרוזת אחת שנשמרת בתא בגיליון */
+  async function encJSON(key, obj) {
+    var box = await aesEnc(key, TE.encode(JSON.stringify(obj)));
+    return 'v1.' + box.iv + '.' + box.ct;
+  }
+  async function decJSON(key, s) {
+    if (!s) return null;
+    var p = String(s).split('.');
+    if (p[0] !== 'v1' || p.length !== 3) throw new Error('badcipher');
+    return JSON.parse(TD.decode(await aesDec(key, { iv: p[1], ct: p[2] })));
+  }
+  async function encBytes(key, bytes) { var box = await aesEnc(key, bytes); return 'v1.' + box.iv + '.' + box.ct; }
+  async function decBytes(key, s) { var p = String(s).split('.'); return aesDec(key, { iv: p[1], ct: p[2] }); }
+
+  /* ---------- מפתח קישור למנטור (24.10.26) ----------
+     מפתח AES נפרד לכל קישור. הוא נכנס לחלק של הקישור שאחרי # — את החלק הזה הדפדפן לא שולח לשרת אף פעם.
+     כך המנטור רואה את שמות התלמידים שאצלו, והשרת עדיין לא. */
+  async function keyToB64u(key) { return b64(await S.exportKey('raw', key)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  async function keyFromB64u(s) {
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    return importSchoolKey(unb64(s), false);
+  }
+  function randToken(n) { var b = rand(n || 18); return b64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+
+  /* ---------- זכירה במכשיר (לא חובה) ----------
+     המפתח נשמר ב-IndexedDB כאובייקט שאי אפשר לייצא (extractable=false):
+     הדף יכול להשתמש בו, אבל אי אפשר "להעתיק" אותו החוצה. נמחק ביציאה. */
+  var DB = 'chanichut-keys', ST = 'k';
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(ST); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  async function remember(id, schoolKey, days) {
+    try {
+      var raw = await S.exportKey('raw', schoolKey);
+      var k = await importSchoolKey(raw, false);
+      var db = await idb();
+      await new Promise(function (res, rej) {
+        var t = db.transaction(ST, 'readwrite');
+        t.objectStore(ST).put({ key: k, until: Date.now() + days * 864e5 }, id);
+        t.oncomplete = res; t.onerror = function () { rej(t.error); };
+      });
+      db.close();
+      return true;
+    } catch (e) { return false; }
+  }
+  async function recall(id) {
+    try {
+      var db = await idb();
+      var v = await new Promise(function (res, rej) {
+        var r = db.transaction(ST).objectStore(ST).get(id);
+        r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+      });
+      db.close();
+      if (!v || v.until < Date.now()) { if (v) forget(id); return null; }
+      return v.key;
+    } catch (e) { return null; }
+  }
+  async function forget(id) {
+    try {
+      var db = await idb();
+      await new Promise(function (res) { var t = db.transaction(ST, 'readwrite'); t.objectStore(ST).delete(id); t.oncomplete = res; t.onerror = res; });
+      db.close();
+    } catch (e) {}
+  }
+
+  root.CK = {
+    ok: !!S, b64: b64, unb64: unb64,
+    newSchoolKey: newSchoolKey, newUserKeys: newUserKeys, unlockPriv: unlockPriv,
+    wrapFor: wrapFor, unwrap: unwrap,
+    newRecoveryCode: newRecoveryCode, wrapRecovery: wrapRecovery, unwrapRecovery: unwrapRecovery,
+    fingerprint: fingerprint, encJSON: encJSON, decJSON: decJSON, encBytes: encBytes, decBytes: decBytes,
+    remember: remember, recall: recall, forget: forget, keyToB64u: keyToB64u, keyFromB64u: keyFromB64u, randToken: randToken
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>(function(){var P=Promise.resolve();window.CK=Object.assign(window.CK||{},{keyFromB64u:function(){return P.then(function(){return 'k'})},decJSON:function(k,e){return P.then(function(){return e==='R'?[{id:'S1',name:'תלמיד.ה לדוגמה',cls:'יא',mg:'חשמל'}]:JSON.parse(e)})},encJSON:function(k,o){return P.then(function(){return JSON.stringify(o)})}});
+window.API={call:function(a,q){return P.then(function(){return a==='mentorGet'?{ok:true,school:'',employer:'מקום עבודה לדוגמה',today:'2027-02-10',lockDay:15,roster:'R',students:[{id:'S1',days:[0,2],mg:'חשמל',cls:'יא',locked:{}}],att:{},fb:{}}:{ok:true,at:'2027-02-10'}})}};
+if(!/k=/.test(location.search+location.hash))history.replaceState(null,'','?k=abcdefghijklmnopqrstuvwx#AAAA');})();</script>
+<script>/* מילון עברית → ערבית למערכת החניכות (נבנה אוטומטית מהטקסטים במסכים, 10.11.26). משמש את i18n.js */
+window.I18N_AR = {
+"עמידה מול קהל והצגת רעיון":"الوقوف أمام جمهور وعرض فكرة",
+"תקשורת ושירות ללקוחות":"التواصل مع الزبائن وتقديم الخدمة",
+"יוזמה לקידום מקום העבודה":"المبادرة لتطوير مكان العمل",
+"לקיחת אחריות":"تحمّل المسؤولية",
+"מתן וקבלה של ביקורת בונה":"تقديم وتلقّي النقد البنّاء",
+"קשר טוב עם אנשי צוות ומבוגרים":"علاقة جيدة مع أفراد الطاقم والبالغين",
+"התייעצות והקשבה לדעות שונות":"التشاور والإصغاء لآراء مختلفة",
+"השקעה ורצון להשתפר":"بذل الجهد والرغبة في التحسّن",
+"יש לתלמיד.ה מנטור.ית קבוע.ה":"للطالب/ة مرشد/ة ثابت/ة",
+"העבודה מתאימה למגמה שהתלמיד.ה לומד.ת":"العمل ملائم للتخصص الذي يتعلمه/تتعلمه الطالب/ة",
+"סביבת העבודה בטוחה ומכבדת":"بيئة العمل آمنة ومحترِمة",
+"מה רמת התלמיד.ה היום?":"ما هو مستوى الطالب/ة اليوم؟",
+"מה רמת התלמיד.ה היום · 1 עד 4 (4 = רמה גבוהה)":"ما هو مستوى الطالب/ة اليوم · من 1 إلى 4 (4 = مستوى عالٍ)",
+"תנאי החניכות":"شروط التدريب المهني",
+"רמה נמוכה":"مستوى منخفض",
+"רמה בסיסית":"مستوى أساسي",
+"רמה טובה":"مستوى جيد",
+"רמה גבוהה":"مستوى عالٍ",
+"לא יודע.ת":"لا أعرف",
+"אישור רכז.ת החניכות":"مصادقة مركّز/ة التدريب المهني",
+"תלוש שכר: ראיתי תלוש עדכני":"قسيمة الراتب: اطّلعت على قسيمة محدّثة",
+"ביטוח: ראיתי אישור בתוקף":"التأمين: اطّلعت على تصديق ساري المفعول",
+". פעמיים בשנה, כ-5 דקות לתלמיד.ה: עד כמה העבודה אצלכם עוזרת לו או לה להתפתח, ומה הרמה היום. התשובות הפתוחות מוצפנות ורק בית הספר קורא אותן.":". مرتين في السنة، نحو 5 دقائق لكل طالب/ة: إلى أي مدى يساعد العمل لديكم الطالب/ة على التطوّر، وما هو المستوى اليوم. الإجابات المفتوحة مشفّرة والمدرسة فقط تقرؤها.",
+"סרטוני הדרכה":"فيديوهات إرشاد",
+"\" aria-label=\"חיפוש\">":"\" aria-label=\"بحث\">",
+"\", \"אין תעסוקה ב-":"\", \"لا يوجد تشغيل في ",
+"\", \"מה חסר ל":"\", \"ما الذي ينقص ",
+"\", \"מצא מעסיקים ל":"\", \"ابحث عن مشغِّلين لـ",
+"\". לתלמיד.ה אחד.ת: \"":"\". لطالب/ة واحد/ة: \"",
+"\">אין":"\">لا يوجد",
+"\">ביטול הסימון":"\">إلغاء التحديد",
+"\">התקבל":"\">استُلم",
+"% בפנים)":"% داخلي)",
+"% ל-":"% لـ",
+"% מהמועסקים בתעסוקת פנים (":"% من العاملين في تشغيل داخلي (",
+"%) · נקודת הפתיחה":"%) · نقطة الانطلاق",
+"%) ו":"%) و",
+"%) והמגזר ה":"%) والقطاع ",
+"(?:יום\\s+|(?:^|[^\\u0590-\\u05EA])ב)(":"(?:יום\\s+|(?:^|[^\\u0590-\\u05EA])ב)(",
+"(\\d{1,2})\\s*[בל]?(":"(\\d{1,2})\\s*[בל]?(",
+"(^|[^\\u0590-\\u05EA])ו?":"(^|[^\\u0590-\\u05EA])ו?",
+"(^|[^\\u0590-\\u05EAa-zA-Z'])[שלבהומכ]{0,2}":"(^|[^\\u0590-\\u05EAa-zA-Z'])[שלבהומכ]{0,2}",
+"({} ימי עבודה ברצף)":"({} أيام عمل متتالية)",
+"({}% בפנים)":"({}% داخلي)",
+"(אוטומטי: ימים ✓ × שעות ליום, או לפי הגעה ויציאה)":"(تلقائي: أيام ✓ × ساعات في اليوم، أو حسب الوصول والمغادرة)",
+"(גיל":"(العمر",
+"(הגיע|הגיעה|הגיעו|נכח|נכחה|נכחו|נוכח|נוכחת|נוכחות|בא|באה|באו|היה|הייתה|היתה|היו|עבד|עבדה|עבדו|עובד|עובדת|איחר|איחרה|איחרו|הופיע|הופיעה|הופיעו)":"(הגיע|הגיעה|הגיעו|נכח|נכחה|נכחו|נוכח|נוכחת|נוכחות|בא|באה|באו|היה|הייתה|היתה|היו|עבד|עבדה|עבדו|עובד|עובדת|איחר|איחרה|איחרו|הופיע|הופיעה|הופיעו)",
+"(ידני)":"(يدوي)",
+"(לא\\s+(הגיע|הגיעה|הגיעו|נכח|נכחה|נכחו|היה|הייתה|היתה|היו|בא|באה|באו|עבד|עבדה|עבדו|הופיע|הופיעה|הופיעו)|חיסור|חיסר|חיסרה|החסיר|החסירה|נעדר|נעדרה|נעדרו|חולה)":"(לא\\s+(הגיע|הגיעה|הגיעו|נכח|נכחה|נכחו|היה|הייתה|היתה|היו|בא|באה|באו|עבד|עבדה|עבדו|הופיע|הופיעה|הופיעו)|חיסור|חיסר|חיסרה|החסיר|החסירה|נעדר|נעדרה|נעדרו|חולה)",
+"(מחנך.ת":"(المربّي/ة",
+"(רכז.ת שכבה":"(مركّز/ة الطبقة",
+")(?=$|[^\\u0590-\\u05EA])|יום\\s+([א-ו])['׳’]":")(?=$|[^\\u0590-\\u05EA])|יום\\s+([א-ו])['׳’]",
+"). הסימון יחליף אותו אצל התלמיד.ה הזה.ה.":"). سيحلّ التحديد محلّه لدى هذا/هذه الطالب/ة.",
+"). כדאי לבדוק את התאריך.":"). يُستحسن التحقق من التاريخ.",
+"). כדאי לנסות שוב":"). يُستحسن المحاولة مرة أخرى",
+"). כדאי לרענן את הדף.":"). يُستحسن تحديث الصفحة.",
+", {} ימים עוד לא סומנו":"، {} أيام لم تُحدَّد بعد",
+", בעותק סמוי":"، بنسخة مخفية",
+", בצבע הרמזור":"، بلون الإشارة الضوئية",
+", הכול מסומן":"، كل شيء محدَّد",
+", וגם זה יינעל.":"، وسيُقفل هذا أيضًا.",
+", ולכן אי אפשר לסמן כאן.":"، لذلك لا يمكن التحديد هنا.",
+", ולכן אין גרף.":"، لذلك لا يوجد رسم بياني.",
+", מהמרחב ·":"، من الحيّز ·",
+", פורים.":"، عيد المساخر (بوريم).",
+", רכז.ת החניכות ב":"، مركّز/ة التلمذة المهنية في ",
+". אנחנו בית ספר להכשרה מקצועית של משרד העבודה, ותלמידי מגמת":". نحن مدرسة للتأهيل المهني تابعة لوزارة العمل، وطلاب تخصص",
+". אפשר גם לכתוב כאן, למשל \"סמן ש":". يمكن أيضًا الكتابة هنا، مثلًا \"سجّل أن ",
+". אפשר גם לכתוב כאן, למשל \"סמן ש{} הגיע היום\".":". يمكن أيضًا الكتابة هنا، مثلًا \"سجّل أن {} حضر اليوم\".",
+". בבורר ובגרף מסומן \"דיווח חיצוני\", ולא נכנס להשוואה.":". في أداة الاختيار وفي الرسم البياني يظهر \"تقرير خارجي\"، ولا يدخل في المقارنة.",
+". הדיווח הוא על החודש שעבר.":". التقرير عن الشهر الماضي.",
+". המספרים כאן על":". الأرقام هنا عن",
+". הסימון הקודם יוחלף.":". سيُستبدل التحديد السابق.",
+". הקוד שהגיע במייל פותח אותה. מי שכבר ברשימה נשאר.ת כפי שמילאת; חדשים נוספים; מי שלא ברשימה מסומנ.ת לבדיקה ולא נמחק.ת.":". الرمز الذي وصل بالبريد الإلكتروني يفتحها. من هو/هي في القائمة يبقى كما عبّأت؛ الجدد يُضافون؛ ومن ليس/ت في القائمة يُعلَّم/تُعلَّم للفحص ولا يُحذف/تُحذف.",
+". לשמור בכל זאת?":". هل تريد/ين الحفظ رغم ذلك؟",
+". פעמיים בשנה, כ-3 דקות לתלמיד.ה: עד כמה העבודה אצלכם עוזרת לו או לה להתפתח ב-18 תחומים. התשובות הפתוחות מוצפנות ורק בית הספר קורא אותן.":". مرتين في السنة، نحو 3 دقائق لكل طالب/ة: إلى أي مدى يساعده/ها العمل لديكم على التطور في 18 مجالًا. الإجابات المفتوحة مشفّرة ولا تقرؤها إلا المدرسة.",
+"0 מתוך 9 ימים":"0 من أصل 9 أيام",
+"0 תלמידים":"0 طلاب",
+"18 תחומים · פברואר ויוני":"18 مجالًا · شباط وحزيران",
+": טרם דיווח":": لم يُقدَّم تقرير بعد",
+": מ-":": من ",
+"<input type=\"search\" placeholder=\"חיפוש: בית ספר, סמל, מפקח.ת, רשת\" value=\"":"<input type=\"search\" placeholder=\"بحث: مدرسة، رمز، مفتش/ة، شبكة\" value=\"",
+"= במידה מועטה ·":"= بدرجة قليلة ·",
+"= במידה רבה":"= بدرجة كبيرة",
+"? אחרי התיקון צריך להגיש שוב.":"؟ بعد التصحيح يجب التقديم من جديد.",
+"Excel או CSV: שיבוץ תלמידים למעסיקים, מעסיקים חדשים נוספים לבד":"Excel أو CSV: تنسيب الطلاب لدى المشغِّلين، المشغِّلون الجدد يُضافون تلقائيًا",
+"PDF · הנוסח המחייב":"PDF · الصيغة المُلزِمة",
+"[שם]":"[الاسم]",
+"{} · {} · {} · מפקח.ת פדגוגי.ת: {}":"{} · {} · {} · مفتش/ة تربوي/ة: {}",
+"{} · {} · מתוך מי שדיווחו":"{} · {} · من بين من قدّموا تقريرًا",
+"{} · {} מתוך {}":"{} · {} من أصل {}",
+"{} · {} תלמידים":"{} · {} طلاب",
+"{} · {} תלמידים · {}/{} מגמות הוגשו":"{} · {} طلاب · قُدِّم {}/{} تخصصات",
+"{} · דיווח חיצוני":"{} · تقرير خارجي",
+"{} · הערות ושעות · {}":"{} · ملاحظات وساعات · {}",
+"{} · הקוד יישלח אל":"{} · سيُرسل الرمز إلى",
+"{} · רכז.ת החניכות":"{} · مركّز/ة التلمذة المهنية",
+"{} · תעסוקה בחניכות · {}":"{} · التشغيل في التلمذة المهنية · {}",
+"{} בלי אף מועסק.ת":"{} بلا أي عامل/ة",
+"{} בלי כיתה או מגמה · לא ייכנסו":"{} بلا صف أو تخصص · لن يُضافوا",
+"{} בלי מקום עבודה:":"{} بلا مكان عمل:",
+"{} ברצף":"{} على التوالي",
+"{} בתי ספר":"{} مدارس",
+"{} חדשים":"{} جدد",
+"{} יוצאות היום":"{} تخرج اليوم",
+"{} ימים לא סומנו":"{} أيام لم تُحدَّد",
+"{} ימים עדיין לא סומנו":"{} أيام لم تُحدَّد بعد",
+"{} ירוק · {} כתום · {} אדום · {} {}":"{} أخضر · {} برتقالي · {} أحمر · {} {}",
+"{} כבר הוגשה ל{}.":"{} قُدِّمت مسبقًا لـ{}.",
+"{} ל{}.":"{} لـ{}.",
+"{} לא ברשימה":"{} ليسوا في القائمة",
+"{} לא הגיע.ה לתעסוקה ב-{} {}.{}":"{} لم يحضر/تحضر إلى التشغيل في {} {}.{}",
+"{} לא הגיע.ה לתעסוקה ב-{} {}.{}{}":"{} لم يحضر/تحضر إلى التشغيل في {} {}.{}{}",
+"{} לפי מגמה":"{} حسب التخصص",
+"{} מגמות · דיווח חיצוני":"{} تخصصات · تقرير خارجي",
+"{} מול {}":"{} مقابل {}",
+"{} מחנכים · {} רכזי שכבה · אישור גישה":"{} مربّين · {} مركّزي طبقات · مصادقة على الوصول",
+"{} מעסיקים":"{} مشغِّلين",
+"{} מעסיקים · {} תלמידים":"{} مشغِّلين · {} طلاب",
+"{} מעסיקים · כולל פרטי קשר":"{} مشغِّلين · بما في ذلك تفاصيل الاتصال",
+"{} מעסיקים{}":"{} مشغِّلين{}",
+"{} מתוך {}":"{} من أصل {}",
+"{} מתוך {} ·":"{} من أصل {} ·",
+"{} מתוך {} בתי ספר טרם דיווחו ל{}. המספרים כאן על {} שדיווחו.":"{} من أصل {} مدارس لم تقدّم تقريرًا بعد لـ{}. الأرقام هنا عن {} التي قدّمت.",
+"{} מתוך {} בתי ספר לא מופיעים בקובץ של {}. המספרים כאן על {} שבקובץ.":"{} من أصل {} مدارس لا تظهر في ملف {}. الأرقام هنا عن {} الموجودة في الملف.",
+"{} מתוך {} בתי ספר שדיווחו מתחת ל-40% תעסוקה.":"{} من أصل {} مدارس قدّمت تقريرًا تحت 40% تشغيل.",
+"{} מתוך {} דיווחו":"{} من أصل {} قدّموا تقريرًا",
+"{} מתוך {} לפחות":"{} من أصل {} على الأقل",
+"{} מתוך {} מועסקים ({}%) · נקודת הפתיחה":"{} من أصل {} عاملون ({}%) · نقطة الانطلاق",
+"{} מתוך {} מועסקים · {}":"{} من أصل {} عاملون · {}",
+"{} מתוך {} תלמידים מועסקים ({}%).":"{} من أصل {} طلاب عاملون ({}%).",
+"{} מתוך {} תלמידים{}":"{} من أصل {} طلاب{}",
+"{} מתוך {}{}{}":"{} من أصل {}{}{}",
+"{} נשלחו":"أُرسل {}",
+"{} עוד לא הוגש":"{} لم يُقدَّم بعد",
+"{} עסקים עד {} ק\"מ{}":"{} مصالح حتى {} كم{}",
+"{} קיימים":"{} موجودون",
+"{} ש\"ש · 100 שעות חניכות לתלמיד.ה בשנה":"{} ساعات أسبوعية · 100 ساعة تلمذة مهنية لكل طالب/ة في السنة",
+"{} שעות":"{} ساعات",
+"{} תזכורות על היעדרות":"{} تذكيرات بشأن الغياب",
+"{} תלמידים":"{} طلاب",
+"{} תלמידים בכיתה":"{} طلاب في الصف",
+"{} תלמידים בלי מקום עבודה ובלי \"סיבת אי-העסקה\". צריך להשלים בתיק לפני הייצוא.":"{} طلاب بلا مكان عمل وبلا \"سبب عدم التشغيل\". يجب الاستكمال في الملف قبل التصدير.",
+"{} תלמידים{}{}":"{} طلاب{}{}",
+"{}% מהמועסקים בתעסוקת פנים ({} תלמידים).":"{}% من العاملين في تشغيل داخلي ({} طلاب).",
+"{}, בצבע הרמזור":"{}، بلون الإشارة الضوئية",
+"{}. הדיווח הוא על החודש שעבר.":"{}. التقرير عن الشهر الماضي.",
+"{}.{} מסומן כיום בלי תעסוקה ({}). הסימון יחליף אותו אצל התלמיד.ה הזה.ה.":"{}.{} محدَّد كيوم بلا تشغيل ({}). سيحلّ التحديد محلّه لدى هذا/هذه الطالب/ة.",
+"{}.{} עוד לא הגיע, ולכן אי אפשר לסמן נוכחות ליום הזה.":"{}.{} لم يحن بعد، لذلك لا يمكن تسجيل الحضور لهذا اليوم.",
+"{}: {} ימי עבודה ברצף בלי להגיע לתעסוקה":"{}: {} أيام عمل متتالية دون الحضور إلى التشغيل",
+"{}: {} מועסקים · {} בתעסוקת חוץ, {} בתעסוקת פנים{}":"{}: {} عاملون · {} في تشغيل خارجي، {} في تشغيل داخلي{}",
+"{}: {} מתוך {} ימים":"{}: {} من أصل {} أيام",
+"{}: {} תלמידים{} {}":"{}: {} طلاب{} {}",
+"{}: {}.{} בלי תעסוקה":"{}: {}.{} بلا تشغيل",
+"{}: {}.{} בלי תעסוקה · {}":"{}: {}.{} بلا تشغيل · {}",
+"{}: טרם דיווח":"{}: لم يُقدَّم تقرير بعد",
+"{}{} · בלי שמות":"{}{} · بلا أسماء",
+"{}אבני הדרך של השנה":"{}المراحل الأساسية للسنة",
+"{}איפה עובד.ת":"{}أين يعمل/تعمل",
+"{}אישור גישה":"{}مصادقة على الوصول",
+"{}אישור ומיזוג":"{}مصادقة ودمج",
+"{}אשף מציאת מעסיקים":"{}معالج البحث عن مشغِّلين",
+"{}ביטול הקישור":"{}إلغاء الرابط",
+"{}ביקרתי שם היום":"{}زرت المكان اليوم",
+"{}דוח להדפסה":"{}تقرير للطباعة",
+"{}דיברתי איתם היום":"{}تحدثت معهم اليوم",
+"{}דיווח נוכחות":"{}تقرير الحضور",
+"{}הגאנט השנתי":"{}المخطط الزمني السنوي",
+"{}הדפסה":"{}طباعة",
+"{}הדפסה או שמירה כ-PDF":"{}طباعة أو حفظ كـ PDF",
+"{}הוספה":"{}إضافة",
+"{}הוספה כמעסיק":"{}إضافة كمشغِّل",
+"{}הוספת עסק בית-ספרי":"{}إضافة مصلحة مدرسية",
+"{}הוספת פעילות":"{}إضافة نشاط",
+"{}היסטוריית שיבוץ":"{}سجل التنسيب",
+"{}המסננת":"{}المِصفاة",
+"{}העלאת קבלה":"{}رفع إيصال",
+"{}העתקה":"{}نسخ",
+"{}העתקת הרשימה":"{}نسخ القائمة",
+"{}חזרה":"{}رجوع",
+"{}חיפוש":"{}بحث",
+"{}יום בלי תעסוקה":"{}يوم بلا تشغيل",
+"{}יומן":"{}يوميات",
+"{}ייצוא":"{}تصدير",
+"{}ימי עבודה ונוכחות":"{}أيام العمل والحضور",
+"{}כן":"{}نعم",
+"{}לדיווח על {}":"{}للتقرير عن {}",
+"{}לכל {}":"{}لكل {}",
+"{}לפי תלמיד.ה":"{}حسب الطالب/ة",
+"{}לפניות":"{}إلى التوجّهات",
+"{}מאגר מעסיקים":"{}قاعدة بيانات المشغِّلين",
+"{}מה ישתנה":"{}ما الذي سيتغيّر",
+"{}מחיקה":"{}حذف",
+"{}מחיקה מהרשימה":"{}حذف من القائمة",
+"{}מי נכנס.ת למערכת":"{}من دخل/ت إلى النظام",
+"{}מסמכים":"{}مستندات",
+"{}מסננת החניכות":"{}مِصفاة التلمذة المهنية",
+"{}מעסיק חדש":"{}مشغِّل جديد",
+"{}מעסיקים בחוץ":"{}مشغِّلون خارجيون",
+"{}מצב התלמיד.ה":"{}وضع الطالب/ة",
+"{}מקבלי תזכורות היעדרות":"{}مستلمو تذكيرات الغياب",
+"{}משיכת סימוני המנטור.ית":"{}جلب تحديدات المرشد/ة",
+"{}נתקלתם בבעיה?":"{}واجهتم مشكلة؟",
+"{}סיום":"{}إنهاء",
+"{}סעיף 117":"{}البند 117",
+"{}עדכון":"{}تحديث",
+"{}עסק בית-ספרי":"{}مصلحة مدرسية",
+"{}עסק בית-ספרי חדש":"{}مصلحة مدرسية جديدة",
+"{}עסקים במפה":"{}مصالح على الخريطة",
+"{}עריכת הפרטים":"{}تعديل التفاصيل",
+"{}פניות":"{}توجّهات",
+"{}פניות {}":"{}توجّهات {}",
+"{}פתיחה":"{}فتح",
+"{}פתיחה לתיקון":"{}فتح للتصحيح",
+"{}פתיחה עם הקוד":"{}فتح بالرمز",
+"{}קישור למנטור.ית":"{}رابط للمرشد/ة",
+"{}קשר":"{}اتصال",
+"{}שיוך תלמידים":"{}ربط الطلاب",
+"{}שלב בפירמידה":"{}مرحلة في الهرم",
+"{}שמירה":"{}حفظ",
+"{}תובנות":"{}استنتاجات",
+"{}תזכורות":"{}تذكيرات",
+"{}תזכורות · {}":"{}تذكيرات · {}",
+"{}תלמיד.ה חדש.ה":"{}طالب/ة جديد/ة",
+"{}תלמידים":"{}طلاب",
+"{}׳":"{}׳",
+"· {} במגמה שהוגשה":"· {} في التخصص الذي قُدِّم",
+"· {} בתי ספר עם המגמה {}":"· {} مدارس فيها تخصص {}",
+"· {} ימים עוד לא סומנו":"· {} أيام لم تُحدَّد بعد",
+"· {} כבר במערכת · לא ייכנסו שוב":"· {} موجودون في النظام · لن يُضافوا مجددًا",
+"· {} כבר היו מסומנים כאן":"· {} كانوا محدَّدين هنا مسبقًا",
+"· {} משובי מעסיק":"· {} تقييمات من المشغِّل",
+"· {} מתוך {} מגמות":"· {} من أصل {} تخصصات",
+"· {} מתוך {} תלמידים":"· {} من أصل {} طلاب",
+"· {} סימנו נוכחות":"· {} سجّلوا الحضور",
+"· {} עזבו":"· {} غادروا",
+"· {} פרטים הושלמו":"· {} تفاصيل اكتملت",
+"· {} שעות{}":"· {} ساعات{}",
+"· {} תלמידים נוספו":"· أُضيف {} طلاب",
+"· {} תלמידים{}. הקוד שהגיע במייל פותח אותה. מי שכבר ברשימה נשאר.ת כפי שמילאת; חדשים נוספים; מי שלא ברשימה מסומנ.ת לבדיקה ולא נמחק.ת.":"· {} طلاب{}. الرمز الذي وصل بالبريد الإلكتروني يفتحها. من هو/هي في القائمة يبقى كما عبّأت؛ الجدد يُضافون؛ ومن ليس/ت في القائمة يُعلَّم/تُعلَّم للفحص ولا يُحذف/تُحذف.",
+"· ב":"· في ",
+"· ב{} {}":"· في {} {}",
+"· ב{} {} מועסקים":"· في {} {} عاملون",
+"· ב{} {} מתוך {} ({}%)":"· في {} {} من أصل {} ({}%)",
+"· ב{} {}%":"· في {} {}%",
+"· באיחור":"· متأخر",
+"· בלי מקום עבודה":"· بلا مكان عمل",
+"· בלי שמות":"· بلا أسماء",
+"· דיווח חיצוני":"· تقرير خارجي",
+"· דיווחו":"· قدّموا تقريرًا",
+"· דיווחו {}":"· قدّم {} تقريرًا",
+"· האחוזים רק על מי שדיווחו":"· النسب فقط لمن قدّموا تقريرًا",
+"· הועלתה":"· رُفعت",
+"· הטופס מולא":"· عُبّئ النموذج",
+"· היום":"· اليوم",
+"· הערה:":"· ملاحظة:",
+"· הערות ושעות ·":"· ملاحظات وساعات ·",
+"· הקוד יישלח אל":"· سيُرسل الرمز إلى",
+"· הקשה שנייה =":"· نقرة ثانية =",
+"· זוהו:":"· تم التعرّف على:",
+"· זוהו: {}":"· تم التعرّف على: {}",
+"· טיוטה מ-":"· مسودة من ",
+"· ידני, במקום החישוב":"· يدوي، بدلًا من الحساب",
+"· כניסה:":"· دخول:",
+"· לא מאושר":"· غير مُصادَق",
+"· לפי כיתה":"· حسب الصف",
+"· מ-":"· من ",
+"· מולא":"· عُبّئ",
+"· מולא בקישור המנטור.ית":"· عُبّئ عبر رابط المرشد/ة",
+"· מנהל.ת העבודה":"· مدير/ة العمل",
+"· מנטור.ית":"· المرشد/ة",
+"· מסלול":"· مسار",
+"· מספר פעולה":"· رقم الفعالية",
+"· מערכת רכזי החניכות":"· نظام مركّزي التلمذة المهنية",
+"· מפקח.ת פדגוגי.ת:":"· مفتش/ة تربوي/ة:",
+"· מתוך מי שדיווחו":"· من بين من قدّموا تقريرًا",
+"· נשלחה":"· أُرسلت",
+"· סה״כ":"· المجموع",
+"· פנים":"· داخلي",
+"· קבוצה":"· مجموعة",
+"· רכז.ת החניכות":"· مركّز/ة التلمذة المهنية",
+"· רכז.ת השכבה מעודכנ.ת.":"· مركّز/ة الطبقة على اطّلاع.",
+"· שלישית מנקה. היעדרות באישור, הערה ושעות: בכפתור \"הערה או שעות\" של התלמיד.ה.":"· الثالثة تمسح. غياب بمبرر، ملاحظة وساعات: عبر زر \"ملاحظة أو ساعات\" الخاص بالطالب/ة.",
+"· שנת לידה":"· سنة الميلاد",
+"· שנת לידה {} (גיל {} בערך)":"· سنة الميلاد {} (العمر {} تقريبًا)",
+"· תוכנית השלמה:":"· خطة استكمال:",
+"· תזכורת למחנך.ת תצא ב-16:00":"· سيُرسل تذكير للمربّي/ة في الساعة 16:00",
+"· תעסוקה בחניכות ·":"· التشغيل في التلمذة المهنية ·",
+"· תקלה":"· خلل",
+"א":"أحد",
+"אבגדהו":"אבגדהו",
+"אבגדהוש":"אבגדהוש",
+"אבטחה":"حراسة وأمن",
+"אבני הדרך של השנה":"المراحل الأساسية للسنة",
+"אדום ·":"أحمر ·",
+"אדריכל":"مهندس معماري",
+"אדריכלות":"هندسة معمارية",
+"אדריכלות, נגרות ובנייה":"هندسة معمارية، نجارة وبناء",
+"אוגוסט":"آب",
+"אוטוטק/אוטוטרוניקה":"أوتوتك/أوتوترونيكا",
+"אוטוטרוניקה":"أوتوترونيكا",
+"אוטומטי":"تلقائي",
+"אופטיקאים":"بصريات",
+"אופטיקה":"بصريات",
+"אופק תעסוקתי":"أفق تشغيلي",
+"אוקטובר":"تشرين الأول",
+"אוריינות לשונית, תקשורת ועמידה מול קהל":"معرفة لغوية، تواصل ومواجهة جمهور",
+"אזור":"منطقة",
+"אחוז התעסוקה ·":"نسبة التشغيل ·",
+"אחוז התעסוקה לפי בית ספר":"نسبة التشغيل حسب المدرسة",
+"אחוז התעסוקה לפי בית ספר ומגמה":"نسبة التشغيل حسب المدرسة والتخصص",
+"אחר":"آخر",
+"אחר / חדש…":"آخر / جديد…",
+"אחראי.ת · מועד":"المسؤول/ة · الموعد",
+"אחרי {} ברצף גם לרכז.ת השכבה":"بعد {} أيام متتالية، أيضًا لمركّز/ة الطبقة",
+"אחרי ההגשה החודש נעול.":"بعد التقديم يُقفل الشهر.",
+"אחרי שיש תלמידים, הכיתות יופיעו כאן.":"بعد إضافة طلاب، ستظهر الصفوف هنا.",
+"אחרי שממלאים את המסננת, לוחצים \"שמירה\" למעלה.":"بعد تعبئة المِصفاة، اضغط/ي \"حفظ\" في الأعلى.",
+"אחריות אישית והתמדה":"مسؤولية شخصية ومثابرة",
+"אטרקציה":"مرفق ترفيهي",
+"אי אפשר לסמן את היום הזה":"لا يمكن تحديد هذا اليوم",
+"אי אפשר לשבץ אצל מעסיק שלא אושר במסננת":"لا يمكن التنسيب لدى مشغِّل لم يُصادَق عليه في المِصفاة",
+"איזו מגמה להגיש? למשל: הגש את הנוכחות של":"أي تخصص تريد/ين تقديمه؟ مثلًا: قدّم حضور",
+"איזו מגמה להגיש? למשל: הגש את הנוכחות של {}.":"أي تخصص تريد/ين تقديمه؟ مثلًا: قدّم حضور {}.",
+"איך":"كيف",
+"איך מדווחים":"كيف نبلّغ",
+"הסבר על המערכת, שלב אחרי שלב":"شرح عن المنظومة، خطوة بخطوة",
+"עברית וערבית":"بالعبرية والعربية",
+"איך את.ה מדמיין.ת את המקום?":"كيف تتخيّل/ين المكان؟",
+"איך האווירה בארגון?":"كيف هي الأجواء في المؤسسة؟",
+"איך הארגון משפיע על הקהילה?":"كيف تؤثر المؤسسة على المجتمع؟",
+"איך הייתה החוויה?":"كيف كانت التجربة؟",
+"איך התחלת בתחום?":"كيف بدأت في المجال؟",
+"איך נראה יום עבודה?":"كيف يبدو يوم العمل؟",
+"אילו כישורים צריך?":"ما المهارات المطلوبة؟",
+"אין":"لا يوجد",
+"אין אף סימון ב:":"لا يوجد أي تحديد في:",
+"אין אף סימון ב: {}, וגם זה יינעל.":"لا يوجد أي تحديد في: {}، وسيُقفل هذا أيضًا.",
+"אין בנקודת הפתיחה נתון למגמות שבהיקף שלך.":"لا توجد في نقطة الانطلاق معطيات للتخصصات ضمن نطاقك.",
+"אין בתי ספר בהיקף שלך":"لا توجد مدارس ضمن نطاقك",
+"אין הרשאה לפעולה הזו":"لا توجد صلاحية لهذا الإجراء",
+"אין חסם":"لا يوجد عائق",
+"אין טלפון":"لا يوجد هاتف",
+"אין טלפון במפה":"لا يوجد هاتف في الخريطة",
+"אין ימי עבודה":"لا توجد أيام عمل",
+"אין כאן עדיין משתמשים מאושרים. אפשר לפנות דרך \"לא מצאתי את עצמי\"":"لا يوجد هنا مستخدمون مُصادَقون بعد. يمكن التوجّه عبر \"لم أجد نفسي\"",
+"אין כרגע תלמידים בקישור הזה.":"لا يوجد حاليًا طلاب في هذا الرابط.",
+"אין מידע":"لا توجد معلومات",
+"אין מייל, לא תצא":"لا يوجد بريد إلكتروني، لن تُرسَل",
+"אין מיילים ברשימה":"لا توجد عناوين بريد إلكتروني في القائمة",
+"אין מעסיק מאושר לשיבוץ":"لا يوجد مشغِّل مُصادَق للتنسيب",
+"אין מרחב":"لا يوجد حيّز",
+"אין עדיין משתמשים מאושרים":"لا يوجد مستخدمون مُصادَقون بعد",
+"אין עדיין רכז.ת חניכות":"لا يوجد مركّز/ة تلمذة مهنية بعد",
+"אין עדיין תיעוד":"لا يوجد توثيق بعد",
+"אין עדיין.":"لا يوجد بعد.",
+"אין פניות עדיין":"لا توجد توجّهات بعد",
+"אין קישור פעיל":"لا يوجد رابط فعّال",
+"אין רישומים עדיין":"لا توجد تسجيلات بعد",
+"אין שיבוץ עד שיוסדר:":"لا تنسيب حتى تتم تسوية:",
+"אין שינוי":"لا يوجد تغيير",
+"אין שינויים":"لا توجد تغييرات",
+"אין תזכורות":"لا توجد تذكيرات",
+"אין תלמידים בכיתה.":"لا يوجد طلاب في الصف.",
+"אין תלמידים משובצים":"لا يوجد طلاب منسَّبون",
+"אין תלמידים משובצים אצל המעסיק":"لا يوجد طلاب منسَّبون لدى المشغِّل",
+"אין תלמידים עדיין.":"لا يوجد طلاب بعد.",
+"אין תלמידים.":"لا يوجد طلاب.",
+"אין תעסוקה ב-":"لا يوجد تشغيل في ",
+"אין תעסוקה ב-{}.{} לכיתה":"لا يوجد تشغيل في {}.{} للصف",
+"אין תעסוקה ב-{}.{} לכיתה {}":"لا يوجد تشغيل في {}.{} للصف {}",
+"אין, הכול הוגש":"لا يوجد، كل شيء قُدِّم",
+"אין. כולם":"لا يوجد. الجميع",
+"אינטייק מקדים עם המעסיק":"لقاء تعارف أوّلي مع المشغِّل",
+"איפה בית הספר?":"أين المدرسة؟",
+"איפה התלמידים בפירמידת החניכות":"أين الطلاب في هرم التلمذة المهنية",
+"איפה התלמידים עובדים":"أين يعمل الطلاب",
+"איפה עובד.ת":"أين يعمل/تعمل",
+"אירוע הוקרה למעסיקים ולמנטורים":"حفل تقدير للمشغِّلين والمرشدين",
+"איש קשר":"جهة اتصال",
+"איש קשר במעסיק":"جهة اتصال لدى المشغِّل",
+"איש.אשת קשר":"جهة الاتصال",
+"אישור גישה":"مصادقة على الوصول",
+"אישור ומיזוג":"مصادقة ودمج",
+"אישור רפואי":"تقرير طبي",
+"איתור מקום עבודה":"إيجاد مكان عمل",
+"אלקטרוניקה":"إلكترونيات",
+"אם הסיסמה תישכח, רק הקוד הזה פותח את המידע. להדפיס ולשמור במקום נעול. לא לשלוח במייל או בוואטסאפ.":"إذا نُسيت كلمة المرور، فهذا الرمز وحده يفتح المعلومات. يجب طباعته وحفظه في مكان مقفل. لا تُرسله بالبريد الإلكتروني أو بالواتساب.",
+"אם קיבלתם את הקישור מרכז.ת החניכות, בקשו ממנו/ה לשלוח אותו שוב.":"إذا وصلكم الرابط من مركّز/ة التلمذة المهنية، اطلبوا منه/ا إرساله مرة أخرى.",
+"אנחנו מחפשים מקום עבודה כמו":"نحن نبحث عن مكان عمل مثل",
+"אנרגיה":"طاقة",
+"אסמכתה":"مستند داعم",
+"אף בית ספר טרם דיווח":"لم تقدّم أي مدرسة تقريرًا بعد",
+"אף בית ספר לא דיווח ל":"لم تقدّم أي مدرسة تقريرًا لـ",
+"אף בית ספר לא דיווח ל{}, ולכן אין גרף.":"لم تقدّم أي مدرسة تقريرًا لـ{}، لذلك لا يوجد رسم بياني.",
+"אפריל":"نيسان",
+"אפשר למלא עכשיו או אחרי הביקור אצל המעסיק ·":"يمكن التعبئة الآن أو بعد الزيارة لدى المشغِّل ·",
+"אפשר לנסות שוב מחר, או לפנות לרכז.ת.":"يمكن المحاولة مرة أخرى غدًا، أو التوجّه إلى المركّز/ة.",
+"אפשר לרשום כאן רק ימים ב":"يمكن هنا تسجيل أيام في ",
+"אפשר לרשום כאן רק ימים ב{} (1.{} עד {}.{}). כדאי לבדוק את התאריך.":"يمكن هنا تسجيل أيام في {} فقط (1.{} حتى {}.{}). يُستحسن التحقق من التاريخ.",
+"אפשרות לשינויים":"إمكانية للتغييرات",
+"אצטדיון":"ملعب",
+"אצל":"لدى",
+"אצל {}":"لدى {}",
+"ארבעת השלבים, המחוון והמיפוי הכיתתי":"المراحل الأربع، المعايير والمسح الصفي",
+"ארגז הכלים":"صندوق الأدوات",
+"ארגז הכלים · משוב המעסיק על התלמיד":"صندوق الأدوات · تقييم المشغِّل للطالب",
+"ארגז הכלים של רכז.ת החניכות":"صندوق أدوات مركّز/ة التلمذة المهنية",
+"ארצי":"قطري",
+"אשמח לשיחה של עשר דקות, או להגיע לביקור קצר. מתי נוח לך?":"يسعدني إجراء محادثة لعشر دقائق، أو القدوم لزيارة قصيرة. متى يناسبك؟",
+"אשף מציאת מעסיקים":"معالج البحث عن مشغِّلين",
+"אשת קשר":"جهة اتصال",
+"אתמול":"أمس",
+"אתר":"موقع",
+"א׳":"أحد",
+"ב":"في",
+"ב-":"في ",
+"ב-{} בתי ספר הנוכחות בתעסוקה מתחת ל-70%.":"في {} مدارس الحضور في التشغيل أقل من 70%.",
+"ב-{} בתי ספר שדיווחו אין עוד אף תלמיד.ה מועסק.ת.":"في {} مدارس قدّمت تقريرًا لا يوجد بعد أي طالب/ة عامل/ة.",
+"ב-{}.{}: {}. {}":"في {}.{}: {}. {}",
+"באיזה מסך: מה קרה:":"في أي شاشة: ماذا حدث:",
+"באישור":"بمبرر",
+"באר שבע":"באר שבע",
+"בבית הספר":"في المدرسة",
+"בבית הספר כבר יש רכז.ת חניכות פעיל.ה":"يوجد في المدرسة مركّز/ة تلمذة مهنية فعّال/ة",
+"בברכה, המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה":"مع التحية، الحيّز التربوي · إدارة التأهيل المهني · وزارة العمل",
+"בגדים":"ملابس",
+"בדיווח":"في التقرير",
+"בדיווח{}":"في التقرير{}",
+"בדים":"أقمشة",
+"בדיקה חוזרת":"فحص متكرر",
+"בדיקה חוזרת של התאמת המעסיק והמנטור.ית":"فحص متكرر لملاءمة المشغِّل والمرشد/ة",
+"בדיקה שוב":"فحص مرة أخرى",
+"בדיקת מעסיק ומעקב תלמיד.ה":"فحص المشغِّل ومتابعة الطالب/ة",
+"בהשעיה ב-":"في الإيقاف في ",
+"בהשעיה ב-{}.{}, ולכן אי אפשר לסמן כאן. {}":"في الإيقاف في {}.{}، لذلك لا يمكن التحديد هنا. {}",
+"בודק אם יש קישור פעיל…":"جارٍ التحقق من وجود رابط فعّال…",
+"בודק…":"جارٍ الفحص…",
+"בוצע":"نُفِّذ",
+"בוצע · חסרה קבלה":"نُفِّذ · ينقص إيصال",
+"בוצע · יש קבלה":"نُفِّذ · يوجد إيصال",
+"בוצע בפועל ₪":"نُفِّذ فعليًا ₪",
+"בחוץ":"خارجي",
+"בחינה חוזרת של המעסיקים לשנה הבאה":"فحص متجدد للمشغِّلين للسنة القادمة",
+"בחינת התאמה":"فحص الملاءمة",
+"בחינת כל מעסיק חדש במסננת · ששת הפרמטרים":"فحص كل مشغِّل جديد في المِصفاة · المعايير الستة",
+"בחירה מהרשימה או חיפוש":"اختيار من القائمة أو بحث",
+"בחירה מתוך 64 בתי הספר":"اختيار من بين 64 مدرسة",
+"בחירת בית ספר":"اختيار مدرسة",
+"בחירה: בית ספר, פיקוח, מטה או רשת":"اختيار: مدرسة، تفتيش، طاقم مركزي أو شبكة",
+"בחירת מגמה":"اختيار تخصص",
+"בחירת קבוצה":"اختيار مجموعة",
+"ביטוי רעיונות ושכנוע":"التعبير عن الأفكار والإقناع",
+"ביטול":"إلغاء",
+"ביטול הקישור":"إلغاء الرابط",
+"בינונית":"متوسطة",
+"ביצוע":"تنفيذ",
+"ביקור":"زيارة",
+"ביקור אחרון":"آخر زيارة",
+"ביקור אצל המעסיק (חודשיים)":"زيارة لدى المشغِّل (شهران)",
+"ביקור באיחור":"زيارة متأخرة",
+"ביקור במעסיקים · סבב ראשון":"زيارة المشغِّلين · الجولة الأولى",
+"ביקור במעסיקים · סבב רביעי":"زيارة المشغِّلين · الجولة الرابعة",
+"ביקור במעסיקים · סבב שלישי":"زيارة المشغِّلين · الجولة الثالثة",
+"ביקור במעסיקים · סבב שני":"زيارة المشغِّلين · الجولة الثانية",
+"ביקרתי שם היום":"زرت المكان اليوم",
+"בית הספר":"المدرسة",
+"בית הספר טרם דיווח החודש (אין סימון נוכחות, הגשה או אישור). נתוני התעסוקה לא מוצגים.":"لم تقدّم المدرسة تقريرًا هذا الشهر بعد (لا يوجد تسجيل حضور أو تقديم أو مصادقة). معطيات التشغيل غير معروضة.",
+"בית הספר כבר הוגדר. צריך להיכנס מחדש":"المدرسة مُعرَّفة مسبقًا. يجب الدخول من جديد",
+"בית הספר לא בהיקף שלך":"المدرسة ليست ضمن نطاقك",
+"בית הספר לא מופיע בקובץ של":"المدرسة لا تظهر في ملف",
+"בית הספר לא מופיע בקובץ של {}.":"المدرسة لا تظهر في ملف {}.",
+"בית הספר נכנס לראשונה":"المدرسة دخلت لأول مرة",
+"בית הספר עוד לא הופעל: הרשימה מחכה מוצפנת.":"المدرسة لم تُفعَّل بعد: القائمة تنتظر مشفّرة.",
+"בית ספר":"مدرسة",
+"בית ספר · מפקח.ת":"مدرسة · مفتش/ة",
+"בית ספר אחד":"مدرسة واحدة",
+"בית ספר, רשת או מחוז":"مدرسة، شبكة أو لواء",
+"בית קפה":"مقهى",
+"בלי":"بلا",
+"בלי אף מועסק.ת":"بلا أي عامل/ة",
+"בלי כיתה או מגמה · לא ייכנסו":"بلا صف أو تخصص · لن يُضافوا",
+"בלי מגמה":"بلا تخصص",
+"בלי מועסקים":"بلا عاملين",
+"בלי מידע על תעסוקה":"بلا معلومات عن التشغيل",
+"בלי מקום עבודה:":"بلا مكان عمل:",
+"בלי קבוצה":"بلا مجموعة",
+"בלי רכז.ת":"بلا مركّز/ة",
+"בלי רכז.ת ברשימה":"بلا مركّز/ة في القائمة",
+"בלי שיוך":"بلا ربط",
+"בלי תעסוקה":"بلا تشغيل",
+"בלי תעסוקה ·":"بلا تشغيل ·",
+"במגמה שהוגשה":"في التخصص الذي قُدِّم",
+"במידה בינונית":"بدرجة متوسطة",
+"במידה חלקית":"بدرجة جزئية",
+"במידה מועטה":"بدرجة قليلة",
+"במידה רבה":"بدرجة كبيرة",
+"במפה":"على الخريطة",
+"במשפט הזה יש גם \"הגיע\" וגם \"לא הגיע\". כדי לא לרשום בטעות, כדאי לכתוב כל תלמיד.ה וכל יום בנפרד.":"في هذه الجملة يوجد \"حضر\" و\"لم يحضر\" معًا. لتجنّب التسجيل بالخطأ، يُستحسن كتابة كل طالب/ة وكل يوم على حدة.",
+"בסדר, לא סימנתי כלום.":"حسنًا، لم أحدّد شيئًا.",
+"בעבודה":"في العمل",
+"בערך)":"تقريبًا)",
+"בפניות":"في التوجّهات",
+"בקובץ:":"في الملف:",
+"בקובץ: {}":"في الملف: {}",
+"בקרה בכניסה":"رقابة عند الدخول",
+"ברצף":"متتالية",
+"ברצף גם לרכז.ת השכבה ·":"متتالية، أيضًا لمركّز/ة الطبقة ·",
+"ברשימה":"في القائمة",
+"בתהליך חיבור":"قيد الربط",
+"בתודה,":"مع الشكر،",
+"בתי הספר":"المدارس",
+"בתי מלון ותיירות":"الفنادق والسياحة",
+"בתי ספר":"مدارس",
+"בתי ספר ·":"مدارس ·",
+"בתי ספר · מגמות":"مدارس · تخصصات",
+"בתי ספר בקובץ":"مدارس في الملف",
+"בתי ספר דיווחו":"مدارس قدّمت تقريرًا",
+"בתי ספר הנוכחות בתעסוקה מתחת ל-70%.":"مدارس نسبة الحضور في التشغيل فيها أقل من 70%.",
+"בתי ספר טרם דיווחו ל":"مدارس لم تقدّم تقريرًا بعد لـ",
+"בתי ספר לא מופיעים בקובץ של":"مدارس لا تظهر في ملف",
+"בתי ספר עם המגמה":"مدارس فيها التخصص",
+"בתי ספר עם תעסוקת פנים":"مدارس مع تشغيل داخلي",
+"בתי ספר רק עם תעסוקת חוץ":"مدارس مع تشغيل خارجي فقط",
+"בתי ספר שדיווחו אין עוד אף תלמיד.ה מועסק.ת.":"مدارس قدّمت تقريرًا ولا يوجد فيها بعد أي طالب/ة مُشغَّل/ة.",
+"בתי ספר שדיווחו מתחת ל-40% תעסוקה.":"مدارس قدّمت تقريرًا بنسبة تشغيل أقل من 40%.",
+"בתי ספר{}":"مدارس{}",
+"בתעסוקה, המגזר ה":"في التشغيل، القطاع",
+"בתעסוקה, המגזר ה{} הכי נמוך ({}%) והמגזר ה{} הכי גבוה ({}%).":"في التشغيل، القطاع {} هو الأدنى ({}%) والقطاع {} هو الأعلى ({}%).",
+"בתעסוקת חוץ,":"في التشغيل الخارجي،",
+"בתעסוקת פנים":"في التشغيل الداخلي",
+"ב׳":"اثنين",
+"ג":"ثلاثاء",
+"גאווה בעצמו ובעבודתו":"الفخر بنفسه وبعمله",
+"גאווה בעצמו.ה ובעבודתו.ה":"الفخر بنفسه/ا وبعمله/ا",
+"גיל הרך":"الطفولة المبكرة",
+"גן ילדים":"روضة أطفال",
+"ג׳":"ثلاثاء",
+"ד":"أربعاء",
+"דווח.ה בדוח החודשי הראשון":"ورد/ت في التقرير الشهري الأول",
+"דוח חודשי למנהל.ת":"تقرير شهري للمدير/ة",
+"דוח להדפסה":"تقرير للطباعة",
+"דוח מסכם של תוכנית החניכות עד 20.6":"تقرير ختامي لبرنامج التلمذة المهنية حتى 20.6",
+"דוח תוכנית החניכות · תשפ״ז":"تقرير برنامج التلمذة المهنية · תשפ״ז",
+"דוח תעסוקה ·":"تقرير التشغيل ·",
+"דוח תעסוקה · {} · {}.csv":"تقرير التشغيل · {} · {}.csv",
+"דוח תעסוקה חודשי":"تقرير تشغيل شهري",
+"דוח תעסוקה חודשי עד":"تقرير تشغيل شهري حتى",
+"דוחות":"تقارير",
+"דיברתי איתם היום":"تحدّثت معهم اليوم",
+"דיווח אחרון":"آخر تقرير",
+"דיווח וכניסה":"التقرير والدخول",
+"דיווח חיצוני":"تقرير خارجي",
+"דיווח חיצוני ·":"تقرير خارجي ·",
+"דיווח חיצוני · {}":"تقرير خارجي · {}",
+"דיווח חיצוני · {} מתוך {} בתי ספר בקובץ":"تقرير خارجي · {} من أصل {} مدارس في الملف",
+"דיווח מלא":"تقرير كامل",
+"דיווח נוכחות":"تقرير الحضور",
+"דיווחו":"قدّموا تقريرًا",
+"דיווחו {} מתוך {}":"قدّم التقرير {} من أصل {}",
+"דיווחו {} מתוך {} בתי ספר":"قدّمت التقرير {} من أصل {} مدارس",
+"דיווחו ב":"قدّموا تقريرًا في",
+"דיווחו החודש":"قدّموا تقريرًا هذا الشهر",
+"דיווחו כל":"قدّمت التقرير جميع",
+"דיווחו כל {} בתי הספר":"قدّمت جميع المدارس الـ{} التقرير",
+"דצמבר":"كانون الأول",
+"דרום":"الجنوب",
+"דרייב":"درايف",
+"דרייב · הטופס המלא":"درايف · النموذج الكامل",
+"ד׳":"أربعاء",
+"ה":"خميس",
+"האישור לא נשמר":"لم تُحفظ الموافقة",
+"האם המקום עורר רצון לעבוד בו?":"هل أثار المكان الرغبة في العمل فيه؟",
+"האנגר":"الهنغار",
+"הביטול לא הצליח (":"لم ينجح الإلغاء (",
+"הבנה שהשקעה מביאה שיפור":"إدراك أن الاجتهاد يؤدي إلى التحسّن",
+"הבנת מקומי בעולם וכלים לביטוי עצמי":"فهم مكاني في العالم وأدوات للتعبير الذاتي",
+"הבקשה נקלטה. אחרי אישור של המרחב הפדגוגי אפשר להיכנס עם קוד למייל":"تم استلام الطلب. بعد موافقة الحيّز التربوي يمكن الدخول برمز يُرسل إلى البريد",
+"הגאנט השנתי":"المخطط الزمني السنوي",
+"הגאנט השנתי של הליווי":"المخطط الزمني السنوي للمرافقة",
+"הגדרת התזכורות נשמרה":"تم حفظ إعداد التذكيرات",
+"הגדרת התפקיד, הסמכויות וששת הנספחים":"تعريف الوظيفة، الصلاحيات والملاحق الستة",
+"הגיע הזמן":"حان الوقت",
+"הגיע היום":"حضر اليوم",
+"הגיע היום\", \"מי לא הגיע השבוע\", \"הגש את הנוכחות של":"حضر اليوم\"، \"من لم يحضر هذا الأسبوع\"، \"قدّم الحضور لـ",
+"הגיע היום\".":"حضر اليوم\".",
+"הגיע\" או \"":"حضر\" أو \"",
+"הגיע.ה":"حضر/ت",
+"הגיע.ה, ולכן לא סימנתי. אפשר לכתוב: \"":"حضر/ت، لذلك لم أسجّل. يمكن كتابة: \"",
+"הגיע.ה, ולכן לא סימנתי. אפשר לכתוב: \"{} הגיע\" או \"{} לא הגיע\". {}":"حضر/ت، لذلك لم أسجّل. يمكن كتابة: \"{} حضر\" أو \"{} لم يحضر\". {}",
+"הגישה אושרה. אפשר להיכנס עם הסיסמה":"تمت الموافقة على الوصول. يمكن الدخول بكلمة المرور",
+"הגעה":"الحضور",
+"הגעה והסעות":"الوصول والمواصلات",
+"הגענו לתקרה היומית. אפשר לנסות מחר":"وصلنا إلى الحد اليومي. يمكن المحاولة غدًا",
+"הגש את הנוכחות של":"قدّم الحضور لـ",
+"הגש את הנוכחות של {}":"قدّم الحضور لـ{}",
+"הגשה":"تقديم",
+"הגשת מועמדות לעסק בית-ספרי (סעיף 117) עד 30.4":"تقديم ترشيح لمصلحة مدرسية (بند 117) حتى 30.4",
+"הדבקה מאקסל: שם, כיתה, מגמה":"لصق من إكسل: الاسم، الصف، التخصص",
+"הדיווח נפתח לתיקון · צריך להגיש שוב":"فُتح التقرير للتصحيح · يجب تقديمه مجددًا",
+"הדיווח של":"تقرير",
+"הדפדפן חסם את החלון. הנוסח":"حظر المتصفح النافذة. النص",
+"הדפסה":"طباعة",
+"הדפסה או שמירה כ-PDF":"طباعة أو حفظ كـ PDF",
+"ההורים הגיעו":"حضر الأهل",
+"ההורים מסכימים ליציאה לתעסוקה":"الأهل موافقون على الخروج إلى التشغيل",
+"ההזמנה נשלחה להורים":"أُرسلت الدعوة إلى الأهل",
+"ההחלטה":"القرار",
+"ההחלטה המוצעת:":"القرار المقترح:",
+"ההחלטה המוצעת: {}":"القرار المقترح: {}",
+"ההעלאה נמצאת במסך הניהול.":"الرفع موجود في شاشة الإدارة.",
+"ההעתקה לא הצליחה":"لم ينجح النسخ",
+"ההעתקה לפי מפקח.ת":"النسخ حسب المفتش/ة",
+"ההשפעה על התלמיד.ה · 1 עד 4 (4 = במידה רבה)":"التأثير على الطالب/ة · 1 إلى 4 (4 = بدرجة كبيرة)",
+"הוגש":"قُدِّم",
+"הוגש{}":"قُدِّم{}",
+"הוגשה":"قُدِّمت",
+"הוגשה, ולכן כל המגמה נעולה. כדי לסמן: \"פתיחה לתיקון\" למעלה":"قُدِّمت، لذلك التخصص كله مقفل. للتسجيل: \"فتح للتصحيح\" في الأعلى",
+"הוגשה. לשינוי שעות: \"פתיחה לתיקון\" במסך הנוכחות.":"قُدِّمت. لتغيير الساعات: \"فتح للتصحيح\" في شاشة الحضور.",
+"הודעה":"رسالة",
+"הוספה":"إضافة",
+"הוספה כמעסיק":"إضافة كمُشغِّل",
+"הוספת הרכז.ת":"إضافة المركّز/ة",
+"הוספת עסק בית-ספרי":"إضافة مصلحة مدرسية",
+"הוספת פעילות":"إضافة فعالية",
+"הוספת תלמידים מרשימה":"إضافة طلاب من قائمة",
+"הועבר.ה":"نُقل/ت",
+"הועתק":"تم النسخ",
+"הועתק ללוח":"تم النسخ إلى الحافظة",
+"הועתקה":"تم النسخ",
+"הופעל":"فُعِّل",
+"הופעלו":"فُعِّلت",
+"הופעלו וטרם דיווחו":"فُعِّلت ولم تقدّم تقريرًا بعد",
+"הופעלו וטרם דיווחו החודש":"فُعِّلت ولم تقدّم تقريرًا هذا الشهر بعد",
+"הופעלו מתוך":"فُعِّلت من أصل",
+"הזדמנויות ביטוי מגוונות":"فرص تعبير متنوعة",
+"הזמנת ההורים לביקור במקום העבודה · במהלך השנה":"دعوة الأهل لزيارة مكان العمل · خلال السنة",
+"הזמנת הורים לתעסוקה":"دعوة الأهل إلى التشغيل",
+"החודש":"هذا الشهر",
+"החודש כבר הוגש":"قُدِّم هذا الشهر مسبقًا",
+"החיבור פג. צריך להיכנס שוב":"انتهت صلاحية الاتصال. يجب الدخول مجددًا",
+"החישוב עודכן":"تم تحديث الحساب",
+"החניכות ב":"التلمذة المهنية في",
+"החניכות ב{}":"التلمذة المهنية في {}",
+"החניכות בכל הארץ":"التلمذة المهنية في كل البلاد",
+"הטופס הושלם":"اكتمل النموذج",
+"הטופס ריק · לא נשמר":"النموذج فارغ · لم يُحفظ",
+"הטיוטה נפתחה עם הנוסח בגוף (בלי יישור לימין)":"فُتحت المسودة مع النص في المتن (بدون محاذاة لليمين)",
+"היגדים בלי תשובה":"عبارات بلا إجابة",
+"היום":"اليوم",
+"היום הוחזר לדיווח":"أُعيد اليوم للتقرير",
+"היום:":"اليوم:",
+"היום: {}":"اليوم: {}",
+"הייטק ותקשוב":"الهايتك والاتصالات",
+"היסטוריית שיבוץ":"سجل التنسيب",
+"היעדרות באישור":"غياب بمبرر",
+"היעדרות מהתעסוקה ·":"الغياب عن التشغيل ·",
+"היעדרות מהתעסוקה · {} · מערכת רכזי החניכות":"الغياب عن التشغيل · {} · نظام مركّزي التلمذة المهنية",
+"היקף":"النطاق",
+"הכול":"الكل",
+"הכי גבוה (":"الأعلى (",
+"הכי גבוה ·":"الأعلى ·",
+"הכי גבוה:":"الأعلى:",
+"הכי גבוה: {}, {}%":"الأعلى: {}، {}%",
+"הכי גבוהה בתעסוקה (":"الأعلى في التشغيل (",
+"הכי נמוך (":"الأدنى (",
+"הכי נמוך ·":"الأدنى ·",
+"הכי נמוכה (":"الأدنى (",
+"הכי עלה ·":"الأكثر ارتفاعًا ·",
+"הכי עלה · {} נק׳":"الأكثر ارتفاعًا · {} نقطة",
+"הכנה וליווי":"التحضير والمرافقة",
+"המאגר לא נטען. אפשר לצאת ולפתוח את האשף שוב":"لم يتم تحميل المخزون. يمكن الخروج وفتح المعالج مجددًا",
+"המבט ייפתח בקרוב":"ستُفتح النظرة قريبًا",
+"המבט שלך":"نظرتك",
+"המבט שלך · מטה":"نظرتك · الطاقم المركزي",
+"המבט שלך · מנהל.ת רשת":"نظرتك · مدير/ة شبكة",
+"המבט שלך · מפקח.ת מקצועי.ת":"نظرتك · مفتش/ة مهني/ة",
+"המבט שלך · מפקח.ת פדגוגי.ת":"نظرتك · مفتش/ة تربوي/ة",
+"המגמות של":"تخصصات",
+"המחנך.ת {}":"المربّي/ة {}",
+"המייל הזה כבר ברשימה של בית הספר":"هذا البريد موجود مسبقًا في قائمة المدرسة",
+"המייל לא תקין":"البريد غير صالح",
+"המייל של הרכז.ת":"بريد المركّز/ة",
+"המכללה לבטיחות":"الكلية للسلامة",
+"המלצות להמשך":"توصيات للمتابعة",
+"המנטור.ית עודכן.ה ותיאם.ה":"تم إبلاغ المرشد/ة وتنسيقه/ا",
+"המסך הזה פתוח רק למנהל.ת המערכת":"هذه الشاشة متاحة لمدير/ة النظام فقط",
+"המסך לא נטען (":"لم يتم تحميل الشاشة (",
+"המסך לא נטען ({})":"لم يتم تحميل الشاشة ({})",
+"המסננת":"المِصفاة",
+"המעסיק.ה או המנטור.ית":"المشغِّل/ة أو المرشد/ة",
+"המעסיק.ה או המנטור.ית · פברואר ויוני":"المُشغِّل/ة أو المرشد/ة · شباط وحزيران",
+"המעסיקים לא נטענו (":"لم يتم تحميل المشغِّلين (",
+"המעסיקים לא נטענו ({})":"لم يتم تحميل المشغِّلين ({})",
+"המפה הראשית עמוסה. מחפש בדרך חלופית…":"الخريطة الرئيسية مزدحمة. جارٍ البحث بطريقة بديلة…",
+"המפה לא זמינה כרגע":"الخريطة غير متاحة حاليًا",
+"המפה לא מכירה כל עסק, בעיקר עסקים קטנים. מקור:":"الخريطة لا تعرف كل مصلحة، خاصة المصالح الصغيرة. المصدر:",
+"המפתח שבקישור לא פותח את רשימת השמות. בקשו מרכז.ת החניכות את הקישור העדכני.":"المفتاح الموجود في الرابط لا يفتح قائمة الأسماء. اطلبوا من مركّز/ة التلمذة المهنية الرابط المحدَّث.",
+"המפתח שבקישור לא תקין. בקשו מרכז.ת החניכות לשלוח את הקישור המלא.":"المفتاح الموجود في الرابط غير صالح. اطلبوا من مركّز/ة التلمذة المهنية إرسال الرابط الكامل.",
+"המצב של":"وضع",
+"המקום בדפדפן נגמר (מצב בדיקה)":"نفدت المساحة في المتصفح (وضع الفحص)",
+"המקור":"المصدر",
+"המרחב הפדגוגי":"الحيّز التربوي",
+"המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה":"الحيّز التربوي · إدارة التأهيل المهني · وزارة العمل",
+"המשוב על":"التغذية الراجعة حول",
+"המשיכה לא הצליחה (":"لم ينجح السحب (",
+"המשך":"متابعة",
+"המשרה, הפרמטרים, הגאנט השנתי, המטלות והסדנאות":"الوظيفة، المعايير، المخطط الزمني السنوي، المهام وورش العمل",
+"הנדסה":"الهندسة",
+"הנהלים והמסמכים המחייבים":"الأنظمة والمستندات المُلزِمة",
+"הנוכחות הוגשה · צריך קודם פתיחה לתיקון":"قُدِّم الحضور · يجب أولًا الفتح للتصحيح",
+"הנוכחות של":"حضور",
+"הנוכחות של {} הוגשה. לשינוי שעות: \"פתיחה לתיקון\" במסך הנוכחות.":"قُدِّم حضور {}. لتغيير الساعات: \"فتح للتصحيح\" في شاشة الحضور.",
+"הנוכחות של {} ל{} הוגשה, ולכן כל המגמה נעולה. כדי לסמן: \"פתיחה לתיקון\" למעלה":"قُدِّم حضور {} لـ{}، لذلك التخصص كله مقفل. للتسجيل: \"فتح للتصحيح\" في الأعلى",
+"הנוכחות של החודש כבר הוגשה. פנו לרכז.ת":"قُدِّم حضور هذا الشهر مسبقًا. توجّهوا إلى المركّز/ة",
+"הנוסח הועתק":"تم نسخ النص",
+"הנוסח הועתק. בטיוטה: לחצי בגוף המייל ו-Ctrl+V":"تم نسخ النص. في المسودة: انقري في متن البريد ثم Ctrl+V",
+"הנתונים לא נטענו (":"لم يتم تحميل البيانات (",
+"הנתונים לא נטענו ({}). כדאי לרענן את הדף.":"لم يتم تحميل البيانات ({}). يُستحسن تحديث الصفحة.",
+"הסיבה":"السبب",
+"הסיבה נשמרה":"تم حفظ السبب",
+"הסימון בוטל":"أُلغي التسجيل",
+"הסיסמה לא נכונה":"كلمة المرور غير صحيحة",
+"הסיסמה פותחת את שמות התלמידים במכשיר שלך. אחרי שיוצרים אותה, הגישה נפתחת כשהרכז.ת של בית הספר מאשר.ת.":"كلمة المرور تفتح أسماء الطلاب على جهازك. بعد إنشائها، يُفتح الوصول عندما يوافق/توافق مركّز/ة المدرسة.",
+"הסיסמה שלך":"كلمة المرور الخاصة بك",
+"הסכם התקשרות":"اتفاقية تعاقد",
+"הסכם התקשרות חתום · שכר לפי חוק, תלוש, ביטוח ומנטור.ית":"اتفاقية تعاقد موقّعة · راتب حسب القانون، قسيمة راتب، تأمين ومرشد/ة",
+"הסכם התקשרות עם המעסיק":"اتفاقية تعاقد مع المُشغِّل",
+"הסכם התקשרות עם כל מעסיק":"اتفاقية تعاقد مع كل مُشغِّل",
+"הסעות הצפון":"مواصلات الشمال",
+"הסתרת האזור":"إخفاء المنطقة",
+"הסתרת הסיסמה":"إخفاء كلمة المرور",
+"העלאת נתוני בית הספר למערכת":"رفع بيانات المدرسة إلى النظام",
+"העלאת קבלה":"رفع إيصال",
+"הערה":"ملاحظة",
+"הערה או שעות":"ملاحظة أو ساعات",
+"הערה ל-.":"ملاحظة لـ-.",
+"הערה ליום הזה":"ملاحظة لهذا اليوم",
+"הערות":"ملاحظات",
+"הערות ושעות ·":"ملاحظات وساعات ·",
+"הערכה משקפת ומעצבת לתלמיד.ה":"تقييم عاكس وبنّاء للطالب/ة",
+"העתקה":"نسخ",
+"העתקת הנוסח":"نسخ النص",
+"העתקת הרשימה":"نسخ القائمة",
+"הפירמידה":"الهرم",
+"הפעולה הבאה":"الخطوة التالية",
+"הפעילויות":"الفعاليات",
+"הפעילויות שבוצעו ותוכננו":"الفعاليات التي نُفّذت والمخطط لها",
+"הפעילות נמחקה":"حُذفت الفعالية",
+"הפעילות נשמרה":"حُفظت الفعالية",
+"הפעימות":"النبضات",
+"הפעלה":"تفعيل",
+"הפעלת המערכת של בית הספר":"تفعيل نظام المدرسة",
+"הפרטים עודכנו":"تم تحديث التفاصيل",
+"הפרטים של":"تفاصيل",
+"הצגת הסיסמה":"إظهار كلمة المرور",
+"הצגת התקדמות תוכנית החניכות בוועדה המלווה":"عرض تقدّم برنامج التلمذة المهنية في اللجنة المرافقة",
+"הצגת עוד":"عرض المزيد",
+"הצגת עוד {}":"عرض {} إضافية",
+"הצעד הבא":"الخطوة التالية",
+"הצעד הבא:":"الخطوة التالية:",
+"הצעד הבא: {}{}":"الخطوة التالية: {}{}",
+"הצעות לשיפור התהליך":"اقتراحات لتحسين العملية",
+"הקבלה צורפה · לשמור":"أُرفق الإيصال · يجب الحفظ",
+"הקובץ":"الملف",
+"הקובץ ירד ·":"تم تنزيل الملف ·",
+"הקובץ לא נקרא:":"تعذّرت قراءة الملف:",
+"הקוד בן 6 ספרות":"الرمز مكوّن من 6 أرقام",
+"הקוד הועתק. להדביק במקום בטוח, לא במייל ולא בוואטסאפ":"تم نسخ الرمز. الصقوه في مكان آمن، لا في البريد ولا في واتساب",
+"הקוד לא נכון":"الرمز غير صحيح",
+"הקוד לא נכון. כדאי לבדוק אותו מול המייל":"الرمز غير صحيح. يُستحسن مطابقته مع البريد",
+"הקוד לא תואם. לא לאשר, לבדוק שוב מול":"الرمز غير مطابق. لا توافقوا، افحصوا مجددًا مقابل",
+"הקוד מהמייל":"الرمز من البريد",
+"הקוד מסומן. להעתיק עם Ctrl+C או לחיצה ארוכה":"الرمز محدَّد. انسخوه بـ Ctrl+C أو بضغطة طويلة",
+"הקוד פג. צריך לשלוח קוד חדש":"انتهت صلاحية الرمز. يجب إرسال رمز جديد",
+"הקוד פותח את כל המידע של בית הספר אם הסיסמה נשכחה. לשמור במקום נעול. לא לשלוח במייל או בוואטסאפ.":"الرمز يفتح كل معلومات المدرسة إذا نُسيت كلمة المرور. احفظوه في مكان مقفل. لا ترسلوه بالبريد أو بواتساب.",
+"הקטגוריות":"الفئات",
+"הקישור בוטל":"أُلغي الرابط",
+"הקישור הגיע למכסת השימוש היומית":"وصل الرابط إلى حصة الاستخدام اليومية",
+"הקישור הועתק · לשלוח רק למנטור.ית":"تم نسخ الرابط · يُرسل للمرشد/ة فقط",
+"הקישור כבר לא פעיל":"الرابط لم يعد فعّالًا",
+"הקישור לא נוצר (":"لم يُنشأ الرابط (",
+"הקישור לא שלם":"الرابط غير مكتمل",
+"הקישור למנטור.ית":"الرابط للمرشد/ة",
+"הקישור למנטור.ית לא זמין":"الرابط للمرشد/ة غير متاح",
+"הקישור נוצר · לשלוח רק למנטור.ית":"تم إنشاء الرابط · يُرسل للمرشد/ة فقط",
+"הקישור נשלח":"أُرسل الرابط",
+"הקישור פותח את שמות התלמידים שאצל המעסיק. לשלוח רק למנטור.ית. המנטור.ית מסמנ.ת בו נוכחות וממלא.ת את משוב המעסיק, ואת הסימונים מושכים במסך הנוכחות.":"الرابط يفتح أسماء الطلاب لدى المُشغِّل. يُرسل للمرشد/ة فقط. يسجّل/تسجّل المرشد/ة فيه الحضور ويملأ/تملأ تغذية المُشغِّل الراجعة، وتُسحب التسجيلات في شاشة الحضور.",
+"הקלידו חלק משם בית הספר":"اكتبوا جزءًا من اسم المدرسة",
+"הקשה אחת על היום =":"نقرة واحدة على اليوم =",
+"הרבה לא מועסקים":"كثيرون غير مُشغَّلين",
+"הרגלים ומיומנויות מקצועיות, אישיות ובין־אישיות":"عادات ومهارات مهنية، شخصية وبين شخصية",
+"הרכז.ת נוספ.ה ויכול.ה להיכנס עם קוד למייל. אחרי שהרכז.ת י.יכנס, הגישה שלך תיפתח באישור שלו.ה":"أُضيف/ت المركّز/ة ويمكنه/ا الدخول برمز إلى البريد. بعد دخول المركّز/ة، سيُفتح وصولك بموافقته/ا",
+"הרכז.ת עוד לא הזין.ה מעסיקים.":"لم يُدخل/تُدخل المركّز/ة مشغِّلين بعد.",
+"הרכז.ת של בית הספר עוד לא נכנס.ה למערכת. אפשר ליצור סיסמה עכשיו, והגישה תיפתח אחרי שהרכז.ת יאשר.ו":"مركّز/ة المدرسة لم يدخل/تدخل النظام بعد. يمكن إنشاء كلمة مرور الآن، وسيُفتح الوصول بعد موافقة المركّز/ة",
+"הרכיב לבית הספר":"المكوّن للمدرسة",
+"הרענון לא הצליח":"لم ينجح التحديث",
+"הרענון לא הצליח (":"لم ينجح التحديث (",
+"הרשימה הועתקה":"تم نسخ القائمة",
+"הרשימה המעודכנת מוצפנת בקוד חד-פעמי ששלח המרחב הפדגוגי במייל. הקוד פותח אותה כאן בדפדפן בלבד, ואחרי המיזוג הוא לא נחוץ עוד.":"القائمة المحدَّثة مشفّرة برمز لمرة واحدة أرسله الحيّز التربوي بالبريد. الرمز يفتحها هنا في المتصفح فقط، وبعد الدمج لا حاجة إليه.",
+"הרשימה לא נטענה (":"لم يتم تحميل القائمة (",
+"הרשימה מוזגה:":"تم دمج القائمة:",
+"הרשימה מוזגה: {} נוספו, {} נשארו, {} לבדיקה":"تم دمج القائمة: أُضيف {}، بقي {}، {} للفحص",
+"הרשימה של":"قائمة",
+"השוואה ל":"مقارنة بـ",
+"השיבוץ אצל":"التنسيب لدى",
+"השיבוץ אצל {} עודכן · {} תלמידים":"تم تحديث التنسيب لدى {} · {} طلاب",
+"השיבוץ של":"تنسيب",
+"השלב חזר לאוטומטי":"عادت المرحلة إلى الوضع التلقائي",
+"השלב עודכן":"تم تحديث المرحلة",
+"השלב עודכן:":"تم تحديث المرحلة:",
+"השלמת מסמכים":"استكمال المستندات",
+"השמות של התלמידים מוצפנים במחשב שלך. הסיסמה פותחת אותם, ואף אחד אחר לא יכול לשחזר אותה.":"أسماء الطلاب مشفّرة على حاسوبك. كلمة المرور تفتحها، ولا يستطيع أحد آخر استرجاعها.",
+"השמירה לא הצליחה (":"لم ينجح الحفظ (",
+"השעיה":"تعليق",
+"השרת עמוס, מנסה שוב":"الخادم مزدحم، جارٍ المحاولة مجددًا",
+"התזכורות יוצאות כל יום ב-16:00":"تُرسل التذكيرات كل يوم في 16:00",
+"התזכורות יוצאות מהשרת פעם ביום ב-16:00 (לא בשבת), על מה שמסומן \"לא הגיע.ה\" באותו רגע. אין שליחה בלחיצה.":"تُرسل التذكيرات من الخادم مرة في اليوم في 16:00 (ليس يوم السبت)، بخصوص ما هو مسجّل \"لم يحضر/تحضر\" في تلك اللحظة. لا يوجد إرسال بنقرة.",
+"התזכורות לא נשמרו":"لم تُحفظ التذكيرات",
+"התייעצות ושמיעת דעות":"التشاور والاستماع إلى الآراء",
+"התיעוד נשמר":"تم حفظ التوثيق",
+"התלמיד.ה":"الطالب/ة",
+"התלמיד.ה ראיין.ה את המנטור.ית":"أجرى/أجرت الطالب/ة مقابلة مع المرشد/ة",
+"התלמידים לא נטענו (":"لم يتم تحميل الطلاب (",
+"התלמידים לא נטענו ({})":"لم يتم تحميل الطلاب ({})",
+"התלמידים עודכנו, אבל הרשימה הממתינה לא נסגרה בשרת (":"تم تحديث الطلاب، لكن القائمة المنتظرة لم تُغلق في الخادم (",
+"התלמידים שלי":"طلابي",
+"התמודדות עם אתגרים ודילמות \"בחיים האמיתיים\"":"التعامل مع تحديات ومعضلات \"في الحياة الحقيقية\"",
+"התמודדות עם מצבי לחץ":"التعامل مع حالات الضغط",
+"התנהגות במקום העבודה: הגעה, הפסקות, קוד לבוש":"السلوك في مكان العمل: الحضور، الاستراحات، قواعد اللباس",
+"התנסויות מגוונות בתחום":"تجارب متنوعة في المجال",
+"התנסות דואלית":"تجربة مزدوجة",
+"התעסוקה לפי חודש":"التشغيل حسب الشهر",
+"התפקיד הזה לא מוכר במערכת, ולכן אין כניסה":"هذه الوظيفة غير معروفة في النظام، لذلك لا يوجد دخول",
+"התקבל":"استُلم",
+"התקבל בבית הספר.":"تم استلامه في المدرسة.",
+"ה׳":"خميس",
+"ו":"جمعة",
+"ולוחצים \"שמירה\". הסרת סימון מסירה מהמעסיק.":"ثم الضغط على \"حفظ\". إزالة التحديد تُزيل من المُشغِّل.",
+"ועוד":"وغيرها",
+"ו׳":"جمعة",
+"זה לא יום עבודה קבוע שלו.ה, יירשם כיום נוסף.":"هذا ليس يوم عمل ثابتًا له/ا، سيُسجَّل كيوم إضافي.",
+"חברה":"شركة",
+"חברת מחשוב":"شركة حوسبة",
+"חדר כושר":"صالة رياضية",
+"חדש":"جديد",
+"חדש.ה":"جديد/ة",
+"חדשים":"جدد",
+"חובה":"إلزامي",
+"חוברת עשרת הצעדים":"كرّاسة الخطوات العشر",
+"חודש":"شهر",
+"חודש הדיווח":"شهر التقرير",
+"חונך":"مرشد",
+"חונך.ת":"المرشد/ة",
+"חונכת":"مرشدة",
+"חוץ":"خارجي",
+"חוץ {} · פנים {}":"خارجي {} · داخلي {}",
+"חוץ ועסק בית-ספרי":"خارجي ومصلحة مدرسية",
+"חוץ מול פנים":"خارجي مقابل داخلي",
+"חושב":"محسوب",
+"חושב {}":"محسوب {}",
+"חזרה":"رجوع",
+"חזרה לחישוב אוטומטי":"العودة إلى الحساب التلقائي",
+"חזרה לרשימה":"رجوع إلى القائمة",
+"חזרו אליי":"عادوا إليّ",
+"חיבור ללמידה ולמקצוע עם היזון חוזר":"ربط بالتعلّم وبالمهنة مع تغذية راجعة",
+"חיבור למקצוע":"الارتباط بالمهنة",
+"חיבור עם מעסיק":"التواصل مع مُشغِّل",
+"חייט":"خيّاط",
+"חייטות ואופנה":"الخياطة والأزياء",
+"חיפה":"חיפה",
+"חיפוש":"بحث",
+"חיפוש חופשי: שם, קבוצה, מגמה או מספר פעולה":"بحث حر: اسم، مجموعة، تخصص أو رقم الفعالية",
+"חיפוש:":"بحث:",
+"חיפוש: בית ספר, סמל, מפקח.ת, רשת":"بحث: مدرسة، رمز، مفتش/ة، شبكة",
+"חישוב מחדש":"إعادة الحساب",
+"חלקי":"جزئي",
+"חמישי":"الخميس",
+"חמשת העקרונות וטבלת הבדיקה בביקור":"المبادئ الخمسة وجدول الفحص في الزيارة",
+"חנוכה":"حانوكا",
+"חנות חשמל":"متجر كهرباء",
+"חנות מחשבים":"متجر حواسيب",
+"חניכות":"التلمذة المهنية",
+"חניכות · מערכת רכזי החניכות":"التلمذة المهنية · نظام مركّزي التلمذة المهنية",
+"חניכות · נוכחות · קשר · צמיחה":"التلمذة المهنية · الحضور · التواصل · النمو",
+"חניכות במקום העבודה · המרחב הפדגוגי":"التلمذة المهنية في مكان العمل · الحيّز التربوي",
+"חניכות משמעותית":"تلمذة مهنية ذات معنى",
+"חניכי - העוזר המושלם":"\"حنيخي\" - المساعد المثالي",
+"חסר":"ناقص",
+"חסר בכתובת החלק שאחרי הסולמית (#). בלי המפתח הזה אי אפשר לראות את השמות. בקשו מרכז.ת החניכות לשלוח את הקישור המלא.":"ينقص العنوان الجزء الذي بعد علامة # . بدون هذا المفتاح لا يمكن رؤية الأسماء. اطلبوا من مركّز/ة التلمذة المهنية إرسال الرابط الكامل.",
+"חסר בכתובת החלק שמזהה את מקום העבודה.":"ينقص العنوان الجزء الذي يحدّد مكان العمل.",
+"חסר(ה)?(?=\\s*$|\\s*[.,!]|\\s+(היום|אתמול|שלשום|ב))":"חסר(ה)?(?=\\s*$|\\s*[.,!]|\\s+(היום|אתמול|שלשום|ב))",
+"חסר:":"ناقص:",
+"חסרה":"ناقصة",
+"חסרה ההחלטה של המסננת":"ينقص قرار المِصفاة",
+"חסרה תשובה פתוחה":"تنقص إجابة مفتوحة",
+"חסרות":"ناقصة",
+"חסרות {} שאלות דירוג":"تنقص {} أسئلة تقييم",
+"חסרים מסמכים":"تنقص مستندات",
+"חסרים פרטים":"تنقص تفاصيل",
+"חקלאות, משתלות וטבע":"الزراعة، المشاتل والطبيعة",
+"חשבון בנק":"حساب بنكي",
+"חשמל":"الكهرباء",
+"חשמלאי":"كهربائي",
+"חשמלאי מוסמך":"كهربائي مؤهَّل",
+"חשמלאים וחנויות חשמל":"كهربائيون ومتاجر كهرباء",
+"חששות ודגשים מיוחדים":"مخاوف ونقاط خاصة",
+"חתימות":"تواقيع",
+"חתימת רכז.ת החניכות: ____________ חתימת מנהל.ת בית הספר: ____________ תאריך:":"توقيع مركّز/ة التلمذة المهنية: ____________ توقيع مدير/ة المدرسة: ____________ التاريخ:",
+"חתימת רכז.ת החניכות: ____________ חתימת מנהל.ת בית הספר: ____________ תאריך: {}.{}":"توقيع مركّز/ة التلمذة المهنية: ____________ توقيع مدير/ة المدرسة: ____________ التاريخ: {}.{}",
+"טובה":"جيدة",
+"טובה מאוד":"جيدة جدًا",
+"טווח":"المدى",
+"טוען את המאגר…":"جارٍ تحميل المخزون…",
+"טוען את הנתונים מהשרת…":"جارٍ تحميل البيانات من الخادم…",
+"טוען את התלמידים…":"جارٍ تحميل الطلاب…",
+"טוען…":"جارٍ التحميل…",
+"טופס המועמדות למודל 117":"نموذج الترشيح لنموذج 117",
+"טופס מוכנות ליציאה":"نموذج الجاهزية للخروج",
+"טופס מוכנות ליציאה (חתום)":"نموذج الجاهزية للخروج (موقّع)",
+"טופס מוכנות ליציאה לכל תלמיד.ה":"نموذج الجاهزية للخروج لكل طالب/ة",
+"טופס משוב המעסיק":"نموذج تغذية المُشغِّل الراجعة",
+"טיוטה":"مسودة",
+"טיול שנתי":"رحلة سنوية",
+"טיפוח החן ועיצוב שיער":"التجميل وتصفيف الشعر",
+"טכנאות שיניים":"تقنية الأسنان",
+"טלפון":"هاتف",
+"טלפון איש קשר":"هاتف جهة الاتصال",
+"טלפון המעסיק":"هاتف المُشغِّل",
+"טלפון התלמיד":"هاتف الطالب",
+"טלפון לבדיקה:":"هاتف للفحص:",
+"טלפון מעסיק":"هاتف المُشغِّل",
+"טלפון נוסף":"هاتف إضافي",
+"טלפון תלמיד":"هاتف الطالب",
+"טלפון תלמיד.ה":"هاتف الطالب/ة",
+"טלפון תלמיד/ה":"هاتف الطالب/ة",
+"טעונה שיפור":"بحاجة إلى تحسين",
+"טפסים":"نماذج",
+"טפסים וקישורים":"نماذج وروابط",
+"טפסים וקישורים חשובים":"نماذج وروابط مهمة",
+"טרם":"ليس بعد",
+"טרם דיווח":"لم يقدّم تقريرًا بعد",
+"טרם דיווחו":"لم يقدّموا تقريرًا بعد",
+"טרם הופעלו":"لم تُفعَّل بعد",
+"טרם משובץ.ת":"لم يُنسَّب/تُنسَّب بعد",
+"טרם נבדק במסננת":"لم يُفحص في المِصفاة بعد",
+"טרם סומן":"لم يُسجَّل بعد",
+"יא":"الـ11",
+"יב":"الـ12",
+"יולי":"تموز",
+"יום":"يوم",
+"יום בלי תעסוקה":"يوم بلا تشغيل",
+"יום בלי תעסוקה ·":"يوم بلا تشغيل ·",
+"יום בלי תעסוקה נרשם לכיתה שלמה. לכל הכיתה: \"אין תעסוקה ב-":"يُسجَّل يوم بلا تشغيل لصف كامل. لكل الصف: \"لا يوجد تشغيل في -",
+"יום בלי תעסוקה נרשם לכיתה שלמה. לכל הכיתה: \"אין תעסוקה ב-{}.{} לכיתה {}\". לתלמיד.ה אחד.ת: \"{} לא הגיע\".":"يُسجَّل يوم بلا تشغيل لصف كامل. لكل الصف: \"لا يوجد تشغيل في {}.{} للصف {}\". لطالب/ة واحد/ة: \"{} لم يحضر\".",
+"יום עבודה":"يوم عمل",
+"יום שיא בתחום המקצועי":"يوم ذروة في المجال المهني",
+"יומן":"مفكرة",
+"יוני":"حزيران",
+"יוצאות היום":"تُرسل اليوم",
+"יוצאות היום ב-16:00":"تُرسل اليوم في 16:00",
+"יוצאות היום ב-16:00.":"تُرسل اليوم في 16:00.",
+"יותר מדי ניסיונות. צריך לשלוח קוד חדש":"محاولات كثيرة جدًا. يجب إرسال رمز جديد",
+"יחסי כבוד בחניכות":"علاقات احترام في التلمذة المهنية",
+"יחסים של כבוד והתפתחות":"علاقات احترام وتطوّر",
+"ייצוא":"تصدير",
+"יישארו כפי שמילאת (רק טלפון, שנת לידה וקבוצה ריקים יושלמו)":"ستبقى كما عبّأتها (فقط الهاتف وسنة الميلاد والمجموعة الفارغة ستُستكمل)",
+"יישום הנלמד במגמה":"تطبيق ما تم تعلّمه في التخصص",
+"ייתווספו":"ستُضاف",
+"יכולת הסתגלות וקבלת סמכות":"القدرة على التكيّف وتقبّل السلطة",
+"ימי העבודה של":"أيام العمل لـ",
+"ימי העבודה, השעות וההגעה":"أيام العمل، الساعات والوصول",
+"ימי חניכות":"أيام التلمذة المهنية",
+"ימי עבודה":"أيام عمل",
+"ימי עבודה ברצף בלי להגיע לתעסוקה":"أيام عمل متتالية بدون الحضور إلى التشغيل",
+"ימי עבודה ברצף)":"أيام عمل متتالية)",
+"ימי עבודה ברצף: גם לרכז.ת השכבה":"أيام عمل متتالية: أيضًا لمركّز/ة الطبقة",
+"ימי עבודה ונוכחות":"أيام العمل والحضور",
+"ימים":"أيام",
+"ימים לא סומנו":"أيام لم تُسجَّل",
+"ימים עדיין לא סומנו":"أيام لم تُسجَّل بعد",
+"ימים עוד לא סומנו":"أيام لم تُسجَّل بعد",
+"ימים עוד לא סומנו.":"أيام لم تُسجَّل بعد.",
+"ינואר":"كانون الثاني",
+"ינואר · אחרי הוועדה המלווה":"كانون الثاني · بعد اللجنة المرافقة",
+"יסומנו \"לא ברשימה · לבדיקה\" ולא יימחקו":"ستُسجَّل \"ليس في القائمة · للفحص\" ولن تُحذف",
+"יציאה":"خروج",
+"יצירת הסיסמה":"إنشاء كلمة المرور",
+"יצירת סיסמה":"إنشاء كلمة مرور",
+"ירוק ·":"أخضر ·",
+"ירושלים":"القدس",
+"יש גישה":"يوجد وصول",
+"יש הערה":"توجد ملاحظة",
+"יש כמה תלמידים שמתאימים למה שכתבת. למי התכוונת?":"هناك عدة طلاب يطابقون ما كتبت. من قصدت؟",
+"ישיבה עם רכזי המגמות (דו-שבועי)":"اجتماع مع مركّزي التخصصات (كل أسبوعين)",
+"יתווסף.תתווסף":"سيُضاف/ستُضاف",
+"יתרה":"الرصيد",
+"י״א":"الحادي عشر",
+"י״ב":"الثاني عشر",
+"כבר":"بالفعل",
+"כבר {}":"بالفعل {}",
+"כבר במערכת · לא ייכנסו שוב":"موجودون في النظام · لن يُضافوا مجددًا",
+"כבר בפניות":"موجود في التوجهات",
+"כבר הוגשה":"قُدِّم بالفعل",
+"כבר הוגשה ל":"قُدِّم بالفعل لـ",
+"כבר הוגשה. כדי לשנות: \"פתיחה לתיקון\" במסך הנוכחות.":"قُدِّم بالفعل. للتغيير: \"فتح للتصحيح\" في شاشة الحضور.",
+"כבר היו מסומנים כאן":"كانوا مُعلَّمين هنا مسبقًا",
+"כבר מסומן:":"مُعلَّم مسبقًا:",
+"כבר מסומן: {}. הסימון הקודם יוחלף.":"مُعلَّم مسبقًا: {}. سيُستبدل التعليم السابق.",
+"כבר רשומ.ה?":"مسجَّل/ة مسبقًا؟",
+"כדי לאשר גישה צריך לצאת ולהיכנס עם הסיסמה":"لتأكيد الوصول يجب الخروج والدخول بكلمة المرور",
+"כדי לאשר:":"للتأكيد:",
+"כדי שהמערכת של בית הספר תיפתח, צריך רכז.ת חניכות. הקוד לכניסה יישלח רק למייל שמזינים כאן.":"لفتح نظام المدرسة، يلزم مركّز/ة التلمذة المهنية. سيُرسل رمز الدخول فقط إلى البريد الذي يُدخل هنا.",
+"כולם הגיעו":"حضر الجميع",
+"כיבוי, הצלה וביטחון":"إطفاء وإنقاذ وأمن",
+"כיום בלי תעסוקה לכל":"يوم بلا تشغيل للجميع",
+"כישורים ומיומנויות":"قدرات ومهارات",
+"כיתה":"صف",
+"כיתה או מספר פעולה":"صف أو رقم الفعالية",
+"שם, כיתה או מספר פעולה":"اسم، صف أو رقم الفعالية",
+"כיתות במגמה:":"صفوف في التخصص:",
+"כיתות במגמה: {}.{}":"صفوف في التخصص: {}.{}",
+"כיתת אומן או הרצאה":"ورشة مع حِرفي أو محاضرة",
+"כל האזורים":"كل المناطق",
+"כל המגזרים":"كل القطاعات",
+"כל המגמה:":"كل التخصص:",
+"כל המגמה: {} תלמידים{}":"كل التخصص: {} طلاب{}",
+"כל המגמות":"كل التخصصات",
+"כל המסמכים התקבלו":"تم استلام كل المستندات",
+"כל הסטטוסים":"كل الحالات",
+"כל העקרונות מתקיימים":"كل المبادئ متحققة",
+"כל הקבוצות":"كل المجموعات",
+"כל הרשתות":"كل الشبكات",
+"כל התחום":"كل المجال",
+"כל התחומים":"كل المجالات",
+"כל חודש":"كل شهر",
+"כל יום ב-16:00":"كل يوم الساعة 16:00",
+"כל יום ב-16:00 · אחרי":"كل يوم في 16:00 · بعد",
+"כל יום ב-16:00 · אחרי {} ברצף גם לרכז.ת השכבה · {} נשלחו{}":"كل يوم في 16:00 · بعد {} على التوالي أيضًا لمركّز/ة الطبقة · {} أُرسلت{}",
+"כלי עבודה":"أدوات عمل",
+"כללי":"عام",
+"כמה בתי ספר בכל טווח תעסוקה":"كم مدرسة في كل نطاق تشغيل",
+"כמה תקנים":"كم وظيفة",
+"כן":"نعم",
+"כניסה":"دخول",
+"כניסה אחרונה":"آخر دخول",
+"כניסה למערכת":"الدخول إلى النظام",
+"כניסה לתפקיד: מיפוי, מאגר מעסיקים, תוכנית עבודה":"بدء العمل في الوظيفة: مسح، قاعدة مشغِّلين، خطة عمل",
+"כניסת בית ספר":"دخول المدرسة",
+"כניסת פיקוח ומטה":"دخول التفتيش والطاقم المركزي",
+"כנס מעסיקים":"مؤتمر المشغِّلين",
+"כתה":"صف",
+"כתובת":"العنوان",
+"כתובת המעסיק":"عنوان المُشغِّل",
+"כתובת העסק":"عنوان المصلحة",
+"כתום ·":"برتقالي ·",
+"ל":"لـ",
+"ל-":"لـ",
+"ל-{} תלמידים אין עדיין מידע על תעסוקה (לא מועסקים ובלי סיבה).":"لـ{} طلاب لا توجد بعد معلومات عن التشغيل (غير مشغَّلين وبلا سبب).",
+"ל{} כבר הוגשה. כדי לשנות: \"פתיחה לתיקון\" במסך הנוכחות.":"لـ{} قُدِّم بالفعل. للتغيير: \"فتح للتصحيح\" في شاشة الحضور.",
+"ל{}? {} תלמידים{}. {} אחרי ההגשה החודש נעול.":"لـ{}؟ {} طلاب{}. {} بعد التقديم يُقفل الشهر.",
+"לא":"لا",
+"לא בעבודה":"ليس في العمل",
+"לא בקובץ":"ليس في الملف",
+"לא ברשימה":"ليس في القائمة",
+"לא ברשימה · לבדיקה":"ليس في القائمة · للفحص",
+"לא הבנתי אם":"لم أفهم إن كان",
+"לא הבנתי. אפשר: \"סמן ש":"لم أفهم. يمكن: \"علّم أن",
+"לא הבנתי. אפשר: \"סמן ש{} הגיע היום\", \"מי לא הגיע השבוע\", \"הגש את הנוכחות של {}\", \"מצא מעסיקים ל{}\", \"מה חסר ל{}\", \"אין תעסוקה ב-{}.{} לכיתה {}\", \"מה דורש טיפול היום\", \"תזכיר לי מחר להתקשר למעסיק\".":"لم أفهم. يمكن: \"علّم أن {} حضر اليوم\"، \"من لم يحضر هذا الأسبوع\"، \"قدّم حضور {}\"، \"جد مشغِّلين لـ{}\"، \"ما الناقص لـ{}\"، \"لا يوجد تشغيل في {}.{} للصف {}\"، \"ما يحتاج إلى معالجة اليوم\"، \"ذكّرني غدًا بالاتصال بالمشغِّل\".",
+"מה דורש טיפול היום:":"ما يحتاج إلى معالجة اليوم:",
+"אין היום משהו שדורש טיפול.":"لا يوجد اليوم ما يحتاج إلى معالجة.",
+"תזכורת:":"تذكير:",
+"סומן כבוצע":"عُلِّم كمُنفَّذ",
+"תזכורת נוספה ל-{}":"أُضيف تذكير لـ{}",
+"להוסיף ל\"מה דורש טיפול היום\" מהיום:":"إضافة إلى «ما يحتاج إلى معالجة اليوم» من اليوم:",
+"להוסיף ל\"מה דורש טיפול היום\" ב-":"إضافة إلى «ما يحتاج إلى معالجة اليوم» في ",
+"על מה להזכיר? למשל: \"תזכיר לי מחר להתקשר למעסיק\".":"بماذا أذكّرك؟ مثلًا: \"תזכיר לי מחר להתקשר למעסיק\".",
+"לא הגיע\".":"لم يحضر\".",
+"לא הגיע.ה":"لم يحضر/تحضر",
+"לא הגיע.ה {} פעמים: {}.{}":"لم يحضر/تحضر {} مرات: {}.{}",
+"לא הגיע.ה לתעסוקה ב-":"لم يحضر/تحضر إلى التشغيل في",
+"לא הגיעו השבוע:":"لم يحضروا هذا الأسبوع:",
+"לא הועתק":"لم يُنسخ",
+"לא הופעל":"لم يُفعَّل",
+"לא היה קישור פעיל":"لم يكن هناك رابط فعّال",
+"לא ידוע":"غير معروف",
+"לא יום עבודה קבוע":"ليس يوم عمل ثابتًا",
+"לא כל העקרונות מתקיימים: \"מאושר בליווי\" עם תוכנית השלמה":"ليست كل المبادئ متحققة: \"مُصادَق مع مرافقة\" مع خطة استكمال",
+"לא מאושר":"غير مُصادَق",
+"לא מועסק.ת":"غير مشغَّل/ة",
+"לא מועסק.ת ·":"غير مشغَّل/ة ·",
+"לא מועסק.ת · {}":"غير مشغَّل/ة · {}",
+"לא מועסקים":"غير مشغَّلين",
+"לא מצאתי את עצמי":"لم أجد نفسي",
+"לא מצאתי את עצמי ברשימה":"لم أجد نفسي في القائمة",
+"לא משובץ.ת":"غير مُنسَّب/ة",
+"לא מתאים":"غير مناسب",
+"לא מתקיים":"غير متحقق",
+"לא נבדק":"لم يُفحص",
+"לא נטען":"لم يُحمَّل",
+"לא נמצא מעסיק":"لم يُعثر على مُشغِّل",
+"לא נמצא.":"لم يُعثر عليه.",
+"לא נמצא. אפשר לנסות מילה אחרת, או \"לא מצאתי את עצמי\"":"لم يُعثر عليه. يمكن تجربة كلمة أخرى، أو \"لم أجد نفسي\"",
+"לא נמצא. אפשר לנסות שם של עיר":"لم يُعثر عليه. يمكن تجربة اسم مدينة",
+"לא נמצא.ה":"لم يُعثر عليه/عليها",
+"לא נמצא.ה ברשימת המורשים של בית הספר":"لم يُعثر عليه/عليها في قائمة المخوَّلين في المدرسة",
+"לא נמצאה עמודת שם (או \"שם פרטי\" ו\"שם משפחה\").":"لم يُعثر على عمود اسم (أو \"الاسم الشخصي\" و\"اسم العائلة\").",
+"לא נמצאה שורת כותרות. צריך לפחות שתי עמודות מוכרות, למשל \"שם\" ו\"מעסיק\".":"لم يُعثر على سطر عناوين. يلزم عمودان معروفان على الأقل، مثل \"الاسم\" و\"المُشغِّل\".",
+"לא נמצאו":"لم يُعثر على نتائج",
+"לא נמצאו ברשימה":"لم يُعثر عليهم في القائمة",
+"לא נמצאו מעסיקים. אפשר לשנות אזור או תחום":"لم يُعثر على مشغِّلين. يمكن تغيير المنطقة أو المجال",
+"לא נמצאו עסקים. אפשר להרחיק את הטווח או לבחור מגמה אחרת":"لم يُعثر على مصالح. يمكن توسيع النطاق أو اختيار تخصص آخر",
+"לא נשלח. נסו שוב":"لم يُرسل. حاولوا مجددًا",
+"לא נשלחו תזכורות החודש":"لم تُرسل تذكيرات هذا الشهر",
+"לא נשמר":"لم يُحفظ",
+"לא נשמר · מנסה שוב":"لم يُحفظ · جارٍ المحاولة مجددًا",
+"לא נשמר. נסו שוב":"لم يُحفظ. حاولوا مجددًا",
+"לא סומן":"لم يُعلَّم",
+"לא עבדנו":"لم نعمل",
+"לא צריך":"لا حاجة",
+"לא רלוונטי":"غير ذي صلة",
+"לאיזו כיתה? למשל: אין תעסוקה ב-":"لأي صف؟ مثلًا: لا يوجد تشغيل في",
+"לאיזו כיתה? למשל: אין תעסוקה ב-{}.{} לכיתה {}, פורים.":"لأي صف؟ مثلًا: لا يوجد تشغيل في {}.{} للصف {}، عيد المساخر.",
+"לבדיקה":"للفحص",
+"לבטל את הסימון של \"":"إلغاء تعليم \"",
+"לבטל את הסימון של \"{}\"?":"إلغاء تعليم \"{}\"؟",
+"לבטל את הקישור של המנטור.ית? מה שכבר סומן נשאר":"إلغاء رابط المرشد/ة؟ ما عُلِّم مسبقًا يبقى",
+"לבית הספר אין עדיין מרחב במערכת.":"ليس للمدرسة بعد حيّز في النظام.",
+"לדיווח":"للتقرير",
+"לדיווח נוכחות:":"لتقرير الحضور:",
+"לדיווח על":"للإبلاغ عن",
+"להגיש את נוכחות":"تقديم حضور",
+"להגיש את נוכחות {} של כל המגמה? {} אחרי ההגשה החודש נעול.":"تقديم حضور {} لكل التخصص؟ {} بعد التقديم يُقفل الشهر.",
+"להוסיף כתלמידים חדשים את מי שלא נמצא ברשימה":"إضافة من ليس في القائمة كطلاب جدد",
+"להסתיר את כל העסקים ברדיוס":"إخفاء كل المصالح في نطاق",
+"להסתיר את כל העסקים ברדיוס {} מטר סביב {}?":"إخفاء كل المصالح في نطاق {} متر حول {}؟",
+"להקריא לרכז.ת החניכות את קוד האימות. הרכז.ת מאשר.ת במסך \"ניהול · משתמשים\".":"اقرأ رمز التحقق لمركّز/ة التلمذة المهنية. المركّز/ة يصادق/تصادق في شاشة \"إدارة · مستخدمون\".",
+"לוגיסטיקה":"لوجستيات",
+"לומד":"يتعلم",
+"לומד.ת":"يتعلم/تتعلم",
+"לומדים":"يتعلمون",
+"לומדים ·":"يتعلمون ·",
+"לומדים · {} בתי ספר":"يتعلمون · {} مدارس",
+"לומדים ומועסקים לפי מגמה":"متعلمون ومشغَّلون حسب التخصص",
+"לזכור במכשיר הזה 30 יום":"التذكر على هذا الجهاز 30 يومًا",
+"לחיצה על העיגול ליד השם מסמנת: הגיע.ה, לא הגיע.ה, לא עבדנו היום. כל לחיצה נשמרת מיד ונכנסת לנוכחות של בית הספר.":"الضغط على الدائرة بجانب الاسم يعلِّم: حضر/ت، لم يحضر/تحضر، لم نعمل اليوم. كل ضغطة تُحفظ فورًا وتدخل إلى حضور المدرسة.",
+"לחיצה על צבע מציגה את הרשימה":"الضغط على لون يعرض القائمة",
+"לחפש הזדמנויות לקדם את מקום העבודה":"البحث عن فرص لتطوير مكان العمل",
+"ליד":"بجانب",
+"ליווי ביום הראשון":"مرافقة في اليوم الأول",
+"ליווי שוטף":"مرافقة جارية",
+"לכיתה":"للصف",
+"לכל":"للجميع",
+"ללא מגמה":"بلا تخصص",
+"ללא מפקח.ת":"بلا مفتش/ة",
+"ללא מפקח.ת מקצועי.ת":"بلا مفتش/ة مهني/ة",
+"ללא שינוי":"بلا تغيير",
+"למחוק את":"حذف",
+"למחוק את {} מהרשימה? גם הנוכחות וההערות יימחקו. אי אפשר לבטל":"حذف {} من القائمة؟ سيُحذف الحضور والملاحظات أيضًا. لا يمكن التراجع",
+"למחוק את הפעילות?":"حذف النشاط؟",
+"למחוק את התיעוד?":"حذف التوثيق؟",
+"למילוי המשוב":"لتعبئة التغذية الراجعة",
+"למסך הדיווח":"إلى شاشة التقرير",
+"למעסיקים":"للمشغِّلين",
+"למשל 4":"مثلًا 4",
+"למשל פברואר":"مثلًا شباط",
+"למשל: סמן ש הגיע היום":"مثلًا: علّم أن حضر اليوم",
+"לניהול":"إلى الإدارة",
+"לנסות שוב":"المحاولة مجددًا",
+"לסמן":"تعليم",
+"לסמן {}":"تعليم {}",
+"לסמן את":"تعليم",
+"לעדכן את המחנך.ת או הצוות הטיפולי":"تحديث المربّي/ة أو الطاقم العلاجي",
+"לעמוד מול קהל ולהציג רעיון":"الوقوف أمام جمهور وعرض فكرة",
+"לפחות":"على الأقل",
+"לפי":"حسب",
+"לפי בית ספר":"حسب المدرسة",
+"לפי כיתה":"حسب الصف",
+"לפי מגמה":"حسب التخصص",
+"לפי רשת ·":"حسب الشبكة ·",
+"לפי רשת · {}":"حسب الشبكة · {}",
+"לפי תלמיד.ה":"حسب الطالب/ة",
+"לפנות":"التوجه",
+"לפני":"قبل",
+"לפני השיבוץ":"قبل التنسيب",
+"לפני השיבוץ · רכז.ת, מורה המגמה, מחנך.ת והורים":"قبل التنسيب · المركّز/ة، معلم/ة التخصص، المربّي/ة والأهل",
+"לפניות":"للتوجهات",
+"לפתוח לתיקון את הדיווח של":"فتح تقرير للتصحيح لـ",
+"לפתוח לתיקון את הדיווח של {} ל{}? אחרי התיקון צריך להגיש שוב.":"فتح تقرير {} لـ{} للتصحيح؟ بعد التصحيح يجب التقديم مجددًا.",
+"לצאת בלי לשמור?":"الخروج بدون حفظ؟",
+"לצבור ניסיון מקצועי משמעותי":"اكتساب خبرة مهنية ذات معنى",
+"לקוח":"زبون",
+"לקיחת אחריות והשפעה":"تحمّل المسؤولية والتأثير",
+"לרשימה":"إلى القائمة",
+"לרשימה {}":"إلى القائمة {}",
+"לרשימת התלמידים":"إلى قائمة الطلاب",
+"לתיק":"إلى الملف",
+"לתלמידי המגמה":"لطلاب التخصص",
+"לתקשר עם לקוחות ולתת שירות":"التواصل مع الزبائن وتقديم الخدمة",
+"לתת ולקבל ביקורת בונה":"تقديم وتلقي نقد بنّاء",
+"מ":"من",
+"מ-":"من",
+"מ{} ל{}{}":"من {} إلى {}{}",
+"מאגר מעסיקים":"قاعدة المشغِّلين",
+"מאושר":"مُصادَق",
+"מאושר בליווי":"مُصادَق مع مرافقة",
+"מאושר בליווי: צריך תוכנית השלמה ותאריך בדיקה חוזרת":"مُصادَق مع مرافقة: يلزم خطة استكمال وتاريخ فحص متجدد",
+"מאי":"أيار",
+"מאפיות וקונדיטוריות":"مخابز ومحلات حلويات",
+"מאפייה":"مخبز",
+"מבין המגמות הגדולות,":"من بين التخصصات الكبيرة،",
+"מבין המגמות הגדולות, {} הכי גבוהה בתעסוקה ({}%) ו{} הכי נמוכה ({}%).":"من بين التخصصات الكبيرة، {} الأعلى في التشغيل ({}%) و{} الأدنى ({}%).",
+"מבית הספר שלכם: לא נוכחות, לא השמות ולא אישור \"החודש אין מועסקים\". הנוכחות וההגשה ננעלות ב-15 בחודש הבא. אם יש קושי בכניסה או בדיווח, אפשר להשיב למייל הזה ונעזור.":"من مدرستكم: لا حضور، ولا أسماء، ولا تأكيد \"لا يوجد مشغَّلون هذا الشهر\". يُقفل الحضور والتقديم في 15 من الشهر التالي. إن كانت هناك صعوبة في الدخول أو التقرير، يمكن الرد على هذا البريد وسنساعد.",
+"מגזר":"قطاع",
+"מגזר · מחוז":"قطاع · لواء",
+"מגזרים":"قطاعات",
+"מגמה":"التخصص",
+"מגמות":"التخصصات",
+"מגמות ·":"التخصصات ·",
+"מגמות · דיווח חיצוני":"التخصصات · تقرير خارجي",
+"מגמות הוגשו":"تخصصات قُدِّمت",
+"מגמות שלא נמצאו בטבלת הפיקוח המקצועי":"تخصصات لم يُعثر عليها في جدول التفتيش المهني",
+"מגמת":"تخصص",
+"מד\"א":"نجمة داود الحمراء",
+"מדיה וסאונד":"ميديا وصوت",
+"מה את.ה אוהב.ת בעבודה?":"ماذا تحب/ين في العمل؟",
+"מה דורש טיפול היום":"ما يحتاج إلى معالجة اليوم",
+"מה הולך טוב החודש":"ما الذي يسير جيدًا هذا الشهر",
+"מה הוצג להורים":"ما الذي عُرض على الأهل",
+"מה הושג, מה ההשפעה על אחוז המועסקים ועל גיוון מקומות התעסוקה":"ما الذي تحقق، وما التأثير على نسبة المشغَّلين وتنوع أماكن التشغيل",
+"מה הכי פחות אהבת?":"ما الذي أحببته أقل شيء؟",
+"מה הציפיות שלך?":"ما توقعاتك؟",
+"מה התלמיד.ה הציג.ה להורים":"ماذا عرض/ت الطالب/ة على الأهل",
+"מה חסם את המעבר":"ما الذي أعاق الانتقال",
+"מה חסר ל":"ما الناقص لـ",
+"מה חסר ל{}":"ما الناقص لـ{}",
+"מה ישתנה":"ما الذي سيتغير",
+"מה יתעדכן":"ما الذي سيُحدَّث",
+"מה למדת?":"ماذا تعلمت؟",
+"מה מסקרן אותך?":"ما الذي يثير فضولك؟",
+"מה נאמר":"ما قيل",
+"מה נאמר ומה חסר":"ما قيل وما الناقص",
+"מה נצפה, מה סוכם ועד מתי":"ما الذي لوحظ، وما الذي اتُّفق عليه وحتى متى",
+"מה סוכם":"ما اتُّفق عليه",
+"מה סוכם ומה לבדוק בשבוע הראשון":"ما اتُّفق عليه وما يجب فحصه في الأسبوع الأول",
+"מה שהמנהל.ת מקבל.ת במייל בסוף כל חודש":"ما يتلقاه المدير/ة بالبريد في نهاية كل شهر",
+"מה שהמנטורים סימנו בקישור שלהם · רק ימים שלא סומנו כאן":"ما علّمه المرشدون في رابطهم · فقط أيام لم تُعلَّم هنا",
+"מה תרצה.י לבקש מהמנטור.ית?":"ماذا تريد/ين أن تطلب/ي من المرشد/ة؟",
+"מהות העבודה של התלמיד.ה אצלכם":"طبيعة عمل الطالب/ة لديكم",
+"מהות עבודת התלמיד.ה":"طبيعة عمل الطالب/ة",
+"מהטפסים ומהיומן":"من النماذج ومن اليومية",
+"מהי תוכנית החניכות ומה מטרותיה":"ما هو برنامج التلمذة المهنية وما أهدافه",
+"מהמועסקים בתעסוקת פנים":"من المشغَّلين في التشغيل الداخلي",
+"מהמעסיק:":"من المُشغِّل:",
+"מהמרחב הפדגוגי ·":"من الحيّز التربوي ·",
+"מהרשימה? גם הנוכחות וההערות יימחקו. אי אפשר לבטל":"من القائمة؟ سيُحذف الحضور والملاحظات أيضًا. لا يمكن التراجع",
+"מהתיק":"من الملف",
+"מול":"مقابل",
+"מול {}":"مقابل {}",
+"מול {}: מ-{} ל-{} מועסקים, מ-{}% ל-{}%.":"مقابل {}: من {} إلى {} مشغَّلين، من {}% إلى {}%.",
+"מולא":"مُلئ",
+"מולא {}":"مُلئ {}",
+"מוסיף…":"جارٍ الإضافة…",
+"מוסך":"كراج",
+"מוסך אופנועים":"كراج دراجات نارية",
+"מוסכים ומרכזי שירות לרכב":"كراجات ومراكز خدمة للسيارات",
+"מוסתרים:":"مخفيون:",
+"מוסתרים: {}":"مخفيون: {}",
+"מועד הביקור":"موعد الزيارة",
+"מועסקים":"مشغَّلون",
+"מועסקים (":"مشغَّلون (",
+"מועסקים ·":"مشغَّلون ·",
+"מועסקים ב":"مشغَّلون في",
+"מועסקים מתוך":"مشغَّلون من أصل",
+"מועסקים, בצבע הרמזור":"مشغَّلون، بلون الإشارة الضوئية",
+"מועסקים, מ-":"مشغَّلون، من",
+"מוצרי חשמל":"أجهزة كهربائية",
+"מורה המגמה":"معلم/ة التخصص",
+"מושעה":"موقوف",
+"מושעה.ת":"موقوف/ة",
+"מושעה.ת{}":"موقوف/ة{}",
+"מזון מהיר":"وجبات سريعة",
+"מחיקה":"حذف",
+"מחיקה מהרשימה":"حذف من القائمة",
+"מחכה לאישור":"بانتظار المصادقة",
+"מחכים לאישור הרכז.ת":"بانتظار مصادقة المركّز/ة",
+"מחנך.ת":"المربّي/ة",
+"מחנך.ת {}":"المربّي/ة {}",
+"מחנך.ת הכיתה":"مربّي/ة الصف",
+"מחנכי הכיתות":"مربّو الصفوف",
+"מחנכים ·":"المربّون ·",
+"מחסן":"مستودع",
+"מחסנים, לוגיסטיקה וסיטונאות":"مستودعات ولوجستيات وبيع بالجملة",
+"מחפש במפה…":"جارٍ البحث في الخريطة…",
+"מחשב את המצב של בית הספר הזה עכשיו":"جارٍ حساب وضع هذه المدرسة الآن",
+"מחשבים, תקשורת והייטק":"حواسيب واتصالات وهايتك",
+"מחשב…":"جارٍ الحساب…",
+"מטה":"الطاقم المركزي",
+"מטה (בדיקה)":"الطاقم المركزي (فحص)",
+"מטר סביב":"متر حول",
+"מי ברשימה":"من في القائمة",
+"מי לא הגיע השבוע":"من لم يحضر هذا الأسبوع",
+"מי נכנס.ת":"من دخل/ت",
+"מי נכנס.ת למערכת":"من دخل/ت إلى النظام",
+"מיומנויות מקצועיות · ממלא.ת מורה המגמה":"مهارات مهنية · يملأ/تملأ معلم/ة التخصص",
+"מיומנויות שנכון לעבוד עליהן עם התלמיד.ה":"مهارات من الصواب العمل عليها مع الطالب/ة",
+"מיומנויות תפקודיות ובינאישיות · רכז.ת החניכות והמחנך.ת":"مهارات وظيفية وبين شخصية · مركّز/ة التلمذة المهنية والمربّي/ة",
+"מיון לפי השינוי":"فرز حسب التغيير",
+"מיזוג אוויר":"تكييف هواء",
+"מיזוג אוויר וקירור":"تكييف هواء وتبريد",
+"מיזוג וקירור":"تكييف وتبريد",
+"מייל":"البريد",
+"מייל ל-":"بريد إلى",
+"מייל לבדיקה:":"بريد للفحص:",
+"מייל למנהל.ת ולרכז.ת של בתי הספר ברשימה":"بريد للمدير/ة وللمركّز/ة في المدارس المدرجة في القائمة",
+"מילוי":"تعبئة",
+"מילוי מחדש":"تعبئة من جديد",
+"מיפוי כל תלמידי המגמות":"مسح كل طلاب التخصصات",
+"מכונאות":"ميكانيكا",
+"מכין…":"جارٍ التحضير…",
+"מלון":"فندق",
+"ממגמה":"من تخصص",
+"ממגמה {} ל{}":"من تخصص {} إلى {}",
+"ממה את.ה חושש.ת?":"مِمَّ تخاف/ين؟",
+"ממעסיק חיצוני ועד עסק עצמאי":"من مُشغِّل خارجي وحتى مصلحة مستقلة",
+"ממתין":"قيد الانتظار",
+"ממתין לאישור":"بانتظار المصادقة",
+"ממתין להפעלה":"بانتظار التفعيل",
+"ממתינים להפעלה":"بانتظار التفعيل",
+"ממתקים":"حلويات",
+"מנהל":"مدير",
+"מנהל העבודה":"مدير العمل",
+"מנהל.ת":"مدير/ة",
+"מנהל.ת בית הספר מקבל.ת גישה לבד, בכניסה הבאה שלך עם סיסמה. רכז.ת פדגוגי.ת: נרשמ.ת במסך הכניסה, יוצר.ת סיסמה ומקריא.ה קוד אימות, וכאן מאשרים.":"مدير/ة المدرسة يحصل/تحصل على الوصول تلقائيًا، عند دخولكم القادم بكلمة المرور. مركّز/ة تربوي/ة: يسجّل/تسجّل في شاشة الدخول، ينشئ/تنشئ كلمة مرور ويقرأ/تقرأ رمز التحقق، وهنا تتم المصادقة.",
+"מנהל.ת בית הספר":"مدير/ة المدرسة",
+"מנהל.ת בית הספר (בדיקה)":"مدير/ة المدرسة (فحص)",
+"מנהל.ת המערכת":"مدير/ة النظام",
+"מנהל.ת המערכת · המרחב הפדגוגי":"مدير/ة النظام · الحيّز التربوي",
+"מנהל.ת העבודה":"مدير/ة العمل",
+"מנהל.ת רשת":"مدير/ة شبكة",
+"מנהל.ת:":"مدير/ة:",
+"מנטור":"مرشد",
+"מנטור.ית":"المرشد/ة",
+"מנטור.ית / חונך.ת":"المرشد/ة / الموجّه/ة",
+"מנטור.ית קבוע.ה לליווי והנחיה":"مرشد/ة ثابت/ة للمرافقة والتوجيه",
+"מנטור.ית:":"المرشد/ة:",
+"מנטורית":"مرشدة",
+"מסגרייה":"ورشة حدادة",
+"מסומן כיום בלי תעסוקה (":"مُعلَّم كيوم بلا تشغيل (",
+"מסומן.ת כמי שעזב.ה, ולכן אי אפשר לסמן כאן.":"مُعلَّم/ة كمن غادر/ت، لذلك لا يمكن التعليم هنا.",
+"מסמך \"חניכות\"":"مستند \"التلمذة المهنية\"",
+"מסמך ההיערכות לתכנון תשפ״ז · עדכון מס׳ 5":"مستند الاستعداد لتخطيط 2026-2027 · تحديث رقم 5",
+"מסמך הפרמטרים · נספח א׳ משוב המעסיק":"مستند المعايير · ملحق أ تغذية راجعة من المُشغِّل",
+"מסמך:":"مستند:",
+"מסמך: {}":"مستند: {}",
+"מסמכים":"مستندات",
+"מסמנים את מי שעובד.ת אצל":"علّموا من يعمل/تعمل لدى",
+"מסמנים את מי שעובד.ת אצל {} ולוחצים \"שמירה\". הסרת סימון מסירה מהמעסיק.":"علّموا من يعمل/تعمل لدى {} واضغطوا \"حفظ\". إزالة التعليم تزيل من المُشغِّل.",
+"מסננת החניכות":"مِصفاة التلمذة المهنية",
+"מסעדה":"مطعم",
+"מסעדות, בתי קפה ובתי מלון":"مطاعم ومقاهٍ وفنادق",
+"מספר זהות":"رقم الهوية",
+"מספר פעולה":"رقم الفعالية",
+"מספר פעולה {}":"رقم الفعالية {}",
+"מספרה":"صالون حلاقة",
+"מספרות, איפור וקוסמטיקה":"صالونات حلاقة ومكياج وتجميل",
+"מספרים לפי מגמה ופירמידה":"أعداد حسب التخصص والهرم",
+"מעדנייה":"محل أطعمة جاهزة",
+"מעון":"حضانة",
+"מעונות וגנים":"حضانات وروضات",
+"מעל 70%":"فوق 70%",
+"מעל 70% תעסוקה:":"فوق 70% تشغيل:",
+"מעל 70% תעסוקה: {}{}.":"فوق 70% تشغيل: {}{}.",
+"מעסיק":"مُشغِّل",
+"מעסיק בדוי":"مُشغِّل وهمي",
+"מעסיק בחוץ":"مُشغِّل خارجي",
+"מעסיק חדש":"مُشغِّل جديد",
+"מעסיק נבחן במסננת":"مُشغِّل فُحص في المِصفاة",
+"מעסיקים":"المشغِّلون",
+"מעסיקים ·":"المشغِّلون ·",
+"מעסיקים · כולל פרטי קשר":"المشغِّلون · بما في ذلك تفاصيل الاتصال",
+"מעסיקים בחוץ":"مشغِّلون خارجيون",
+"מעסיקים חדשים":"مشغِّلون جدد",
+"מעסיקים חדשים שייווצרו":"مشغِّلون جدد سيُنشأون",
+"מעסיקים לפי מגמה":"المشغِّلون حسب التخصص",
+"מערכת רכזי החניכות ·":"نظام مركّزي التلمذة المهنية ·",
+"מערכת רכזי החניכות · הדיווח של":"نظام مركّزي التلمذة المهنية · تقرير",
+"מערכת רכזי החניכות · חסר.ה רכז.ת חניכות ברשימה":"نظام مركّزي التلمذة المهنية · ينقص مركّز/ة التلمذة المهنية في القائمة",
+"מערכת רכזי החניכות · ממתינים להפעלה בבית הספר שלכם":"نظام مركّزي التلمذة المهنية · بانتظار التفعيل في مدرستكم",
+"מערכת רכזי החניכות · קוד שחזור":"نظام مركّزي التلمذة المهنية · رمز الاسترجاع",
+"מפגש מעסיקים ומנטורים · פתיחת שנה":"لقاء المشغِّلين والمرشدين · افتتاح السنة",
+"מפגש עם מומחים מובילים":"لقاء مع خبراء رائدين",
+"מפגש שיא הורים · תלמידים · מעסיקים":"لقاء ذروة الأهل · الطلاب · المشغِّلين",
+"מפעל":"مصنع",
+"מפעלים, מסגריות ותעשייה":"مصانع وورش حدادة وصناعة",
+"מפקח.ת מקצועי.ת":"مفتش/ة مهني/ة",
+"מפקח.ת מקצועי.ת (בדיקה)":"مفتش/ة مهني/ة (فحص)",
+"מפקח.ת פדגוגי.ת":"مفتش/ة تربوي/ة",
+"מפקח.ת פדגוגי.ת (בדיקה)":"مفتش/ة تربوي/ة (فحص)",
+"מפקחים":"المفتشون",
+"מפקחים מקצועיים":"المفتشون المهنيون",
+"מפקחים פדגוגיים":"المفتشون التربويون",
+"מצא מעסיקים ל":"جد مشغِّلين لـ",
+"מצא מעסיקים ל{}":"جد مشغِّلين لـ{}",
+"מצב":"الوضع",
+"מצב בדיקה · הקוד:":"وضع الفحص · الرمز:",
+"מצב בדיקה · נתונים בדויים":"وضع الفحص · بيانات وهمية",
+"מצב התלמיד.ה":"وضع الطالب/ة",
+"מצב ל-.":"الوضع لـ.",
+"מצגת פירמידת החניכות":"عرض هرم التلمذة المهنية",
+"מצוינת":"ممتازة",
+"מקבוצה":"من مجموعة",
+"מקבוצה {} ל{}":"من مجموعة {} إلى {}",
+"מקבלי תזכורות היעדרות":"متلقو تذكيرات الغياب",
+"מקום העבודה":"مكان العمل",
+"מקום העבודה המיועד":"مكان العمل المخطط",
+"מקום העבודה המיועד והתפקיד":"مكان العمل المخطط والوظيفة",
+"מקום העבודה נותן משמעות ושייכות":"مكان العمل يمنح معنى وانتماءً",
+"מקום התעסוקה":"مكان التشغيل",
+"מקום חניכות":"مكان التلمذة المهنية",
+"מקום מעורר השראה":"مكان ملهم",
+"מקום עבודה":"مكان عمل",
+"מקום תעסוקה":"مكان تشغيل",
+"מקומות תעסוקה":"أماكن تشغيل",
+"מקור:":"المصدر:",
+"מקור: {} · {}. בבורר ובגרף מסומן \"דיווח חיצוני\", ולא נכנס להשוואה.":"المصدر: {} · {}. في أداة الاختيار وفي الرسم البياني مُعلَّم \"تقرير خارجي\"، ولا يدخل في المقارنة.",
+"מקצוע":"مهنة",
+"מקרא":"مفتاح الرموز",
+"מקריא.ה (8 תווים):":"يقرأ/تقرأ (8 رموز):",
+"מרכז":"المركز",
+"מרכז ספורט":"مركز رياضي",
+"מרכזי ספורט וכושר":"مراكز رياضة ولياقة",
+"מרפאות ומעבדות שיניים":"عيادات ومختبرات أسنان",
+"מרפאת שיניים":"عيادة أسنان",
+"מרץ":"آذار",
+"מרשימת הלומדים":"من قائمة المتعلمين",
+"מרתון מתמטיקה":"ماراثون رياضيات",
+"משאירים פרטים, והמרחב הפדגוגי מוסיף אחרי בדיקה. אחר כך נכנסים עם קוד למייל.":"اتركوا التفاصيل، والحيّز التربوي يضيف بعد الفحص. بعد ذلك تدخلون برمز إلى البريد.",
+"משהו לא עבד (":"حدث خلل (",
+"משהו לא עבד. נסו שוב בעוד רגע":"حدث خلل. حاولوا مجددًا بعد لحظة",
+"משוב":"تغذية راجعة",
+"משוב המעסיק":"تقييم المشغِّل",
+"משוב המעסיק · יוני":"تغذية راجعة من المُشغِّل · حزيران",
+"משוב המעסיק · פברואר":"تغذية راجعة من المُشغِّل · شباط",
+"משוב המעסיק על כל תלמיד.ה":"تغذية راجعة من المُشغِّل عن كل طالب/ة",
+"משוב ראשון · פברואר":"تغذية راجعة أولى · شباط",
+"משוב שוטף מהמעסיק על התלמיד.ה":"تغذية راجعة جارية من المُشغِّل عن الطالب/ة",
+"משוב שני · יוני":"تغذية راجعة ثانية · حزيران",
+"משוב שני של המעסיק על כל תלמיד.ה":"تغذية راجعة ثانية من المُشغِّل عن كل طالب/ة",
+"משובי מעסיק":"تغذيات راجعة من المُشغِّل",
+"משחזר…":"جارٍ الاسترجاع…",
+"משיכת סימוני המנטור.ית":"سحب تعليمات المرشد/ة",
+"משפחה":"عائلة",
+"משק":"مزرعة",
+"משרד העבודה · מינהל הכשרה מקצועית":"وزارة العمل · إدارة التأهيل المهني",
+"משרד פרסום":"مكتب إعلانات",
+"משתלה":"مشتل",
+"משתמשים":"مستخدمون",
+"משתתפים":"مشاركون",
+"משתתפים (מצטבר)":"مشاركون (تراكمي)",
+"מתוך":"من أصل",
+"מתוך {}":"من أصل {}",
+"מתחת ל-40%":"تحت 40%",
+"מתכת וייצור":"معادن وتصنيع",
+"מתקיים":"متحقق",
+"נבנה על ידי":"بُني بواسطة",
+"נגישות תחבורתית":"إمكانية الوصول بالمواصلات",
+"נגרות":"نجارة",
+"נגרייה":"منجرة",
+"נובמבר":"تشرين الثاني",
+"נוהל רכז.ת החניכות":"إجراء مركّز/ة التلمذة المهنية",
+"נוהל רכז.ת החניכות · ליווי ורפלקציה":"إجراء مركّز/ة التلمذة المهنية · مرافقة وتأمل",
+"נוהל רכז.ת החניכות והתעסוקה":"إجراء مركّز/ة التلمذة المهنية والتشغيل",
+"נוכחות":"الحضور",
+"נוכחות {}":"الحضور {}",
+"נוכחות · קשר · צמיחה":"الحضور · تواصل · نمو",
+"נוכחות בתעסוקה":"الحضور في التشغيل",
+"נוכחות החודש מלאה":"حضور هذا الشهر مكتمل",
+"נוכחות ומשוב":"الحضور والتغذية الراجعة",
+"נוכחות ומשוב · חניכות":"الحضور والتغذية الراجعة · التلمذة المهنية",
+"נוכחות לפי ימים":"الحضور حسب الأيام",
+"נוסח פנייה":"نص التوجه",
+"נוסף ·":"أُضيف ·",
+"נוסף לפניות":"أُضيف إلى التوجّهات",
+"נוסף.ה":"أُضيف/ت",
+"נוספו,":"أُضيفوا،",
+"נוצר":"أُنشئ",
+"נוצר {}":"أُنشئ {}",
+"ניהול":"إدارة",
+"נייד":"هاتف محمول",
+"נייד מעסיק":"هاتف المُشغِّل المحمول",
+"נייד תלמיד":"هاتف الطالب/ة المحمول",
+"ניקוי":"مسح",
+"ניקוי הסינון":"مسح التصفية",
+"ניתנה גישה ל":"مُنح الوصول لـ",
+"נמחק.ה מהרשימה":"حُذف/ت من القائمة",
+"נמצא.ה":"موجود/ة",
+"נמשכו":"سُحبت",
+"נמשכו {} סימונים{}{}{}":"سُحبت {} إشارات{}{}{}",
+"נספח א׳ · משוב המעסיק על התלמיד":"ملحق أ · تغذية راجعة من المُشغِّل عن الطالب",
+"נספח א׳ לנוהל החניכות":"ملحق أ لنظام التلمذة المهنية",
+"נספח ב׳ · טופס מוכנות ליציאה לתעסוקה":"ملحق ب · نموذج الجاهزية للخروج إلى التشغيل",
+"נספח ה׳ · טופס לקראת יציאת תלמיד לתעסוקה":"ملحق هـ · نموذج قبل خروج الطالب إلى التشغيل",
+"נקבעה פגישה":"حُدِّد لقاء",
+"נקודת הפתיחה":"نقطة الانطلاق",
+"נק׳":"نقطة",
+"נרשם: ביקור אצל":"سُجِّل: زيارة لدى",
+"נרשם: שיחה עם":"سُجِّل: محادثة مع",
+"נשארו":"تبقّى",
+"נשארו,":"تبقّى،",
+"נשלח":"أُرسل",
+"נשלחו":"أُرسلت",
+"נשלחו החודש":"أُرسلت هذا الشهر",
+"נשמר":"حُفظ",
+"נשמר כטיוטה ·":"حُفظ كمسودة ·",
+"נשמר. תודה רבה!":"تم الحفظ. شكرًا جزيلًا!",
+"נשמר:":"حُفظ:",
+"נתקלתם בבעיה?":"واجهتم مشكلة؟",
+"סביבה דינאמית ומשתנה":"بيئة ديناميكية ومتغيّرة",
+"סביבת עבודה בהתפתחות מתמדת המחוברת לעולם העבודה":"بيئة عمل في تطوّر دائم ومرتبطة بعالم العمل",
+"סביבת עבודה מיטיבה ובטוחה":"بيئة عمل داعمة وآمنة",
+"סגירה":"إغلاق",
+"סגירת מצבת תלמידים 1.12":"إغلاق قائمة الطلاب 1.12",
+"סה\"כ":"المجموع",
+"סה\"כ {}:":"مجموع {}:",
+"סה\"כ השעות נרשם ידנית":"مجموع الساعات سُجِّل يدويًا",
+"סה\"כ שעות":"مجموع الساعات",
+"סה\"כ שעות {} · ידני, במקום החישוב":"مجموع الساعات {} · يدوي، بدل الحساب",
+"סה\"כ שעות {}:":"مجموع الساعات {}:",
+"סוג":"النوع",
+"סוג הפעילות":"نوع الفعالية",
+"סוכם על המשך שיתוף פעולה":"تم الاتفاق على استمرار التعاون",
+"סוכם עקרונית על שילוב תלמידים":"تم الاتفاق مبدئيًا على دمج طلاب",
+"סוכנות נסיעות":"وكالة سفر",
+"סוכנות רכב":"وكالة سيارات",
+"סומן שהתקבל":"أُشير إلى الاستلام",
+"סומן:":"أُشير:",
+"סומן: {}, {}, {}.{}{}":"أُشير: {}، {}، {}.{}{}",
+"סומנו":"أُشيرت",
+"סטודיו":"استوديو",
+"סטטוס":"الحالة",
+"סיבה":"السبب",
+"סיבה אישית":"سبب شخصي",
+"סיבת אי-העסקה":"سبب عدم التشغيل",
+"סיום":"انتهاء",
+"סיור בטיחות פיזי בעסק":"جولة أمان ميدانية في المصلحة",
+"סיור במפעל תעשיות גל ·":"جولة في مصنع תעשיות גל ·",
+"סיור לימודי":"جولة تعليمية",
+"סיטונאות":"تجارة الجملة",
+"סיכום הרכז.ת":"تلخيص المركّز/ة",
+"סיכום הרכז.ת והפעולה הבאה":"تلخيص المركّز/ة والخطوة التالية",
+"סיכום והוקרה":"تلخيص وتقدير",
+"סיכום שנה והפקת לקחים":"تلخيص السنة واستخلاص العبر",
+"סימונים":"إشارات",
+"סימנו נוכחות":"سجّلوا الحضور",
+"סיסמה חדשה · 8 תווים לפחות":"كلمة مرور جديدة · 8 أحرف على الأقل",
+"סיסמה של 8 תווים לפחות":"كلمة مرور من 8 أحرف على الأقل",
+"סך המועסקים ב":"مجموع المشغَّلين في",
+"סך המועסקים ב{}":"مجموع المشغَّلين في {}",
+"סכום מתוכנן ₪":"المبلغ المخطَّط ₪",
+"סל תוכניות להעשרה וטיפוח הלומד":"سلة برامج لإثراء المتعلّم ورعايته",
+"סלולר":"هواتف خلوية",
+"סמל":"الرمز",
+"סמן ש":"أشِر أنّ",
+"סמן ש{} הגיע היום":"أشِر أنّ {} حضر/ت اليوم",
+"סעיף 117":"بند 117",
+"סעיף 117 · עסקים בית-ספריים":"بند 117 · مصالح مدرسية",
+"ספורט":"رياضة",
+"ספטמבר":"أيلول",
+"ספטמבר · אחרי אישור התוכנית":"أيلول · بعد المصادقة على البرنامج",
+"ספק / מעסיק":"مزوِّد / مُشغِّل",
+"ספריית האקסל לא נטענה":"لم يتم تحميل مكتبة Excel",
+"סקירה":"نظرة عامة",
+"עבודה מקצועית ומשמעותית":"عمل مهني وذو معنى",
+"עד":"حتى",
+"עד 20.6 · אחרי הדוח המסכם":"حتى 20.6 · بعد التقرير الختامي",
+"עד היום":"حتى اليوم",
+"עד כמה העבודה אצלכם עוזרת לתלמיד.ה…":"إلى أي مدى يساعد العمل لديكم الطالب/ة…",
+"עד מתי":"حتى متى",
+"עדיין לא הוגשה":"لم تُقدَّم بعد",
+"עדיין לא הוגשו ל":"لم تُقدَّم بعد لـ",
+"עדיין לא הוגשו ל{}: {}.":"لم تُقدَّم بعد لـ{}: {}.",
+"עדיין לא התחיל":"لم يبدأ بعد",
+"עדיפות להתנסויות \"אימפקט\" חברתיות־ערכיות":"أفضلية لتجارب \"أثر\" اجتماعية وقيمية",
+"עדכון":"تحديث",
+"עדכון מאגר המעסיקים":"تحديث مخزون المشغِّلين",
+"עובדים":"يعملون",
+"עובדים בחוץ":"يعملون في الخارج",
+"עובדים בעסק בית-ספרי":"يعملون في مصلحة مدرسية",
+"עוד":"المزيد",
+"עוד אין פעילויות בתוכנית.":"لا توجد فعاليات في البرنامج بعد.",
+"עוד לא אושר":"لم تتم المصادقة بعد",
+"עוד לא הגיע":"لم يحن بعد",
+"עוד לא הגיע, ולכן אי אפשר לסמן נוכחות ליום הזה.":"لم يحن بعد، لذلك لا يمكن تسجيل الحضور لهذا اليوم.",
+"עוד לא הוגש":"لم يُقدَّم بعد",
+"עוד לא מולא":"لم يُعبَّأ بعد",
+"עוד לא נכנס.ה":"لم يدخل/تدخل بعد",
+"עודכן":"حُدِّث",
+"עודכן ·":"حُدِّث ·",
+"עודכן ידנית":"حُدِّث يدويًا",
+"עודכן:":"حُدِّث:",
+"עודכן: {} שיבוצים · {} מעסיקים חדשים{}{}":"حُدِّث: {} تنسيبات · {} مشغِّلون جدد{}{}",
+"עודכנו":"حُدِّثت",
+"עזב":"غادر",
+"עזב.ה":"غادر/ت",
+"עזבו":"غادروا",
+"עיצוב שיער":"تصفيف شعر",
+"עיר, ישוב או כתובת":"مدينة، بلدة أو عنوان",
+"עם":"مع",
+"עם ההורים והתלמיד.ה":"مع الأهل والطالب/ة",
+"עם המנטור.ית":"مع المرشد/ة",
+"עם מעסיק":"مع مُشغِّل",
+"עם רכז.ת":"مع مركّز/ة",
+"עמדת ההורים":"موقف الأهل",
+"עמדת ההורים, ציפיות, חששות ודגשים מיוחדים":"موقف الأهل، توقعات، مخاوف وملاحظات خاصة",
+"עמידה ביעדים ותרומה לתלמידים":"تحقيق الأهداف والمساهمة للطلاب",
+"עסק":"مصلحة",
+"עסק בית-ספרי":"مصلحة مدرسية",
+"עסק בית-ספרי (בדוי)":"مصلحة مدرسية (وهمية)",
+"עסק בית-ספרי · טופס מועמדות":"مصلحة مدرسية · نموذج ترشّح",
+"עסק בית-ספרי · סעיף 117":"مصلحة مدرسية · بند 117",
+"עסק בית-ספרי בלבד":"مصلحة مدرسية فقط",
+"עסק בית-ספרי חדש":"مصلحة مدرسية جديدة",
+"עסקים במפה":"مصالح على الخريطة",
+"עסקים ומפעלים באזור":"مصالح ومصانع في المنطقة",
+"עסקים עד":"مصالح حتى",
+"עקרונות במלואם · צריך תוכנית השלמה ובדיקה חוזרת":"مبادئ بالكامل · يلزم برنامج استكمال وفحص متكرر",
+"עריכה ומחיקה":"تحرير وحذف",
+"עריכת הפרטים":"تحرير التفاصيل",
+"עריכת הפרטים ·":"تحرير التفاصيل ·",
+"עריכת הפרטים של":"تحرير تفاصيل",
+"פברואר":"شباط",
+"פברואר ויוני":"شباط وحزيران",
+"פגישה":"لقاء",
+"פדגוגי.ת":"تربوي/ة",
+"פורים":"عيد المساخر (פורים)",
+"פותח את הנתונים…":"جارٍ فتح البيانات…",
+"פותח…":"جارٍ الفتح…",
+"פיקוח":"التفتيش",
+"פיקוח, מטה או רשת":"تفتيش، طاقم مركزي أو شبكة",
+"פירמידת החניכות":"هرم التلمذة المهنية",
+"פניות":"توجّهات",
+"פניתי":"توجّهتُ",
+"פניתי ·":"توجّهتُ ·",
+"פסח":"عيد الفصح (פסח)",
+"פעולה":"إجراء",
+"פעולה במצבי אי-ודאות":"العمل في حالات عدم اليقين",
+"פעולה במצבי אי־ודאות":"العمل في حالات عدم اليقين",
+"פעילות":"فعالية",
+"פעילות חדשה בתוכנית":"فعالية جديدة في البرنامج",
+"פעימה ראשונה":"الدفعة الأولى",
+"פעימה שלישית":"الدفعة الثالثة",
+"פעימה שנייה":"الدفعة الثانية",
+"פעמים:":"مرات:",
+"פרויקט מקצועי":"مشروع مهني",
+"פרטי":"خاص",
+"פרטי הביקור וההחלטה":"تفاصيل الزيارة والقرار",
+"פרטי הקשר של הרכז.ת":"تفاصيل التواصل مع المركّز/ة",
+"פרטי קשר":"تفاصيل التواصل",
+"פרטים אצל רכז.ת החניכות של":"التفاصيل لدى مركّز/ة التلمذة المهنية في",
+"פרטים אצל רכז.ת החניכות של {}.":"التفاصيل لدى مركّز/ة التلمذة المهنية في {}.",
+"פרטים הושלמו":"اكتملت التفاصيل",
+"פרסום, מדיה, צילום והפקה":"إعلان، إعلام، تصوير وإنتاج",
+"פתחתי את האשף":"فتحتُ المعالج",
+"פתחתי את האשף{}.":"فتحتُ المعالج{}.",
+"פתיחה":"فتح",
+"פתיחה לתיקון":"فتح للتصحيح",
+"פתיחה עם הקוד":"فتح بالرمز",
+"פתיחת אופקים":"توسيع الآفاق",
+"פתיחת הרשימה":"فتح القائمة",
+"צ'ק ליסט":"قائمة فحص",
+"צ'ק ליסט של רכז.ת החניכות":"قائمة فحص مركّز/ة التلمذة المهنية",
+"ציוד חקלאי":"معدّات زراعية",
+"צילום":"تصوير",
+"צימר / אכסניה":"نُزُل / بيت ضيافة",
+"ציפיות":"توقعات",
+"ציפיות לימודיות: חיבור לתוכנית הלימודים":"توقعات تعليمية: الربط بالمنهاج",
+"ציפיות מקצועיות: משימות וסדר יום":"توقعات مهنية: مهام وجدول يومي",
+"צלם":"مصوِّر",
+"צמיגים":"إطارات",
+"צפון":"الشمال",
+"צפייה":"عرض",
+"צפייה בלבד":"عرض فقط",
+"צריך את הקוד מהמייל":"يلزم الرمز من البريد الإلكتروني",
+"צריך בית ספר, שם ומייל תקין":"يلزم مدرسة، اسم وبريد إلكتروني صالح",
+"צריך לכתוב מה נאמר":"يجب كتابة ما قيل",
+"צריך לפחות מגמה אחת":"يلزم تخصص واحد على الأقل",
+"צריך מגמה וכיתה":"يلزم تخصص وصف",
+"צריך קבוצה ומגמה":"يلزم مجموعة وتخصص",
+"צריך שם":"يلزم اسم",
+"צריך שם ומייל תקין":"يلزم اسم وبريد إلكتروني صالح",
+"צריך שם מעסיק":"يلزم اسم المُشغِّل",
+"ק\"מ":"كم",
+"קבוצה":"مجموعة",
+"קבוצה / כיתה":"مجموعة / صف",
+"קבלה 1182 · הסעות.pdf":"إيصال 1182 · הסעות.pdf",
+"קבלה או חשבונית":"إيصال أو فاتورة",
+"קבלות להוצאות":"إيصالات للمصروفات",
+"קבלן":"مقاول",
+"קבלת התלמיד.ה":"استقبال الطالب/ة",
+"קובץ Excel או CSV שכבר יש לבית הספר. העמודות מזוהות לפי הכותרת, בכל סדר: שם (או שם פרטי ושם משפחה), ת\"ז, כיתה, מגמה, מעסיק, איש קשר, טלפון מעסיק, כתובת, ימי עבודה. עמודה שאין בקובץ לא משתנה. הקובץ נשאר במחשב שלך ולא עולה לשרת.":"ملف Excel أو CSV موجود لدى المدرسة. يتم التعرّف على الأعمدة حسب العنوان، بأي ترتيب: الاسم (أو الاسم الشخصي واسم العائلة)، رقم الهوية، الصف، التخصص، المُشغِّل، جهة الاتصال، هاتف المُشغِّل، العنوان، أيام العمل. العمود غير الموجود في الملف لا يتغيّر. يبقى الملف على حاسوبك ولا يُرفع إلى الخادم.",
+"קובץ חיצוני":"ملف خارجي",
+"קובץ חיצוני (בדוי)":"ملف خارجي (وهمي)",
+"קוד האימות ש":"رمز التحقق الذي",
+"קוד האימות ש{} מקריא.ה (8 תווים):":"رمز التحقق الذي يقرؤه/تقرؤه {} (8 أحرف):",
+"קוד ההפעלה":"رمز التفعيل",
+"קוד ההפעלה לא נכון":"رمز التفعيل غير صحيح",
+"קוד הפעלה ·":"رمز التفعيل ·",
+"קוד השחזור":"رمز الاسترجاع",
+"קוד השחזור לא נכון":"رمز الاسترجاع غير صحيح",
+"קוד כבר נשלח. אפשר לבקש שוב בעוד דקה":"أُرسل الرمز مسبقًا. يمكن الطلب مجددًا بعد دقيقة",
+"קולינריה":"فنون الطهي",
+"קולינריה וקונדיטוריה":"فنون الطهي والحلويات",
+"קונדיטוריה":"حلويات",
+"קוסמטיקה":"تجميل",
+"קורא את הקובץ…":"جارٍ قراءة الملف…",
+"קורס בטיחות בעבודה לכל תלמידי החניכות":"دورة أمان في العمل لجميع طلاب التلمذة المهنية",
+"קורס מקצועי · ריבוי תעודות":"دورة مهنية · شهادات متعددة",
+"קיימים":"موجودون",
+"קירור":"تبريد",
+"קישור למנטור.ית":"رابط للمرشد/ة",
+"קישור מנטור.ית · מערכת רכזי החניכות · תקלה":"رابط المرشد/ة · نظام مركّزي التلمذة المهنية · عطل",
+"קליטה בעבודה":"الاستيعاب في العمل",
+"קרדיטציה ותיק עבודות":"اعتماد وملف أعمال",
+"קשיים שעלו":"صعوبات ظهرت",
+"קשר":"تواصل",
+"קשר אחרון":"آخر تواصل",
+"ראשון":"الأحد",
+"רביעי":"الأربعاء",
+"רהיטים":"أثاث",
+"ריאיון למנטור.ית":"مقابلة للمرشد/ة",
+"ריאיון למנטור.ית אצל כל מעסיק חדש · חמשת הפרמטרים":"مقابلة للمرشد/ة لدى كل مُشغِّل جديد · المعايير الخمسة",
+"ריתוך":"لحام",
+"רכז.ת":"مركّز/ة",
+"רכז.ת החניכות":"مركّز/ة التلمذة المهنية",
+"רכז.ת החניכות (בדיקה)":"مركّز/ة التلمذة المهنية (تجربة)",
+"רכז.ת החניכות ·":"مركّز/ة التلمذة المهنية ·",
+"רכז.ת החניכות · החודש":"مركّز/ة التلمذة المهنية · هذا الشهر",
+"רכז.ת החניכות יצר.ה קישור חדש או ביטל.ה את הקישור הזה.":"أنشأ/ت مركّز/ة التلمذة المهنية رابطًا جديدًا أو ألغى/ت هذا الرابط.",
+"רכז.ת החניכות יצר.ה קישור חדש או ביטל.ה את הקישור הזה. בקשו את הקישור העדכני.":"أنشأ/ت مركّز/ة التلمذة المهنية رابطًا جديدًا أو ألغى/ت هذا الرابط. اطلبوا الرابط المحدَّث.",
+"רכז.ת החניכות נוכח.ת בפגישת ההיכרות עם המנטור.ית":"مركّز/ة التلمذة المهنية حاضر/ة في لقاء التعارف مع المرشد/ة",
+"רכז.ת החניכות עם ההורים והתלמיד.ה · לפני השיבוץ":"مركّز/ة التلمذة المهنية مع الأهل والطالب/ة · قبل التنسيب",
+"רכז.ת החניכות עם התלמיד.ה · לפני המפגש עם המנטור.ית":"مركّز/ة التلمذة المهنية مع الطالب/ة · قبل اللقاء مع المرشد/ة",
+"רכז.ת החניכות, מורה המגמה, המחנך.ת וההורים · לפני השיבוץ":"مركّز/ة التلمذة المهنية، معلّم/ة التخصص، المربّي/ة والأهل · قبل التنسيب",
+"רכז.ת השכבה {}":"مركّز/ة الطبقة {}",
+"רכז.ת פדגוגי.ת":"مركّز/ة تربوي/ة",
+"רכז.ת פדגוגי.ת (בדיקה)":"مركّز/ة تربوي/ة (تجربة)",
+"רכז.ת שכבה":"مركّز/ة الطبقة",
+"רכז.ת שכבה {}":"مركّز/ة الطبقة {}",
+"רכזי השכבות":"مركّزو الطبقات",
+"רכזי שכבה · אישור גישה":"مركّزو الطبقات · المصادقة على الوصول",
+"רכיב \"מקצוע וחניכות\" · 35% מהסל":"مركّب \"مهنة وتلمذة مهنية\" · 35% من السلة",
+"רכיב \"מקצוע וחניכות\" בסל התוכניות · 35% מהסל ·":"مركّب \"مهنة وتلمذة مهنية\" في سلة البرامج · 35% من السلة ·",
+"רכיב \"מקצוע וחניכות\" בסל התוכניות · תשפ״ז":"مركّب \"مهنة وتلمذة مهنية\" في سلة البرامج · תשפ״ז",
+"רמזור בתי הספר":"إشارة ضوئية للمدارس",
+"רמזור התעסוקה":"إشارة التشغيل الضوئية",
+"רמזור:":"الإشارة الضوئية:",
+"רפלקציה":"تأمّل ذاتي",
+"רפלקציה אחרי שבוע":"تأمّل ذاتي بعد أسبوع",
+"רפלקציה שבוע אחרי הכניסה לעבודה":"تأمّل ذاتي بعد أسبوع من بدء العمل",
+"רצון ללמוד ולהשתפר במקצוע":"رغبة في التعلّم والتحسّن في المهنة",
+"רציתי להוסיף":"أردتُ أن أضيف",
+"רק אם מדווחים סה":"فقط إذا تم الإبلاغ عن مجموع",
+"רשום ביומן":"مسجَّل في التقويم",
+"רשומות לא נפתחו במפתח הזה":"سجلات لم تُفتح بهذا المفتاح",
+"רשימה מעודכנת ·":"قائمة محدَّثة ·",
+"רשימה מעודכנת · הקוד מהמייל":"قائمة محدَّثة · الرمز من البريد الإلكتروني",
+"רשימה מקובץ · תלמידים ומעסיקים":"قائمة من ملف · طلاب ومشغِّلون",
+"רשימת התלמידים כבר מחכה כאן, מוצפנת. קוד ההפעלה הגיע אליך במייל מהמרחב הפדגוגי.":"قائمة الطلاب تنتظر هنا، مشفَّرة. رمز التفعيل وصلكم بالبريد الإلكتروني من الحيّز التربوي.",
+"רשימת תלמידים מעודכנת ממתינה":"قائمة طلاب محدَّثة بالانتظار",
+"רשמים של ההורים":"انطباعات الأهل",
+"רשת":"شبكة",
+"רשת (בדיקה)":"شبكة (تجربة)",
+"רשת ·":"شبكة ·",
+"רשת · מחוז":"شبكة · لواء",
+"רשתות":"شبكات",
+"ש":"س",
+"ש\"ש · 100 שעות חניכות לתלמיד.ה בשנה":"س.س · 100 ساعة تلمذة مهنية للطالب/ة في السنة",
+"שאלות דירוג":"أسئلة تدريج",
+"שאלות פתוחות":"أسئلة مفتوحة",
+"שבקובץ.":"الموجودة في الملف.",
+"שבת":"السبت",
+"שדה תעופה":"مطار",
+"שדיווחו.":"التي أبلغت.",
+"שהופעלו":"التي فُعِّلت",
+"שוב את הסיסמה":"كلمة المرور مرة أخرى",
+"שולבו תלמידים":"تم دمج طلاب",
+"שולח…":"جارٍ الإرسال…",
+"שומר…":"جارٍ الحفظ…",
+"שורה לכל תלמיד.ה: שם, כיתה, מגמה (ואם יש: טלפון, מספר פעולה)":"سطر لكل طالب/ة: الاسم، الصف، التخصص (وإن وُجد: الهاتف، رقم الفعالية)",
+"שורות בקובץ":"أسطر في الملف",
+"שחזור בקוד המודפס":"استرجاع بالرمز المطبوع",
+"שחזור וכניסה":"استرجاع ودخول",
+"שיבוץ":"تنسيب",
+"שיבוץ של":"تنسيب",
+"שיבוצים ·":"تنسيبات ·",
+"שיווק":"تسويق",
+"שיוך תלמידים":"ربط الطلاب",
+"שיוך תלמידים ·":"ربط الطلاب ·",
+"שיחה אישית":"محادثة شخصية",
+"שיחה אישית ·":"محادثة شخصية ·",
+"שיחה אישית החודש":"محادثة شخصية هذا الشهر",
+"שיחה אישית חודשית לכל תלמיד.ה":"محادثة شخصية شهرية لكل طالب/ة",
+"שיחה אישית עם התלמיד.ה · שבוע אחרי הכניסה לעבודה":"محادثة شخصية مع الطالب/ة · بعد أسبوع من بدء العمل",
+"שיחת הורים":"محادثة مع الأهل",
+"שיחת הורים לכל תלמיד.ה":"محادثة مع الأهل لكل طالب/ة",
+"שיחת הכנה אישית":"محادثة تحضير شخصية",
+"שיחת הכנה אישית לפני המפגש עם המנטור.ית":"محادثة تحضير شخصية قبل اللقاء مع المرشد/ة",
+"שיחת חתך אישית · אחת לחודש לכל תלמיד.ה":"محادثة متابعة شخصية · مرة في الشهر لكل طالب/ة",
+"שיחת טלפון":"مكالمة هاتفية",
+"שיחת תיאום עם ההורים":"محادثة تنسيق مع الأهل",
+"שימור":"استبقاء",
+"שינוי":"تغيير",
+"שינוי מיקום":"تغيير الموقع",
+"שיפור הקשר עם המורים":"تحسين التواصل مع المعلّمين",
+"שיקלוט תלמיד.ה אחד.ת או שניים:":"سيستوعب طالبًا/ة واحدًا/ة أو اثنين:",
+"שירות המפה החינמי לא ענה. נסו שוב בעוד כמה דקות.":"خدمة الخريطة المجانية لم تستجب. حاولوا مجددًا بعد بضع دقائق.",
+"שישי":"الجمعة",
+"שיתוף פעולה ועבודת צוות":"تعاون وعمل جماعي",
+"שכחתי את הסיסמה":"نسيتُ كلمة المرور",
+"שכר ותלוש":"راتب وقسيمة راتب",
+"שכר, תלוש וביטוח":"راتب، قسيمة راتب وتأمين",
+"של כל המגמה?":"لكل التخصص؟",
+"שלב":"مرحلة",
+"שלב בפירמידה":"مرحلة في الهرم",
+"שלב בפירמידה מעודכן":"مرحلة الهرم محدَّثة",
+"שלום":"مرحبًا",
+"שלום ·":"مرحبًا ·",
+"שלום רב,":"تحية طيبة،",
+"שלום רב, במערכת רכזי החניכות אין כרגע רכז.ת חניכות פעיל.ה לבית הספר שלכם, ולכן אי אפשר לדווח. מנהל.ת בית הספר מוסיפ.ה רכז.ת במסך הכניסה (שם ומייל), והרכז.ת מקבל.ת קוד כניסה למייל. אם משהו לא עבד, אפשר להשיב למייל הזה ונעזור.":"تحية طيبة، لا يوجد حاليًا في نظام مركّزي التلمذة المهنية مركّز/ة تلمذة مهنية فعّال/ة لمدرستكم، لذلك لا يمكن الإبلاغ. يضيف/تضيف مدير/ة المدرسة مركّزًا/ة في شاشة الدخول (الاسم والبريد الإلكتروني)، ويتلقّى/تتلقّى المركّز/ة رمز الدخول بالبريد الإلكتروني. إذا لم ينجح شيء، يمكن الرد على هذا البريد وسنساعد.",
+"שלום רב, במערכת רכזי החניכות עדיין לא נרשם דיווח ל":"تحية طيبة، لم يُسجَّل بعد في نظام مركّزي التلمذة المهنية تقرير لـ",
+"שלום רב, מערכת רכזי החניכות מוכנה לבית הספר שלכם, ועדיין לא הופעלה. ההפעלה לוקחת כמה דקות: מנהל.ת בית הספר נכנס.ת עם קוד ההפעלה שנשלח במייל, והרכז.ת כבר ברשימה ונכנס.ת ישירות. אם הקוד לא הגיע או שמשהו לא עבד, אפשר להשיב למייל הזה ונעזור.":"تحية طيبة، نظام مركّزي التلمذة المهنية جاهز لمدرستكم، ولم يُفعَّل بعد. يستغرق التفعيل بضع دقائق: يدخل/تدخل مدير/ة المدرسة برمز التفعيل الذي أُرسل بالبريد الإلكتروني، والمركّز/ة موجود/ة في القائمة ويدخل/تدخل مباشرة. إذا لم يصل الرمز أو لم ينجح شيء، يمكن الرد على هذا البريد وسنساعد.",
+"שלום, נתקלתי בבעיה בדף הנוכחות והמשוב. מקום העבודה: בית הספר: מה קרה: (הקישור עצמו לא נשלח כאן. אם צריך, הרכז.ת יודע.ת לשלוח אותו מחדש.)":"مرحبًا، واجهتُ مشكلة في صفحة الحضور والتغذية الراجعة. مكان العمل: المدرسة: ماذا حدث: (الرابط نفسه لا يُرسل هنا. عند الحاجة، يستطيع/تستطيع المركّز/ة إرساله من جديد.)",
+"שלום, נתקלתי בבעיה במערכת רכזי החניכות. בית הספר:":"مرحبًا، واجهتُ مشكلة في نظام مركّزي التلمذة المهنية. المدرسة:",
+"שלום{},":"مرحبًا{}،",
+"שלחנו קוד בן 6 ספרות ל-":"أرسلنا رمزًا من 6 أرقام إلى ",
+"שליחויות":"خدمات توصيل",
+"שליחת הבקשה":"إرسال الطلب",
+"שליחת הדיווח ·":"إرسال التقرير ·",
+"שליחת המשוב":"إرسال التغذية الراجعة",
+"שליחת קוד למייל":"إرسال رمز إلى البريد الإلكتروني",
+"שליטה במיומנויות המקצועיות הנדרשות":"إتقان المهارات المهنية المطلوبة",
+"שלישי":"الثلاثاء",
+"שלנו עובדים במקומות עבודה אמיתיים יום או יומיים בשבוע, כחלק מהלימודים.":"لدينا يعملون في أماكن عمل حقيقية يومًا أو يومين في الأسبوع، كجزء من الدراسة.",
+"שם":"الاسم",
+"שם איש קשר":"اسم جهة الاتصال",
+"שם המגמה":"اسم التخصص",
+"שם המנטור.ית":"اسم المرشد/ة",
+"שם המעסיק":"اسم المُشغِّل",
+"שם המפקח.ת":"اسم المفتش/ة",
+"שם העסק":"اسم المصلحة",
+"שם העסק הבית-ספרי":"اسم المصلحة المدرسية",
+"שם העסק, התפקיד המוצע ותיאור המשימות":"اسم المصلحة، الوظيفة المقترحة ووصف المهام",
+"שם הרכז.ת":"اسم المركّز/ة",
+"שם הרשת":"اسم الشبكة",
+"שם התלמיד":"اسم الطالب",
+"שם התלמיד.ה":"اسم الطالب/ة",
+"שם התלמיד/ה":"اسم الطالب/ة",
+"שם התלמידה":"اسم الطالبة",
+"שם מלא":"الاسم الكامل",
+"שם מעסיק":"اسم المُشغِّل",
+"שם משפחה":"اسم العائلة",
+"שם עסק, איש קשר או מקום":"اسم مصلحة، جهة اتصال أو مكان",
+"שם פרטי":"الاسم الشخصي",
+"שם תלמיד":"اسم الطالب",
+"שמונת מודלי החניכות":"نماذج التلمذة المهنية الثمانية",
+"שמות התלמידים מוצפנים בתוך הקישור הזה ולא נשמרים בשרת.":"أسماء الطلاب مشفَّرة داخل هذا الرابط ولا تُحفظ في الخادم.",
+"שמי":"اسمي",
+"שמירה":"حفظ",
+"שמירת התיעוד":"حفظ التوثيق",
+"שמרתי את הקוד":"حفظتُ الرمز",
+"שני":"الاثنين",
+"שניהם":"كلاهما",
+"שנת לידה":"سنة الميلاد",
+"שנת לידה: 4 ספרות":"سنة الميلاد: 4 أرقام",
+"שעות":"ساعات",
+"שעות ביום עבודה":"ساعات في يوم العمل",
+"שעות ביום עבודה · ברירת מחדל לתלמידים אצל המעסיק":"ساعات في يوم العمل · قيمة افتراضية للطلاب لدى المُشغِّل",
+"שעות ביום עבודה עודכנו":"حُدِّثت ساعات يوم العمل",
+"שעות: רק מספר":"الساعات: رقم فقط",
+"שער החניכות":"بوابة التلمذة المهنية",
+"שתי הסיסמאות לא זהות":"كلمتا المرور غير متطابقتين",
+"ש׳":"سبت",
+"ת\"ז":"رقم الهوية",
+"ת.ז":"رقم الهوية",
+"ת.ז.":"رقم الهوية",
+"תאר.י את המנטור.ית ואת תפקידו.ה":"صِف/ي المرشد/ة ووظيفته/ا",
+"תאריך":"التاريخ",
+"תאריך בדיקה חוזרת":"تاريخ الفحص المتكرر",
+"תאריך הביקור":"تاريخ الزيارة",
+"תאריך הסיום לפני תאריך ההתחלה":"تاريخ الانتهاء قبل تاريخ البدء",
+"תהליכי שיום ורפלקציה וצבירת הון אינטלקטואלי":"عمليات تسمية وتأمّل ذاتي وتراكم رأس مال فكري",
+"תובנות":"استنتاجات",
+"תוכנית השלמה עם המעסיק · מה יושלם, מי אחראי בעסק, עד מתי":"برنامج استكمال مع المُشغِّل · ما الذي سيُستكمل، من المسؤول في المصلحة، حتى متى",
+"תוכנית חניכות · תשפ״ז":"برنامج التلمذة المهنية · תשפ״ז",
+"תוכנית עבודה שנתית לאישור המנהל.ת":"خطة عمل سنوية لمصادقة المدير/ة",
+"תוכנן":"مخطَّط",
+"תופרת":"خيّاطة",
+"תז":"رقم الهوية",
+"תזכורות":"تذكيرات",
+"תזכורות ·":"تذكيرات ·",
+"תזכורות על היעדרות":"تذكيرات عن الغياب",
+"תחום":"المجال",
+"תחומים הדורשים שיפור ומענה בית-ספרי מתוכנן":"مجالات تتطلب تحسينًا واستجابة مدرسية مخطَّطة",
+"תחושת מסוגלות והתמדה":"شعور بالقدرة والمثابرة",
+"תחנת כיבוי":"محطة إطفاء",
+"תחרות":"مسابقة",
+"תיאום ציפיות עם המנטור.ית":"تنسيق التوقعات مع المرشد/ة",
+"תיאור":"الوصف",
+"תיעוד הפנייה":"توثيق التوجّه",
+"תיק החפיפה":"ملف التسليم",
+"תיקיות בדרייב":"مجلدات في Drive",
+"תיקיית \"חניכות\" · דרייב המנהלים":"مجلد \"التلمذة المهنية\" · Drive المديرين",
+"תיקיית חונכות ותעסוקה":"مجلد الإرشاد والتشغيل",
+"תל אביב":"תל אביב",
+"תלוש שכר ראשון":"أول قسيمة راتب",
+"תלמיד":"طالب",
+"תלמיד.ה":"الطالب/ة",
+"תלמיד.ה {}":"الطالب/ة {}",
+"תלמיד.ה חדש.ה":"طالب/ة جديد/ة",
+"תלמיד.ה לא הגיע.ה לתעסוקה: מייל למחנך.ת הכיתה, כל יום ב-16:00":"طالب/ة لم يحضر/تحضر إلى التشغيل: بريد إلكتروني لمربّي/ة الصف، كل يوم الساعة 16:00",
+"תלמיד/ה":"طالب/ة",
+"תלמידי ט׳–י״ב בתכנון":"طلاب التاسع–الثاني عشر في التخطيط",
+"תלמידי ט׳–י״ב בתכנון המאושר":"طلاب التاسع–الثاني عشر في التخطيط المصادَق عليه",
+"תלמידים":"الطلاب",
+"תלמידים ·":"الطلاب ·",
+"תלמידים אין עדיין מידע על תעסוקה (לא מועסקים ובלי סיבה).":"طلاب لا توجد عنهم بعد معلومات عن التشغيل (غير مشغَّلين وبلا سبب).",
+"תלמידים בחניכות":"طلاب في التلمذة المهنية",
+"תלמידים בכיתה":"طلاب في الصف",
+"תלמידים בלי מקום עבודה ובלי \"סיבת אי-העסקה\". צריך להשלים בתיק לפני הייצוא.":"طلاب بلا مكان عمل وبلا \"سبب عدم التشغيل\". يجب الاستكمال في الملف قبل التصدير.",
+"תלמידים וטפסים":"طلاب ونماذج",
+"תלמידים מועסקים (":"طلاب مشغَّلون (",
+"תלמידים נוספו":"أُضيف طلاب",
+"תלמידים נמצאו":"وُجد طلاب",
+"תלמידים).":"طلاب).",
+"תנאי הסף מתקיימים,":"شروط العتبة مستوفاة،",
+"תנאי הסף מתקיימים, {} מתוך {} עקרונות במלואם · צריך תוכנית השלמה ובדיקה חוזרת":"شروط العتبة مستوفاة، {} من أصل {} مبادئ بالكامل · يلزم برنامج استكمال وفحص متكرر",
+"תעודת זהות":"رقم الهوية",
+"תעופה ותחזוקת כלי טיס":"طيران وصيانة طائرات",
+"תעסוקה":"التشغيل",
+"תעסוקה בחוץ ובעסק בית-ספרי":"تشغيل خارجي وفي مصلحة مدرسية",
+"תעסוקה בחניכות":"التشغيل في التلمذة المهنية",
+"תעסוקה לפי מגמה ·":"التشغيل حسب التخصص ·",
+"תעסוקה לפי מגמה · {}":"التشغيل حسب التخصص · {}",
+"תעסוקת חוץ":"تشغيل خارجي",
+"תעסוקת חוץ · אצל מעסיק מחוץ לבית הספר":"تشغيل خارجي · لدى مُشغِّل خارج المدرسة",
+"תעסוקת חוץ · פנים":"تشغيل خارجي · داخلي",
+"תעסוקת חוץ בלבד":"تشغيل خارجي فقط",
+"תעסוקת חוץ ותעסוקת פנים לפי חודש":"تشغيل خارجي وتشغيل داخلي حسب الشهر",
+"תעסוקת חוץ ותעסוקת פנים לפי רשת":"تشغيل خارجي وتشغيل داخلي حسب الشبكة",
+"תעסוקת פנים":"تشغيل داخلي",
+"תעסוקת פנים · עסק בית-ספרי":"تشغيل داخلي · مصلحة مدرسية",
+"תעסוקת פנים וחוץ":"تشغيل داخلي وخارجي",
+"תפעול מערכות תקשוב":"تشغيل أنظمة الحوسبة والاتصالات",
+"תפקיד":"الوظيفة",
+"תצא היום ב-16:00":"سيُرسل اليوم الساعة 16:00",
+"תקנים":"ملاكات",
+"תקנים: רק מספר":"الملاكات: رقم فقط",
+"תקשורת":"اتصالات",
+"תקשורת בינאישית ועבודת צוות":"تواصل بين شخصي وعمل جماعي",
+"תשלום לתלמיד.ה על פי חוק · תלוש וביטוח":"دفع للطالب/ة حسب القانون · قسيمة راتب وتأمين",
+"ת״ז":"رقم الهوية",
+"׳":"׳",
+"— {} ימים עוד לא סומנו.":"— {} أيام لم تُحدَّد بعد.",
+"— לבדוק אם עוד לומד.ת: \"":"— يجب التحقق إن كان/ت لا يزال/تزال يدرس/تدرس: \"",
+"— לבדוק אם עוד לומד.ת: \"{}\".":"— يجب التحقق إن كان/ت لا يزال/تزال يدرس/تدرس: \"{}\".",
+"• מבית הספר: ליווי צמוד שלי לאורך כל השנה, נוכחות שמדווחת כל חודש, ותיאום ציפיות מסודר כבר מהיום הראשון.":"• من المدرسة: مرافقة وثيقة مني طوال السنة، حضور يُبلَّغ عنه كل شهر، وتنسيق توقعات منظَّم منذ اليوم الأول.",
+"• מה נבקש: תשלום לפי חוק, איש.ת צוות קבוע.ה שילווה את התלמיד.ה, ומשוב קצר פעמיים בשנה.":"• ما نطلبه: أجر وفق القانون، عضو/ة طاقم ثابت/ة يرافق الطالب/ة، وتقييم قصير مرتين في السنة.",
+"• עבורכם: ידיים עובדות ומוטיבציה, תלמיד.ה שכבר לומד.ת את המקצוע, ואפשרות להכשיר עובד.ת עתידי.ת לפי הדרך שלכם.":"• لكم: أيدٍ عاملة ودافعية، طالب/ة يتعلّم/تتعلّم المهنة أصلًا، وإمكانية تأهيل عامل/ة مستقبلي/ة على طريقتكم.",
+"✓ הגיע.ה":"✓ حضر/ت",
+"✗ לא הגיע.ה":"✗ لم يحضر/تحضر",
+"יום נוסף":"يوم إضافي",
+"ימים נוספים":"أيام إضافية",
+"הוספת יום עבודה":"إضافة يوم عمل",
+"יום עבודה קבוע":"يوم عمل ثابت",
+"ימים קבועים":"أيام ثابتة",
+"אין ימי עבודה קבועים":"لا توجد أيام عمل ثابتة",
+"לא דווח":"لم يُبلَّغ",
+"תעריף לשעה (₪)":"الأجر للساعة (₪)",
+"תעריף לשעה (₪) · ברירת מחדל לתלמידים בעסק":"الأجر للساعة (₪) · قيمة افتراضية للطلاب في المصلحة",
+"שעות ביום עבודה · ברירת מחדל לתלמידים בעסק":"ساعات في يوم العمل · قيمة افتراضية للطلاب في المصلحة",
+"מהעסק: 4":"من المصلحة: 4",
+"תעריף":"الأجر",
+"לא הוגדר תעריף":"لم يُحدَّد أجر",
+"התעריף לשעה עודכן":"حُدِّث الأجر للساعة",
+"תעריף: רק מספר":"الأجر: رقم فقط",
+"במה עבדו":"بماذا عملوا",
+"למשל: הפקת אירוע":"مثلًا: تنظيم فعالية",
+"הסרת היום":"إزالة اليوم",
+"היום הוסר":"أُزيل اليوم",
+"להסיר את {} מימי העבודה של {}?":"إزالة {} من أيام عمل {}؟",
+"שעות: מספר גדול מ-0":"الساعات: رقم أكبر من 0",
+"נשמר: 1":"حُفظ: 1",
+"שעות ל-1":"ساعات لـ1",
+"התקדמות ל-150 שעות":"التقدّم نحو 150 ساعة",
+"בפיגור":"متأخر/ة",
+"בקצב":"في الوتيرة المطلوبة",
+"בפיגור של 1 שעות":"متأخر/ة بـ1 ساعات",
+"הקו בפס = היעד עד היום":"الخط في الشريط = الهدف حتى اليوم",
+"מצטבר":"تراكمي",
+"דוח שעות ושכר לחשבת השכר":"تقرير الساعات والأجور لمحاسبة الرواتب",
+"דוח שעות ושכר לחשבת השכר · עסק בית-ספרי":"تقرير الساعات والأجور لمحاسبة الرواتب · مصلحة مدرسية",
+"1 תלמידים עם שעות":"1 طلاب لديهم ساعات",
+"ייצוא לאקסל":"تصدير إلى إكسل",
+"סה\"כ שכר":"مجموع الأجر",
+"1 בלי תעריף · לא נכללו בסה\"כ השכר":"1 بدون أجر · لم يُحتسبوا في مجموع الأجر",
+"סה\"כ ידני שנרשם בעבר:":"مجموع يدوي سُجِّل سابقًا:",
+"מחיקה וחזרה לחישוב לפי ימים":"حذف والعودة إلى الحساب حسب الأيام",
+"חזרה לחישוב לפי ימים":"عودة إلى الحساب حسب الأيام",
+"(ימים ✓ × שעות ליום)":"(أيام ✓ × ساعات في اليوم)",
+"למחוק את הסה\"כ הידני ולחזור לחישוב לפי ימים?":"حذف المجموع اليدوي والعودة إلى الحساب حسب الأيام؟",
+"אין תלמידים בעסק בית-ספרי עם שעות בחודש הזה.":"لا يوجد طلاب في مصلحة مدرسية لديهم ساعات في هذا الشهر.",
+"שעות חניכות":"ساعات التلمذة المهنية",
+"טרם דווחו שעות":"لم يُبلَّغ عن ساعات بعد",
+"חיתוכים נוספים":"تقسيمات إضافية",
+"מיון לפי הפער בשעות":"فرز حسب الفجوة في الساعات",
+"ממוצע 1 מתוך 150":"متوسط 1 من أصل 150",
+"1 מתוך 2 בקצב":"1 من أصل 2 في الوتيرة المطلوبة",
+"ממוצע 1.5 שעות למועסק.ת":"متوسط 1.5 ساعات لكل عامل/ة",
+"הצפי עד עכשיו 1.5 מתוך 150":"المتوقَّع حتى الآن 1.5 من أصل 150",
+"החניכות ברשת {}":"التلمذة المهنية في شبكة {}",
+"בחירת תאריכים בלוח":"اختيار تواريخ من التقويم",
+"לוח החודש · הוספת ימים לא קבועים":"تقويم الشهر · إضافة أيام غير ثابتة",
+"אין ימי עבודה החודש. קודם בוחרים ימים קבועים למעלה או תאריכים בלוח החודש, ורק אז שעות.":"لا توجد أيام عمل هذا الشهر. اختاروا أولًا أيامًا ثابتة في الأعلى أو تواريخ من تقويم الشهر، وبعدها الساعات.",
+"0 שעות החודש: שעות נספרות רק מימים שמסומן בהם ✓ הגיע.ה.":"0 ساعات هذا الشهر: تُحسب الساعات فقط من الأيام المؤشَّر فيها ✓ حضر/ت.",
+"קודם ימי עבודה":"أولًا أيام العمل",
+"שיבוץ נוסף":"تنسيب إضافي",
+"שיבוץ קודם":"تنسيب سابق",
+"הוספת שיבוץ נוסף":"إضافة تنسيب إضافي",
+"לתלמיד.ה שעובד.ת בשני עסקים במקביל":"لطالب/ة يعمل/تعمل في مصلحتين بالتوازي",
+"הסרת השיבוץ הנוסף":"إزالة التنسيب الإضافي",
+"ימי עבודה ונוכחות · {}":"أيام العمل والحضور · {}",
+"{}: {} מתוך {} ימים · הסימון במסך הנוכחות, בשורה \"שיבוץ נוסף\"":"{}: {} من أصل {} أيام · التأشير في شاشة الحضور، في سطر \"تنسيب إضافي\"",
+"אין ימי עבודה בשיבוץ הנוסף החודש. קודם בוחרים ימים קבועים או תאריכים בלוח החודש, ורק אז שעות.":"لا توجد أيام عمل في التنسيب الإضافي هذا الشهر. اختاروا أولًا أيامًا ثابتة أو تواريخ من تقويم الشهر، وبعدها الساعات.",
+"סה\"כ {} בשיבוץ הנוסף:":"مجموع {} في التنسيب الإضافي:",
+"· בשני השיבוצים יחד:":"· في التنسيبين معًا:",
+"שיבוץ נוסף: {}":"تنسيب إضافي: {}",
+"כאן בשיבוץ נוסף · משנים בתיק":"هنا كتنسيب إضافي · التغيير في الملف",
+"העסק בשיבוץ הנוסף":"المصلحة في التنسيب الإضافي",
+"מנטור.ית בשיבוץ הנוסף":"المرشد/ة في التنسيب الإضافي",
+"מהעסק: {}":"من المصلحة: {}",
+"קודם מסירים את השיבוץ הנוסף":"أزيلوا أولًا التنسيب الإضافي",
+"{}: קודם מסירים את השיבוץ הנוסף בתיק":"{}: أزيلوا أولًا التنسيب الإضافي في الملف",
+"זה העסק של השיבוץ הנוסף":"هذه مصلحة التنسيب الإضافي",
+"{}: זה העסק של השיבוץ הנוסף":"{}: هذه مصلحة التنسيب الإضافي",
+"זה העסק של השיבוץ הראשי":"هذه مصلحة التنسيب الرئيسي",
+"נוסף שיבוץ: {}":"أُضيف تنسيب: {}",
+"השיבוץ הנוסף עודכן":"تم تحديث التنسيب الإضافي",
+"השיבוץ הנוסף הוסר":"أُزيل التنسيب الإضافي",
+"ימי העבודה בשיבוץ הנוסף עודכנו":"تم تحديث أيام العمل في التنسيب الإضافي",
+"שעות ביום עבודה בשיבוץ הנוסף עודכנו":"تم تحديث ساعات يوم العمل في التنسيب الإضافي",
+"המנטור.ית בשיבוץ הנוסף עודכן.ה":"تم تحديث المرشد/ة في التنسيب الإضافي",
+"אין עסק אחר מהסוג הזה":"لا توجد مصلحة أخرى من هذا النوع",
+"אין עסק בית-ספרי נוסף":"لا توجد مصلحة مدرسية إضافية",
+"אין מעסיק נוסף לשיבוץ":"لا يوجد مُشغِّل إضافي للتنسيب",
+"אין עסק נוסף לשיבוץ. קודם מוסיפים מעסיק או עסק בית-ספרי":"لا توجد مصلحة إضافية للتنسيب. أضيفوا أولًا مُشغِّلًا أو مصلحة مدرسية",
+"מה שהמנהל.ת מקבל.ת במייל בסוף כל חודש · עובד.ת = 15 שעות ומעלה בחודש":"ما يتلقاه المدير/ة بالبريد في نهاية كل شهر · المُشغَّل/ة = 15 ساعة فأكثر في الشهر",
+"15 שעות ומעלה בחודש":"15 ساعة فأكثر في الشهر",
+"{} מהם משובצים, פחות מ-15 שעות":"{} منهم مُنسَّبون، أقل من 15 ساعة",
+};
+</script>
+<script>/* עברית / ערבית (10.11.26)
+   כפתור החלפת שפה. התרגום נעשה בדפדפן בלבד, ממילון קבוע (i18n-ar.js) —
+   שום טקסט ושום שם לא נשלחים לשירות תרגום. הקוד של המסכים לא משתנה:
+   הקובץ הזה מחליף את הטקסט המוצג (וגם placeholder/title/aria-label),
+   ושומר את המקור כדי לחזור לעברית בלחיצה. שמות תלמידים, בתי ספר ומעסיקים
+   נשארים כמו שהם (אין להם תרגום במילון). שדות קלט לא נוגעים בהם. */
+(function () {
+  'use strict';
+  var KEY = 'tetzuga-lang';
+  var lang = 'he';
+  try { if (localStorage.getItem(KEY) === 'ar') lang = 'ar'; } catch (e) {}
+
+  var D = window.I18N_AR || {};
+  var HEB = /[֐-׿]/;
+  var NUM = /\d+(?:[.,:\/]\d+)*/g;
+  var norm = function (s) { return String(s).replace(/\s+/g, ' ').trim(); };
+  var numKey = function (s) { return s.replace(NUM, '#'); };
+  var reEsc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+
+  /* ---------- בניית המילון ---------- */
+  var EX = new Map();   // טקסט מנורמל (מספרים → #) → ערבית
+  var PAT = [];         // תבניות עם {} → ביטוי רגולרי
+  var FR = [];          // קטעים לחיפוש בתוך טקסט ארוך
+  Object.keys(D).forEach(function (he) {
+    var ar = D[he]; if (typeof ar !== 'string' || !ar) return;
+    var h = norm(he); if (!HEB.test(h)) return;
+    if (h.indexOf('{}') >= 0) {
+      var parts = h.split('{}');
+      var lits = parts.filter(function (p) { return HEB.test(p); });
+      if (!lits.length) return;
+      var anchor = lits.slice().sort(function (a, b) { return b.length - a.length; })[0].trim();
+      /* תבנית שכל העוגן שלה אות או שתיים ("מ{}", "ל{}") תופסת כל טקסט — מדלגים */
+      if ((anchor.match(/[א-ת]/g) || []).length < 3) return;
+      PAT.push({ re: new RegExp('^' + parts.map(function (p) { return reEsc(p).replace(/ /g, '\\s*'); }).join('([\\s\\S]+?)') + '$'), ar: norm(ar), anchor: anchor, n: parts.length - 1 });
+      return;
+    }
+    var k = numKey(h);
+    if (!EX.has(k)) EX.set(k, norm(ar));
+    /* "א · ב" במילון ובתרגום עם אותו מספר חלקים → גם כל חלק לבד (המסך לפעמים מחבר אותם אחרת) */
+    var hp = h.split(' · '), ap = norm(ar).split(' · ');
+    if (hp.length > 1 && hp.length === ap.length) hp.forEach(function (p, i) {
+      p = p.trim(); if (!HEB.test(p) || p.indexOf('{}') >= 0) return;
+      var pk = numKey(p); if (!EX.has(pk)) EX.set(pk, ap[i].trim());
+      if (p.length >= 3 && (/\s/.test(p) || p.length >= 6) && !/\d/.test(p)) FR.push([p, ap[i].trim()]);
+    });
+    /* קטע לחיפוש בתוך משפט: כמה מילים, או מילה ארוכה (כדי לא לגעת בשמות) */
+    if (h.length >= 3 && (/\s/.test(h) || h.length >= 6) && !/\d/.test(h)) FR.push([h, norm(ar)]);
+  });
+  PAT.sort(function (a, b) { return b.anchor.length - a.anchor.length; });
+  FR.sort(function (a, b) { return b[0].length - a[0].length; });
+
+  /* מחזיר את המספרים מהמקור לתוך התרגום, לפי הסדר */
+  function putNums(src, ar) {
+    var nums = src.match(NUM) || []; if (!nums.length) return ar;
+    var i = 0; return ar.replace(NUM, function (m) { return i < nums.length ? nums[i++] : m; });
+  }
+  function exact(t) {
+    var k = numKey(t), ar = EX.get(k);
+    return ar == null ? null : putNums(t, ar);
+  }
+  function pattern(t) {
+    for (var i = 0; i < PAT.length; i++) {
+      var p = PAT[i]; if (t.indexOf(p.anchor) < 0) continue;
+      var m = p.re.exec(t); if (!m) continue;
+      var j = 1;
+      return p.ar.replace(/\{\}/g, function () { var v = m[j++]; return v == null ? '' : core(norm(v), true); });
+    }
+    return null;
+  }
+  var isHe = function (c) { return !!c && /[א-ת]/.test(c); };
+  var PREFIX = /(^|\s)[בלמהוש]$/; // "החניכות ב" + שם
+  function fragments(t) {
+    var out = t, hit = false;
+    for (var i = 0; i < FR.length; i++) {
+      var he = FR[i][0]; if (out.indexOf(he) < 0) continue;
+      var from = 0, idx;
+      while ((idx = out.indexOf(he, from)) >= 0) {
+        var before = out[idx - 1], after = out[idx + he.length];
+        var ok = !isHe(before) && (!isHe(after) || PREFIX.test(he));
+        if (ok) { out = out.slice(0, idx) + FR[i][1] + out.slice(idx + he.length); hit = true; from = idx + FR[i][1].length; }
+        else from = idx + he.length;
+      }
+      if (!HEB.test(out)) break;
+    }
+    return hit ? out : null;
+  }
+  /* לב התרגום: מדויק → תבנית → קטעים. inner = ערך שהוצב בתבנית (רק מדויק) */
+  function core(t, inner) {
+    if (!HEB.test(t)) return t;
+    var r = exact(t); if (r != null) return r;
+    var pr = inner ? null : pattern(t);
+    /* "כותרת: ערך" או "א · ב" — מתרגמים כל חלק לבד */
+    var sr = null, seps = [' · ', ': ', ' | ', ' — ', ' – ', ', '];
+    for (var s = 0; s < seps.length && sr == null; s++) {
+      if (t.indexOf(seps[s]) < 0) continue;
+      var bits = t.split(seps[s]), changed = false;
+      var tb = bits.map(function (b) { var x = core(norm(b), inner); if (x !== norm(b)) changed = true; return x; });
+      if (changed) sr = tb.join(seps[s]);
+    }
+    /* תבנית מול פירוק: מה שמשאיר פחות עברית (שווה → התבנית, הדקדוק שלה טוב יותר) */
+    if (pr != null || sr != null) {
+      var heN = function (x) { return x == null ? 1e9 : (x.match(/[א-ת]/g) || []).length; };
+      return heN(sr) < heN(pr) ? sr : pr;
+    }
+    r = fragments(t); if (r != null) return r;
+    return t;
+  }
+  var CACHE = new Map();
+  function tr(s) {
+    if (s == null) return s; s = String(s);
+    if (!HEB.test(s)) return s;
+    if (CACHE.has(s)) return CACHE.get(s);
+    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
+    var out = s.indexOf('\n') >= 0
+      ? s.split('\n').map(function (l) { return l.trim() ? l.match(/^\s*/)[0] + core(norm(l)) : l; }).join('\n')
+      : lead + core(norm(s)) + tail;
+    if (CACHE.size > 20000) CACHE.clear();
+    CACHE.set(s, out);
+    return out;
+  }
+
+  /* ---------- החלפה בדף ---------- */
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1, CODE: 1, PRE: 1 };
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
+  var ORIG = new WeakMap();  // צומת טקסט → המקור
+  var MINE = new WeakMap();  // צומת טקסט → מה שכתבנו
+  var AORIG = new WeakMap(); // אלמנט → {מאפיין: מקור}
+  var TOUCHED = new Set();
+  /* ערבית → המקור. כשקוד המסך קורא טקסט מכפתור ("שולח…" ואז מחזיר) הוא מקבל את הערבית
+     ויוצר צומת חדש; בחזרה לעברית מזהים אותו לפי הטקסט */
+  var REV = new Map();
+  function skipEl(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+      if (SKIP[e.tagName] || e.isContentEditable || e.hasAttribute('data-noi18n')) return true;
+    }
+    return false;
+  }
+  function doText(n) {
+    var v = n.nodeValue; if (!v || !HEB.test(v)) return;
+    if (MINE.get(n) === v) return;
+    if (!n.parentElement || skipEl(n.parentElement)) return;
+    var t = tr(v); ORIG.set(n, v);
+    if (t !== v) { MINE.set(n, t); REV.set(t, v); REV.set(norm(t), norm(v)); n.nodeValue = t; TOUCHED.add(n); }
+  }
+  function doAttrs(el) {
+    if (skipEl(el) && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a); if (!v || !HEB.test(v)) continue;
+      var o = AORIG.get(el) || {}; if (o['$' + a] === v) continue;
+      var t = tr(v); if (t === v) continue;
+      o[a] = v; o['$' + a] = t; AORIG.set(el, o); REV.set(t, v); el.setAttribute(a, t); TOUCHED.add(el);
+    }
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && HEB.test(el.value)) {
+      var o2 = AORIG.get(el) || {}; if (o2.$value !== el.value) { var tv = tr(el.value); o2.value = el.value; o2.$value = tv; AORIG.set(el, o2); el.value = tv; TOUCHED.add(el); }
+    }
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) { if (SKIP[root.tagName] && root.tagName !== 'INPUT' && root.tagName !== 'TEXTAREA') return; doAttrs(root); }
+    var it = document.createTreeWalker(root, 5 /* ELEMENT|TEXT */, null), n;
+    while ((n = it.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  }
+  function restore() {
+    TOUCHED.forEach(function (n) {
+      if (n.nodeType === 3) { var o = ORIG.get(n); if (o != null && MINE.get(n) === n.nodeValue) n.nodeValue = o; MINE.delete(n); }
+      else { var a = AORIG.get(n); if (a) { Object.keys(a).forEach(function (k) { if (k[0] === '$') return; if (k === 'value') { if (n.value === a.$value) n.value = a.value; } else if (n.getAttribute(k) === a['$' + k]) n.setAttribute(k, a[k]); }); AORIG.delete(n); } }
+    });
+    TOUCHED.clear();
+    if (!REV.size || !document.body) return;
+    var AR = /[؀-ۿ]/;
+    var it = document.createTreeWalker(document.body, 5, null), x;
+    while ((x = it.nextNode())) {
+      if (x.nodeType === 3) { if (AR.test(x.nodeValue)) { var lead = x.nodeValue.match(/^\s*/)[0], tail = x.nodeValue.match(/\s*$/)[0], h = REV.get(x.nodeValue) || REV.get(norm(x.nodeValue)); if (h != null) x.nodeValue = REV.has(x.nodeValue) ? h : lead + norm(h) + tail; } }
+      else if (!x.closest('.lang-btn')) for (var i = 0; i < ATTRS.length; i++) { var v = x.getAttribute(ATTRS[i]); if (v && AR.test(v) && REV.has(v)) x.setAttribute(ATTRS[i], REV.get(v)); }
+    }
+  }
+
+  var obs = new MutationObserver(function (list) {
+    if (lang !== 'ar') return;
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doAttrs(m.target);
+      else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+    }
+    if (TOUCHED.size > 30000) TOUCHED.forEach(function (n) { if (!n.isConnected) TOUCHED.delete(n); });
+    placeButtons();
+  });
+
+  /* חלונות קופצים */
+  var _alert = window.alert, _confirm = window.confirm, _prompt = window.prompt;
+  window.alert = function (m) { return _alert.call(window, lang === 'ar' ? tr(m) : m); };
+  window.confirm = function (m) { return _confirm.call(window, lang === 'ar' ? tr(m) : m); };
+  window.prompt = function (m, d) { return _prompt.call(window, lang === 'ar' ? tr(m) : m, d); };
+
+  var TITLE0 = null;
+  function apply() {
+    var html = document.documentElement;
+    html.lang = lang; html.dir = 'rtl';
+    document.body && document.body.classList.toggle('lang-ar', lang === 'ar');
+    if (lang === 'ar') {
+      if (TITLE0 == null) TITLE0 = document.title;
+      document.title = tr(TITLE0);
+      walk(document.body);
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    } else {
+      obs.disconnect(); restore();
+      if (TITLE0 != null) document.title = TITLE0;
+    }
+    placeButtons(); paintButtons();
+  }
+  function set(l) {
+    lang = l === 'ar' ? 'ar' : 'he';
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    apply();
+  }
+
+  /* ---------- הכפתור ---------- */
+  function mkBtn(cls) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lang-btn ' + (cls || ''); b.setAttribute('data-noi18n', '');
+    b.addEventListener('click', function () { set(lang === 'ar' ? 'he' : 'ar'); });
+    return b;
+  }
+  function paintButtons() {
+    var bs = document.querySelectorAll('.lang-btn');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], t = lang === 'ar' ? 'עברית' : 'العربية';
+      if (b.textContent === t) continue;   /* בלי שינוי מיותר — אחרת המשקיף מפעיל את עצמו בלולאה */
+      b.textContent = t;
+      b.lang = lang === 'ar' ? 'he' : 'ar';
+      b.setAttribute('aria-label', lang === 'ar' ? 'מעבר לעברית' : 'التبديل إلى العربية');
+    }
+  }
+  var placing = false;
+  function placeButtons() {
+    if (placing) return; placing = true;
+    try {
+      var hosts = document.querySelectorAll('.top .actions, .gate-head, .top[data-lang-host]');
+      for (var i = 0; i < hosts.length; i++) {
+        var h = hosts[i]; if (h.querySelector(':scope > .lang-btn')) continue;
+        var b = mkBtn(h.classList.contains('gate-head') ? 'on-gate' : '');
+        h.insertBefore(b, h.firstChild);
+      }
+      paintButtons();
+    } finally { placing = false; }
+  }
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.lang-btn{font:inherit;font-weight:700;font-size:.9em;min-height:44px;padding:.35em .9em;border-radius:999px;border:1px solid var(--line,#d6d0c4);background:var(--card,#fff);color:var(--ink,#1D4F5E);cursor:pointer;white-space:nowrap;flex:none}' +
+    '.lang-btn:hover{border-color:currentColor}.lang-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
+    '.lang-btn[lang=ar]{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}' +
+    '.gate-head .lang-btn.on-gate{order:9}' +
+    '@media (min-width:761px){html[lang=ar] .top .nav{font-size:.86em}html[lang=ar] .top .nav a{padding-inline:.5em}.top .actions .lang-btn{min-height:44px;padding:.25em .75em;font-size:.85em}}' +
+    '@media (max-width:760px){.top .actions{flex-wrap:nowrap;align-items:center}.top .actions .lang-btn{min-height:44px;padding:.2em .6em;font-size:.8em}html[lang=ar] .top .brand b{font-size:.85em;white-space:nowrap}}' +
+    'html[lang=ar] body{font-family:"Assistant","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}';
+  document.head.appendChild(css);
+  var fl = document.createElement('link');
+  fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap';
+  document.head.appendChild(fl);
+
+  window.I18N = { get lang() { return lang; }, set: set, tr: function (s) { return lang === 'ar' ? tr(s) : s; }, _tr: tr };
+
+  function boot() {
+    /* כפתור גם כשאין עדיין סרגל (המסך נבנה מאוחר) */
+    var hostObs = new MutationObserver(function () { placeButtons(); });
+    hostObs.observe(document.body, { childList: true, subtree: true });
+    apply();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<script>
+/* דף המנטור.ית (e4, 3.11.26). הקישור: mentor.html?k=<token>#<key>.
+   הטוקן הולך לשרת (mentorGet/mentorPut). המפתח שאחרי # נשאר בדפדפן: פותח את רשימת השמות ומצפין את התשובות הפתוחות. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var DAYN = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], DAYF = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  var MN = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  /* משוב המעסיק (נספח א׳ באתר, career-rakaz.html#feedback): 18 היגדים 1–4, פברואר ויוני */
+  var FB_ITEMS = ['לעמוד מול קהל ולהציג רעיון', 'לתקשר עם לקוחות ולתת שירות', 'לצבור ניסיון מקצועי משמעותי', 'מקום העבודה נותן משמעות ושייכות',
+    'גאווה בעצמו ובעבודתו', 'לחפש הזדמנויות לקדם את מקום העבודה', 'רצון ללמוד ולהשתפר במקצוע', 'שיתוף פעולה ועבודת צוות', 'חיבור למקצוע',
+    'לקיחת אחריות והשפעה', 'התמודדות עם מצבי לחץ', 'לתת ולקבל ביקורת בונה', 'שיפור הקשר עם המורים', 'יישום הנלמד במגמה',
+    'ביטוי רעיונות ושכנוע', 'התייעצות ושמיעת דעות', 'פעולה במצבי אי־ודאות', 'הבנה שהשקעה מביאה שיפור'];
+  /* 25.12.26: הרמה היום ותנאי הסף. אותם נוסחים ב-app.js (FB_LV, FB_TH) */
+  var FB_LV = ['עמידה מול קהל והצגת רעיון', 'תקשורת ושירות ללקוחות', 'יוזמה לקידום מקום העבודה', 'שיתוף פעולה ועבודת צוות', 'לקיחת אחריות', 'התמודדות עם מצבי לחץ', 'מתן וקבלה של ביקורת בונה', 'קשר טוב עם אנשי צוות ומבוגרים', 'ביטוי רעיונות ושכנוע', 'התייעצות והקשבה לדעות שונות', 'פעולה במצבי אי־ודאות', 'השקעה ורצון להשתפר'];
+  var FB_LVS = ['רמה נמוכה', 'רמה בסיסית', 'רמה טובה', 'רמה גבוהה'];
+  var FB_TH = ['יש לתלמיד.ה מנטור.ית קבוע.ה', 'העבודה מתאימה למגמה שהתלמיד.ה לומד.ת', 'סביבת העבודה בטוחה ומכבדת'], FB_YN = ['כן', 'לא', 'לא יודע.ת'];
+  var FB_OPEN = [['work', 'מהות העבודה של התלמיד.ה אצלכם'], ['add', 'רציתי להוסיף'], ['improve', 'הצעות לשיפור התהליך']];
+  var FB_SCALE = ['במידה מועטה', 'במידה חלקית', 'במידה בינונית', 'במידה רבה'];
+  var FB_NAMES = { fb1: 'משוב ראשון · פברואר', fb2: 'משוב שני · יוני' };
+  /* ינואר–אפריל = ראשון, מאי–אוגוסט = שני; ספטמבר–דצמבר עוד לא הזמן, אבל אפשר למלא (נשמר כראשון) */
+  function fbPeriod(iso) { var m = +String(iso).slice(5, 7); return m >= 5 && m <= 8 ? 'fb2' : 'fb1'; }
+  var CYCLE = { '': 'p', p: 'a', a: 'x', x: '' }, LBL = { '': 'לא סומן', p: 'הגיע.ה', a: 'לא הגיע.ה', x: 'לא עבדנו' }, ICON = { '': '', p: 'check', a: 'x', x: 'dash' };
+  var k = new URLSearchParams(location.search).get('k') || '', frag = location.hash.slice(1);
+  var D = null, key = null, names = {}, day = '', today = '';
+
+  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 1800); }
+  function fail(t, why) {
+    $('err').innerHTML = '<svg class="i"><use href="#i-alert"/></svg><h3>' + esc(t) + '</h3><p class="hint" style="margin-top:8px">' + esc(why || 'אם קיבלתם את הקישור מרכז.ת החניכות, בקשו ממנו/ה לשלוח אותו שוב.') + '</p>';
+    $('err').hidden = false; $('main').hidden = true;
+  }
+  function heDate(iso) { return +iso.slice(8) + '.' + (+iso.slice(5, 7)); }
+  function wdOf(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); }
+  function ymOf(iso, back) { var y = +iso.slice(0, 4), m = +iso.slice(5, 7) - (back || 0); while (m < 1) { m += 12; y--; } return y + '-' + (m < 10 ? '0' : '') + m; }
+  function lastDay(ym) { var p = ym.split('-'); return new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(); }
+  function status(t, cls) { var e = $('saveSt'); e.className = 'st ' + (cls || ''); e.innerHTML = t ? (cls === 'ok' ? '<svg class="i"><use href="#i-check"/></svg>' : '') + esc(t) : ''; }
+
+  async function boot() {
+    if (window.API && API.MOCK) $('mockBanner').hidden = false;
+    $('helpLink').href = 'mailto:merhav@pedagogiamh.co.il?subject=' + encodeURIComponent('קישור מנטור.ית · מערכת רכזי החניכות · תקלה') +
+      '&body=' + encodeURIComponent('שלום,\nנתקלתי בבעיה בדף הנוכחות והמשוב.\n\nמקום העבודה: \nבית הספר: \nמה קרה: \n\n(הקישור עצמו לא נשלח כאן. אם צריך, הרכז.ת יודע.ת לשלוח אותו מחדש.)');
+    if (!k) return fail('הקישור לא שלם', 'חסר בכתובת החלק שמזהה את מקום העבודה.');
+    if (!frag) return fail('הקישור לא שלם', 'חסר בכתובת החלק שאחרי הסולמית (#). בלי המפתח הזה אי אפשר לראות את השמות. בקשו מרכז.ת החניכות לשלוח את הקישור המלא.');
+    try { key = await CK.keyFromB64u(frag); } catch (e) { return fail('הקישור לא שלם', 'המפתח שבקישור לא תקין. בקשו מרכז.ת החניכות לשלוח את הקישור המלא.'); }
+    if (!(await reload())) return;
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $('t-att').hidden = b.dataset.t !== 'att'; $('t-fb').hidden = b.dataset.t !== 'fb';
+      if (b.dataset.t === 'fb') fbList();
+    }; });
+    $('main').hidden = false; $('err').hidden = true;
+    drawDays(); drawAtt();
+  }
+  async function reload() {
+    var r;
+    try { r = await API.call('mentorGet', { k: k }); } catch (e) { r = { ok: false, error: 'net' }; }
+    if (!r.ok) { D = null; fail(r.error === 'badlink' ? 'הקישור כבר לא פעיל' : r.error === 'cap' ? 'הקישור הגיע למכסת השימוש היומית' : 'משהו לא עבד. נסו שוב בעוד רגע', r.error === 'badlink' ? 'רכז.ת החניכות יצר.ה קישור חדש או ביטל.ה את הקישור הזה. בקשו את הקישור העדכני.' : r.error === 'cap' ? 'אפשר לנסות שוב מחר, או לפנות לרכז.ת.' : ''); return false; }
+    var roster;
+    try { roster = await CK.decJSON(key, r.roster); } catch (e) { D = null; fail('הקישור לא שלם', 'המפתח שבקישור לא פותח את רשימת השמות. בקשו מרכז.ת החניכות את הקישור העדכני.'); return false; }
+    names = {}; (roster || []).forEach(function (x) { names[x.id] = x; });
+    D = r; today = r.today; if (!day) day = today;
+    D.att = D.att || {}; D.fb = D.fb || {};
+    $('emp').textContent = r.employer || 'מקום העבודה'; $('school').textContent = r.school || '';
+    return true;
+  }
+  function mine() { return (D.students || []).filter(function (s) { return names[s.id]; }); }
+
+  /* ---------- נוכחות ---------- */
+  /* הימים של החודש הנוכחי עד היום, ולפני ה-10 בחודש גם החודש הקודם (עד שהוא ננעל) */
+  function drawDays() {
+    var cur = ymOf(today), prev = ymOf(today, 1), dn = +today.slice(8, 10), items = [];
+    if (dn <= (D.lockDay || 10)) { var last = lastDay(prev); for (var d = Math.max(1, last - 13); d <= last; d++) items.push(prev + '-' + (d < 10 ? '0' : '') + d); }
+    for (var i = 1; i <= dn; i++) items.push(cur + '-' + (i < 10 ? '0' : '') + i);
+    var html = '', m = '';
+    items.forEach(function (iso) {
+      var ym = iso.slice(0, 7);
+      if (ym !== m) { m = ym; html += '<span class="day month">' + MN[+ym.slice(5) - 1] + '</span>'; }
+      html += '<button class="day' + (iso === day ? ' on' : '') + '" data-d="' + iso + '" aria-label="' + DAYF[wdOf(iso)] + ' ' + heDate(iso) + '"><b>' + (+iso.slice(8)) + '</b><small>' + (iso === today ? 'היום' : DAYN[wdOf(iso)]) + '</small></button>';
+    });
+    $('days').innerHTML = html;
+    $('days').querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { day = b.dataset.d; drawDays(); drawAtt(); }; });
+    var on = $('days').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  function drawAtt() {
+    var wd = wdOf(day), ym = day.slice(0, 7), a = D.att[ym] || {};
+    var list = mine().sort(function (x, y) { return ((y.days || []).indexOf(wd) >= 0) - ((x.days || []).indexOf(wd) >= 0) || names[x.id].name.localeCompare(names[y.id].name, 'he'); });
+    $('dayTitle').textContent = 'יום ' + DAYF[wd] + ', ' + heDate(day) + (day === today ? ' · היום' : '');
+    status('');
+    $('attList').innerHTML = list.length ? list.map(function (s) {
+      var n = names[s.id], v = (a[s.id] || {})[+day.slice(8)] || '', locked = !!(s.locked || {})[ym], work = (s.days || []).indexOf(wd) >= 0;
+      return '<div class="stu" data-sid="' + esc(s.id) + '"><div class="nm">' + esc(n.name) + '</div><div class="meta">' + (n.cls ? '<span>' + esc(n.cls) + '</span>' : '') + (n.mg ? '<span>' + esc(n.mg) + '</span>' : '') +
+        (locked ? '<span class="tag lock">החודש כבר הוגש</span>' : work ? '<span class="tag ok">יום עבודה</span>' : '<span class="tag">לא יום עבודה קבוע</span>') + '</div>' +
+        '<div class="mark-b"><span class="lbl">' + LBL[v] + '</span><button class="cell ' + v + '" data-s="' + esc(s.id) + '" aria-label="' + esc(n.name) + ': ' + LBL[v] + '"' + (locked ? ' disabled' : '') + '>' + (ICON[v] ? '<svg class="i"><use href="#i-' + ICON[v] + '"/></svg>' : '') + '</button></div></div>';
+    }).join('') : '<div class="card">אין כרגע תלמידים בקישור הזה.</div>';
+    $('attList').querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { mark(b.dataset.s, b); }; });
+  }
+  async function mark(sid, b) {
+    var ym = day.slice(0, 7), d = +day.slice(8), cur = ((D.att[ym] || {})[sid] || {})[d] || '', v = CYCLE[cur];
+    b.disabled = true; status('שומר…');
+    var r;
+    try { r = await API.call('mentorPut', { k: k, what: 'att', sid: sid, date: day, v: v }); } catch (e) { r = { ok: false }; }
+    if (!r.ok) {
+      status(r.error === 'locked' ? 'החודש כבר הוגש' : 'לא נשמר', 'bad');
+      toast(r.error === 'locked' ? 'הנוכחות של החודש כבר הוגשה. פנו לרכז.ת' : r.error === 'badlink' ? 'הקישור כבר לא פעיל' : r.error === 'bad' ? 'אי אפשר לסמן את היום הזה' : 'לא נשמר. נסו שוב');
+      if (r.error === 'badlink') return fail('הקישור כבר לא פעיל', 'רכז.ת החניכות יצר.ה קישור חדש או ביטל.ה את הקישור הזה.');
+      if (r.error === 'locked') { var st = mine().filter(function (x) { return x.id === sid; })[0]; if (st) (st.locked = st.locked || {})[ym] = true; }
+      drawAtt(); return;
+    }
+    var m = D.att[ym] = D.att[ym] || {}; m[sid] = m[sid] || {};
+    if (v) m[sid][d] = v; else delete m[sid][d];
+    drawAtt();
+    status('נשמר', 'ok'); toast(v ? 'נשמר: ' + LBL[v] : 'הסימון בוטל');
+  }
+
+  /* ---------- משוב המעסיק ---------- */
+  function fbList() {
+    var p = fbPeriod(today), list = mine().sort(function (x, y) { return names[x.id].name.localeCompare(names[y.id].name, 'he'); });
+    $('fbBox').innerHTML = '<p class="hint"><b>' + FB_NAMES[p] + '</b>. פעמיים בשנה, כ-5 דקות לתלמיד.ה: עד כמה העבודה אצלכם עוזרת לו או לה להתפתח, ומה הרמה היום. התשובות הפתוחות מוצפנות ורק בית הספר קורא אותן.</p>' +
+      (list.length ? list.map(function (s) {
+        var n = names[s.id], f = D.fb[s.id + '|' + p];
+        return '<div class="card"><h3>' + esc(n.name) + '</h3><div class="meta" style="color:var(--muted);font-size:.85em">' + (n.cls ? esc(n.cls) + ' · ' : '') + esc(n.mg) + (f ? ' · <span class="tag ok">מולא ' + heDate(f.at) + '</span>' : ' · <span class="tag">עוד לא מולא</span>') + '</div>' +
+          '<div style="margin-top:10px"><button class="btn ' + (f ? '' : 'primary') + '" data-f="' + esc(s.id) + '">' + (f ? 'מילוי מחדש' : 'למילוי המשוב') + '</button></div></div>';
+      }).join('') : '<div class="card">אין כרגע תלמידים בקישור הזה.</div>');
+    $('fbBox').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { fbForm(b.dataset.f); }; });
+  }
+  async function fbForm(sid) {
+    var n = names[sid], p = fbPeriod(today), f = D.fb[sid + '|' + p], old = {}, mentor = '';
+    try { mentor = '' || ''; } catch (e) {}
+    if (f && f.e) { try { old = (await CK.decJSON(key, f.e)) || {}; } catch (e) { old = {}; } }
+    if (old.mentor) mentor = old.mentor;
+    /* קבוצת שאלות: pre = q | l | t, vals = מה שכבר נשמר */
+    var group = function (pre, items, opts, vals, num) { return items.map(function (t, i) { var sc = vals ? +vals[i] || 0 : 0;
+      return '<div class="fb-item" id="f' + pre + i + '"><div class="q">' + (num ? '<b>' + (i + 1) + '</b>' : '') + esc(t) + '</div><div class="scale" style="grid-template-columns:repeat(' + opts.length + ',1fr)">' + opts.map(function (l, v) { return '<label><input type="radio" name="' + pre + i + '" value="' + (v + 1) + '"' + (sc === v + 1 ? ' checked' : '') + '>' + (num ? '<b>' + (v + 1) + '</b>' + l : '<b style="font-size:1.05rem">' + l + '</b>') + '</label>'; }).join('') + '</div></div>'; }).join(''); };
+    $('fbBox').innerHTML = '<button class="btn" id="fbBack"><svg class="i"><use href="#i-back"/></svg>חזרה לרשימה</button>' +
+      '<div class="card" style="margin-top:12px"><h3>' + esc(n.name) + '</h3><div style="color:var(--muted);font-size:.9em">' + (n.cls ? esc(n.cls) + ' · ' : '') + esc(n.mg) + ' · ' + esc(D.employer || '') + '<br>' + FB_NAMES[p] + '</div></div>' +
+      '<div class="card"><label class="field"><span>שם המנטור.ית</span><input id="fbM" value="' + esc(mentor) + '" autocomplete="name"></label>' +
+      '<p class="hint">עד כמה העבודה אצלכם עוזרת לתלמיד.ה… <b>1</b> = במידה מועטה · <b>4</b> = במידה רבה</p>' +
+      group('q', FB_ITEMS, FB_SCALE, f && f.scores, true) + '</div>' +
+      '<div class="card"><h3>מה רמת התלמיד.ה היום?</h3>' + group('l', FB_LV, FB_LVS, f && f.lv, true) + '</div>' +
+      '<div class="card"><h3>תנאי החניכות</h3>' + group('t', FB_TH, FB_YN, f && f.th, false) + '</div>' +
+      '<div class="card">' + FB_OPEN.map(function (o) { return '<label class="field"><span>' + o[1] + '</span><textarea id="fo-' + o[0] + '">' + esc(old[o[0]] || '') + '</textarea></label>'; }).join('') + '</div>' +
+      '<button class="btn primary block" id="fbSend"><svg class="i"><use href="#i-check"/></svg>שליחת המשוב</button>';
+    window.scrollTo(0, 0);
+    $('fbBack').onclick = fbList;
+    $('fbSend').onclick = async function () {
+      var read = function (pre, items) { return items.map(function (_, i) { var c = document.querySelector('input[name=' + pre + i + ']:checked'); return c ? +c.value : 0; }); };
+      var scores = read('q', FB_ITEMS), lv = read('l', FB_LV), th = read('t', FB_TH), all = scores.concat(lv, th), boxes = document.querySelectorAll('.fb-item'), miss = all.indexOf(0);
+      boxes.forEach(function (e, i) { e.classList.toggle('miss', !all[i]); });
+      if (miss >= 0) { boxes[miss].scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('נשארו ' + all.filter(function (v) { return !v; }).length + ' היגדים בלי תשובה'); }
+      var m = $('fbM').value.trim(); try { void 0; } catch (e) {}
+      var open = { mentor: m }; FB_OPEN.forEach(function (o) { open[o[0]] = $('fo-' + o[0]).value.trim(); });
+      var btn = $('fbSend'); btn.disabled = true; btn.textContent = 'שולח…';
+      var r, e;
+      try { e = await CK.encJSON(key, open); r = await API.call('mentorPut', { k: k, what: 'fb', sid: sid, period: p, scores: scores, lv: lv, th: th, e: e }); } catch (err) { r = { ok: false }; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'שליחת המשוב'; return toast(r.error === 'badlink' ? 'הקישור כבר לא פעיל' : 'לא נשלח. נסו שוב'); }
+      D.fb[sid + '|' + p] = { scores: scores, lv: lv, th: th, at: r.at || today, e: e };
+      $('fbBox').innerHTML = '<div class="card done"><svg class="i"><use href="#i-check"/></svg><h3>נשמר. תודה רבה!</h3><p class="hint" style="margin-top:6px">המשוב על ' + esc(n.name) + ' התקבל בבית הספר.</p><button class="btn primary" id="fbMore">לרשימת התלמידים</button></div>';
+      $('fbMore').onclick = fbList;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+<script>(function(){var n=0,t=setInterval(function(){var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.textContent.trim()==='משוב'&&x.offsetParent})[0];if(b){clearInterval(t);b.click()}else if(++n>60)clearInterval(t)},50)})();</script>
+</body>
+</html>
