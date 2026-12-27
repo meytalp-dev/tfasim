@@ -99,8 +99,8 @@
     ['106', 'סל תפעולי', 'תקציב לפי מספר התלמידים, בלי מסלולים 59/63/64/69.'],
     ['119', 'רכז.ת חברתי.ת', 'עד 150 תלמידים: 4 ש"ש. מעל 150: 5 ש"ש.'],
     ['118', 'רכז.ת פדגוגי.ת', 'לבתי ספר ברפורמת החינוך היוצר.'],
-    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.'],
     ['tik', 'רכז.ת תקשוב', '1 ש"ש לכל בית ספר.'],
+    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.'],
     ['117', 'עסק בית ספרי', 'הקמה או הפעלה של עסק בית ספרי. כולל טופס הגשת המועמדות.']
   ];
   /* הסל התפעולי בלשונית הסלים, לא בפעילויות (מיטל, 21.12.26) */
@@ -865,6 +865,7 @@
     /* 117 (עסק בית ספרי): ממליץ.ה המפקח.ת הפדגוגי.ת; המלצת המקצועי.ת לידיעה (מיטל, 21.12.26) */
     var x = supW().acts[k] || {}, pre = k === '117' ? bizRecHtml() : '';
     return pre + '<div class="actdec2 live noprint' + (x.res === 'מאושר' ? ' yes' : x.res === 'לא מאושר' ? ' no' : '') + '" data-k="' + k + '"><b>ההמלצה שלך על הפעילות</b>' +
+      (trainMini(k) ? '<p class="trainMini">השתתפות בהשתלמות ב' + esc(S.me.prevYear) + ': ' + trainMini(k) + '</p>' : '') +
       '<div class="seg">' + ACT_RES_UI.map(function (v) { return '<label class="rad"><input type="radio" name="al' + k + '" value="' + v + '"' + (x.res === v ? ' checked' : '') + '> ' + recLbl(v) + '</label>'; }).join('') + '</div>' +
       '<input class="adnote" placeholder="הערה (חובה ב&quot;לא ממליץ.ה&quot;)" value="' + esc(x.note || '') + '"></div>';
   }
@@ -960,6 +961,15 @@
     return t.reg ? 'לא השתתף.ה' : 'לא נרשם רכז.ת מבית הספר';
   }
   function trainNames(t) { return (t.list || []).map(function (x) { return esc(x.name) + (x.yes ? '' : ' (לא השתתף.ה)'); }).join(', '); }
+  /* השתתפות הרכז.ת בהשתלמות, בתוך ההמלצה של המפקח.ת הפדגוגי.ת ובסיכום (מיטל, 27.12.26) */
+  function trainMini(k) {
+    var t = trainRec(k); if (!t) return '';
+    return '<span class="' + (t.py === 'כן' ? 'okt' : 'opent') + '">' + trainTxt(t) + '</span>';
+  }
+  function trainLine() {
+    var l = TRAINS.filter(function (x) { return trainRec(x[0]); });
+    return l.length ? '<p class="snote2 trainLine"><b>השתתפות הרכזים בהשתלמויות ב' + esc(S.me.prevYear) + ':</b> ' + l.map(function (x) { return x[1] + ' ' + trainMini(x[0]); }).join(' · ') + '</p>' : '';
+  }
   function trainCard() {
     var l = TRAINS.filter(function (x) { return trainRec(x[0]); });
     if (!l.length) return '';
@@ -1586,7 +1596,7 @@
         var k = a[0], x = dec[k];
         return actReview(k, d.acts[k]) + (k === '117' ? bizRecHtml() : k === '101' ? olimInfo() : '') +
           (x ? '<div class="actdec ' + (x.res === 'מאושר' ? 'yes' : 'no') + '"><b>' + (sm ? 'ההמלצה שלך' : 'המפקח.ת הפדגוגי.ת') + ': ' + esc(recLbl(x.res)) + '</b>' + (x.note ? ' · ' + esc(x.note) : '') + '</div>' : '');
-      }).join(''));
+      }).join(''), trainLine());
     /* כל הסלים וחינוך מיוחד (מיטל, 21.12.26: באותו דף) */
     var slt = salTotals(), taf = tafEnt();
     h += scard(null, 'סלים וחינוך מיוחד', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(slt.total) + '</b>' +
