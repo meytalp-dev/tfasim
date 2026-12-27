@@ -982,10 +982,10 @@
   /* מדד הצמיחה = תשפ"ז חלקי ממוצע 3 השנים שקדמו, עומד = 85% ומעלה (מיטל, 27.12.26). השרת שולח את השינוי (0.05-), וכאן מוסיפים 1. בית ספר שנפתח השנה: אין למה להשוות */
   function growIdx(v) { return v === '' || v == null ? null : 1 + v; }
   function growTxt(mt) { return mt.isNew ? 'בית ספר חדש' : pctTxt(growIdx(mt.growth)); }
-  /* הכלל שחל על בית הספר (metrics_ בשרת): עומד +10% · מעל 400 תלמידים בלי תוספת · חדש +10% · לא עומד בלי תוספת */
+  /* הכלל שחל על בית הספר (metrics_ בשרת): עומד +10% · מעל 400 תלמידים בלי תוספת · חדש +15% · לא עומד בלי תוספת */
   function addOf(mt) { return mt.add != null ? mt.add : mt.up ? 10 : 0; }
   function ruleTxt(mt) {
-    return mt.rule === 'new' ? 'בית ספר חדש ← נוכחות נובמבר + ' + addOf(mt) + '%.' : mt.rule === 'big' ? 'עומד במדד הצמיחה, מעל 400 תלמידים ← נוכחות נובמבר בלי תוספת.' :
+    return mt.rule === 'closed' ? 'סגירה בסוף השנה, בלי מסגרת תלמידים.' : mt.rule === 'new' ? 'בית ספר חדש ← נוכחות נובמבר + ' + addOf(mt) + '%.' : mt.rule === 'big' ? 'עומד במדד הצמיחה, מעל 400 תלמידים ← נוכחות נובמבר בלי תוספת.' :
       addOf(mt) ? 'עומד במדד הצמיחה (85% ומעלה) ← נוכחות נובמבר + ' + addOf(mt) + '%.' : 'לא עומד במדד הצמיחה (פחות מ-85%) ← נוכחות נובמבר בלי תוספת.';
   }
   function pctTxt(v) { return v === '' || v == null ? '—' : '<span dir="ltr">' + Math.round(v * 100) + '%</span>'; }
@@ -1035,7 +1035,7 @@
     if (!mt) return '';
     if (!mt.novHas) return '<div class="card hero none"><span>תכנון ' + esc(me.year) + ' לפי הנוסחה</span><b>—</b><small>אין לבית הספר נתון של נוכחות נובמבר</small></div>';
     return '<div class="card hero"><span>תכנון ' + esc(me.year) + ' לפי הנוסחה</span><b>' + fmtN(mt.novTotal) + '</b><small>' + esc(mt.novSrc) + ': ' + fmtN(mt.nov) +
-      (mt.has ? ' · מדד צמיחה: ' + growTxt(mt) : '') + ' <span style="white-space:nowrap">' + (addOf(mt) ? '← נובמבר + ' + addOf(mt) + '%' : '← נובמבר בלי תוספת') + '</span>' + '</small></div>';
+      (mt.has ? ' · מדד צמיחה: ' + growTxt(mt) : '') + ' <span style="white-space:nowrap">' + (mt.rule === 'closed' ? '← סגירה בסוף השנה' : addOf(mt) ? '← נובמבר + ' + addOf(mt) + '%' : '← נובמבר בלי תוספת') + '</span>' + '</small></div>';
   }
   var BASIS_T = { plan: 'סך התכנון ל', formula: 'תכנון המשרד ל' };
   function spedHtml() {
