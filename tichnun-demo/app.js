@@ -1057,6 +1057,7 @@
       '<div class="card"><dl class="kv"><dt>בית הספר</dt><dd>' + esc(sch.name) + '</dd><dt>סמל מוסד</dt><dd class="ltr" style="text-align:right">' + esc(sch.semel) + '</dd>' +
       '<dt>רשת</dt><dd>' + esc(sch.network) + '</dd><dt>מפקח.ת פדגוגי.ת</dt><dd>' + esc(sch.sups.join(', ') || '—') + '</dd>' +
       '<dt>מפקח.ת טיפולי.ת</dt><dd>' + esc(S.sc.ther || '—') + '</dd>' +
+      '<dt>מפקחים מקצועיים</dt><dd>' + ((S.sc.prof || []).map(function (x) { return '<div>' + esc(x.megama) + ': ' + esc(x.names.join(', ') || '—') + '</div>'; }).join('') || '—') + '</dd>' +
       '<dt>' + esc(S.sc.prevLabel) + '</dt><dd>' + fmtN(sch.prev) + ' תלמידים</dd></dl></div>' +
       (tg.length ? '<div class="card"><h2>סימונים</h2><span class="tags">' + tg.join('') + '</span><p class="muted">הסימונים נקבעים לפי הנתונים של המרחב הפדגוגי. אם יש טעות, פונים למרחב.</p></div>' : '') +
       '<div class="card"><label class="f"><span>הערות כלליות לתכנון</span><textarea id="note"' + dis() + '>' + esc(d.note) + '</textarea></label></div>' + nextBtns('grades');
