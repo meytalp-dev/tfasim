@@ -99,8 +99,8 @@
     ['106', 'סל תפעולי', 'תקציב לפי מספר התלמידים, בלי מסלולים 59/63/64/69.'],
     ['119', 'רכז.ת חברתי.ת', 'עד 150 תלמידים: 4 ש"ש. מעל 150: 5 ש"ש.'],
     ['118', 'רכז.ת פדגוגי.ת', 'לבתי ספר ברפורמת החינוך היוצר.'],
-    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.'],
     ['tik', 'רכז.ת תקשוב', '1 ש"ש לכל בית ספר.'],
+    ['120', 'קידום תלמידים בסוף יום הלימודים', 'תוכנית אחרי 15:00, עד 3 שעות לקבוצה ביום. לשעות הוראה בלבד, לא לחוגים ולא להסעות.'],
     ['117', 'עסק בית ספרי', 'הקמה או הפעלה של עסק בית ספרי. כולל טופס הגשת המועמדות.']
   ];
   /* הסל התפעולי בלשונית הסלים, לא בפעילויות (מיטל, 21.12.26) */
@@ -852,11 +852,11 @@
     return '<div class="card now secdec noprint"><h2>ההמלצה שלך · ' + esc(lbl) + '</h2>' + secOptsHtml(k) +
       '<div class="btns">' + secGoBtn(k, next) + '</div></div>';
   }
-  /* "מאשר.ת את החריגה" — ליד כל חריגה באדום, רק אצל המפקח.ת הפדגוגי.ת */
+  /* "ממליץ.ה לאשר את החריגה" (מיטל, 27.12.26; היה "מאשר.ת") — ליד כל חריגה באדום, רק אצל המפקח.ת הפדגוגי.ת */
   function okChip(part, i) {
     if (!supMode()) return '';
     var w = supW(), on = part === 'small' ? (w.small || []).indexOf(i) > -1 : !!w[part];
-    return '<button type="button" class="okx noprint' + (on ? ' on' : '') + '" data-part="' + part + '" data-i="' + (i == null ? '' : i) + '">' + (on ? ic('check') + 'אישרת את החריגה · ביטול' : 'מאשר.ת את החריגה') + '</button>';
+    return '<button type="button" class="okx noprint' + (on ? ' on' : '') + '" data-part="' + part + '" data-i="' + (i == null ? '' : i) + '">' + (on ? ic('check') + 'המלצת לאשר את החריגה · ביטול' : 'ממליץ.ה לאשר את החריגה') + '</button>';
   }
   function actDecLive(k) {
     /* עולים (101): מאשרת דורית, לא המפקח.ת הפדגוגי.ת (מיטל, 21.12.26). מ-27.12.26 האישור יינתן ביולי */
@@ -888,7 +888,7 @@
     var rj = lastReject();
     return '<div class="card now"><h2>' + (rj ? 'הוחזר אליך' : 'ממתין להמלצתך') + '</h2>' +
       (rj ? '<div class="bad"><b>' + esc(rj.name) + ':</b> ' + esc(rj.act) + (rj.reason ? ' — ' + esc(rj.reason) : '') + '</div>' : '') +
-      '<p>עוברים על הלשוניות לפי הסדר. בתחתית כל לשונית מסמנים: ממליץ.ה, ממליץ.ה עם הערה או לא ממליץ.ה. ליד כל חריגה באדום יש כפתור "מאשר.ת את החריגה". בסוף, בסיכום, מעבירים לרכזת הוועדה או מחזירים למנהל.ת. ההחלטה עצמה מתקבלת בוועדת התכנון.</p>' +
+      '<p>עוברים על הלשוניות לפי הסדר. בתחתית כל לשונית מסמנים: ממליץ.ה, ממליץ.ה עם הערה או לא ממליץ.ה. ליד כל חריגה באדום יש כפתור "ממליץ.ה לאשר את החריגה". בסוף, בסיכום, מעבירים לרכזת הוועדה או מחזירים למנהל.ת. ההחלטה עצמה מתקבלת בוועדת התכנון.</p>' +
       '<div class="supl">' + rows + '</div>' +
       '<div class="btns"><a class="btn" href="#s/' + sch + '/' + first + '">' + (first === 'send' ? 'לסיכום ולהמלצה' : Object.keys(w.sec).length ? 'להמשיך' : 'להתחיל') + '</a>' +
       (first !== 'send' ? '<a class="btn ghost" href="#s/' + sch + '/send">לסיכום ולהמלצה</a>' : '') + '</div></div>';
@@ -919,7 +919,7 @@
       if (!r) return;
       live.classList.toggle('yes', r.value === 'מאושר'); live.classList.toggle('no', r.value === 'לא מאושר');
       if (r.value === 'לא מאושר' && !note) { toast('כותבים הערה, ואז ההמלצה נשמרת.'); $('.adnote', live).focus(); return; }
-      supSave('act', { k: k, res: r.value, note: note }).then(function (x) { if (x.ok) toast('נשמר'); });
+      supSave('act', { k: k, res: r.value, note: note }).then(function (x) { if (x.ok) { toast('נשמר'); tagsRedraw(k); } });
       return;
     }
     var ms = e.target.closest('.megsup');
@@ -960,14 +960,11 @@
     return t.reg ? 'לא השתתף.ה' : 'לא נרשם רכז.ת מבית הספר';
   }
   function trainNames(t) { return (t.list || []).map(function (x) { return esc(x.name) + (x.yes ? '' : ' (לא השתתף.ה)'); }).join(', '); }
-  function trainCard() {
-    var l = TRAINS.filter(function (x) { return trainRec(x[0]); });
-    if (!l.length) return '';
-    return '<div class="card trainCard"><h2>השתתפות הרכזים בהשתלמויות ב' + esc(S.me.prevYear) + '</h2><p class="hint">לפי רישום הנוכחות בהשתלמויות. כשאין השתתפות, ' + COND + '.</p><div class="tablewrap"><table class="grid"><thead><tr><th>תפקיד</th><th>השתתפות</th><th>תוספת השעות</th></tr></thead><tbody>' +
-      l.map(function (x) {
-        var t = trainRec(x[0]), nm = trainNames(t);
-        return '<tr class="' + (t.py === 'כן' ? 'tyes' : 'tno') + '"><td data-l="תפקיד"><b>' + x[1] + '</b></td><td data-l="השתתפות"><b>' + trainTxt(t) + '</b>' + (nm ? '<br><small>' + nm + '</small>' : '') + '</td><td data-l="תוספת השעות">' + (t.py === 'כן' ? 'לפי הזכאות' : 'בהמלצת המפקח.ת הפדגוגי.ת בלבד') + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+  /* השתתפות הרכז.ת בהשתלמות: בתוך כל פעילות (119, 118, תקשוב), לא בטבלה מרוכזת. לא השתתף.ה = אדום (מיטל, 27.12.26) */
+  function trainRow(k) {
+    var t = trainRec(k); if (!t) return '';
+    var nm = trainNames(t), yes = t.py === 'כן';
+    return '<div class="' + (yes ? 'good' : 'bad') + ' trainRow">השתתפות בהשתלמות ב' + esc(S.me.prevYear) + ': <b>' + trainTxt(t) + '</b>' + (nm ? ' · ' + nm : '') + (yes ? '' : ' · ' + COND) + '</div>';
   }
   function entHtml(k) {
     var e = H.check(k, S.d.acts[k], hoursCtx()), on = S.d.acts[k];
@@ -975,7 +972,8 @@
     /* מיטל, 9.12.26: הזכאות בולטת. "סה"כ בטבלה" = מה שהמנהל.ת מילא.ה בטבלה של הסעיף (לא בקשה של מישהו אחר) */
     var h = '<div class="ent">' + (e.val == null ? esc(e.why) : '<span class="entv"><span>זכאות</span><b>' + esc(e.text) + '</b></span><small>' + esc(e.why) + (e.note ? ' · ' + esc(e.note) : '') + '</small>') +
       (on && e.req != null && k !== '106' ? '<span class="entr">סה"כ בטבלה: <b>' + esc(H.fmt(e.req, e.unit)) + '</b></span>' : '') + '</div>';
-    if (on && e.cond) h += '<div class="warn noTrain"><b>' + COND + '</b> · ' + esc(e.condWhy) + '</div>';
+    h += trainRow(k);
+    if (on && e.cond && !trainRec(k)) h += '<div class="warn noTrain"><b>' + COND + '</b> · ' + esc(e.condWhy) + '</div>';
     if (on && e.over && k !== '106') h += '<div class="bad">סה"כ בטבלה (' + esc(H.fmt(e.req, e.unit)) + ') מעל הזכאות (' + esc(e.text) + '). חריגה עוברת לדיון בוועדת תכנון תקציבים ונוער, וכותבים לה נימוק בפירוט.</div>';
     return h;
   }
@@ -1057,6 +1055,7 @@
       '<div class="card"><dl class="kv"><dt>בית הספר</dt><dd>' + esc(sch.name) + '</dd><dt>סמל מוסד</dt><dd class="ltr" style="text-align:right">' + esc(sch.semel) + '</dd>' +
       '<dt>רשת</dt><dd>' + esc(sch.network) + '</dd><dt>מפקח.ת פדגוגי.ת</dt><dd>' + esc(sch.sups.join(', ') || '—') + '</dd>' +
       '<dt>מפקח.ת טיפולי.ת</dt><dd>' + esc(S.sc.ther || '—') + '</dd>' +
+      '<dt>מפקחים מקצועיים</dt><dd>' + ((S.sc.prof || []).map(function (x) { return '<div>' + esc(x.megama) + ': ' + esc(x.names.join(', ') || '—') + '</div>'; }).join('') || '—') + '</dd>' +
       '<dt>' + esc(S.sc.prevLabel) + '</dt><dd>' + fmtN(sch.prev) + ' תלמידים</dd></dl></div>' +
       (tg.length ? '<div class="card"><h2>סימונים</h2><span class="tags">' + tg.join('') + '</span><p class="muted">הסימונים נקבעים לפי הנתונים של המרחב הפדגוגי. אם יש טעות, פונים למרחב.</p></div>' : '') +
       '<div class="card"><label class="f"><span>הערות כלליות לתכנון</span><textarea id="note"' + dis() + '>' + esc(d.note) + '</textarea></label></div>' + nextBtns('grades');
@@ -1294,7 +1293,7 @@
   }
   /* מיטל, 23.12.26: רק השתתף.ה או לא, בשנה הנוכחית, בלי אחוז נוכחות */
   function trainSel(a, k) {
-    if (trainRec(k)) return '<div class="f"><span>השתתפות בהשתלמות הייעודית ב' + esc(S.me.prevYear) + '</span><div class="autov">' + (a.trainedPy === 'כן' ? 'השתתף.ה' : 'לא השתתף.ה') + ' <small>(לפי רישום הנוכחות)</small></div></div>';
+    if (trainRec(k)) return '';   /* מוצג למעלה בפעילות (trainRow) */
     return '<label class="f"><span>השתתף.ה בהשתלמות הייעודית ב' + esc(S.me.prevYear) + '</span>' + sel('data-k="trainedPy"', YN, a.trainedPy) + '</label>';
   }
   function coordHtml(k, a) {
@@ -1370,22 +1369,40 @@
     if (k === '114') return !!el.rabbi;
     return true;
   }
+  /* כרטיסי הפעילויות מקופלים, הכותרת נשארת ופותחים כל אחד בנפרד (מיטל, 27.12.26). מה שדורש תשומת לב מסומן גם כשהכרטיס סגור */
+  function actOpen(k) { return !!(S.actOpen || {})[S.sc.school.semel + k]; }
+  function actTags(k) {
+    var on = S.d.acts[k], e = H.check(k, on, hoursCtx()), t = trainRec(k), w = supMode() ? supW().acts[k] : null, n = (S.sc.supNotes || {}).acts, h = '';
+    if (!e.need && e.val != null) h += '<span class="muted">זכאות ' + esc(e.text) + '</span>';
+    if (on && e.over) h += '<span class="tag small">מעל הזכאות</span>';
+    if (t && t.py !== 'כן') h += '<span class="tag small">' + trainTxt(t) + ' בהשתלמות</span>';
+    if (on && supMode() && k !== '101') h += w ? '<span class="' + (w.res === 'מאושר' ? 'okt' : 'opent') + '">' + recLbl(w.res) + '</span>' : '<span class="opent">ממתין להמלצתך</span>';
+    if (on && S.sc.can.edit && n && n[k]) h += '<span class="tag small">לא הומלץ</span>';
+    return h;
+  }
+  function tagsRedraw(k) { var b = $('.act[data-a="' + k + '"] .acttags'); if (b) b.innerHTML = actTags(k); }
   function actsView(M) {
     var d = S.d, t = d.tags;
     var hint = { '110': t.growing, '113': t.boarding, '114': t.rabbi };
     var ctx = hoursCtx();
-    M.innerHTML = pageHead('פעילויות נוספות', 'מסמנים את הפעילויות המבוקשות, ולכל אחת ממלאים את הטבלה שלה (נספח ג\'). ליד כל פעילות מופיעה הזכאות לפי מסמך ההיערכות, לפי ' + fmtN(ctx.n) + ' תלמידים' + ((S.sc.metrics || {}).novHas ? ' (תכנון המשרד)' : '') + '.') + trainCard() +
+    M.innerHTML = pageHead('פעילויות נוספות', 'מסמנים את הפעילויות המבוקשות, ולכל אחת ממלאים את הטבלה שלה (נספח ג\'). ליד כל פעילות מופיעה הזכאות לפי מסמך ההיערכות, לפי ' + fmtN(ctx.n) + ' תלמידים' + ((S.sc.metrics || {}).novHas ? ' (תכנון המשרד)' : '') + '.') +
       ACT_LIST.filter(function (a) { return actShown(a[0]); }).map(function (a) {
         var on = d.acts[a[0]], k = a[0];
-        return '<div class="act' + (on ? ' on' : '') + '" data-a="' + k + '"><label class="check"><input type="checkbox" class="actOn"' + (on ? ' checked' : '') + dis() + '><span><b>' + esc(a[1]) + (k === 'tik' ? '' : ' <span class="muted">(' + k + ')</span>') + '</b><small>' + esc(a[2]) + (hint[k] && !on ? ' · בית הספר מסומן כ' + (k === '110' ? 'בית ספר בצמיחה' : k === '113' ? 'פנימייתי' : 'בית ספר עם תוספת רב') : '') + '</small></span></label>' +
+        var op = actOpen(k);
+        return '<div class="act' + (on ? ' on' : '') + (op ? ' open' : '') + '" data-a="' + k + '"><div class="acthead"><input type="checkbox" class="actOn" aria-label="' + esc(a[1]) + '"' + (on ? ' checked' : '') + dis() + '>' +
+          '<button type="button" class="acttog" aria-expanded="' + op + '"><b>' + esc(a[1]) + (k === 'tik' ? '' : ' <span class="muted">(' + k + ')</span>') + '</b><span class="acttags">' + actTags(k) + '</span></button></div>' +
+          '<div class="actbody"><p class="hint">' + esc(a[2]) + (hint[k] && !on ? ' · בית הספר מסומן כ' + (k === '110' ? 'בית ספר בצמיחה' : k === '113' ? 'פנימייתי' : 'בית ספר עם תוספת רב') : '') + '</p>' +
           '<div class="entBox">' + entHtml(k) + '</div>' + (on ? actDecLive(k) : '') +
           (on && S.sc.can.edit && S.sc.supNotes && S.sc.supNotes.acts[k] ? '<div class="actdec no"><b>המפקח.ת הפדגוגי.ת לא ממליץ.ה על הפעילות</b>' + (S.sc.supNotes.acts[k].note ? ' · ' + esc(S.sc.supNotes.acts[k].note) : '') + '</div>' : '') +
-          '<div class="more"' + (on ? '' : ' hidden') + '>' + (on ? actBody(k, on) : '') + '</div></div>';
+          '<div class="more"' + (on ? '' : ' hidden') + '>' + (on ? actBody(k, on) : '') + '</div></div></div>';
       }).join('') + nextBtns('sal');
     $$('.act').forEach(function (box) {
       var k = box.dataset.a, ent = $('.entBox', box), more = $('.more', box);
-      var redraw = function () { more.innerHTML = d.acts[k] ? actBody(k, d.acts[k]) : ''; ent.innerHTML = entHtml(k); };
+      var redraw = function () { more.innerHTML = d.acts[k] ? actBody(k, d.acts[k]) : ''; ent.innerHTML = entHtml(k); tagsRedraw(k); };
+      var open = function (o) { S.actOpen = S.actOpen || {}; S.actOpen[S.sc.school.semel + k] = o; box.classList.toggle('open', o); $('.acttog', box).setAttribute('aria-expanded', o); };
+      $('.acttog', box).onclick = function () { open(!actOpen(k)); };
       $('input.actOn', box).onchange = function () {
+        open(this.checked);
         if (this.checked) d.acts[k] = d.acts[k] || { on: true, detail: '', amount: '', rows: ROWS[k] ? [] : undefined }; else delete d.acts[k];
         trainFix(k);
         box.classList.toggle('on', this.checked); more.hidden = !this.checked; redraw(); changed();
@@ -1401,7 +1418,7 @@
           a[key] = el.type === 'checkbox' ? el.checked : key === 'units' ? num(el.value.replace(/\D/g, '')) : el.value;
           if ((key === 'model' || key === 'trainedPy') && e.type === 'change') { redraw(); changed(); return; }
         } else return;
-        ent.innerHTML = entHtml(k); changed();
+        ent.innerHTML = entHtml(k); tagsRedraw(k); changed();
       };
       more.addEventListener('input', onField);
       more.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') onField(e); });
@@ -1416,16 +1433,17 @@
   /* ===== סיכום לקריאה (גם להדפסה / PDF) ===== */
   function actReview(k, x) {
     var e = H.check(k, x, hoursCtx()), R = ROWS[k];
-    var h = '<div class="arev"><b>' + esc(actTitle(k)) + '</b>' + (e.text ? ' · זכאות: <b>' + esc(e.text) + '</b>' : '') + (e.cond ? ' · <span class="tag small">' + COND + '</span>' : '') +
+    var h = '<div class="arev"><b>' + esc(actTitle(k)) + '</b>' + (e.text ? ' · זכאות: <b>' + esc(e.text) + '</b>' : '') + (e.cond && !trainRec(k) ? ' · <span class="tag small">' + COND + '</span>' : '') +
       (e.req != null ? ' · סה"כ בטבלה: ' + esc(H.fmt(e.req, e.unit)) : x.amount ? ' · היקף: ' + esc(x.amount) : '') +
       (e.over ? ' <span class="tag small">' + (k === '106' ? 'חריגה של ' + esc(H.fmt(e.req - e.val, e.unit)) : 'מעל הזכאות') + '</span>' : '');
     var kv = [], sd = (S.sc.supd || {}).elig || {};
     if (k === '110' && x.kind) kv.push(['זכאות', (KIND110.filter(function (z) { return z[0] === x.kind; })[0] || ['', x.kind])[1]]);
-    var trKv = ['השתתפות בהשתלמות ב' + S.me.prevYear, x.trainedPy || '—'];
-    if (k === 'tik') kv.push(['רכז.ת', x.coord || '—'], trKv);
+    h += trainRow(k);
+    var trKv = trainRec(k) ? [] : [['השתתפות בהשתלמות ב' + S.me.prevYear, x.trainedPy || '—']];
+    if (k === 'tik') kv = kv.concat([['רכז.ת', x.coord || '—']], trKv);
     if (k === '114' && x.rabbi) kv.push(['רב בית הספר', x.rabbi]);
     if (k === '101' && x.cnt) OLIM.forEach(function (o) { if (x.cnt[o[0]]) kv.push([o[1], x.cnt[o[0]]]); });
-    if (k === '118' || k === '119') { kv.push(['רכז.ת', x.coord || '—'], trKv, ['מתחייב.ת להכשרה', x.commitTrain || '—'], ['זכאות לתקצוב (מפקח.ת פדגוגי.ת)', sd[k] || '—'], ['תכנית עבודה', x.plan ? 'מתחייב.ת' : '—']); }
+    if (k === '118' || k === '119') { kv = kv.concat([['רכז.ת', x.coord || '—']], trKv, [['מתחייב.ת להכשרה', x.commitTrain || '—'], ['זכאות לתקצוב (מפקח.ת פדגוגי.ת)', sd[k] || '—'], ['תכנית עבודה', x.plan ? 'מתחייב.ת' : '—']]); }
     if (k === '117') {
       /* מיטל, 10.12.26: תצוגה מתומצתת — עיקרי הבקשה בשורה אחת, התשובות הארוכות בלחיצה */
       var biz = S.sc.biz || [], hrs = H.entitle('117', { biz: biz }).val;
@@ -1566,7 +1584,7 @@
     /* כיתות ומגמות */
     var smallN = sum.small.length, smallOk = sm ? sum.small.filter(function (i) { return (w.small || []).indexOf(i) > -1; }).length : 0;
     h += scard('classes', 'כיתות ומגמות', '<b>' + fmtN(sum.classes - sum.ofekClasses) + '</b> כיתות · <b>' + fmtN(sum.total) + '</b> תלמידים' +
-      (smallN ? ' · <span class="tag small">' + (smallN === 1 ? 'כיתה קטנה אחת' : smallN + ' כיתות קטנות') + '</span>' + (sm ? ok(smallOk === smallN, 'אישרת ' + smallOk + ' מתוך ' + smallN) : '') : '') +
+      (smallN ? ' · <span class="tag small">' + (smallN === 1 ? 'כיתה קטנה אחת' : smallN + ' כיתות קטנות') + '</span>' + (sm ? ok(smallOk === smallN, 'המלצת לאשר ' + smallOk + ' מתוך ' + smallN) : '') : '') +
       (ofekN() ? ' · אופק תעסוקתי: <b>' + fmtN(ofekN()) + '</b> תלמידים' : ''),
       classesTableHtml(), signInfo('ofek'));
     /* בקשה לפתיחת מגמה חדשה: ההמלצה וההחלטה ליד כל בקשה */
@@ -1588,8 +1606,8 @@
       }).join(''));
     /* כל הסלים וחינוך מיוחד (מיטל, 21.12.26: באותו דף) */
     var slt = salTotals(), taf = tafEnt();
-    h += scard(null, 'סלים וחינוך מיוחד', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(slt.total) + '</b> מתוך זכאות ₪' + fmtN(slt.ent) +
-      (slt.nChg ? ' · <span class="opent">' + (slt.nChg === 1 ? 'פרק אחד שונה' : slt.nChg + ' פרקים שונו') + '</span>' : ' · ללא שינוי מתשפ"ז') +
+    h += scard(null, 'סלים וחינוך מיוחד', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(slt.total) + '</b>' +
+      (slt.nChg ? ' · <span class="opent">' + (slt.nChg === 1 ? 'פרק אחד שונה' : slt.nChg + ' פרקים שונו') + '</span>' : '') +
       ' · סל חומרים <b>₪' + fmtN(salMat().total) + '</b> · חינוך מיוחד: <b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b> מתוך <b>' + fmtN(sp.cap) + '</b> מותרים' +
       (spOver ? ' · <span class="tag small">חריגה של ' + fmtN(-sp.room) + '</span>' : ''),
       salDetHtml() + '<h3>חינוך מיוחד</h3>' + spedHtml() + (spOver && d.sped.why ? '<p>נימוק המנהל.ת: ' + esc(d.sped.why) + '</p>' : ''), signInfo('sal') + signInfo('ther'));
@@ -1615,7 +1633,7 @@
     if (mno.length) h += '<div class="bad">סימנת "לא מאשר.ת" על פתיחת מגמה, ולכן התכנון חוזר למנהל.ת לעדכון. ההערות שלך כבר מולאו.</div>';
     else if (no.length) h += '<div class="bad">סימנת "לא ממליץ.ה" ב' + no.map(function (x) { return '"' + esc(x[1]) + '"'; }).join(', ') + '. אפשר להחזיר למנהל.ת לתיקון, או להעביר לוועדה עם "לא ממליץ.ה". ההערות שלך כבר מולאו.</div>';
     else if (open.length) h += '<div class="warn"><b>לפני "ממליץ.ה" חסר:</b><ul>' + open.map(function (o) { return '<li><a href="#s/' + sch + '/' + o.sec + '">' + esc(o.what) + '</a></li>'; }).join('') + '</ul></div>';
-    else h += '<div class="good">סימנת המלצה בכל הלשוניות, וכל החריגות אושרו.</div>';
+    else h += '<div class="good">סימנת המלצה בכל הלשוניות, והמלצת לאשר את כל החריגות.</div>';
     if (!mno.length) h += '<label class="f"><span>נימוק ההמלצה (חובה בהעברה לוועדה)</span><textarea id="dRec" rows="' + (noText ? 3 : 2) + '" placeholder="יוצג לרכזת הוועדה ולוועדת תכנון תקציבים ונוער">' + esc(noText) + '</textarea></label>';
     h += '<label class="f"><span>סיבת ההחזרה למנהל.ת (רק אם מחזירים)</span><textarea id="dR" rows="' + (noText ? 3 : 2) + '">' + esc(noText) + '</textarea></label>';
     h += '<div class="btns">' + (no.length || mno.length ? '' : '<button type="button" class="btn ok" id="dOk"' + (open.length ? ' disabled' : '') + '>ממליץ.ה · העברה לרכזת הוועדה</button>') +
@@ -1790,6 +1808,18 @@
     $('#sigClear').onclick = function () { x.clearRect(0, 0, c.width, c.height); SIG.drawn = false; $('#sigHint').hidden = false; };
   }
   function sigData() { var c = $('#sigPad'); return c && SIG.drawn ? c.toDataURL('image/png') : ''; }
+  /* הרשת: כל שאר התכנון, כרטיס מקופל לכל נושא (מיטל, 27.12.26) */
+  function netCards() {
+    var d = S.d, sum = S.sc.summary, sp = spedCalc(), t = salTotals(), taf = tafEnt();
+    if (!d.classes.length) return '';
+    var acts = ACT_LIST.filter(function (a) { return d.acts[a[0]]; }), nm = d.newMegs || [];
+    return '<div class="review sumv">' +
+      scard(null, 'כיתות ומגמות', '<b>' + fmtN(sum.classes - sum.ofekClasses) + '</b> כיתות · <b>' + fmtN(sum.total) + '</b> תלמידים' + (ofekN() ? ' · אופק תעסוקתי: <b>' + fmtN(ofekN()) + '</b>' : ''), classesTableHtml()) +
+      (nm.length ? scard(null, 'בקשה לפתיחת מגמה חדשה', nm.map(function (x) { return '<b>' + esc(x.megama || '—') + '</b>'; }).join(' · '), nm.map(function (x) { return newMegReview(x); }).join('')) : '') +
+      scard(null, 'פעילויות נוספות', acts.length ? '<b>' + acts.length + '</b> ' + (acts.length === 1 ? 'פעילות' : 'פעילויות') : 'לא נבחרו פעילויות', acts.map(function (a) { return actReview(a[0], d.acts[a[0]]); }).join('')) +
+      scard(null, 'סלים', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(t.total) + '</b> · סל חומרים <b>₪' + fmtN(salMat().total) + '</b>', salDetHtml()) +
+      scard(null, 'חינוך מיוחד', '<b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b> מתוך <b>' + fmtN(sp.cap) + '</b> מותרים', spedHtml()) + '</div>';
+  }
   /* ===== הרשת: סיכום כולל + חתימה (מיטל, 9.12.26) ===== */
   function netView(M) {
     var s = S.sc, sch = s.school;
@@ -1807,7 +1837,7 @@
       '<div class="btns"><button type="button" class="btn ok" id="dOk">חתימה ואישור</button><button type="button" class="btn no" id="dNo">החזרה למנהל.ת</button>' + printBtn() + '</div></div>'
       : '<div class="btns noprint" style="margin-bottom:10px">' + printBtn() + '</div>';
     M.innerHTML = head + nums + steps +
-      '<details class="sdet card netdet"' + (s.can.act ? '' : ' open') + '><summary>לפרטים: מדדי בית הספר ותכנון לפי שכבות</summary>' + reviewHtml('') + '</details>';
+      '<details class="sdet card netdet"' + (s.can.act ? '' : ' open') + '><summary>לפרטים: מדדי בית הספר ותכנון לפי שכבות</summary>' + reviewHtml('') + '</details>' + netCards();
     bindPrint();
     if (!s.can.act) return;
     bindSigPad();
@@ -1836,48 +1866,25 @@
   var SAL_CH = [['a', 'מקצוע וחניכות'], ['t', 'ייעוצי-טיפולי'], ['p', 'פדגוגיה חדשנית'], ['h', 'חברתי-ערכי']];
   function salBase() { return (S.sc.sal || {}).base || null; }
   function normT(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
-  function salCurC(d) {
-    var b = salBase(), o = {};
-    d = d || S.d;
-    SAL_CH.forEach(function (c) {
-      var x = d.sal && d.sal.ch ? d.sal.ch[c[0]] : null, y = b && b.ch ? b.ch[c[0]] || {} : {};
-      o[c[0]] = x ? { s: x.s, d: x.d } : { s: y.s == null ? '' : y.s, d: y.d || '' };
-    });
+  /* סל תוכניות = נוסחה בלבד (מיטל, 24.12.26 ו-27.12.26): 3,400 ₪ × מספר התלמידים, מחולק לארבעה רכיבים קבועים. לא ממלאים, לא מעדכנים ולא מאשרים */
+  var SAL_PCT = [['a', 'מקצוע וחניכות', 35], ['p', 'פדגוגיה חדשנית', 25], ['t', 'ייעוצי-טיפולי', 20], ['h', 'חברתי-ערכי', 20]];
+  function salN() { return S.sc.approvedN != null ? S.sc.approvedN : (S.sc.summary || {}).total || 0; }
+  function salCurC() {
+    var ent = salN() * 3400, o = {};
+    SAL_PCT.forEach(function (c) { o[c[0]] = { s: ent ? Math.round(ent * c[2] / 100) : '', d: '' }; });
     return o;
   }
-  function salChgOf(k, cur) {
-    var b = salBase(), x = (cur || salCurC())[k], y = b && b.ch ? b.ch[k] || {} : null;
-    if (y) return String(x.s) !== String(y.s == null ? '' : y.s) || normT(x.d) !== normT(y.d);
-    return x.s !== '' || !!normT(x.d);
-  }
-  function salTotals() {
-    var cur = salCurC(), b = salBase(), n = (S.sc.summary || {}).total || 0, total = 0, chg = {}, nChg = 0;
-    SAL_CH.forEach(function (c) { var x = cur[c[0]]; if (x.s !== '') total += Number(x.s); chg[c[0]] = salChgOf(c[0], cur); if (chg[c[0]]) nChg++; });
-    var stChg = !!(b && b.st && n && n !== b.st);
-    return { cur: cur, chg: chg, nChg: nChg, total: total, n: n, ent: n * 3400, stChg: stChg };
-  }
+  function salTotals() { var n = salN(); return { cur: salCurC(), chg: {}, nChg: 0, total: n * 3400, n: n, ent: n * 3400, stChg: false }; }
   function salMat() { return window.TichnunSal ? window.TichnunSal.calc(S.d.classes) : { rows: [], total: 0, month: 0 }; }
   function salStHtml(chg) { return chg ? '<span class="tag q">שונה</span>' : '<span class="muted">ללא שינוי</span>'; }
   function money(v) { return v === '' || v == null ? '—' : '₪' + fmtN(v); }
   /* טבלת סל התוכניות. edit = עם שדות לעריכה */
-  function salProgTable(edit) {
-    var t = salTotals(), b = salBase();
-    return '<div class="tablewrap"><table class="grid salt"><thead><tr><th>פרק</th><th class="n">תשפ"ז</th><th class="n">' + esc(S.me.year) + '</th><th>תיאור</th><th>מול תשפ"ז</th></tr></thead><tbody>' +
-      SAL_CH.map(function (c) {
-        var k = c[0], x = t.cur[k], y = b && b.ch ? b.ch[k] || {} : {}, chg = t.chg[k];
-        var sCh = b && String(x.s) !== String(y.s == null ? '' : y.s), dCh = b && normT(x.d) !== normT(y.d);
-        return '<tr data-k="' + k + '"' + (chg ? ' class="salchg"' : '') + '><td data-l="פרק"><b>' + esc(c[1]) + '</b></td>' +
-          '<td data-l="תשפ&quot;ז" class="n">' + (b ? money(y.s) : '—') + '</td>' +
-          '<td data-l="' + esc(S.me.year) + '" class="n">' + (edit ? '<input class="num salS" inputmode="numeric" value="' + esc(x.s) + '"' + dis() + '>' : '<b>' + money(x.s) + '</b>') +
-          (sCh && y.s != null && y.s !== '' ? '<div class="was">היה ' + money(y.s) + '</div>' : '') + '</td>' +
-          '<td data-l="תיאור">' + (edit ? '<textarea class="salD" rows="2"' + dis() + '>' + esc(x.d) + '</textarea>' : esc(x.d) || '—') +
-          (dCh && y.d ? '<details class="was"><summary>התיאור בתשפ"ז</summary>' + esc(y.d) + '</details>' : '') + '</td>' +
-          '<td data-l="מול תשפ&quot;ז" class="salSt">' + salStHtml(chg) + '</td></tr>';
-      }).join('') +
-      '<tr class="tot"><td>סה"כ</td><td class="n">' + (b ? money(b.tot) : '—') + '</td><td class="n" id="salTot"><b>' + money(t.total) + '</b></td><td colspan="2" id="salOver">' + salOverHtml(t) + '</td></tr>' +
-      '</tbody></table></div>';
+  function salProgTable() {
+    var t = salTotals();
+    return '<div class="tablewrap"><table class="grid salfix"><thead><tr><th>רכיב</th><th class="n">אחוז מהסל</th><th class="n">סכום ל' + esc(S.me.year) + '</th></tr></thead><tbody>' +
+      SAL_PCT.map(function (c) { return '<tr><td data-l="רכיב"><b>' + c[1] + '</b></td><td data-l="אחוז מהסל" class="n">' + c[2] + '%</td><td data-l="סכום" class="n">' + money(t.cur[c[0]].s) + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>סה"כ</td><td class="n">100%</td><td class="n"><b>' + money(t.total) + '</b></td></tr></tbody></table></div>';
   }
-  function salOverHtml(t) { return t.total > t.ent && t.ent ? '<span class="opent">מעל הזכאות ב-₪' + fmtN(t.total - t.ent) + '</span>' : t.ent ? '<span class="muted">בתוך הזכאות (₪' + fmtN(t.ent) + ')</span>' : ''; }
   function salMatHtml() {
     var m = salMat();
     return '<h3>סל חומרים מתכלים</h3>' +
@@ -1938,19 +1945,16 @@
       row('סל חומרים מתכלים', money(m.total), money(m.total), false) + '</tbody></table></div>';
   }
   function salDetHtml() {
-    var a = S.d.acts['106'], n = (S.d.sal || {}).note;
-    return '<h3>סל תפעולי</h3>' + tafHeadHtml() + (a ? actReview('106', a) : '') + '<h3>סל תוכניות להעשרה וטיפוח הלומד</h3>' + salProgTable(false) + (n ? '<p><b>הערות:</b> ' + esc(n) + '</p>' : '') + salMatHtml();
+    var a = S.d.acts['106'];
+    return '<h3>סל תפעולי</h3>' + tafHeadHtml() + (a ? actReview('106', a) : '') + '<h3>סל תוכניות להעשרה וטיפוח הלומד</h3>' + salProgTable(false) + salMatHtml();
   }
   function salView(M) {
     var d = S.d, t = salTotals(), b = salBase(), ed = canEdit();
-    M.innerHTML = pageHead('סלים וחינוך מיוחד', 'הסל התפעולי, סל התוכניות וסל החומרים, ומספר התלמידים בחינוך המיוחד. את סל התוכניות מאשר.ת המפקח.ת הפדגוגי.ת, ואת החינוך המיוחד מאשר.ת המפקח.ת הטיפולי.ת.') +
+    M.innerHTML = pageHead('סלים וחינוך מיוחד', 'הסל התפעולי, סל התוכניות וסל החומרים, ומספר התלמידים בחינוך המיוחד. את החינוך המיוחד מאשר.ת המפקח.ת הטיפולי.ת.') +
       signInfo('sal') + tafHtml(ed) +
       '<div class="card"><h2>סל תוכניות להעשרה וטיפוח הלומד</h2>' +
-      '<div class="sumline"><span>תלמידים בתכנון: <b>' + fmtN(t.n) + '</b>' + (b && b.st ? ' (בתשפ"ז: ' + fmtN(b.st) + ')' : '') + '</span><span>הזכאות: <b>' + money(t.ent) + '</b> (' + fmtN(t.n) + ' × 3,400)</span></div>' +
-      (t.stChg ? '<div class="warn">מספר התלמידים השתנה מתשפ"ז, ולכן גם הזכאות.</div>' : '') +
-      '<p class="hint">' + (b ? 'הטבלה מלאה מהסל שהוגש לתשפ"ז. משנים רק מה שמשתנה, וכל שינוי מסומן.' : 'לבית הספר אין סל תוכניות מתשפ"ז במערכת. ממלאים סכום ותיאור לכל פרק.') + '</p>' +
-      '<div id="salProg">' + salProgTable(ed) + '</div>' +
-      '<label class="f"><span>הערות לסל התוכניות</span><textarea id="salNote" rows="2"' + dis() + '>' + esc((d.sal || {}).note || '') + '</textarea></label></div>' +
+      '<div class="sumline"><span>תלמידים בתכנון: <b>' + fmtN(t.n) + '</b>' + '</span><span>הזכאות: <b>' + money(t.ent) + '</b> (' + fmtN(t.n) + ' × 3,400)</span></div>' +
+      '<p class="hint">הסכומים מחושבים לפי מספר התלמידים, 3,400 ₪ לתלמיד.ה. לא ממלאים כאן כלום.</p>' + salProgTable() + '</div>' +
       '<div class="card">' + salMatHtml() + '</div>' +
       '<div class="card"><h2>חינוך מיוחד <span class="tag q" title="לדיון">? לדיון</span></h2><p class="hint">עד 25% מסך התכנון ל' + esc(S.me.year) + ', בלי אופק תעסוקתי. חריגה דורשת אישור ועדה.</p>' +
       '<label class="f"><span>סך הכל תלמידי חינוך מיוחד</span>' + nIn('spNow', d.sped.now) + '</label>' +
@@ -1961,27 +1965,6 @@
     bindTaf();
     $('#spNow').oninput = function () { d.sped.now = num(this.value.replace(/\D/g, '')); $('#spCalc').innerHTML = spedHtml(); $('#spWhy').hidden = !(spedCalc().room < 0); changed(); };
     $('#spWhyT').oninput = function () { d.sped.why = this.value; changed(); };
-    var keep = function () {
-      var cur = salCurC();
-      S.d.sal = { ch: cur, note: (S.d.sal || {}).note || '' };
-      return S.d.sal;
-    };
-    var redrawSt = function () {
-      var t2 = salTotals();
-      $$('#salProg tr[data-k]').forEach(function (tr) {
-        var on = !!t2.chg[tr.dataset.k];
-        tr.classList.toggle('salchg', on);
-        $('.salSt', tr).innerHTML = salStHtml(on);
-      });
-      $('#salTot').innerHTML = '<b>' + money(t2.total) + '</b>';
-      $('#salOver').innerHTML = salOverHtml(t2);
-    };
-    $$('#salProg tr[data-k]').forEach(function (tr) {
-      var k = tr.dataset.k;
-      $('.salS', tr).addEventListener('input', function () { var v = this.value.replace(/[^\d]/g, ''); keep().ch[k].s = v === '' ? '' : Number(v); redrawSt(); changed(); });
-      $('.salD', tr).addEventListener('input', function () { keep().ch[k].d = this.value; redrawSt(); changed(); });
-    });
-    $('#salNote').addEventListener('input', function () { keep().note = this.value; changed(); });
   }
 
   /* ===== בעלי תפקידים (מיטל, 21.12.26): מלא מראש מהנספח שבית הספר הגיש, והמנהל.ת רק מעדכן.ת ===== */

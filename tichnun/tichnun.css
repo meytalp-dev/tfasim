@@ -562,3 +562,15 @@ table.sumt tr.nopass td { color: var(--mute); }
 .nmeg .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .nmeg .f small.hint { display: block; margin: 2px 0 4px; font-weight: 400; }
 .megdec { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+/* כרטיסי הפעילויות: מקופלים (27.12.26) */
+.acthead { display: flex; align-items: center; gap: 10px; padding-inline-start: 11px; }
+.acthead .actOn { width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+.acttog { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 11px 0; padding-inline-end: 14px; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.acttog b { font-weight: 600; }
+.acttags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .88rem; }
+.acttog::after { content: ''; width: 8px; height: 8px; margin-inline-start: auto; border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.act.open .acttog::after { transform: rotate(225deg); }
+.act:not(.open) > .actbody { display: none; }
+.actbody > .hint { margin: 0; padding: 0 13px 6px 40px; }
+.trainRow { font-size: .9rem; }
+@media print { .act.on:not(.open) > .actbody { display: block; } .acttog::after { display: none; } }

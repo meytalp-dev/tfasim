@@ -73,6 +73,7 @@
       '<div class="simwho">' + (S.status === 'done' ? 'התכנון אושר סופית. אפשר להתחיל מחדש.' : 'עכשיו אצל: <b>' + esc(S.who.label) + '</b>') +
       (curView() ? ' · מוצג המסך של ' + esc(mine ? S.who.label : curView().split(' · ')[0]) : '') + '</div>';
     if (S.next) h += '<button type="button" class="main" data-a="next"' + (busy ? ' disabled' : '') + '>' + esc(S.next) + '</button>';
+    if (S.canNet) h += '<button type="button" class="main" data-a="net"' + (busy ? ' disabled' : '') + '>מעבר ישר לרשת</button>';
     if (!mine && S.status !== 'done') h += '<button type="button" data-a="view"' + (busy ? ' disabled' : '') + '>לראות את המסך של ' + esc(S.who.label) + '</button>';
     if (curView()) h += '<button type="button" data-a="all"' + (busy ? ' disabled' : '') + '>חזרה למבט הכללי</button>';
     h += '<button type="button" class="lite" data-a="reset"' + (busy ? ' disabled' : '') + '>להתחיל מחדש</button>';
