@@ -267,7 +267,8 @@
     if (onlyPrincipal && h[0] !== 'd') { location.replace('#s/' + S.me.principalOf[0]); return; }
     boardView();
   }
-  window.addEventListener('hashchange', function () { flush().then(route); });
+  /* כל מעבר בין לשוניות או דפים נפתח מראש הדף (מיטל, 27.12.26) */
+  window.addEventListener('hashchange', function () { flush().then(function () { window.scrollTo(0, 0); return route(); }); });
   $('#out').onclick = function () { logout(); };
 
   /* ===== הלוח ===== */
@@ -378,7 +379,7 @@
         '<td class="n" data-l="תכנון ראשוני ' + esc(PY) + '">' + fmtN(r.prev) + '</td>' +
         '<td class="n" data-l="נוכחות נובמבר ' + esc(PY) + '">' + (r.nov == null ? '—' : fmtN(r.nov)) + '</td>' +
         '<td class="n" data-l="תכנון ' + esc(Y) + ' לפי הנוסחה">' + (r.fc == null ? '—' : fmtN(r.fc)) + '</td>' +
-        '<td class="n" data-l="מדד צמיחה">' + (r.isNew ? '<span class="hebn">חדש</span>' : pctTxt(growIdx(r.growth))) + '</td><td class="n" data-l="מדד התמדה">' + pctTxt(r.pers) + '</td>' +
+        '<td class="n" data-l="מדד צמיחה">' + (r.isNew ? '<span class="hebn">חדש</span>' : growHtml(r.growth)) + '</td><td class="n" data-l="מדד התמדה">' + pctTxt(r.pers) + '</td>' +
         '<td data-l="ועדת תכנון"' + (r.vaada ? '' : ' class="nil"') + '>' + vaadaTag(r.vaada) + '</td>' +
         '<td class="n' + (r.approvedN == null ? ' nil' : '') + '" data-l="תכנון ' + esc(Y) + ' סופי">' + (r.status === 'done' && r.approvedN != null ? '<b>' + fmtN(r.approvedN) + '</b>' : r.approvedN != null && r.vaada ? fmtN(r.approvedN) : '—') + '</td>' +
         '<td class="n' + (r.small ? '' : ' nil') + '" data-l="כיתות קטנות">' + (r.small ? '<span class="tag small">' + r.small + '</span>' : '—') + '</td>' +
@@ -463,7 +464,7 @@
     var head = ['סמל', 'בית ספר', 'רשת', 'מפקח.ת פדגוגי.ת', 'שלב', 'תכנון ראשוני ' + PY, 'נוכחות נובמבר ' + PY, 'מצבת תלמידים ' + PY, 'תכנון ' + Y + ' לפי הנוסחה', 'מדד צמיחה', 'מדד התמדה', 'עמידה במדדי נוהל ההכרה', 'תלמידים בכיתות (בלי אופק)', 'כיתות', 'כיתות קטנות', 'ועדת תכנון', 'הערות הוועדה', 'תכנון ' + Y + ' מאושר סופי', 'סימונים', 'עודכן'];
     var stageName = function (r) { if (r.status === 'draft' && !r.started) return 'טרם התחיל'; var s = B.stages.filter(function (x) { return x.key === r.status; })[0]; return s ? s.label : r.status; };
     var lines = [head].concat(filtered().filter(function (r) { return !r.demo; }).map(function (r) {
-      return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.isNew ? 'חדש' : pctCsv(growIdx(r.growth)), pctCsv(r.pers), markCsv(r.mark), r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
+      return [r.semel, r.name, r.network, r.sups.join(', '), stageName(r), r.prev, r.nov, r.roster, r.fc, r.isNew ? 'חדש' : growPct(r.growth), pctCsv(r.pers), markCsv(r.mark), r.started ? r.total : '', r.started ? r.classes : '', r.small || '', r.vaada, r.vaadaNote, r.status === 'done' ? r.approvedN : '', String(r.tags || '').replace('עם רב', 'תוספת רב'), r.at];
     }));
     var csv = lines.map(function (l) { return l.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
     var a = document.createElement('a');
@@ -629,7 +630,7 @@
   function healCard() {
     var s = S.sc, H = s.mark, mt = s.metrics || {};
     if (!H || H.lvl !== 'red') return '';
-    if (H.frozen) return '<div class="card now frozen"><h2>התכנון נעול לעדכון</h2><p>בית הספר לא עומד במדדי נוהל ההכרה: מדד צמיחה ' + pctTxt(growIdx(mt.growth)) + ', מדד התמדה ' + pctTxt(mt.pers) + '. אפשר למלא את התכנון אחרי שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.</p>' +
+    if (H.frozen) return '<div class="card now frozen"><h2>התכנון נעול לעדכון</h2><p>בית הספר לא עומד במדדי נוהל ההכרה: מדד צמיחה ' + growHtml(mt.growth) + ', מדד התמדה ' + pctTxt(mt.pers) + '. אפשר למלא את התכנון אחרי שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.</p>' +
       (s.can.heal ? '<label class="f"><span>הערה (לא חובה)</span><textarea id="healNote" rows="2"></textarea></label><div class="btns"><button type="button" class="btn" id="healGo" data-ok="1">תוכנית ההבראה אושרה · פתיחה למילוי</button></div>' : '') + '</div>';
     if (!H.healed) return '';
     return '<div class="card healed"><p><b>תוכנית ההבראה אושרה</b> · ' + esc(H.name) + ' · ' + esc(fmtAt(H.at)) + (H.note ? '<br>' + esc(H.note) : '') + '</p>' +
@@ -977,14 +978,16 @@
     if (on && e.over && k !== '106') h += '<div class="bad">סה"כ בטבלה (' + esc(H.fmt(e.req, e.unit)) + ') מעל הזכאות (' + esc(e.text) + '). חריגה עוברת לדיון בוועדת תכנון תקציבים ונוער, וכותבים לה נימוק בפירוט.</div>';
     return h;
   }
-  /* מדד הצמיחה = תשפ"ז חלקי ממוצע 3 השנים שקדמו, עומד = 85% ומעלה (מיטל, 27.12.26). השרת שולח את השינוי (0.05-), וכאן מוסיפים 1. בית ספר שנפתח השנה: אין למה להשוות */
-  function growIdx(v) { return v === '' || v == null ? null : 1 + v; }
-  function growTxt(mt) { return mt.isNew ? 'בית ספר חדש' : pctTxt(growIdx(mt.growth)); }
+  /* מדד הצמיחה = אחוז השינוי מול ממוצע 3 השנים שקדמו, כמו בנספח א' שבמצגת (מיטל, 27.12.26: 37%- ולא 63%). עומד = ירידה של עד 15%.
+     קרוב לסף (15.4%-) מוצגת ספרה אחרי הנקודה, כדי שלא ייראה כאילו עומד. בית ספר שנפתח השנה: אין למה להשוות */
+  function growPct(v) { return v === '' || v == null ? '' : (v < -0.15 && Math.round(v * 100) === -15 ? (v * 100).toFixed(1) : String(Math.round(v * 100) || 0)) + '%'; }
+  function growHtml(v) { return growPct(v) ? '<span dir="ltr">' + growPct(v) + '</span>' : '—'; }
+  function growTxt(mt) { return mt.isNew ? 'בית ספר חדש' : growHtml(mt.growth); }
   /* הכלל שחל על בית הספר (metrics_ בשרת): עומד +10% · מעל 400 תלמידים בלי תוספת · חדש +15% · לא עומד בלי תוספת */
   function addOf(mt) { return mt.add != null ? mt.add : mt.up ? 10 : 0; }
   function ruleTxt(mt) {
     return mt.rule === 'hold' ? 'אין כרגע מסגרת תלמידים.' : mt.rule === 'closed' ? 'סגירה בסוף השנה, בלי מסגרת תלמידים.' : mt.rule === 'new' ? 'בית ספר חדש ← נוכחות נובמבר + ' + addOf(mt) + '%.' : mt.rule === 'big' ? 'עומד במדד הצמיחה, מעל 400 תלמידים ← נוכחות נובמבר בלי תוספת.' :
-      addOf(mt) ? 'עומד במדד הצמיחה (85% ומעלה) ← נוכחות נובמבר + ' + addOf(mt) + '%.' : 'לא עומד במדד הצמיחה (פחות מ-85%) ← נוכחות נובמבר בלי תוספת.';
+      addOf(mt) ? 'עומד במדד הצמיחה (ירידה של עד 15%) ← נוכחות נובמבר + ' + addOf(mt) + '%.' : 'לא עומד במדד הצמיחה (ירידה של יותר מ-15%) ← נוכחות נובמבר בלי תוספת.';
   }
   function pctTxt(v) { return v === '' || v == null ? '—' : '<span dir="ltr">' + Math.round(v * 100) + '%</span>'; }
   /* סך התלמידים בכיתות, בלי אופק תעסוקתי: הם נספרים רק בסל החומרים (מיטל, 21.12.26) */
@@ -1023,7 +1026,7 @@
         mt.years.map(function (y) { return '<th class="n">' + esc(y) + '</th>'; }).join('') + '</tr></thead><tbody><tr>' +
         mt.n.map(function (v) { return '<td class="n">' + fmtN(v) + '</td>'; }).join('') + '</tr></tbody></table></div>';
     }
-    if (!compact) h += '<p class="hint">' + (mt.has ? 'הנוסחה: ' + ruleTxt(mt) + ' מדד הצמיחה = מספר הלומדים ב' + esc(mt.years[0]) + ' חלקי הממוצע של 3 השנים שקדמו, בלי קורסים. ' : '') +
+    if (!compact) h += '<p class="hint">' + (mt.has ? 'הנוסחה: ' + ruleTxt(mt) + ' מדד הצמיחה = אחוז השינוי במספר הלומדים ב' + esc(mt.years[0]) + ' מול הממוצע של 3 השנים שקדמו, בלי קורסים. ' : '') +
       'מדד ההתמדה מוצג בלבד. מקור: ' + esc(mt.novSrc) + (mt.has ? ', ' + esc(mt.src) : '') + '.</p>';
     return h + '</div>';
   }
