@@ -257,6 +257,7 @@
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return s[L.k]; }).length + '</span></a>';
       }).join('');
+      if (seesTehuda()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
@@ -382,6 +383,8 @@
     header();
     document.body.classList.remove('ch-only');
     if (!S.token) { presExit(); return loginView(); }
+    /* מנהל.ת סל: אין מבט בנוער, רק דף הסל */
+    if (S.me && S.me.sal && !(S.me.views || []).length) { location.replace('../sal/'); return; }
     document.body.classList.remove('at-login');
     openSide(false);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
@@ -393,6 +396,7 @@
       if (p[0] === 'cherum' && seesCherum()) return cherumView(/^\d{1,8}$/.test(p[1] || '') ? p[1] : '');
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
+      if (p[0] === 'sal' && seesTehuda()) return salAllView();
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'sikum') return summaryView(p[1], p[3] === 'live');
@@ -1460,20 +1464,20 @@
     if (sec === 'tehuda' && s.state === 'ok') return '<div id="tqBox"></div>';
     if (s.state === 'soon') return stateBox('clock', 'בקרוב', 'המקטע ייפתח בשלב הבא של המערכת.');
     if (s.state === 'new') return stateBox('sparkle', NEW_TEXT, '');
-    if (s.state === 'empty') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
+    if (s.state === 'empty' && sec !== 'sal') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
       sec === 'tuvaPearim' ? stateBox('info', 'מוצג רק לבתי ספר אדומים וכתומים', 'הפערים מתובה נאספו לבתי הספר שלא עמדו ביעד הצמיחה או ההתמדה.') : stateBox('info', 'טרם מולא', '');
     if (sec === 'aklim') return '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" id="akBtn" aria-expanded="false" aria-controls="akIns">' + ic('target') + '<span>תובנות: תוכנית העבודה מול האקלים</span></button></div><div id="akIns" aria-live="polite"></div><div id="aklimBox"></div>';
     if (sec === 'chanichut') return renderChan(s);
     if (sec === 'hatmada') return renderHatmada(s);
     if (sec === 'yeadim') return renderYeadim(s);
-    if (sec === 'sal') return renderSal(s);
+    if (sec === 'sal') return '<div id="salBoard"></div><details class="grp" id="salOld"><summary>נתוני הגשת הסל</summary><div class="in">' + renderSal(s) + '</div></details>';
     if (sec === 'chosarim') return renderChosarim(s);
     if (sec === 'gmar') return renderGmar(s);
     if (sec === 'tuvaPearim') return renderTuvaPearim(s);
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
-  function bindSection(sec, s, sc) { if (sec === 'tehuda') tehudaSchool(s); if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal' && s.state === 'ok') salUI(s); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
+  function bindSection(sec, s, sc) { if (sec === 'tehuda') tehudaSchool(s); if (sec === 'aklim' && s.state === 'ok') { aklimUI(s); akInsUI(); } if (sec === 'sal') salBoard(s, sc); if (sec === 'maarachot') msUI(s, sc); if (sec === 'rasmi') rasmiUI(s); }
 
   /* ----- מהמערכות: בורר גלולות, מערכת אחת בכל פעם ----- */
   function msPick(X) { if (!MS.sys) MS.sys = (MS_ORDER.filter(function (x) { return X[x[0]] && X[x[0]].on; })[0] || MS_ORDER[0])[0]; }
@@ -2112,6 +2116,74 @@
       '<dt>מוכן לתשלום</dt><dd>' + (d.payOk === 1 ? '<span class="tag green">החישוב תקין והסל מאושר</span>' : d.payOk === 0 ? '<span class="tag grey">עוד לא</span>' : empty()) + '</dd>' +
       '</dl></div><div id="salBox"></div>';
   }
+  /* ----- סל התוכניות (מיטל, 27.12.26): הלוח המשותף עם דף המנהלים (../sal/sal-ui.js). עד שהתוכניות הועתקו לשרת: התצוגה הקודמת ----- */
+  function salBoard(s, sc) {
+    var box = $('#salBoard');
+    var old = function () { if ($('#salOld')) $('#salOld').open = true; if (s.state === 'ok') salUI(s); };
+    if (!box) return;
+    if (!seesTehuda()) return old();
+    box.innerHTML = '<div class="loading">טוען…</div>';
+    api('salView', Object.assign({ semel: sc.semel }, asArg())).then(function (r) {
+      if (!box.isConnected) return;
+      if (!r.ok) { box.innerHTML = ''; return old(); }
+      SalUI.board(box, r, function (a, d) { return api(a, Object.assign({}, asArg(), d)); }, { reload: function () { salBoard(s, sc); } });
+    }).catch(function () {});
+  }
+  var SA = { tab: 'all', sup: '', more: false };
+  function salAllView() {
+    sideMenu({ page: 'sal' });
+    return api('salAll', asArg()).then(function (r) {
+      if (!r.ok) throw r;
+      var U = SalUI, box;
+      var item = function (x) {
+        var t = '<div class="sm-h"><div class="sm-t"><h3><a href="#/s/' + esc(x.semel) + '/sal">' + esc(x.school) + '</a></h3>';
+        if (x.kind === 'req') return '<article class="sm-p wait" data-q="' + esc(x.semel) + '">' + t + '<p>' + esc(x.n) + ' · ' + esc(U.compName(x.k)) + (x.type === 'new' ? ' · תוכנית חדשה' : '') + '</p></div></div>' + U.diff(x) + (x.reason ? '<p>' + esc(x.reason) + '</p>' : '') + '<div class="small muted">' + esc(x.by) + ' · ' + U.date(x.at) + '</div>' + U.decide(x) + '</article>';
+        var sp = x.stage.sup;
+        return '<article class="sm-p wait">' + t + '<p>' + (x.kind === 'sup' ? 'מעבר לשלב ב\' בסל התוכניות' : 'אישור הפעימה השנייה (35%)') + '</p></div><div class="sm-c">' + U.pct(x.sum.pct) + '</div></div>' + U.meter(x.sum) +
+          '<p class="small">בוצעו ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + (x.sum.noFile ? ' · בלי קבלה: <span class="n">' + x.sum.noFile + '</span>' : '') + '</p>' +
+          (x.kind === 'final' && sp ? '<div class="sm-note"><b>אושר בפיקוח הפדגוגי:</b> ' + esc(sp.name) + ' · <span class="n">' + U.date(sp.at) + '</span> · <span class="n">' + U.pct(sp.pct) + '</span> ביצוע' + (sp.note ? '<br>' + esc(sp.note) : '') + '</div>' : '') +
+          (x.stage.finBack ? '<div class="sm-note warn"><b>חזר להשלמה:</b> ' + esc(x.stage.finBack.note) + '</div>' : '') + '<div class="btns"><a class="btn" href="#/s/' + esc(x.semel) + '/sal">לצפייה ולאישור</a></div></article>';
+      };
+      var draw = function () {
+        var sups = {}; r.schools.forEach(function (s) { s.sups.forEach(function (x) { sups[x] = 1; }); });
+        var supL = Object.keys(sups).sort(), all = r.schools.filter(function (s) { return !SA.sup || s.sups.indexOf(SA.sup) > -1; });
+        var tot = all.reduce(function (a, s) { a.base += s.sum.base; a.done += s.sum.done; return a; }, { base: 0, done: 0 }); tot.pct = tot.base ? tot.done / tot.base : 0;
+        var gate = all.filter(function (s) { return s.stage.gate; }).length, fin = all.filter(function (s) { return s.stage.state === 'done'; }).length, none = all.filter(function (s) { return !s.started; });
+        var h = '<div class="page-head"><h1>סל תוכניות</h1><div class="meta">' + esc(r.view.label) + ' · ' + (r.schools.length === 1 ? 'בית ספר אחד' : r.schools.length + ' בתי ספר') + '</div></div>';
+        if (r.view.role === 'mefakeach' || r.fin) {
+          h += '<h2 class="section-title">בקשות לאישורך' + (r.inbox.length ? ' (' + r.inbox.length + ')' : '') + '</h2>';
+          var vis = SA.more ? r.inbox : r.inbox.slice(0, 3);
+          h += r.inbox.length ? '<div class="sm-list" id="salIn" style="margin-top:12px">' + vis.map(item).join('') + '</div>' + (vis.length < r.inbox.length ? '<div class="btns"><button type="button" class="btn ghost" id="saMore">הצגת כל הבקשות (' + r.inbox.length + ')</button></div>' : '') : '<p class="muted">אין כרגע בקשות לאישורך.</p>';
+        }
+        h += '<h2 class="section-title">מבט על: ניצול הסל בבתי הספר</h2><div class="pstats">' +
+          '<div class="pstat"><span class="t">בוצע מכל הסלים</span><span class="v n">' + U.pct(tot.pct) + '</span>' + U.meter(tot, 1) + '<span class="hint">' + U.nis(tot.done) + ' מתוך ' + U.nis(tot.base) + '</span></div>' +
+          stat('הגיעו ל-30%', gate, all.length, '', '') + stat('הפעימה השנייה אושרה', fin, all.length, '', '') + stat('עוד לא התחילו', none.length, all.length, 'k-flag', '') + '</div>';
+        h += '<div class="ctrl"><div class="seg" role="group" aria-label="תצוגה"><button type="button" data-sa="all"' + (SA.tab === 'all' ? ' class="on"' : '') + '>כל בתי הספר</button><button type="button" data-sa="none"' + (SA.tab === 'none' ? ' class="on"' : '') + '>עוד לא התחילו (' + none.length + ')</button></div>' +
+          (supL.length > 1 ? '<select id="saSup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supL.map(function (x) { return '<option' + (SA.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+        if (SA.tab === 'none') h += whoMissing('עוד לא התחילו', none.map(function (s) { return { s: s, note: s.sups.join(', ') }; }));
+        else h += '<div class="sm-rows">' + all.slice().sort(function (a, b) { return b.sum.pct - a.sum.pct || (a.name < b.name ? -1 : 1); }).map(function (s) {
+          return '<a class="sm-row" href="#/s/' + esc(s.semel) + '/sal"><b>' + esc(s.name) + '</b><span class="p n">' + U.pct(s.sum.pct) + '</span>' + U.meter(s.sum, 1) + '<span class="amt">' + U.nis(s.sum.done) + ' מתוך ' + U.nis(s.sum.base) + (s.sum.n ? '' : ' · אין עדיין תוכניות') + '</span><span class="tags">' + (s.started ? U.stateTag(s.stage) : '<span class="tag grey">עוד לא התחילו</span>') + (s.open ? '<span class="tag amber">' + (s.open === 1 ? 'בקשת שינוי אחת' : s.open + ' בקשות שינוי') + '</span>' : '') + '</span></a>';
+        }).join('') + '</div>';
+        APP.innerHTML = h;
+        if ($('#saMore')) $('#saMore').onclick = function () { SA.more = true; draw(); };
+        if ($('#saSup')) $('#saSup').onchange = function () { SA.sup = this.value; draw(); };
+        $$('[data-sa]').forEach(function (b) { b.onclick = function () { SA.tab = b.dataset.sa; draw(); }; });
+        $$('[data-copy]').forEach(function (b) { b.onclick = function () { var t = b.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('הרשימה הועתקה'); }, function () { window.prompt('להעתקה:', t); }); }; });
+        box = $('#salIn'); if (!box) return;
+        var go = function (el, d, okT) {
+          var semel = el.closest('[data-q]').dataset.q; $$('button', box).forEach(function (b) { b.disabled = true; });
+          api('salDecide', Object.assign({ semel: semel }, asArg(), d)).then(function (x) { toast(x.ok ? okT : U.errText(x)); return api('salAll', asArg()); }).then(function (n) { if (n.ok) r = n; if (box.isConnected) { var y = window.pageYOffset; draw(); window.scrollTo(0, y); } }).catch(function () {});
+        };
+        box.onclick = function (e) {
+          var b = e.target.closest('[data-act]'); if (!b) return;
+          if (b.dataset.act === 'yes') go(b, { id: b.dataset.req, yes: true }, 'השינוי אושר, ובית הספר יקבל מייל');
+          else { var f = b.closest('.sm-p').querySelector('form'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); }
+        };
+        box.onsubmit = function (e) { e.preventDefault(); go(e.target, { id: e.target.dataset.req, yes: false, note: e.target.querySelector('textarea').value }, 'ההערה נשלחה לבית הספר'); };
+      };
+      draw(); window.scrollTo(0, 0);
+    });
+  }
   /* ----- התוכניות בסל לפי רכיב (מיטל, 24.12.26): רכיב אחד בכל פעם. items מגיע מהמעגל עם הסימונים של המנהל.ת:
      dn ביצוע (y/n/w) · ok הצלחה (רק כשבוצע) · go ממשיכים לתשפ"ח. c חסר = לא צוין סכום ----- */
   var SAL_COMP = [['a', 'מקצוע וחניכות', 35, ''], ['t', 'ייעוצי-טיפולי', 20, 'פיתוח חוסן ומיטביות, מניעת התנהגויות סיכון וטיפוח אקלים'], ['p', 'פדגוגיה חדשנית', 25, ''], ['h', 'חברתי-ערכי', 20, '']];
@@ -2480,8 +2552,7 @@
       taasuka: { yodA: Object.assign({ h: 'שכבת י"א' }, ED_TA), yodB: Object.assign({ h: 'שכבת י"ב' }, ED_TA) }
     },
     chosarim: { '*': { text: ['החוסר', 'l'], owner: ['באחריות', 't'], since: ['פתוח מאז', 'd'] } },
-    sal: { '*': { status: ['מצב הסל', 't'], students: 'תלמידים בסל', approved: 'תלמידים מאושרים', requested: 'הסכום שהתבקש', expected: 'הסכום הצפוי', calc: ['בדיקת החישוב', 't'], payOk: ['מוכן לתשלום', { 1: 'כן', 0: 'עוד לא' }],
-      items: { g: 'תוכנית', r: { n: ['שם התוכנית', 't'], g: ['שכבות', 't'], d: ['פירוט', 't'], c: 'עלות', dn: ['ביצוע', { y: 'בוצע', n: 'לא בוצע', w: 'עדיין לא' }], ok: ['מוצלח', ED_YN], go: ['ממשיכים לתשפ"ח', ED_YN] } } } },
+    sal: { '*': { status: ['מצב הסל', 't'], students: 'תלמידים בסל', approved: 'תלמידים מאושרים', requested: 'הסכום שהתבקש', expected: 'הסכום הצפוי', calc: ['בדיקת החישוב', 't'], payOk: ['מוכן לתשלום', { 1: 'כן', 0: 'עוד לא' }] } },   /* התוכניות עצמן נערכות בלוח הסל, לא כאן */
     yeadim: { '*': { text: ['היעד', 'l'], m: ['מדד הצלחה', 'l'], w: ['מועד', 't'] } },
     hatmada: {
       neshira: { n: 'לומדים', left: 'נושרים', rate: ['אחוז נשירה', 'f'], netAvg: ['ממוצע הרשת', 'f'], simAvg: ['בתי ספר דומים', 'f'] },
