@@ -15,16 +15,39 @@
     '.simbar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.simbar .simwho{flex:1 1 100%;margin-bottom:2px}' +
     '.simbar button,.simbar a.sb{font:inherit;font-size:15px;border:1px solid #14305A;background:#fff;color:#14305A;border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none}' +
     '.simbar button.main,.simbar a.sb.main{background:#14305A;color:#fff}.simbar button.lite{border-color:#B9C3D0;color:#5B6B80}.simbar button:disabled{opacity:.6;cursor:wait}' +
+    '.simbar .simwait{flex:1 1 100%;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #C9D6EA;border-radius:8px;padding:8px 12px;font-weight:500}.simbar .simwait i{width:18px;height:18px;flex:none;border:3px solid #C9D6EA;border-top-color:#E8913A;border-radius:50%;animation:simspin .8s linear infinite}@keyframes simspin{to{transform:rotate(360deg)}}.simbar .simsec{color:#5B6B80;font-weight:400}' +
     '.simbar .err{color:#B3261E;flex:1 1 100%}' +
     '@media (max-width:700px){.simbar{margin:10px 10px 0}.simbar .row>button{flex:1 1 100%;text-align:center}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var bar = document.createElement('section'); bar.className = 'simbar'; bar.id = 'simbar'; bar.dir = 'rtl'; bar.hidden = true;
   var app = document.getElementById('app'); app.parentNode.insertBefore(bar, app);
-  var S = null, busy = false, err = '';
+  var S = null, busy = false, err = '', waitText = '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function call(step) {
-    var go = function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sbxSim', step: step }) }).then(function (r) { return r.json(); }); };
+  var KEY = 'tichnun_demo_session';
+  function call(step, from) {
+    var go = function (u) {
+      var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, 60000);
+      return fetch(u, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sbxSim', step: step, from: from || '' }) })
+        .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
+    };
     return (window.ApiRoute ? ApiRoute.url(API) : Promise.resolve(API)).then(go);
+  }
+  /* ניתוק או תשובה משובשת: פעם אחת נוספת. ב-next זה בטוח: השרת לא מתקדם פעמיים מאותו שלב (from) */
+  function callSafe(step, from) {
+    var again = function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return call(step, from); }); };
+    return call(step, from).then(function (r) { return r && r.ok ? r : again(); }, again);
+  }
+  /* 27.12.26: מעבר למסך של מי שהשלב אצלו.ה, בטעינה אחת. sess מגיע מהשרת */
+  function goTo(r, sec) {
+    try { localStorage.setItem(KEY, JSON.stringify(r.sess)); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#s/' + SEMEL + (sec ? '/' + sec : '')); } catch (e) {}
+    location.reload();
+  }
+  var tick = null, t0 = 0;
+  function wait(on, text) {
+    clearInterval(tick);
+    waitText = on ? text : '';
+    if (on) { t0 = Date.now(); tick = setInterval(function () { var s = bar.querySelector('.simsec'); if (s) s.textContent = Math.round((Date.now() - t0) / 1000) + ' שנ׳'; }, 1000); }
   }
   function where() { var h = location.hash.replace(/^#/, ''); return /^s\//.test(h) ? (h.split('/')[1] === SEMEL ? 'sim' : 'other') : 'board'; }
   function sel() { return document.getElementById('vsel'); }
@@ -52,10 +75,16 @@
     if (!mine && S.status !== 'done') h += '<button type="button" data-a="view"' + (busy ? ' disabled' : '') + '>לראות את המסך של ' + esc(S.who.label) + '</button>';
     if (curView()) h += '<button type="button" data-a="all"' + (busy ? ' disabled' : '') + '>חזרה למבט הכללי</button>';
     h += '<button type="button" class="lite" data-a="reset"' + (busy ? ' disabled' : '') + '>להתחיל מחדש</button>';
+    if (waitText) h += '<div class="simwait" role="status"><i></i><span>' + esc(waitText) + '</span><span class="simsec"></span></div>';
     if (err) h += '<div class="err">' + esc(err) + '</div>';
     bar.innerHTML = h + '</div>';
   }
-  function load() { call('state').then(function (r) { if (r && r.ok) { S = r; draw(); } }).catch(function () {}); }
+  function load() {
+    callSafe('state').then(function (r) { if (!r || !r.ok) throw 0; S = r; err = ''; draw(); }).catch(function () {
+      if (where() !== 'sim') return;
+      bar.innerHTML = '<h2>הדמיית התהליך · בית ספר לבדיקה</h2><div class="row"><div class="err">אין חיבור לשרת.</div><button type="button" class="main" data-a="load">לנסות שוב</button></div>';
+    });
+  }
   /* מחליף מבט דרך בורר "מצב בדיקה" של הדף, ונשאר בבית הספר לבדיקה, בלשונית שבה מחליטים */
   function view(v, sec) {
     var s = sel(); if (!s) return;
@@ -70,17 +99,19 @@
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'); if (!b || busy) return;
     var a = b.getAttribute('data-a');
-    if (a === 'view') { var o = optFor(S.who); if (o) view(o.value, GO[S.status]); return; }
+    if (a === 'load') { S = null; draw(); load(); return; }
+    if (a === 'view') { if (S.sess) { busy = true; wait(true, 'עוברים למסך של ' + S.who.label); draw(); goTo(S, GO[S.status]); } else { var o = optFor(S.who); if (o) view(o.value, GO[S.status]); } return; }
     if (a === 'all') { view('', ''); return; }
     if (a === 'reset' && !confirm('להחזיר את בית הספר לבדיקה להתחלה? רק בית הספר הזה מתאפס.')) return;
-    busy = true; err = ''; draw();
-    call(a).then(function (r) {
-      busy = false;
-      if (!r || !r.ok) { err = 'הפעולה לא הצליחה. מנסים שוב בעוד רגע.'; draw(); return; }
+    busy = true; err = '';
+    wait(true, a === 'reset' ? 'מחזירים את בית הספר להתחלה…' : (S.status === 'pro' ? 'כל המאשרים חותמים, כל אחד בתורו. זה השלב הארוך, עד חצי דקה…' : 'השלב מתבצע ונשמר. מיד יוצג המסך הבא…'));
+    draw();
+    callSafe(a, a === 'next' ? S.status : '').then(function (r) {
+      if (!r || !r.ok) { busy = false; wait(false); err = 'הפעולה לא הצליחה. מנסים שוב בעוד רגע.'; draw(); return; }
       S = r;
-      /* הדף מציג את בית הספר מחדש, עם השלב החדש */
-      location.reload();
-    }).catch(function () { busy = false; err = 'אין חיבור לשרת. מנסים שוב בעוד רגע.'; draw(); });
+      /* אחרי "המשך" ו"להתחיל מחדש": המסך של מי שהשלב אצלו.ה עכשיו. בסוף: המבט הכללי */
+      goTo(r, a === 'reset' ? '' : GO[r.status]);
+    }).catch(function () { busy = false; wait(false); err = 'אין חיבור לשרת. מנסים שוב בעוד רגע.'; draw(); });
   });
   window.addEventListener('hashchange', draw);
   /* הבורר של מצב בדיקה נבנה אחרי הכניסה — מציירים שוב כשהוא מופיע או משתנה */

@@ -48,8 +48,8 @@
     var n = Number(c.n || 0), has = n > 0;
     var r = { val: null, unit: HS, why: '', need: '', note: '' };
     var needN = function () { r.need = 'מספר התלמידים בכיתות'; return r; };
-    /* מיטל, 23.12.26: רכז.ת חברתי.ת / פדגוגי.ת / תקשוב שלא השתתף.ה בהשתלמות בשנה הנוכחית */
-    var noTrain = function () { r.val = 0; r.denied = true; r.why = 'הרכז.ת לא השתתף.ה בהשתלמות' + (c.prevYear ? ' ב' + c.prevYear : ''); return r; };
+    /* מיטל, 25.12.26: רכז.ת חברתי.ת / פדגוגי.ת / תקשוב בלי השתתפות בהשתלמות: השעות רק בהמלצת המפקח.ת הפדגוגי.ת */
+    if ((k === 'tik' || k === '118' || k === '119') && c.trainedPy === 'לא') { r.cond = true; r.condWhy = 'אין השתתפות בהשתלמות הייעודית' + (c.prevYear ? ' ב' + c.prevYear : ''); }
     switch (k) {
       case '102':
         if (!has) return needN();
@@ -106,13 +106,11 @@
         r.why = 'לפי תוכנית שמאושרת. אין מכסה קבועה לבית ספר: הבקשות נבחנות זו מול זו';
         return r;
       case 'tik':
-        if (c.trainedPy === 'לא') return noTrain();
         /* רכז.ת תקשוב (מיטל, 21.12.26): 1 ש"ש לכל בית ספר */
         r.val = 1; r.why = 'לכל בתי הספר';
         return r;
       case '119':
       case '118':
-        if (c.trainedPy === 'לא') return noTrain();
         if (!has) return needN();
         r.val = n <= 150 ? 4 : 5; r.why = n + ' תלמידים';
         if (k === '118') r.note = 'רק לבתי ספר ברפורמת החינוך היוצר.';
@@ -155,7 +153,7 @@
     var req = asked(act, e.unit, k);
     e.req = req;
     e.over = e.val != null && req != null && req > e.val;
-    e.text = e.denied ? 'תוספת השעות לא מאושרת' : e.val == null ? '' : fmt(e.val, e.unit);
+    e.text = e.val == null ? '' : fmt(e.val, e.unit);
     return e;
   }
 
