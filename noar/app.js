@@ -343,7 +343,7 @@
     var req = Object.assign({ semel: semel }, asArg());
     /* תעודת הזהות מציגה גם את המספרים המרכזיים מהמערכות (SPEC-2 §2.6). שני המקטעים פתוחים לכל החמישה */
     /* נתוני המשרד מציגים גם את שורת החניכות החיה (תשפ"ז). שני המקטעים פתוחים לכל החמישה */
-    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' || sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
+    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' ? [sec, 'tichnunGap', 'maarachot'] : sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
     return api('school', req).then(function (r) {
       if (!r.ok) throw r;
       /* raw = הנתונים כפי שהשרת שלח, לפני הניקוי לתצוגה: מסך העריכה עובד מולם. _ed = העריכות, צמודות לנתונים של השורה */
@@ -1318,7 +1318,7 @@
   function sectionBody(sec, s, sc, secs) {
     if (sec === 'zehut') return renderZehut(s, sc);
     if (sec === 'rasmi' && s.state !== 'soon') return renderRasmi(s, sc, secs && secs.chanichut, true);
-    if (sec === 'talmidim') return renderTalmidim(s, sc) + megamotTable(secs && secs.maarachot);
+    if (sec === 'talmidim') return renderTalmidim(s, sc) + shchavotTable(secs && secs.tichnunGap) + megamotTable(secs && secs.maarachot);
     if (sec === 'gmar' && secs && secs.rasmi) return gmarBlock(secs.rasmi, sc, secs.chanichut) + (s.state === 'ok' ? renderGmar(s) : '');
     if (sec === 'chanichut' && !sc.noChanichut && secs && secs.rasmi) return chanSchool(sc, secs);
     if (sec === 'bikurim') return renderBikurim(s);
@@ -1567,6 +1567,21 @@
         (aug ? '<span class="yk"><span class="tag amber">נתון מאוגוסט</span></span>' : (d.kind && y >= 5787 ? '<span class="yk muted small">' + esc(d.kind) + '</span>' : '')) + (edHas(d) ? '<span class="yk">' + edn(d) + '</span>' : '') + '</div>';
     }
     return h + '</div>';
+  }
+
+  /* תלמידי תשפ"ז לפי שכבה (מיטל, 27.12.26): g9..g12 ליד נוכחות נובמבר שבפער בתכנון, מאותו דוח. שכבה בלי תלמידים לא מוצגת */
+  var SHCH = [['g9', 'ט\''], ['g10', 'י\''], ['g11', 'י"א'], ['g12', 'י"ב']];
+  function shchavotTable(s) {
+    var d = gapOf(s), l = d ? SHCH.filter(function (g) { return isNum(d[g[0]]) && (d[g[0]] > 0 || edHas(d, [g[0]])); }) : [];
+    if (!l.length) return '';
+    var sum = l.reduce(function (a, g) { return a + d[g[0]]; }, 0), max = Math.max.apply(null, l.map(function (g) { return d[g[0]]; }));
+    return '<h2 class="section-title">תלמידים לפי שכבה · תשפ"ז</h2><div class="card years">' + l.map(function (g) {
+      var v = d[g[0]];
+      return '<div class="yr"><span class="yl">' + g[1] + '</span><span class="track"><i style="width:' + (max ? Math.round(100 * v / max) : 0) + '%"></i></span><span class="yv n">' + fmtN(v) + '</span>' +
+        (edHas(d, [g[0]]) ? '<span class="yk">' + edn(d, [g[0]]) + '</span>' : '') + '</div>';
+    }).join('') + '</div>' +
+      (isNum(d.nov) && d.nov !== sum ? '<p class="small muted">סכום השכבות הוא ' + fmtN(sum) + ', ומספר התלמידים שמוצג לבית הספר הוא ' + fmtN(d.nov) + '.</p>' : '') +
+      '<p class="src rs-src">מקור: נוכחות לתשלום, נובמבר 2026, בלי תלמידי קורסים.</p>';
   }
 
   /* תלמידים לפי מגמה (מיטל, 24.12.26): לומדים פעילים בי"א–י"ב במצבת, בלי מי שעזב או עבר לקורס חדש. mg = [מגמה, סה"כ, י"א, י"ב] */
@@ -2318,7 +2333,7 @@
   var ED_SP = {
     zehut: { '': { principal: ['מנהל/ת', 't'], principalSince: ['מועד מינוי', 't'], founded: ['שנת הקמה', 't'] }, megamot: { list: { g: 'מגמה', r: { name: ['שם המגמה', 't'] }, cells: false } } },
     talmidim: { '*': { n: 'מספר תלמידים' } },
-    tichnunGap: { '*': { plan: 'אושרו לתשפ"ז', nov: 'נוכחות בנובמבר', gap: 'הפער' } },
+    tichnunGap: { '*': { plan: 'אושרו לתשפ"ז', nov: 'נוכחות בנובמבר', gap: 'הפער', g9: 'שכבת ט\'', g10: 'שכבת י\'', g11: 'שכבת י"א', g12: 'שכבת י"ב' } },
     aklim: { '*': Object.assign({}, ED_AK, { units: { g: '', m: ED_AK } }) },
     chanichut: { '*': { learners: 'לומדים', employedOut: 'מועסקים מחוץ לבית הספר', employedIn: 'מועסקים בבית הספר', attPct: ['נוכחות', 'p'], hoursSum: 'שעות מספטמבר (סה"כ)', hoursOk: 'עומדים ביעד השעות', hoursN: 'דיווחו שעות' } },
     rasmi: {
