@@ -257,7 +257,7 @@
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return s[L.k]; }).length + '</span></a>';
       }).join('');
-      if (seesTehuda()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
+      if (salOn()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
@@ -396,7 +396,7 @@
       if (p[0] === 'cherum' && seesCherum()) return cherumView(/^\d{1,8}$/.test(p[1] || '') ? p[1] : '');
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
-      if (p[0] === 'sal' && seesTehuda()) return salAllView();
+      if (p[0] === 'sal' && salOn()) return salAllView();
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'sikum') return summaryView(p[1], p[3] === 'live');
@@ -2117,11 +2117,14 @@
       '</dl></div><div id="salBox"></div>';
   }
   /* ----- סל התוכניות (מיטל, 27.12.26): הלוח המשותף עם דף המנהלים (../sal/sal-ui.js). עד שהתוכניות הועתקו לשרת: התצוגה הקודמת ----- */
+  /* עד שהתוכניות מועתקות (adminSalImport) רק אדמין רואה את הלוח החדש: לפני ההעתקה הוא מציג 0% לכולם. אחרי ההעתקה: SAL_LIVE = true */
+  var SAL_LIVE = location.hostname === '127.0.0.1' && location.search !== '?salLive=0';   /* ההדגמה המקומית מציגה הכול */
+  function salOn() { return seesTehuda() && (SAL_LIVE || (!!S.me && S.me.admin === true)); }
   function salBoard(s, sc) {
     var box = $('#salBoard');
     var old = function () { if ($('#salOld')) $('#salOld').open = true; if (s.state === 'ok') salUI(s); };
     if (!box) return;
-    if (!seesTehuda()) return old();
+    if (!salOn()) return old();
     box.innerHTML = '<div class="loading">טוען…</div>';
     api('salView', Object.assign({ semel: sc.semel }, asArg())).then(function (r) {
       if (!box.isConnected) return;
