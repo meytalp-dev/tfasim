@@ -16,6 +16,7 @@
     '.simbar button,.simbar a.sb{font:inherit;font-size:15px;border:1px solid #14305A;background:#fff;color:#14305A;border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none}' +
     '.simbar button.main,.simbar a.sb.main{background:#14305A;color:#fff}.simbar button.lite{border-color:#B9C3D0;color:#5B6B80}.simbar button:disabled{opacity:.6;cursor:wait}' +
     '.simbar .simwait{flex:1 1 100%;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #C9D6EA;border-radius:8px;padding:8px 12px;font-weight:500}.simbar .simwait i{width:18px;height:18px;flex:none;border:3px solid #C9D6EA;border-top-color:#E8913A;border-radius:50%;animation:simspin .8s linear infinite}@keyframes simspin{to{transform:rotate(360deg)}}.simbar .simsec{color:#5B6B80;font-weight:400}' +
+    '.simbar .simsign{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid #C9D6EA;padding-top:10px}.simbar .simsign button{font-size:14px;padding:5px 10px;border-color:#B9C3D0}.simbar .simsign button.ok{color:#1F6B3A;border-color:#B7DCC3;background:#F1FAF4}.simbar .simsign button.cur{outline:2px solid #E8913A}' +
     '.simbar .err{color:#B3261E;flex:1 1 100%}' +
     '@media (max-width:700px){.simbar{margin:10px 10px 0}.simbar .row>button{flex:1 1 100%;text-align:center}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -24,18 +25,18 @@
   var S = null, busy = false, err = '', waitText = '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var KEY = 'tichnun_demo_session';
-  function call(step, from) {
+  function call(step, from, i) {
     var go = function (u) {
       var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, 60000);
-      return fetch(u, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sbxSim', step: step, from: from || '' }) })
+      return fetch(u, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sbxSim', step: step, from: from || '', i: i }) })
         .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
     };
     return (window.ApiRoute ? ApiRoute.url(API) : Promise.resolve(API)).then(go);
   }
   /* ניתוק או תשובה משובשת: פעם אחת נוספת. ב-next זה בטוח: השרת לא מתקדם פעמיים מאותו שלב (from) */
-  function callSafe(step, from) {
-    var again = function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return call(step, from); }); };
-    return call(step, from).then(function (r) { return r && r.ok ? r : again(); }, again);
+  function callSafe(step, from, i) {
+    var again = function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return call(step, from, i); }); };
+    return call(step, from, i).then(function (r) { return r && r.ok ? r : again(); }, again);
   }
   /* 27.12.26: מעבר למסך של מי שהשלב אצלו.ה, בטעינה אחת. sess מגיע מהשרת */
   function goTo(r, sec) {
@@ -76,6 +77,8 @@
     if (curView()) h += '<button type="button" data-a="all"' + (busy ? ' disabled' : '') + '>חזרה למבט הכללי</button>';
     h += '<button type="button" class="lite" data-a="reset"' + (busy ? ' disabled' : '') + '>להתחיל מחדש</button>';
     if (waitText) h += '<div class="simwait" role="status"><i></i><span>' + esc(waitText) + '</span><span class="simsec"></span></div>';
+    if (S.signers && S.signers.length) h += '<div class="simsign"><b>המאשרים (' + S.signers.filter(function (x) { return x.ok; }).length + ' מתוך ' + S.signers.length + ' חתמו):</b>' + S.signers.map(function (x, i) {
+      return '<button type="button" data-a="see" data-i="' + i + '" class="' + (x.ok ? 'ok' : '') + (curView().indexOf(x.name) === 0 ? ' cur' : '') + '"' + (busy ? ' disabled' : '') + '>' + (x.ok ? '✓ ' : '') + esc(x.label) + ' · ' + esc(x.name) + '</button>'; }).join('') + '</div>';
     if (err) h += '<div class="err">' + esc(err) + '</div>';
     bar.innerHTML = h + '</div>';
   }
@@ -101,12 +104,18 @@
     var a = b.getAttribute('data-a');
     if (a === 'load') { S = null; draw(); load(); return; }
     if (a === 'view') { if (S.sess) { busy = true; wait(true, 'עוברים למסך של ' + S.who.label); draw(); goTo(S, GO[S.status]); } else { var o = optFor(S.who); if (o) view(o.value, GO[S.status]); } return; }
+    if (a === 'see') {
+      busy = true; err = ''; wait(true, 'פותחים את המסך…'); draw();
+      callSafe('see', '', Number(b.getAttribute('data-i'))).then(function (r) { if (!r || !r.ok) throw 0; goTo(r, 'signs'); })
+        .catch(function () { busy = false; wait(false); err = 'המסך לא נפתח. מנסים שוב בעוד רגע.'; draw(); });
+      return;
+    }
     if (a === 'all') { view('', ''); return; }
     if (a === 'reset' && !confirm('להחזיר את בית הספר לבדיקה להתחלה? רק בית הספר הזה מתאפס.')) return;
     busy = true; err = '';
-    wait(true, a === 'reset' ? 'מחזירים את בית הספר להתחלה…' : (S.status === 'pro' ? 'כל המאשרים חותמים, כל אחד בתורו. זה השלב הארוך, עד חצי דקה…' : 'השלב מתבצע ונשמר. מיד יוצג המסך הבא…'));
+    wait(true, a === 'reset' ? 'מחזירים את בית הספר להתחלה…' : ('השלב מתבצע ונשמר. מיד יוצג המסך הבא…'));
     draw();
-    callSafe(a, a === 'next' ? S.status : '').then(function (r) {
+    callSafe(a, a === 'next' ? S.key : '').then(function (r) {
       if (!r || !r.ok) { busy = false; wait(false); err = 'הפעולה לא הצליחה. מנסים שוב בעוד רגע.'; draw(); return; }
       S = r;
       /* אחרי "המשך" ו"להתחיל מחדש": המסך של מי שהשלב אצלו.ה עכשיו. בסוף: המבט הכללי */
