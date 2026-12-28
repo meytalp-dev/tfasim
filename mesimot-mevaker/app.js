@@ -465,7 +465,7 @@
       h += navLink('#/mails', ic('mail'), 'מיילים לאחראים', r.name === 'mails');
       h += navLink('#/report', ic('doc'), 'סיכום לדיון', r.name === 'report');
       if (me.role === MERHAV) h += navLink('#/have', ic('save'), 'מה אפשר כבר לסמן', r.name === 'have', '<span class="cnt">' + haveList().filter(haveOpen).length + '</span>');
-      if (me.role === MERHAV) h += navLink('#/me', ic('me'), US(), r.name === 'me', '<span class="cnt">' + meList().filter(function (x) { return !x.done; }).length + '</span>');
+      if (me.role === MERHAV || me.role === HEAD) h += navLink('#/me',ic('me'), US(), r.name === 'me', '<span class="cnt">' + meList().filter(function (x) { return !x.done; }).length + '</span>');
       if (hasMine()) h += navLink('#/mine', ic('me'), 'המשימות שלי', r.name === 'mine', '<span class="cnt">' + myList().filter(function (m) { return m.status !== 'בוצע'; }).length + '</span>');
     } else {
       h += navLink('#/', ic('me'), 'המשימות שלי', r.name === '' || r.name === 'mine');
@@ -690,7 +690,7 @@
     } else {
       h += '<ul class="me-list">' + all.filter(function (x) { return inTab(x, k); }).map(function (x) {
         var m = x.m;
-        return '<li' + (x.done ? ' class="on"' : '') + '><label><input type="checkbox" data-me="' + esc(m.id) + '"' + (x.done ? ' checked' : '') + '><b>' + esc(m.us) + '</b></label>' +
+        return '<li' + (x.done ? ' class="on"' : '') + '><label><input type="checkbox" data-me="' + esc(m.id) + '"' + (x.done ? ' checked' : '') + (S.me.role === MERHAV ? '' : ' disabled') + '><b>' + esc(m.us) + '</b></label>' +
           '<div class="me-s">' + (x.due < '9999' ? 'עד ' + heDate(x.due) + ' · ' : '') + 'בשביל ' + esc(ownersText(m) || 'מי שיהיה אחראי') + ' · <a href="#/m/' + esc(m.id) + '">המלצ' + (x.all.length > 1 ? 'ות ' + x.all.map(function (y) { return y.rec; }).join(' ו-') : 'ה ' + esc(m.rec)) + ': ' + esc(m.task) + '</a></div></li>';
       }).join('') + '</ul>';
     }
@@ -864,7 +864,7 @@
     if (aud) {
       h += (adm ? fld('המשימה (נושא בדוח)', '<input type="text" id="mt" data-f="task" value="' + esc(m.task) + '" maxlength="300">', 'mt') +
         fld('ההמלצה', '<textarea id="ms" data-f="step" rows="4" maxlength="1200">' + esc(m.step) + '</textarea>', 'ms') +
-        (m.us == null ? '' : fld(US() + ' (לא מוצג לאחראים)', '<textarea id="mus" data-f="us" rows="2" maxlength="600">' + esc(m.us) + '</textarea>', 'mus')) +
+        (m.us == null || S.me.role !== MERHAV ? '' : fld(US() + ' (מוצג גם למנהלת האגף, לא לאחראים)', '<textarea id="mus" data-f="us" rows="2" maxlength="600">' + esc(m.us) + '</textarea>', 'mus')) +
         fld('התייחסות המינהל', '<textarea id="mr" data-f="resp" rows="3" maxlength="2000">' + esc(m.resp) + '</textarea>', 'mr')
         : (m.resp ? roField('התייחסות המינהל', m.resp) : ''));
     } else if (lead) {
