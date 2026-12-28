@@ -8,6 +8,9 @@
   var KEY = 'noar_session', DRAFT = 'sal_draft_', DAY_MIN = '2026-07-01';
   var U = window.SalUI, esc = U.esc, APP = document.getElementById('app'), token = '', semel = '';
   var D = null, drafts = {}, comp = 'a', cur = '', preview = false, schools = [], busy = false;
+  /* ?s=<סמל> מהמייל: פותח את בית הספר הזה, אם הוא ברשימה של מי שנכנס */
+  var asked = (/[?&]s=(\d{5})(?:&|$)/.exec(location.search) || [])[1] || '';
+  function has(list, s) { return list.some(function (x) { return x.semel === s; }); }
   function $(s) { return document.querySelector(s); }
   var ERR = { network: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', badmail: 'כתובת המייל לא תקינה.', notlisted: 'המייל הזה לא ברשימה. אפשר לנסות מייל אחר שלך, או ללחוץ "נתקלתם בבעיה?" למטה.', closed: 'הכניסה עוד לא נפתחה. נעדכן במייל כשתיפתח.',
     cooldown: 'קוד נשלח לפני פחות מדקה. בודקים במייל (גם בספאם).', quota: 'הגענו למכסת הקודים להיום. מנסים שוב מחר.', expired: 'הקוד פג. שולחים קוד חדש.', badcode: 'הקוד לא נכון. מנסים שוב.', toomany: 'יותר מדי ניסיונות. שולחים קוד חדש.' };
@@ -61,12 +64,15 @@
     load();
   }
   function fetchData() {
-    if (!preview) return api('salMine', semel ? { semel: semel } : {});
+    if (!preview) return api('salMine', semel ? { semel: semel } : {}).then(function (r) {
+      var s = asked; asked = '';
+      return r.ok && !semel && s && s !== r.school.semel && has(r.schools, s) ? api('salMine', { semel: s }) : r;
+    });
     var list = schools.length ? Promise.resolve({ ok: true, schools: schools }) : api('salAll', {});
     return list.then(function (r) {
       if (!r.ok) return r;
       schools = r.schools.map(function (x) { return { semel: x.semel, name: x.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
-      if (!semel) semel = schools[0].semel;
+      if (!semel) semel = has(schools, asked) ? asked : schools[0].semel;
       return api('salView', { semel: semel }).then(function (v) { return Object.assign(v, { schools: schools, name: 'תצוגה מקדימה' }); });
     });
   }
@@ -158,7 +164,8 @@
     if (p.req) h += '<div class="sm-req"><b>השינוי הועבר לאישור המפקח/ת</b>' + U.diff(p.req) + '<div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(p.req.id) + '">ביטול הבקשה</button></div></div>';
     if (back) h += '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(back.note) + '</p></div>';
     h += ask('ביצוע', 'dn', [['y', 'בוצע'], ['n', 'לא בוצע'], ['w', 'עדיין לא']]);
-    if (x.dn === 'y') h += '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>' +
+    /* מוצג גם לפני שסימנו ביצוע, כדי שיראו את כל השאלות (מיטל, 29.12.26). מילוי שלו מסמן "בוצע" */
+    if (x.dn === 'y' || !x.dn) h += (x.dn ? '' : '<p class="muted tf-if">אם התוכנית בוצעה, ממלאים גם:</p>') + '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>' +
       ask('הצלחה', 'ok', [['y', 'מוצלח'], ['n', 'פחות מוצלח']]);
     h += ask('המשך לשנה הבאה (תשפ"ח)', 'go', [['y', 'מבקשים להמשיך'], ['n', 'לא ממשיכים']]);
     h += ed ? '<div class="nform sm-f tf-ed" data-edit><b>בקשה לשינוי התוכנית</b>' + fields(ed) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(ed.reason) + '</textarea></label><div class="btns"><button type="button" class="link" data-act="unedit">ביטול השינוי</button></div></div>' :
@@ -210,6 +217,7 @@
     var id = t.closest('[data-edit]') ? 'e:' + cur : cur;
     if (!drafts[id] && p) drafts[id] = seed(p);
     drafts[id][t.name] = t.value;
+    if (drafts[id].m === 'mark' && !drafts[id].dn && t.value && (t.name === 'day' || t.name === 'paid' || t.name === 'ok')) { drafts[id].dn = 'y'; var y = $('#card input[name="dn"][value="y"]'), q = $('#card .tf-if'); if (y) y.checked = true; if (q) q.hidden = true; }
     if (drafts[id].m === 'mark' && same(drafts[id], p)) delete drafts[id];
     keep(); count(); $('#cmsg').textContent = '';
   });
