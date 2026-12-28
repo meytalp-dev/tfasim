@@ -21,7 +21,6 @@
 @media (min-width:760px){.sm-steps{grid-template-columns:repeat(3,1fr)}}
 .sm-note{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--paper)}
 .sm-note.warn{background:var(--warn-soft)}
-.sm-miss{color:var(--warn);font-weight:700;margin:12px 0 0}
 .sm-appr{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}.sm-appr p{margin:6px 0 0}
 .btn.sm-green{background:var(--ok);border-color:var(--ok)}
 .btn.busy{opacity:.6;cursor:progress}
@@ -49,11 +48,8 @@
 .sm-b.ok{color:var(--ok);border-color:var(--ok)}
 .sm-p .nform,.card.nform{gap:12px;max-width:620px}.sm-p>.nform{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .sm-f label:not(.btn){display:grid;gap:4px;font-weight:700}
-.sm-f label input:not([type=file]),.sm-f label select,.sm-f label textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;min-height:46px;font-size:16px;font-weight:400}
+.sm-f label input,.sm-f label select,.sm-f label textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;min-height:46px;font-size:16px;font-weight:400}
 .sm-f p{margin:0}
-.sm-file{position:relative;overflow:hidden}.sm-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.sm-file:focus-within{outline:3px solid var(--amber);outline-offset:2px}
-.sm-files{list-style:none;margin:0;padding:0}.sm-files li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:48px}
-.sm-files .link{overflow-wrap:anywhere;text-align:start}.sm-files .icon-btn{margin-inline-start:auto;border:0;background:none}
 .sm-req{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--warn-soft)}
 .sm-req p{margin:6px 0}
 table.sm-diff{width:100%;border-collapse:collapse;margin:8px 0;background:var(--card);border-radius:8px}

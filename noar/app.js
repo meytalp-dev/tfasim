@@ -269,7 +269,7 @@
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
-      }).join('') + '</details>';
+      }).join('') + (seesTehuda() ? '<a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>' : '') + '</details>';
       if (seesCherum()) h += '<a href="#/cherum"' + (ctx.page === 'cherum' ? ' class="on"' : '') + '>' + ic('alert') + 'למידה בחירום</a>';
     }
     if (ctx.school) {
@@ -407,6 +407,7 @@
       if (p[0] === 'sal' && salOn()) return salAllView();
       if (MONA) MONA.sync(home);
       if (p[0] === 'tochnit' && PLAN && PLAN.sees()) return PLAN.page(p.slice(1));
+      if (p[0] === 'd' && p[1] === 'chom' && !singleSchool() && seesTehuda()) return tehudaHeat();
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'tochnit' && PLAN && PLAN.sees()) return planSchool(p[1]);
@@ -811,6 +812,94 @@
         [].forEach.call(APP.querySelectorAll('.th-sc button'), function (b) { b.onclick = function () { cur = b.dataset.c; draw(); APP.querySelector('.th-sc .on').focus({ preventScroll: true }); }; });
       };
       draw();
+      window.scrollTo(0, 0);
+    });
+  }
+  /* ===== מפת חום: ציון התהודה בכל בית ספר (מיטל, 28.12.26) =====
+     מפת ישראל, נקודה מהבהבת לכל בית ספר במקום היישוב שלו (israel-map.js). כשצפוף הנקודות זזות מעט, ובמבט אזורי קו דק מחבר למקום עצמו.
+     מאדום (נמוך) דרך כתום וצהוב עד ירוק (גבוה). אלה טווחים לקריאה בלבד, לא קטגוריות של בתי ספר.
+     ככל שהציון גבוה יותר ההבהוב מהיר וחזק יותר. מי שלא בדירוג = עיגול אפור חלול שלא מהבהב */
+  var HEAT = [[0, 'פחות מ-70'], [70, '70 עד 79'], [80, '80 עד 89'], [90, '90 עד 94'], [95, '95 ומעלה']];
+  function heatOf(v) { var k = 0; HEAT.forEach(function (x, i) { if (v >= x[0]) k = i; }); return k; }
+  function loadMap() {
+    if (window.NOAR_MAP) return Promise.resolve(window.NOAR_MAP);
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'israel-map.js?v=1'; s.onload = function () { ok(window.NOAR_MAP); }; s.onerror = no; document.head.appendChild(s); });
+  }
+  /* מרחיקים נקודות חופפות (עם הכיתוב שמתחתן), וכל אחת נמשכת חזרה למקום שלה. w,h = המקום שכל נקודה תופסת, s = קוטר הנקודה */
+  function spread(P, w, h, s, W, H) {
+    P.forEach(function (p, i) { p.ax = p.x; p.ay = p.y; p.x += Math.cos(i * 2.4) * 0.8; p.y += Math.sin(i * 2.4) * 0.8; });
+    for (var t = 0; t < 500; t++) {
+      if (t < 380) P.forEach(function (p) { p.x += (p.ax - p.x) * 0.03; p.y += (p.ay - p.y) * 0.03; });
+      for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) {
+        var a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, ox = w - Math.abs(dx), oy = h - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        if (ox < oy) { ox = dx < 0 ? -ox / 2 : ox / 2; a.x -= ox; b.x += ox; } else { oy = dy < 0 ? -oy / 2 : oy / 2; a.y -= oy; b.y += oy; }
+      }
+      P.forEach(function (p) { p.x = Math.max(w / 2, Math.min(W - w / 2, p.x)); p.y = Math.max(s, Math.min(H - h, p.y)); });
+    }
+  }
+  var ZONES = [['', 'כל הארץ'], ['n', 'צפון'], ['c', 'מרכז וירושלים'], ['s', 'דרום']];
+  function zoneOf(y) { return y < 109 ? 'n' : y < 189 ? 'c' : 's'; }   /* ק"מ מצפון: חדרה ומעלה · אשדוד וירושלים ומעלה · השאר */
+  function tehudaHeat() {
+    sideMenu({ page: 'd/chom' });
+    return Promise.all([api('dash', Object.assign({ sys: 'tehuda' }, asArg())), loadMap()]).then(function (z) {
+      var r = z[0], M = z[1];
+      if (!r.ok) throw r;
+      if (location.hash !== '#/d/chom') return;
+      var all = r.schools || [], cur = '', band = -1, pick = '', zone = '', has = function (s) { return !!(s.data && s.data.n); }, nm = function (s) { return s.semel === '64101' ? 'צור בהאר' : s.name; };
+      var SCT = ['כללי', 'ערבי', 'חרדי'].filter(function (x) { return all.some(function (s) { return s.sector === x; }); });
+      var list = all.filter(function (s) { return M.at[s.semel]; }).sort(function (a, b) { return has(b) - has(a) || (has(a) ? b.data.s - a.data.s : 0) || (a.name < b.name ? -1 : 1); });
+      var seg = function () { return SCT.length < 2 ? '' : '<div class="seg th-sc" role="group" aria-label="מגזר">' + [''].concat(SCT).map(function (x) { return '<button type="button" data-c="' + x + '" aria-pressed="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '>' + (x ? 'מגזר ' + x : 'כל המגזרים') + '</button>'; }).join('') + '</div>'; };
+      APP.innerHTML = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה: מפת חום</h1><div class="meta">' + esc(r.view.label) + ' · ' + (all.length === 1 ? 'בית ספר אחד' : all.length + ' בתי ספר') + '</div></div>' + seg() +
+        '<section class="hx"><div class="hx-key" role="group" aria-label="הדגשה לפי ציון">' + HEAT.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="false"><i class="h' + i + '"></i>' + x[1] + '</button>'; }).join('') +
+        (all.every(has) ? '' : '<button type="button" data-b="9" aria-pressed="false"><i class="h-no"></i>לא בדירוג</button>') + '</div><div class="hx-key hx-z" role="group" aria-label="אזור במפה">' + ZONES.filter(function (x) { return !x[0] || list.some(function (s) { return zoneOf(M.at[s.semel][1]) === x[0]; }); }).map(function (x) { return '<button type="button" data-z="' + x[0] + '" aria-pressed="' + !x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="hx-box"><div class="hx-map"></div></div><div class="hx-info" aria-live="polite" hidden></div></section><p class="src"><a href="#/tehuda/dirug">דירוג בתי הספר בטבלה</a></p>';
+      var map = $('.hx-map'), box = $('.hx-box'), info = $('.hx-info'), last = 0;
+      var draw = function (first) {
+        var W = box.clientWidth, small = W < 640, H = zone ? (small ? 520 : 760) : (small ? 640 : 900);
+        var L = list.filter(function (s) { return !zone || zoneOf(M.at[s.semel][1]) === zone; }), A = L.map(function (s) { return M.at[s.semel]; });
+        /* s0 = קוטר הנקודה. בכל הארץ נקודות בלבד, באזור גם ציון, ובמחשב גם שם */
+        var s0 = zone ? (small ? 13 : 16) : small ? 10 : 13, w = zone ? (small ? 32 : 96) : s0 + 4, h = zone ? (small ? 33 : 56) : s0 + 4;
+        /* התחום המוצג, בק"מ: כל הארץ, או בתי הספר שבאזור */
+        var lim = function (k, f) { return f.apply(0, A.map(function (a) { return a[k]; })); }, bx = zone ? [lim(0, Math.min), lim(1, Math.min), lim(0, Math.max), lim(1, Math.max)] : [5, 0, 162, 437];
+        var pad = zone ? (small ? 30 : 64) : 8, k = Math.min((W - 2 * pad) / Math.max(20, bx[2] - bx[0]), (H - 2 * pad) / Math.max(20, bx[3] - bx[1]));
+        var tx = W / 2 - k * (bx[0] + bx[2]) / 2, ty = H / 2 - k * (bx[1] + bx[3]) / 2;
+        var P = A.map(function (a) { return { x: a[0] * k + tx, y: a[1] * k + ty }; });
+        spread(P, w, h, s0, W, H);
+        last = W;
+        map.style.height = H + 'px';
+        var pts = function (l, c) { return l.map(function (x) { return '<polygon class="' + c + '" points="' + x + '"/>'; }).join(''); };
+        map.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true"><g transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + k.toFixed(4) + ')">' + pts(M.land, 'mp-l') + pts(M.water, 'mp-w') + '</g>' +
+          P.map(function (p) { return zone && Math.hypot(p.x - p.ax, p.y - p.ay) > s0 * 0.8 ? '<path class="mp-t" d="M' + p.ax.toFixed(1) + ' ' + p.ay.toFixed(1) + 'L' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + '"/><circle class="mp-d" r="1.8" cx="' + p.ax.toFixed(1) + '" cy="' + p.ay.toFixed(1) + '"/>' : ''; }).join('') + '</svg>' + L.map(function (s, i) {
+          var p = P[i], on = has(s), t = nm(s);
+          return '<button type="button" class="hx-h ' + (on ? 'h' + heatOf(s.data.s) : 'h-no') + '" data-s="' + esc(s.semel) + '" title="' + esc(t) + '" aria-label="' + esc(t + (s.data ? ', ציון ' + s.data.s : ', אין עדיין נתונים')) + '" style="left:' + (p.x - w / 2).toFixed(1) + 'px;top:' + (p.y - s0 / 2).toFixed(1) + 'px;width:' + w + 'px' + (first ? ';animation-delay:' + i * 12 + 'ms' : ';animation:none') + '">' +
+            '<i style="width:' + s0 + 'px;height:' + s0 + 'px;--d:-' + (i * 0.37 % 5).toFixed(2) + 's"></i>' + (zone ? '<span>' + (small ? '' : esc(t) + ' ') + '<b>' + (s.data ? s.data.s : '–') + '</b></span>' : '') + '</button>';
+        }).join('');
+        mark();
+      };
+      var mark = function () {
+        $$('.hx-h', map).forEach(function (b) {
+          var s = all.filter(function (x) { return x.semel === b.dataset.s; })[0], bd = has(s) ? heatOf(s.data.s) : 9;
+          b.classList.toggle('dim', (!!cur && s.sector !== cur) || (band > -1 && bd !== band)); b.classList.toggle('sel', b.dataset.s === pick); b.setAttribute('aria-pressed', b.dataset.s === pick);
+        });
+        $$('.hx-key [data-b]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.b === band); });
+        $$('.hx-z button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.z === zone); });
+        $$('.th-sc button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === cur); b.setAttribute('aria-pressed', b.dataset.c === cur); });
+        var s = all.filter(function (x) { return x.semel === pick; })[0]; info.hidden = !s; if (!s) return;
+        var d = s.data;
+        info.innerHTML = '<div><b>' + esc(nm(s)) + '</b><p>' + (d ? 'ציון ' + d.s + ' · ' + (has(s) ? d.ok + ' מתוך ' + d.t + ' מדדים בסף · מקום ' + d.n[1] + ' מתוך ' + d.n[2] : 'לפי ' + d.t + ' מדדים בלבד, ולכן לא בדירוג') : 'אין עדיין נתונים') + '</p></div><a class="btn" href="#/s/' + esc(s.semel) + '/tehuda">לדף התהודה</a>';
+      };
+      /* הנקודות קטנות, ולכן לחיצה לידן בוחרת את הקרובה ביותר */
+      map.onclick = function (e) {
+        var b = e.target.closest('.hx-h'), q = 26;
+        if (!b || (!zone && e.detail)) $$('.hx-h i', map).forEach(function (i) { var c = i.getBoundingClientRect(), m = Math.hypot(c.left + c.width / 2 - e.clientX, c.top + c.height / 2 - e.clientY); if (m < q) { q = m; b = i.parentNode; } });
+        if (b) { pick = pick === b.dataset.s ? '' : b.dataset.s; mark(); }
+      };
+      $$('.hx-z button').forEach(function (b) { b.onclick = function () { zone = b.dataset.z; draw(true); }; });
+      $$('.hx-key [data-b]').forEach(function (b) { b.onclick = function () { band = band === +b.dataset.b ? -1 : +b.dataset.b; mark(); }; });
+      $$('.th-sc button').forEach(function (b) { b.onclick = function () { cur = b.dataset.c; mark(); }; });
+      var fit = function () { if (!map.isConnected) return window.removeEventListener('resize', fit); if (box.clientWidth !== last) draw(false); };
+      window.addEventListener('resize', fit);
+      draw(true);
       window.scrollTo(0, 0);
     });
   }
@@ -2154,7 +2243,7 @@
         if (x.kind === 'req') return '<article class="sm-p wait" data-q="' + esc(x.semel) + '">' + t + '<p>' + esc(x.n) + ' · ' + esc(U.compName(x.k)) + (x.type === 'new' ? ' · תוכנית חדשה' : '') + '</p></div></div>' + U.diff(x) + (x.reason ? '<p>' + esc(x.reason) + '</p>' : '') + '<div class="small muted">' + esc(x.by) + ' · ' + U.date(x.at) + '</div>' + U.decide(x) + '</article>';
         var sp = x.stage.sup;
         return '<article class="sm-p wait">' + t + '<p>' + (x.kind === 'sup' ? 'מעבר לשלב ב\' בסל התוכניות' : 'אישור הפעימה השנייה (35%)') + '</p></div><div class="sm-c">' + U.pct(x.sum.pct) + '</div></div>' + U.meter(x.sum) +
-          '<p class="small">בוצעו ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + (x.sum.noFile ? ' · בלי קבלה: <span class="n">' + x.sum.noFile + '</span>' : '') + '</p>' +
+          '<p class="small">בוצעו ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + '</p>' +
           (x.kind === 'final' && sp ? '<div class="sm-note"><b>אושר בפיקוח הפדגוגי:</b> ' + esc(sp.name) + ' · <span class="n">' + U.date(sp.at) + '</span> · <span class="n">' + U.pct(sp.pct) + '</span> ביצוע' + (sp.note ? '<br>' + esc(sp.note) : '') + '</div>' : '') +
           (x.stage.finBack ? '<div class="sm-note warn"><b>חזר להשלמה:</b> ' + esc(x.stage.finBack.note) + '</div>' : '') + '<div class="btns"><a class="btn" href="#/s/' + esc(x.semel) + '/sal">לצפייה ולאישור</a></div></article>';
       };
