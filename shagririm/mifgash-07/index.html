@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>יחידה 7 · תיק ההטמעה שלנו: צוות, תלמידים וניהול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10344F;--mute:#5E6B78;--line:#DDE4EA;--bg:#F6F8FA;--a:#1D6FA5;--a2:#2B7A78;--a3:#C2620C;--a4:#6B55B5;--ok:#2E7D32;--ff:'Assistant',Arial,sans-serif}
+html[lang=ar]{--ff:'Noto Sans Arabic','Assistant',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--ff)}
+.logo{background:#fff;text-align:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.logo img{height:44px;width:auto}
+header{background:var(--ink);color:#fff;padding:18px 16px}
+header .in,.wrap,.bar .in{max-width:760px;margin:0 auto}
+header small{opacity:.8;font-size:14px}
+header h1{margin:2px 0 4px;font-size:28px;line-height:1.2}
+header p{margin:0;opacity:.9;font-size:15px}
+.lang{display:flex;gap:6px;margin-bottom:10px}
+.lang button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:16px;padding:3px 12px;font:600 14px var(--ff);cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.bar{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px}
+.bar .in{display:flex;align-items:center;gap:10px}
+.bar .pos{flex:1;font-size:15px;color:var(--mute)}
+.bar .pos b{color:var(--ink)}
+.dots{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);padding:0;cursor:pointer}
+.dots button.done{background:#9CC3DD}
+.dots button.cur{background:var(--ink)}
+.wrap{padding:0 16px 100px}
+.step{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:16px 18px;margin-top:16px}
+.step[hidden]{display:none}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 2px}
+.step h2{margin:0 0 6px;font-size:22px;line-height:1.3}
+.step p{margin:6px 0}
+.step ol,.step ul{margin:6px 0;padding-inline-start:22px}
+.step li{margin:4px 0}
+label.f{display:block;margin-top:12px;font-weight:600}
+label.f small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+textarea,input[type=text],input[type=url],input[type=date]{width:100%;margin-top:4px;border:1px solid #C9D3DC;border-radius:8px;padding:9px 11px;font:16px var(--ff);color:var(--ink);background:#FCFDFE}
+input[type=date]{display:block;max-width:220px}
+textarea{min-height:76px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 8px;background:var(--c);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 16px var(--ff);cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--c);border:1.5px solid var(--c)}
+.btn.ok{background:var(--ok)}
+.btn.sm{padding:7px 12px;font-size:15px}
+.tools{margin:2px 0 6px}
+.pr{white-space:pre-wrap;background:#F1F5F9;border-radius:8px;padding:12px 14px;font-size:15px;margin-top:8px}
+.shot{display:block;width:100%;max-width:300px;height:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0 12px;cursor:zoom-in}
+.shot.w{max-width:420px}
+.shot.s{max-width:160px}
+.more{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.more summary{cursor:pointer;color:var(--c);font-weight:600}
+.more[open]{background:#FAFBFC}
+.more p{margin:10px 0 2px}
+.mine{background:#F1F5F9;border-radius:10px;padding:10px 12px;margin-top:8px}
+.mine b{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opt{border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;background:#fff;cursor:pointer;font:16px var(--ff);color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--c);background:#EAF2F9;font-weight:600}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:520px){.choose{grid-template-columns:1fr}}
+.choose button{border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff;text-align:right;font:700 17px var(--ff);color:var(--ink)}
+.choose button small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.choose button[aria-pressed=true]{border-color:var(--c);background:#EAF2F9;box-shadow:inset 0 0 0 1.5px var(--c)}
+.warn{background:#FFF4E5;border:1px solid #F3C98B;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.tip{background:#EEF6EE;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.sub{margin-top:10px;color:var(--ok);font-weight:600}
+.check{list-style:none;padding:0!important}
+.check li{padding:4px 0;border-bottom:1px solid #EEF1F4}
+.check li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;background:#C9D3DC}
+.check li.y::before{background:var(--ok)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.nav .btn{margin:0}
+.saved{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.saved.on{opacity:.92}
+.stuckbtn{position:fixed;bottom:14px;left:14px;z-index:5;background:var(--a3);color:#fff;border:0;border-radius:24px;padding:10px 18px;font:700 16px var(--ff);cursor:pointer;box-shadow:0 4px 14px rgba(16,52,79,.25)}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(16,52,79,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;border-radius:14px;padding:18px;max-width:520px;width:100%;--c:var(--a3)}
+.modal h3{margin:0 0 4px;font-size:20px}
+@media(min-width:600px){.modal{align-items:center}}
+.zoom{position:fixed;inset:0;z-index:12;background:rgba(16,52,79,.85);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+.zoom[hidden]{display:none}
+.zoom img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+footer a{color:var(--mute)}
+
+.logo{display:flex;justify-content:center;align-items:center;gap:24px}
+[hidden]{display:none!important}
+.dl{margin:8px 0 0;display:grid;grid-template-columns:140px 1fr}.dl dt,.dl dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}.dl dt{font-weight:700}
+.src{display:inline-block;font-size:14px;font-weight:600;border-radius:5px;padding:0 7px;background:#E4F0EC;color:#1E5C50}
+h3{font-size:18px;margin:20px 0 4px}
+.pair{display:flex;gap:26px;flex-wrap:wrap}
+input[type=number],select{display:block;margin-top:4px;border:1px solid #AEBBC6;border-radius:8px;padding:9px 11px;font:700 19px var(--ff);color:var(--ink);background:#fff;width:110px}
+select{font:16px var(--ff);width:210px;max-width:100%}
+.today{font-size:20px;font-weight:700;padding:11px 0}
+.pd{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.pd i{width:15px;height:15px;border-radius:50%;background:#E3E9EE}.pd .n{background:var(--c)}.pd .g{background:#fff;border:2px dashed var(--c)}
+.leg{color:var(--mute);font-size:15px;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.opt{border-radius:10px;text-align:start;border-color:#AEBBC6}
+.sum{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.sum .nm{color:var(--c);font-size:19px;font-weight:700}
+.stuckbtn{z-index:6}
+@media(max-width:560px){.dl{grid-template-columns:1fr}.dl dd{border:0;padding-top:0}.dl dt{padding-bottom:0}.row{grid-template-columns:1fr;gap:2px}.dots button{width:30px}}
+</style>
+</head>
+<body>
+<div class="logo"><img src="../assets/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"><img src="../assets/logo-kehila.png" alt="קהילת שגרירי החדשנות"></div>
+<header><div class="in">
+  <div class="lang"><button type="button" data-lang="he">עברית</button><button type="button" data-lang="ar">العربية</button></div>
+  <small id="trk"></small>
+  <h1 id="h1"></h1>
+  <p id="who"></p>
+</div></header>
+<div class="bar"><div class="in">
+  <div class="pos"><span id="pos"></span><div class="dots" id="dots"></div></div>
+  <button class="btn sm" type="button" id="topNext" style="--c:var(--ink)"></button>
+</div></div>
+<div class="wrap">
+<div class="warn" id="nokey" hidden></div>
+<main id="m"></main>
+<div class="nav"><button class="btn ghost" type="button" id="prev" style="--c:var(--ink)"></button><button class="btn" type="button" id="next" style="--c:var(--ink)"></button></div>
+<footer><span id="foot"></span><br><span id="by"></span> <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></footer>
+</div>
+<button class="stuckbtn" type="button" id="stuckOpen" data-ar="علقت">נתקעתי</button>
+<div class="modal" id="stuck" hidden><div class="box">
+  <h3 data-ar="علقت">נתקעתי</h3>
+  <p data-ar="اكتبوا في جملة أين علقتم. تصلنا رسالة ونعود إليكم.">כתבו במשפט איפה נתקעתם. ההודעה מגיעה אלינו, ונחזור אליכם.</p>
+  <label class="f"><span data-ar="في أي مرحلة؟">באיזה שלב?</span><input type="text" id="stuckStep"></label>
+  <label class="f"><span data-ar="ماذا حدث؟">מה קרה?</span><textarea id="stuckMsg"></textarea></label>
+  <button class="btn" type="button" id="stuckSend" style="--c:var(--a3)" data-ar="إرسال">שליחה</button>
+  <button class="btn ghost" type="button" id="stuckClose" style="--c:var(--mute)" data-ar="إغلاق">סגירה</button>
+  <p class="sub" id="stuckOk" hidden data-ar="وصلتنا الرسالة. نعود إليكم قريبًا.">ההודעה הגיעה אלינו. נחזור אליכם בהקדם.</p>
+</div></div>
+<div class="saved" id="saved" role="status"></div>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec";
+  var MIPUI = "https://script.google.com/macros/s/AKfycbw0-QV5XFBSOIhyxShk6z5ZcmhE_paMCZm2tKW6nlpXbFwalyOeQDL5ayQUbsWrmM91/exec";
+  var RELAY = "https://script.google.com/macros/s/AKfycbxbudrzz-JSNpEeHwayjq6u8Xmz4dAsmV8FQGwHjZDeC3g028_I2uk2wX2Pi762ULZD1w/exec";
+  var S = 7, MIN = 7;   // MIN: פחות מ-7 תשובות לא מוצגות כנקודת פתיחה
+  var H = {};
+  location.hash.replace(/^#/, "").split("&").forEach(function (kv) { var p = kv.split("="); if (p[0]) { try { H[p[0]] = decodeURIComponent(p[1] || ""); } catch (e) { H[p[0]] = ""; } } });
+  var K = /^[A-Za-z0-9]{6,40}$/.test(H.k || "") ? H.k : "";
+  var T = H.t === "h" ? "h" : "k", DUE = { k: "11.1", h: "13.1" };
+  var L = 0;
+  try { L = (H.l || localStorage.getItem("shag-lang")) === "ar" ? 1 : 0; } catch (e) { L = H.l === "ar" ? 1 : 0; }
+  var $ = function (id) { return document.getElementById(id); };
+  function h(x) { return String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var X = {
+    h1: ["תיק ההטמעה שלנו: צוות, תלמידים וניהול", "ملف التطبيق الخاص بنا: الطاقم، الطلاب والإدارة"],
+    trk: ["שגרירי חדשנות · {t} · יחידה 7 · בקצב אישי", "سفراء الابتكار · {t} · الوحدة 7 · بوتيرة شخصية"],
+    k: ["מסלול הכלים", "مسار الأدوات"], h: ["מסלול ההובלה", "مسار القيادة"],
+    who: ["מה שתכתבו כאן נשמר לבד בתיק ההטמעה.", "ما تكتبونه هنا يُحفظ تلقائيًا في ملف التطبيق."],
+    nokey: ["פתחו את הדף מאדווה, כדי שהתיק של בית הספר ייטען ומה שתכתבו יישמר. בינתיים זה נשמר רק במחשב הזה.", "افتحوا الصفحة من أدفا، كي يُحمّل ملف المدرسة ويُحفظ ما تكتبونه. حاليًا يُحفظ فقط على هذا الحاسوب."],
+    foot: ["המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה", "الفضاء التربوي · إدارة التأهيل المهني وتطوير القوى العاملة · وزارة العمل"],
+    by: ["פותח על ידי", "تطوير"], prev: ["לשלב הקודם", "المرحلة السابقة"], next: ["סיימתי, לשלב הבא", "أنهيت، إلى المرحلة التالية"],
+    pos: ["שלב <b>{n}</b> מתוך {m} · {t}", "المرحلة <b>{n}</b> من {m} · {t}"], saved: ["נשמר", "حُفظ"], choose: ["בחרו", "اختاروا"],
+    pre: ["מולא מראש", "مُعبّأ مسبقًا"], load: ["טוענים את התיק שלכם…", "نحمّل ملفكم…"],
+    r_h: ["קוראים את מה שכבר כתוב, ובודקים שהכול נכון", "نقرأ ما كُتب حتى الآن، ونتأكد أن كل شيء صحيح"],
+    r_src: ["מהשאלון של תחילת השנה ומהיחידות הקודמות", "من استبيان بداية السنة ومن الوحدات السابقة"],
+    base: ["נקודת הפתיחה", "نقطة البداية"], need: ["הצורך שבחרתם", "الحاجة التي اخترتموها"], sol: ["הפתרון", "الحل"], acts: ["שלוש הפעולות", "الخطوات الثلاث"], tr: ["ההדרכה לצוות", "الإرشاد للطاقم"], charter: ["האמנה", "الميثاق"],
+    none: ["עוד לא נכתב. אפשר להמשיך גם בלי זה.", "لم يُكتب بعد. يمكن المتابعة بدونه."],
+    basefew: ["אין לנו מספיק תשובות לשאלון. ביעדים תכתבו בעצמכם את המספר של היום.", "ليست لدينا إجابات كافية على الاستبيان. في الأهداف ستكتبون بأنفسكم الرقم الحالي."],
+    basetxt: ["{n} מורים ענו. {w} משתמשים ב-AI כל שבוע או יותר, {c} הפעילו תלמידים עם AI בחודש שלפני השאלון, {r} יודעים מה מותר ומה אסור בבית הספר, ו-{s} אומרים שבצוות משתפים ולומדים יחד.", "أجاب {n} معلمين. {w} يستخدمون AI كل أسبوع أو أكثر، {c} شغّلوا طلابًا مع AI في الشهر الذي سبق الاستبيان، {r} يعرفون ما المسموح وما الممنوع في المدرسة، و-{s} يقولون إن الطاقم يتشارك ويتعلم معًا."],
+    okq: ["הכול עדיין נכון?", "هل ما زال كل شيء صحيحًا؟"], fix: ["מה לתקן?", "ما الذي يجب تصحيحه؟"], fixph: ["למשל: ההדרכה נדחתה לסוף ינואר", "مثلًا: تأجل الإرشاد إلى نهاية كانون الثاني"],
+    s_h: ["מעדכנים מה קרה מאז", "نحدّث ما حدث منذ ذلك الحين"], s_a: ["שלוש הפעולות שלכם", "خطواتكم الثلاث"], actn: ["פעולה {i}", "الخطوة {i}"], actph: ["למשל: מפגש שיתוף פעם בחודש", "مثلًا: لقاء مشاركة مرة في الشهر"],
+    trq: ["ההדרכה לצוות התקיימה?", "هل تم الإرشاد للطاقم؟"], trplan: ["התאריך שקבעתם: {d}", "التاريخ الذي حددتموه: {d}"], trn: ["כמה מורים השתתפו?", "كم معلمًا شارك؟"], trt: ["כמה מהם ניסו משהו אחריה?", "كم منهم جرّب شيئًا بعده؟"],
+    trhint: ["לא יודעים כמה ניסו? שואלים בקבוצת הצוות: \"מי ניסה משהו מאז ההדרכה? סמנו לייק\".", "لا تعرفون كم جرّبوا؟ اسألوا في مجموعة الطاقم: \"من جرّب شيئًا منذ الإرشاد؟ ضعوا إعجابًا\"."], trnew: ["מתי ההדרכה תתקיים?", "متى سيتم الإرشاد؟"],
+    g1: ["1. בוחרים מה מודדים", "1. نختار ماذا نقيس"], g1one: ["1. מה מודדים", "1. ماذا نقيس"], g2: ["2. קובעים את היעד", "2. نحدد الهدف"], g3: ["3. מה עושים כדי להגיע לשם", "3. ماذا نفعل كي نصل إلى هناك"],
+    now: ["היום", "اليوم"], till: ["עד מפגש 10", "حتى اللقاء 10"], of: ["{b} מתוך {n}", "{b} من {n}"], first: ["בוחרים קודם מה מודדים", "نختار أولًا ماذا نقيس"], today: ["היום: {b}", "اليوم: {b}"],
+    nowhow: ["לא יודעים? שואלים בישיבת הצוות או בקבוצה, וסופרים כמה הרימו יד.", "لا تعرفون؟ اسألوا في اجتماع الطاقم أو في المجموعة، وعدّوا الأيدي."],
+    dot: ["כל נקודה היא מורה אחד מתוך {n} שענו. ", "كل نقطة هي معلم واحد من {n} أجابوا. "], leg: ["מלא: היום. מקווקו: מה שנוסיף עד מפגש 10.", "ممتلئ: اليوم. متقطع: ما سنضيفه حتى اللقاء 10."], low: ["היעד צריך להיות גבוה מהמספר של היום.", "يجب أن يكون الهدف أعلى من الرقم الحالي."], high: ["היעד גבוה ממספר המורים שענו.", "الهدف أعلى من عدد المعلمين الذين أجابوا."],
+    act: ["פעולה אחת", "خطوة واحدة"], whoq: ["מי אחראי/ת", "من المسؤول/ة"], whohint: ["כותבים תפקיד, בלי שמות", "نكتب الوظيفة، بدون أسماء"], whoph: ["למשל: רכז/ת התקשוב ושני מורים מובילים", "مثلًا: مركّز/ة الحوسبة ومعلمان قائدان"], when: ["מתי מתחילים", "متى نبدأ"], know: ["איך נדע שהגענו:", "كيف نعرف أننا وصلنا:"],
+    mng: ["את השלב הזה ממלאים בשיחה קצרה עם המנהל/ת.", "نملأ هذه المرحلة في حديث قصير مع المدير/ة."], other: ["משהו אחר", "شيء آخر"], otherq: ["מה מודדים?", "ماذا نقيس؟"], otherph: ["משהו שאפשר לספור. למשל: דוחות שמוכנים בזמן", "شيء يمكن عدّه. مثلًا: تقارير جاهزة في الوقت"], agree: ["מה סוכם עם ההנהלה", "ما اتُّفق عليه مع الإدارة"], agph: ["למשל: 10 דקות בכל ישיבת צוות מוקדשות ל-AI", "مثلًا: 10 دقائق في كل اجتماع طاقم مخصصة لـ AI"],
+    f_h: ["עוברים על התיק ומגישים", "نراجع الملف ونسلّم"], notyet: ["עוד לא מולא", "لم يُملأ بعد"], fromto: ["מ-{a} ל-{b}", "من {a} إلى {b}"], starts: ["מתחילים ב-{d}", "نبدأ في {d}"], agreed: ["סוכם עם ההנהלה: ", "اتُّفق مع الإدارة: "],
+    fold: ["איפה שמורים החומרים?", "أين تُحفظ المواد؟"], foldh: ["לא חובה. מקום אחד לכל התוצרים, שכל הצוות מכיר", "ليس إلزاميًا. مكان واحد لكل النواتج، يعرفه كل الطاقم"], foldph: ["קישור לתיקייה המשותפת", "رابط المجلد المشترك"],
+    left: ["נשאר להשלים:", "بقي إكمال:"], send: ["הגשת התיק", "تسليم الملف"], sent: ["התיק הוגש ב-{d}. בהמשך ניפגש לשיחה אישית ונעבור עליו יחד.", "سُلّم الملف في {d}. لاحقًا سنلتقي في حديث شخصي ونراجعه معًا."], due: ["הגשה עד {d}. אפשר לתקן גם אחרי ההגשה, והתיקון נשמר לבד.", "التسليم حتى {d}. يمكن التعديل بعد التسليم أيضًا، والتعديل يُحفظ تلقائيًا."],
+    fb: ["איך הייתה היחידה? לא חובה", "كيف كانت الوحدة؟ ليس إلزاميًا"], fbr: ["1 לא טובה · 5 מצוינת", "1 ليست جيدة · 5 ممتازة"], fbs: ["איפה נתקעתם, או מה היה חסר?", "أين علقتم، أو ماذا كان ينقص؟"], sending: ["שולחים…", "نرسل…"]
+  };
+  function tx(k, o) { var s = X[k][L]; Object.keys(o || {}).forEach(function (a) { s = s.split("{" + a + "}").join(o[a]); }); return s; }
+  var STEPS = [["קוראים את התיק", "نقرأ الملف"], ["מה קרה מאז", "ماذا حدث منذ ذلك الحين"], ["יעד לצוות", "هدف للطاقم"], ["יעד לתלמידים", "هدف للطلاب"], ["יעד לניהול", "هدف للإدارة"], ["התיק המלא והגשה", "الملف الكامل والتسليم"]];
+  var COL = ["var(--ink)", "var(--ink)", "var(--a)", "var(--a2)", "var(--a4)", "var(--ok)"];
+  /* האפשרויות נשמרות תמיד בעברית. b = המדד בנתוני השאלון */
+  var G = {
+    s: { n: ["צוות", "الطاقم"], h: ["מה ישתנה בצוות עד מפגש 10?", "ماذا سيتغير في الطاقم حتى اللقاء 10؟"], ph: ["למשל: מפגש שיתוף של 20 דקות פעם בחודש, בתוך ישיבת צוות", "مثلًا: لقاء مشاركة لمدة 20 دقيقة مرة في الشهر، ضمن اجتماع الطاقم"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
+      m: [["מורים שאומרים שבצוות משתפים ולומדים יחד על AI", "معلمون يقولون إن الطاقم يتشارك ويتعلم معًا عن AI", "share"], ["מורים שיודעים מה מותר ומה אסור בבית הספר", "معلمون يعرفون ما المسموح وما الممنوع في المدرسة", "rules"], ["מורים שמשתמשים ב-AI כל שבוע או יותר", "معلمون يستخدمون AI كل أسبوع أو أكثر", "week"]] },
+    t: { n: ["תלמידים", "الطلاب"], h: ["מה ישתנה אצל התלמידים עד מפגש 10?", "ماذا سيتغير لدى الطلاب حتى اللقاء 10؟"], ph: ["למשל: כל מורה בקבוצה המובילה מעביר/ה פעילות אחת עם AI בכיתה", "مثلًا: كل معلم/ة في المجموعة القائدة يقدّم/تقدّم فعالية واحدة مع AI في الصف"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
+      m: [["מורים שהפעילו תלמידים עם AI בחודש האחרון", "معلمون شغّلوا طلابًا مع AI في الشهر الأخير", "cls"]] },
+    m: { n: ["ניהול", "الإدارة"], h: ["מה ישתנה בניהול עד מפגש 10?", "ماذا سيتغير في الإدارة حتى اللقاء 10؟"], ph: ["למשל: מכינים כל סיכום ישיבה עם הסקיל ממפגש 6, ובודקים אותו לפני ששולחים", "مثلًا: نُعدّ كل ملخص اجتماع بمساعدة المهارة من اللقاء 6، ونفحصه قبل الإرسال"], ev: ["סופרים כמה כאלה היו עד מפגש 10", "نعدّ كم كان منها حتى اللقاء 10"],
+      m: [["סיכומי ישיבות צוות שיוצאים באותו יום", "ملخصات اجتماعات الطاقم التي تُرسل في اليوم نفسه"], ["הודעות להורים שהוכנו בעזרת AI ונבדקו לפני שליחה", "رسائل للأهل أُعدّت بمساعدة AI وفُحصت قبل الإرسال"], ["מסמכי תכנון שההנהלה הכינה בעזרת AI", "مستندات تخطيط أعدّتها الإدارة بمساعدة AI"]] }
+  };
+  var STATES = [["עוד לא התחלנו", "لم نبدأ بعد"], ["התחלנו", "بدأنا"], ["סיימנו", "أنهينا"], ["ירד מהתוכנית", "أُزيلت من الخطة"]];
+
+  var LS = "tik-s7-" + (K || "local"), st = {}, chap = {}, base = null, ready = !K, cur = 0;
+  try { st = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) {}
+  cur = Math.max(0, Math.min(5, (+H.p || +st._p || 1) - 1));
+  function val(k) { return String(st[k] == null ? "" : st[k]).trim(); }
+  function iso(x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x); return m ? +m[3] + "." + +m[2] + "." + m[1].slice(2) : x; }
+  function store() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} }
+  function post(o) { return fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(o), keepalive: true }); }
+  var tmr = 0, dirty = false;
+  function push() {
+    clearTimeout(tmr); if (!dirty) return Promise.resolve(); dirty = false;
+    if (!K) return Promise.resolve();
+    return post({ kind: "tik", track: T, s: S, k: K, name: H.n || "", school: H.sc || "", value: st })
+      .then(function () { $("saved").classList.add("on"); setTimeout(function () { $("saved").classList.remove("on"); }, 1200); }, function () { dirty = true; });
+  }
+  function save() { st.track = T === "h" ? "הובלה" : "כלים"; st.lang = L ? "ערבית" : "עברית"; store(); dirty = true; clearTimeout(tmr); tmr = setTimeout(push, 1200); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) push(); });
+
+  /* המדד שנבחר, והמספר של היום: מהשאלון, או מה שהרכז/ת כתבו */
+  function meas(g) { if (g === "t") return G.t.m[0]; var v = val(g + "_m"); return G[g].m.filter(function (m) { return m[0] === v; })[0] || null; }
+  function auto(g) { var m = meas(g); return base && m && m[2] ? base[m[2]] : null; }
+  function now(g) { var a = auto(g); return a !== null ? a : val(g + "_now") === "" ? null : +val(g + "_now"); }
+  function mname(g) { var m = meas(g); return m ? m[L] : val(g + "_m") === "אחר" ? val("m_other") : ""; }
+
+  function field(id, label, small, ph, area) {
+    return '<label class="f">' + label + (small ? "<small>" + small + "</small>" : "") + (area ? '<textarea data-k="' + id + '" placeholder="' + h(ph) + '">' + h(val(id)) + "</textarea>" : '<input type="text" data-k="' + id + '" placeholder="' + h(ph) + '" value="' + h(val(id)) + '">') + "</label>";
+  }
+  function num(id, label) { return '<label class="f">' + label + '<input type="number" inputmode="numeric" min="0" max="999" data-k="' + id + '" value="' + h(val(id)) + '"></label>'; }
+  function date(id, label) { return '<label class="f">' + label + '<input type="date" data-k="' + id + '" value="' + h(val(id)) + '"></label>'; }
+  function opts(id, list) { return '<div class="opts">' + list.map(function (o) { return '<button type="button" class="opt" data-o="' + id + '" data-v="' + h(o[0]) + '" aria-pressed="' + (val(id) === o[0]) + '">' + h(o[1]) + "</button>"; }).join("") + "</div>"; }
+  function pre() { return ' <span class="src">' + tx("pre") + "</span>"; }
+  function dots(g) {
+    var b = now(g), goal = +val(g + "_goal") || 0, N = base && auto(g) !== null ? base.n : 0, n = N || Math.min(Math.max(goal, b || 0), 60), s = "";
+    if (b === null) return "";
+    for (var i = 0; i < n; i++) s += '<i class="' + (i < b ? "n" : i < goal ? "g" : "") + '"></i>';
+    var msg = goal > b ? (N && goal > N ? tx("high") : tx("leg")) : val(g + "_goal") !== "" ? tx("low") : "";
+    return '<div class="pd" aria-hidden="true">' + s + '</div><div class="leg">' + (N ? tx("dot", { n: N }) : "") + msg + "</div>";
+  }
+
+  function vRead() {
+    if (!ready) return "<h2>" + tx("r_h") + "</h2><p>" + tx("load") + "</p>";
+    var c3 = chap["3"] || {}, c2 = chap["2"] || {}, c5 = chap["5"] || {}, c6 = chap["6"] || {};
+    var a = [1, 2, 3].map(function (i) { return val("act" + i); }).filter(String).join("\n");
+    var tr = [c5.trtopic, c5.trdate ? iso(c5.trdate) : ""].filter(Boolean).join(" · ");
+    var rows = [["base", base ? tx("basetxt", { n: base.n, w: base.week, c: base.cls, r: base.rules, s: base.share }) : tx("basefew")],
+      ["need", c5.needt || c3.needt || c2.needt || c2.need], ["sol", c3.adopt], ["acts", a], ["tr", tr], ["charter", c6.clauses]];
+    return "<h2>" + tx("r_h") + "</h2><p>" + pre() + " " + tx("r_src") + '</p><dl class="dl">' + rows.map(function (r) {
+      return "<dt>" + tx(r[0]) + '</dt><dd style="white-space:pre-line;overflow-wrap:anywhere">' + (r[1] ? h(r[1]) : '<span class="leg">' + tx("none") + "</span>") + "</dd>"; }).join("") +
+      "</dl><h3>" + tx("okq") + "</h3>" + opts("ok", [["כן", L ? "نعم، كل شيء صحيح" : "כן, הכול נכון"], ["צריך לתקן", L ? "يجب التصحيح" : "צריך לתקן"]]) +
+      (val("ok") === "צריך לתקן" ? field("fix", tx("fix"), "", tx("fixph"), 1) : "");
+  }
+  function vSince() {
+    var c5 = chap["5"] || {}, had = chap["3"] || chap["5"] || chap["2"] || {};
+    var s = "<h2>" + tx("s_h") + "</h2><h3>" + tx("s_a") + "</h3>";
+    [1, 2, 3].forEach(function (i) {
+      var own = !(had["act" + i] || c5["act" + i]);
+      s += '<div class="row">' + (own ? '<input type="text" data-k="act' + i + '" aria-label="' + tx("actn", { i: i }) + '" placeholder="' + tx("actn", { i: i }) + ". " + h(tx("actph")) + '" value="' + h(val("act" + i)) + '">' : "<span>" + h(val("act" + i)) + "</span>") +
+        '<select data-k="state' + i + '" aria-label="' + tx("actn", { i: i }) + '"><option value="">' + tx("choose") + "</option>" + STATES.map(function (o) { return '<option value="' + o[0] + '"' + (val("state" + i) === o[0] ? " selected" : "") + ">" + o[L] + "</option>"; }).join("") + "</select></div>";
+    });
+    s += "<h3>" + tx("trq") + "</h3>" + (c5.trdate ? '<p class="leg">' + tx("trplan", { d: iso(c5.trdate) }) + "</p>" : "") + opts("trheld", [["כן", L ? "نعم" : "כן"], ["עוד לא", L ? "ليس بعد" : "עוד לא"]]);
+    if (val("trheld") === "כן") s += '<div class="pair">' + num("trn", tx("trn")) + num("trt", tx("trt")) + '</div><p class="leg">' + tx("trhint") + "</p>";
+    if (val("trheld") === "עוד לא") s += date("trdate2", tx("trnew"));
+    return s;
+  }
+  function vGoal(g) {
+    var d = G[g], a = auto(g), s = "<h2>" + d.h[L] + "</h2>";
+    if (g === "m") s += '<p class="tip">' + tx("mng") + "</p>";
+    if (g === "t") s += "<h3>" + tx("g1one") + "</h3><p>" + d.m[0][L] + "</p>";
+    else s += "<h3>" + tx("g1") + "</h3>" + opts(g + "_m", d.m.map(function (m) { return [m[0], m[L] + (base && m[2] ? " (" + tx("today", { b: base[m[2]] }) + ")" : "")]; }).concat(g === "m" ? [["אחר", tx("other")]] : []));
+    if (g === "m" && val("m_m") === "אחר") s += field("m_other", tx("otherq"), "", tx("otherph"));
+    s += "<h3>" + tx("g2") + '</h3><div class="pair">';
+    if (a !== null) s += '<div><label class="f">' + tx("now") + pre() + '</label><div class="today">' + tx("of", { b: a, n: base.n }) + "</div></div>";
+    else if (g === "s" && !meas(g)) s += '<div><label class="f">' + tx("now") + '</label><div class="today">' + tx("first") + "</div></div>";
+    else s += num(g + "_now", tx("now"));
+    s += num(g + "_goal", tx("till")) + "</div>" + (a === null && g !== "m" && meas(g) ? '<p class="leg">' + tx("nowhow") + "</p>" : "") + '<div id="pd" aria-live="polite">' + dots(g) + "</div>";
+    s += "<h3>" + tx("g3") + "</h3>" + field(g + "_act", tx("act"), "", d.ph[L], 1) + field(g + "_who", tx("whoq"), tx("whohint"), tx("whoph")) + date(g + "_when", tx("when"));
+    if (g === "m") s += field("m_agree", tx("agree"), "", tx("agph"), 1);
+    return s + '<p style="margin-top:16px"><b>' + tx("know") + "</b> " + d.ev[L] + "</p>";
+  }
+  function goalOk(g) {
+    var b = now(g);
+    return !!mname(g) && b !== null && +val(g + "_goal") > b && !!val(g + "_act") && !!val(g + "_who") && !!val(g + "_when") && (g !== "m" || !!val("m_agree"));
+  }
+  function missing() {
+    var m = [];
+    if (!val("ok")) m.push(0);
+    if (!val("trheld") || [1, 2, 3].some(function (i) { return val("act" + i) && !val("state" + i); })) m.push(1);
+    ["s", "t", "m"].forEach(function (g, i) { if (!goalOk(g)) m.push(i + 2); });
+    return m;
+  }
+  function vFull() {
+    var miss = missing();
+    return "<h2>" + tx("f_h") + "</h2>" + ["s", "t", "m"].map(function (g, i) {
+      var b = now(g), ok = mname(g) && b !== null && val(g + "_goal");
+      return '<div class="sum" style="--c:' + COL[i + 2] + '"><div class="nm">' + G[g].n[L] + "</div>" + (ok ? "<b>" + h(mname(g)) + ": " + tx("fromto", { a: b, b: h(val(g + "_goal")) }) + "</b><br>" + h(val(g + "_act")) + '<div class="leg">' + h(val(g + "_who")) + (val(g + "_when") ? " · " + tx("starts", { d: iso(val(g + "_when")) }) : "") + "</div>" : '<span class="leg">' + tx("notyet") + "</span>") +
+        (g === "m" && val("m_agree") ? tx("agreed") + h(val("m_agree")) : "") + "</div>"; }).join("") +
+      field("folder", tx("fold"), tx("foldh"), tx("foldph")) +
+      (miss.length ? '<div class="warn"><b>' + tx("left") + '</b><div class="opts">' + miss.map(function (i) { return '<button type="button" class="opt" data-n="' + i + '">' + STEPS[i][L] + "</button>"; }).join("") + "</div></div>"
+        : '<button type="button" class="btn ok" id="submit" style="margin-inline:0">' + tx("send") + "</button>") +
+      '<p class="sub" role="status">' + (val("submitted") ? tx("sent", { d: h(val("submitted")) }) : "") + '</p><p class="leg">' + tx("due", { d: DUE[T] }) + "</p>" +
+      '<details class="more"' + (val("submitted") ? " open" : "") + "><summary>" + tx("fb") + "</summary><p>" + tx("fbr") + "</p>" + opts("fb_rate", ["1", "2", "3", "4", "5"].map(function (x) { return [x, x]; })) + field("fb_stuck", tx("fbs"), "", "", 1) + "</details>";
+  }
+  var V = [vRead, vSince, function () { return vGoal("s"); }, function () { return vGoal("t"); }, function () { return vGoal("m"); }, vFull];
+
+  function draw(top) {
+    $("m").innerHTML = '<section class="step" style="--c:' + COL[cur] + '">' + V[cur]() + "</section>";
+    $("pos").innerHTML = tx("pos", { n: cur + 1, m: 6, t: STEPS[cur][L] });
+    $("dots").innerHTML = STEPS.map(function (s, i) { return '<button type="button" data-n="' + i + '" aria-label="' + s[L] + '" class="' + (i === cur ? "cur" : i < cur ? "done" : "") + '"></button>'; }).join("");
+    $("prev").style.visibility = cur ? "visible" : "hidden"; $("next").hidden = $("topNext").hidden = cur === 5;
+    if (top) window.scrollTo(0, 0);
+  }
+  function go(n) {
+    cur = Math.max(0, Math.min(5, n)); st._p = cur + 1; store(); push(); draw(true);
+    history.replaceState(null, "", (location.hash.replace(/&?p=\d+/, "") || "#") + "&p=" + (cur + 1));
+  }
+  function shell() {
+    document.documentElement.lang = L ? "ar" : "he";
+    ["h1", "nokey", "foot", "by", "prev", "saved"].forEach(function (k) { $(k).textContent = tx(k); });
+    $("next").textContent = $("topNext").textContent = tx("next");
+    $("trk").textContent = tx("trk", { t: tx(T) });
+    $("who").textContent = (H.sc ? H.sc + " · " : "") + tx("who");
+    $("nokey").hidden = !!K;
+    document.querySelectorAll("[data-ar]").forEach(function (e) { if (e.dataset.he === undefined) e.dataset.he = e.innerHTML; e.innerHTML = L ? e.dataset.ar : e.dataset.he; });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.lang === "ar") === !!L)); });
+    draw();
+  }
+
+  $("next").onclick = $("topNext").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  document.querySelector(".lang").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; L = b.dataset.lang === "ar" ? 1 : 0; try { localStorage.setItem("shag-lang", b.dataset.lang); } catch (x) {} shell(); };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.n !== undefined) go(+b.dataset.n);
+    else if (b.dataset.o) {
+      var k = b.dataset.o; st[k] = b.dataset.v; snap(); save(); draw();
+      var same = document.querySelector('[data-o="' + k + '"][aria-pressed=true]'); if (same) same.focus({ preventScroll: true });
+      if (k === "fb_rate") post({ kind: "feedback", track: T, s: S, cid: cid(), value: { rate: b.dataset.v, good: "", change: val("fb_stuck") } }).catch(function () {});
+    } else if (b.id === "submit") submit();
+  });
+  document.addEventListener("input", function (e) {
+    var k = e.target.dataset && e.target.dataset.k; if (!k) return;
+    st[k] = e.target.value; snap(); save();
+    if ($("pd")) $("pd").innerHTML = dots(["s", "t", "m"][cur - 2]);
+  });
+  /* המספר של היום נשמר גם כשהוא מהשאלון, כדי שבמפגש 10 תהיה השוואה לאותה נקודה */
+  function snap() {
+    ["s", "t"].forEach(function (g) { var a = auto(g); if (a !== null) { st[g + "_now"] = String(a); st[g + "_of"] = String(base.n); } });
+    st.t_m = G.t.m[0][0];
+  }
+  function cid() { try { var c = localStorage.getItem("shag-cid"); if (!c) { c = "c" + Math.random().toString(36).slice(2, 10); localStorage.setItem("shag-cid", c); } return c; } catch (e) { return "c" + Date.now(); } }
+  function rid() { var a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", r = crypto.getRandomValues(new Uint8Array(32)), s = ""; for (var i = 0; i < 32; i++) s += a[r[i] % a.length]; return s; }
+  function relay(o) { var id = rid(); o.id = id; return post(o).then(function () { return fetch(RELAY + "?src=shaglive&id=" + id, { mode: "no-cors" }); }); }
+  function submit() {
+    var d = new Date(); st.submitted = d.getDate() + "." + (d.getMonth() + 1); snap(); save();
+    push().then(function () { if (K) return relay({ kind: "submit", track: T, s: S, k: K, name: H.n || "", school: H.sc || "", value: st }); }).catch(function () {});
+    draw();
+  }
+
+  var modal = $("stuck");
+  $("stuckOpen").onclick = function () { $("stuckStep").value = STEPS[cur][L]; $("stuckOk").hidden = true; modal.hidden = false; $("stuckMsg").focus(); };
+  $("stuckClose").onclick = function () { modal.hidden = true; };
+  $("stuckSend").onclick = function () {
+    var msg = $("stuckMsg"), btn = this, o = btn.textContent; if (!msg.value.trim()) { msg.focus(); return; }
+    btn.textContent = tx("sending"); btn.disabled = true;
+    relay({ kind: "stuck", track: T, s: S, name: H.n || "", school: H.sc || "", step: STEPS[cur][0], msg: msg.value, lang: L ? "ערבית" : "עברית" })
+      .catch(function () {}).then(function () { btn.textContent = o; btn.disabled = false; msg.value = ""; $("stuckOk").hidden = false; });
+  };
+
+  /* התיק והשאלון נטענים לפי המפתח האישי. מהשאלון נשמרים בדף רק סיכומים, בלי שמות ובלי טקסט חופשי */
+  function get(u) { return fetch(u, { credentials: "omit" }).then(function (r) { return r.json(); }); }
+  shell();
+  if (K) {
+    var p1 = get(API + "?api=tik&k=" + encodeURIComponent(K)).then(function (d) {
+      chap = (d && d.s) || {};
+      var mine = chap["7"] || {};
+      Object.keys(mine).forEach(function (k) { if (k !== "_p" && (st[k] === undefined || st[k] === "")) st[k] = mine[k]; });
+      [1, 2, 3].forEach(function (i) { ["5", "3", "2"].forEach(function (n) { var x = chap[n] && chap[n]["act" + i]; if (!val("act" + i) && x) st["act" + i] = x; }); });
+    }).catch(function () {});
+    var p2 = get(MIPUI + "?action=me&k=" + encodeURIComponent(K)).then(function (me) {
+      if (!me || !me.ok || !me.s) return;
+      return get(MIPUI + "?action=results&s=" + encodeURIComponent(me.s) + "&k=" + encodeURIComponent(K)).then(function (r) {
+        var a = ((r && r.rows) || []).filter(function (x) { return !x.test; }), c = function (f) { return a.filter(f).length; };
+        if (a.length < MIN) return;
+        base = { n: a.length, week: c(function (x) { return x.freq === "week" || x.freq === "day"; }), cls: c(function (x) { return /^c[123]$/.test(x["class"]); }), rules: c(function (x) { return x.r3 >= 4; }), share: c(function (x) { return x.sc2 >= 4; }) };
+      });
+    }).catch(function () {});
+    Promise.all([p1, p2]).then(function () {
+      /* אחרי ההגשה נקודת הפתיחה קפואה: תשובות חדשות לשאלון לא מזיזות אותה */
+      var B = ["n", "week", "cls", "rules", "share"];
+      if (val("submitted") && val("b_n")) { base = {}; B.forEach(function (k) { base[k] = +val("b_" + k) || 0; }); }
+      else if (base) B.forEach(function (k) { st["b_" + k] = String(base[k]); });
+      ready = true; store();
+      /* לא מציירים מחדש באמצע הקלדה */
+      var f = document.activeElement; if (!(f && f.dataset && f.dataset.k)) draw(); else f.addEventListener("blur", function () { draw(); }, { once: true });
+    });
+  }
+})();
+</script>
+</body>
+</html>

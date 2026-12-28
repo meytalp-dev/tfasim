@@ -30,6 +30,7 @@
   EXT_PAGE[3] = "mifgash-03/";
   /* 25.11.26: יחידה 5 א-סינכרונית (כמו ב-shell.js), דף אחד לשני המסלולים, בלי מצגת */
   EXT_PAGE[5] = "mifgash-05/";
+  EXT_PAGE[7] = "mifgash-07/";  /* 28.12.26: יחידה 7, תיק ההטמעה */
   /* 16.11.26: מפגש 4 (כמו ב-shell.js): index.html = מצגת, melave.html = דף מלווה. התשובות לא נאספות בשרת */
   EXT_PAGE[4] = "mifgash-04/";
   /* 12.12.26: מפגש 6 (כמו ב-shell.js): רק במסלול הכלים. בהובלה מפגש 6 (23.12) הוא מפגש אחר */
@@ -70,7 +71,7 @@
   var LIVE_DASH = "https://script.google.com/macros/s/AKfycbzU6x3p0jRew7eCqj0MK_fi3wecmlTuNXBd5KwokCEsooDZEz84IM699hlz9-LzkAQB/exec";
   function extUrl(tr, num, view) {
     if (Number(num) === 2 && tr === "הובלה") return "mifgash-02/" + (view === "deck" ? "h-deck.html" : "h.html");
-    if (Number(num) === 3 || Number(num) === 5) return EXT_PAGE[num] + "#t=" + (tr === "הובלה" ? "h" : "k");
+    if (Number(num) === 3 || Number(num) === 5 || Number(num) === 7) return EXT_PAGE[num] + "#t=" + (tr === "הובלה" ? "h" : "k");
     if (Number(num) === 4) return "mifgash-04/" + (view === "deck" ? "index.html" : "melave.html") + "#t=" + (tr === "הובלה" ? "h" : "k");
     if (Number(num) === 6) return "mifgash-06/" + (view === "deck" ? "index.html" : "melave.html") + (tr === "הובלה" ? "#t=h" : "");
     return EXT_PAGE[num] ? EXT_PAGE[num] + "?v=" + (view || "comp") + "&t=" + (tr === "הובלה" ? "h" : "k") : "";
@@ -887,6 +888,15 @@
       req: [["plan_url", "תוכנית"], ["vid_url", "סרטון"], ["act_url", "פעילות"], ["trdate", "תאריך ההדרכה"],
         ["done1", "פעולה 1"], ["next1", "פעולה 1"], ["done2", "פעולה 2"], ["next2", "פעולה 2"], ["done3", "פעולה 3"], ["next3", "פעולה 3"]],
       fb: [["fb_rate", "דירוג"], ["fb_clear", "ההוראות היו ברורות?"], ["fb_stuck", "איפה נתקעו"]]
+    },
+    /* 28.12.26: יחידה 7: שלושה יעדים. לכל יעד: מה מודדים, מ-כמה ל-כמה, הפעולה, מי ומתי */
+    7: {
+      goals: [["s", "יעד לצוות"], ["t", "יעד לתלמידים"], ["m", "יעד לניהול"]],
+      main: [["m_agree", "מה סוכם עם ההנהלה"]],
+      more: [["fix", "מה ביקשו לתקן בתיק"], ["act1", "פעולה 1"], ["state1", "המצב"], ["act2", "פעולה 2"], ["state2", "המצב"], ["act3", "פעולה 3"], ["state3", "המצב"],
+        ["trheld", "ההדרכה התקיימה"], ["trn", "כמה השתתפו"], ["trt", "כמה ניסו אחריה"], ["trdate2", "תאריך חדש להדרכה"], ["folder", "איפה החומרים"]],
+      req: [["trheld", "מה קרה מאז"], ["s_goal", "יעד לצוות"], ["t_goal", "יעד לתלמידים"], ["m_goal", "יעד לניהול"], ["m_agree", "מה סוכם עם ההנהלה"]],
+      fb: [["fb_rate", "דירוג"], ["fb_stuck", "איפה נתקעו"]]
     }
   };
   function subIso(x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(x)); return m ? +m[3] + "." + +m[2] + "." + m[1] : str(x); }
@@ -987,6 +997,11 @@
     if (it.state === "השלים") tags += '<span class="a-tag ok">השלים</span>';
     if (/^ar/i.test(str(it.lang))) tags += '<span class="a-tag">הדף בערבית</span>';
     var dl = "";
+    if (V.goals) V.goals.forEach(function (g) {
+      var p = g[0] + "_", mm = str(f[p + "m"]) === "אחר" ? str(f.m_other) : str(f[p + "m"]);
+      dl += "<dt>" + esc(g[1]) + "</dt><dd>" + (str(f[p + "goal"]) ? "<b>" + esc(mm) + ": מ-" + esc(str(f[p + "now"]) || "?") + " ל-" + esc(f[p + "goal"]) + "</b><br>" + esc(f[p + "act"]) +
+        '<br><small class="a-meta">' + esc([str(f[p + "who"]), subIso(f[p + "when"])].filter(String).join(" · ")) + "</small>" : '<span class="a-empty">לא מולא</span>') + "</dd>";
+    });
     V.main.forEach(function (m) { var v = m[2] === "date" ? subIso(f[m[0]]) : str(f[m[0]]); dl += "<dt>" + esc(m[1]) + "</dt><dd>" + (v ? esc(v) : '<span class="a-empty">לא מולא</span>') + "</dd>"; });
     /* 25.11.26: יחידה 5 — לכל פעולה: מה עשו, מה יעשו, מתי ועם מי; ושלושה קישורים לתוצרים */
     if (V.acts5) {
@@ -1000,12 +1015,12 @@
       dl += "<dt>3 הפעולות</dt><dd>" + (a5 ? '<ol class="a-acts">' + a5 + "</ol>" : '<span class="a-empty">לא מולאו</span>') + "</dd>";
       V.links.forEach(function (l) { var v = str(f[l[0]]); dl += "<dt>" + esc(l[1]) + "</dt><dd>" + (v ? subVal(v, true) : '<span class="a-miss">אין קישור</span>') + "</dd>"; });
     }
-    var acts = V.acts5 ? "" : V.acts.map(function (a, i) {
+    var acts = V.acts5 || V.goals ? "" : V.acts.map(function (a, i) {
       var v = str(f[a[0]]); if (!v) return "";
       var extra = [str(f[a[1]]) ? "מתי: " + esc(f[a[1]]) : '<span class="a-miss">בלי תאריך</span>', str(f[a[2]]) ? "עם מי: " + esc(f[a[2]]) : '<span class="a-miss">בלי שותף/ה</span>'];
       return "<li>" + esc(v) + ' <small class="a-meta">· ' + extra.join(" · ") + "</small></li>";
     }).filter(String).join("");
-    if (!V.acts5) dl += "<dt>3 הפעולות</dt><dd>" + (acts ? '<ol class="a-acts">' + acts + "</ol>" : '<span class="a-empty">לא מולאו</span>') + "</dd>";
+    if (!V.acts5 && !V.goals) dl += "<dt>3 הפעולות</dt><dd>" + (acts ? '<ol class="a-acts">' + acts + "</ol>" : '<span class="a-empty">לא מולאו</span>') + "</dd>";
     var nb = V.nb ? str(f[V.nb[0]]) : "";
     /* 3.11.26: קישור עריכה (notebook.google.com/notebook/...) לרוב לא פתוח לשיתוף; קישור שיתוף הוא notebooklm.link.google */
     var nbWarn = nb && /^https?:\/\//.test(nb) && !/notebooklm\.link\.google/.test(nb) ? ' <span class="a-tag warn" title="קישור עריכה. אם לא נפתח: לבקש שיתוף לכל מי שיש לו את הקישור">לבדוק שיתוף</span>' : "";
