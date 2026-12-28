@@ -1,6 +1,6 @@
 /* סל התוכניות · טופס המנהלים (28.12.26). כניסה בקוד למייל, מול השרת של נוער, אבל ההרשאה היא לסל בלבד (נאכף בשרת, Sal.js). אין כאן נתונים.
    ממלאים כמה תוכניות שרוצים ושולחים פעם אחת. מה שלא נשלח נשמר כטיוטה בדפדפן הזה.
-   ביצוע נשמר מיד (salDone). שינוי ותוכנית חדשה מחכים לאישור המפקח/ת (salChange).
+   ביצוע נשמר מיד, כל הסימונים בפנייה אחת (salDoneMany). שינוי ותוכנית חדשה מחכים לאישור המפקח/ת (salChange).
    אדמין, מטה ומפקחים: תצוגה מקדימה של הטופס, בלי שמירה */
 (function () {
   'use strict';
@@ -68,13 +68,28 @@
       var s = asked; asked = '';
       return r.ok && !semel && s && s !== r.school.semel && has(r.schools, s) ? api('salMine', { semel: s }) : r;
     });
+    /* בית ספר ידוע (מהקישור או מהבחירה): הוא נטען קודם, ורשימת בתי הספר מגיעה ברקע */
+    var first = semel || asked;
+    if (first) return api('salView', { semel: first }).then(function (v) {
+      if (!v.ok && !semel) { asked = ''; return fetchData(); }
+      if (v.ok && !schools.length) moreSchools(token);
+      return Object.assign(v, { schools: schools, name: 'תצוגה מקדימה' });
+    });
     var list = schools.length ? Promise.resolve({ ok: true, schools: schools }) : api('salAll', {});
     return list.then(function (r) {
       if (!r.ok) return r;
-      schools = r.schools.map(function (x) { return { semel: x.semel, name: x.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
-      if (!semel) semel = has(schools, asked) ? asked : schools[0].semel;
+      setSchools(r.schools);
+      if (!semel) semel = schools[0].semel;
       return api('salView', { semel: semel }).then(function (v) { return Object.assign(v, { schools: schools, name: 'תצוגה מקדימה' }); });
     });
+  }
+  function setSchools(l) { schools = l.map(function (x) { return { semel: x.semel, name: x.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); }); }
+  function moreSchools(tk) {
+    api('salAll', {}).then(function (r) { if (r.ok && token === tk && D) { setSchools(r.schools); D.schools = schools; pickSchool(); } }).catch(function () {});
+  }
+  function pickSchool() {
+    $('#viewSw').hidden = D.schools.length < 2;
+    $('#viewSel').innerHTML = D.schools.map(function (s) { return '<option value="' + esc(s.semel) + '"' + (s.semel === semel ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
   }
   function load() {
     document.body.classList.remove('at-login');
@@ -83,8 +98,7 @@
       if (!r.ok) { APP.innerHTML = '<div class="state">' + U.ic('info') + '<div><b>' + esc(errText(r)) + '</b><div class="btns"><button type="button" class="btn ghost" id="re">לנסות שוב</button></div></div></div>'; $('#re').onclick = load; return; }
       D = r; semel = r.school.semel; readDrafts();
       $('#userBar').hidden = false; $('#who').textContent = r.name; $('#hs').textContent = r.school.name;
-      $('#viewSw').hidden = r.schools.length < 2;
-      $('#viewSel').innerHTML = r.schools.map(function (s) { return '<option value="' + esc(s.semel) + '"' + (s.semel === semel ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
+      D.schools = schools.length ? schools : r.schools; pickSchool();
       comp = (U.COMP.filter(function (c) { return items(c[0]).length; })[0] || U.COMP[0])[0]; cur = '';
       draw(); window.scrollTo(0, 0);
     }).catch(function () {});
@@ -250,7 +264,8 @@
   });
   function take(r) { ['school', 'sum', 'stage', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
 
-  /* ===== שליחה: פריט אחרי פריט. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
+  /* ===== שליחה: כל סימוני הביצוע בפנייה אחת, ואחריהם הבקשות אחת אחת. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
+  function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', ok: y ? d.ok : '', go: d.go }; }
   function showErr(id, t) {
     var pid = pidOf(id), k = (prog(pid) || drafts[id]).k; if (k) comp = k;
     go(pid); $('#cmsg').textContent = t; $('#card').scrollIntoView({ block: 'center' });
@@ -267,21 +282,34 @@
       if (r.error !== 'network') { busy = false; keep(); if (drafts[id]) showErr(id, (n ? 'חלק מהעדכונים נשלחו. ' : '') + U.errText(r)); return; }
       return fetchData().then(function (x) { busy = false; if (x.ok) { take(x); dropSent(); } if (!Object.keys(drafts).length) return thanks(ok); draw(); U.toast('אין חיבור לשרת. מה שלא נשלח נשמר כאן, ואפשר ללחוץ שוב על שליחה.'); });
     };
+    var marks = ids.filter(function (id) { return drafts[id].m === 'mark'; });
+    ids = ids.filter(function (id) { return drafts[id].m !== 'mark'; });
+    var sendMarks = function () {
+      if (!marks.length) return next();
+      $('#cnt').textContent = marks.length === 1 ? 'שולחים עדכון אחד' : 'שולחים ' + marks.length + ' עדכונים';
+      return api('salDoneMany', { semel: semel, own: true, list: marks.map(markOut) }).then(function (r) {
+        if (!r.ok) return fail(marks[0], r);
+        take(r);
+        marks.forEach(function (id) { if (!r.bad.some(function (b) { return b.id === id; })) { delete drafts[id]; ok.done++; n++; } });
+        keep();
+        if (r.bad.length) { if (ok.done) api('salSync', { semel: semel, own: true }).catch(function () {}); return fail(r.bad[0].id, r.bad[0]); }
+        return next();
+      });
+    };
     var next = function () {
       var id = ids.shift();
       if (!id) { busy = false; keep(); if (ok.done) api('salSync', { semel: semel, own: true }).catch(function () {}); return thanks(ok); }
       n++; $('#cnt').textContent = 'שולחים ' + n + ' מתוך ' + (n + ids.length);
-      var d = drafts[id], base = { semel: semel, own: true }, isDone = d.m === 'mark', y = d.dn === 'y';
-      var x = isDone ? { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', ok: y ? d.ok : '', go: d.go } : { want: want(d), reason: clean(d.reason) };
+      var d = drafts[id], base = { semel: semel, own: true }, x = { want: want(d), reason: clean(d.reason) };
       if (d.m === 'edit') x.id = pidOf(id);
       if (d.again) x.again = d.again;
-      return api(isDone ? 'salDone' : 'salChange', Object.assign(base, x)).then(function (r) {
+      return api('salChange', Object.assign(base, x)).then(function (r) {
         if (!r.ok) { n--; return fail(id, r); }
-        take(r); delete drafts[id]; keep(); ok[isDone ? 'done' : 'ask']++;
+        take(r); delete drafts[id]; keep(); ok.ask++;
         return next();
       });
     };
-    next().catch(function () { busy = false; });
+    sendMarks().catch(function () { busy = false; });
   }
   function thanks(ok) {
     var li = [];
