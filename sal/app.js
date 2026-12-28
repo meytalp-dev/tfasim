@@ -1,8 +1,13 @@
-/* סל התוכניות · דף המנהלים (27.12.26). כניסה בקוד למייל, מול השרת של נוער, אבל ההרשאה היא לסל בלבד (נאכף בשרת, Sal.js). אין כאן נתונים */
+/* סל התוכניות · טופס המנהלים (28.12.26). כניסה בקוד למייל, מול השרת של נוער, אבל ההרשאה היא לסל בלבד (נאכף בשרת, Sal.js). אין כאן נתונים.
+   ממלאים כמה תוכניות שרוצים ושולחים פעם אחת. מה שלא נשלח נשמר כטיוטה בדפדפן הזה.
+   ביצוע נשמר מיד (salDone). שינוי ותוכנית חדשה מחכים לאישור המפקח/ת (salChange).
+   אדמין, מטה ומפקחים: תצוגה מקדימה של הטופס, בלי שמירה */
 (function () {
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycby5B1DZNqxs35dAZdDQIdh6PNzYHQ1MWQAqhDsxji_WnYKd8SXU_nR6Bj2zqS5eAX777Q/exec';
-  var KEY = 'noar_session', U = window.SalUI, esc = U.esc, APP = document.getElementById('app'), token = '', semel = '';
+  var KEY = 'noar_session', DRAFT = 'sal_draft_', DAY_MIN = '2026-07-01';
+  var U = window.SalUI, esc = U.esc, APP = document.getElementById('app'), token = '', semel = '';
+  var D = null, drafts = {}, comp = 'a', cur = '', preview = false, schools = [], busy = false;
   function $(s) { return document.querySelector(s); }
   var ERR = { network: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', badmail: 'כתובת המייל לא תקינה.', notlisted: 'המייל הזה לא ברשימה. אפשר לנסות מייל אחר שלך, או ללחוץ "נתקלתם בבעיה?" למטה.', closed: 'הכניסה עוד לא נפתחה. נעדכן במייל כשתיפתח.',
     cooldown: 'קוד נשלח לפני פחות מדקה. בודקים במייל (גם בספאם).', quota: 'הגענו למכסת הקודים להיום. מנסים שוב מחר.', expired: 'הקוד פג. שולחים קוד חדש.', badcode: 'הקוד לא נכון. מנסים שוב.', toomany: 'יותר מדי ניסיונות. שולחים קוד חדש.' };
@@ -12,14 +17,14 @@
     return (window.ApiRoute ? window.ApiRoute.url(API) : Promise.resolve(API)).then(function (u) {
       return fetch(u, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body });
     }).then(function (r) { return r.json(); }).catch(function () { if (window.ApiRoute) window.ApiRoute.failed(); return { ok: false, error: 'network' }; }).then(function (r) {
-      if (r && r.error === 'badsession') { logout(); U.toast('הכניסה פגה. נכנסים שוב.'); throw new Error('session'); }
+      if (r && r.error === 'badsession') { logout(); U.toast('הכניסה פגה. נכנסים שוב. מה שמילאתם נשמר כטיוטה.'); throw new Error('session'); }
       return r || { ok: false };
     });
   }
   function session() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.token && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
-  function logout() { try { localStorage.removeItem(KEY); } catch (e) {} token = ''; semel = ''; login(); }
+  function logout() { try { localStorage.removeItem(KEY); } catch (e) {} token = ''; semel = ''; D = null; drafts = {}; busy = false; login(); }
   $('#out').onclick = logout;
-  $('#viewSel').onchange = function () { semel = this.value; load(); };
+  $('#viewSel').onchange = function () { if (busy) { this.value = semel; return; } semel = this.value; load(); };
 
   function login() {
     $('#userBar').hidden = true; $('#hs').textContent = '';
@@ -49,34 +54,215 @@
       });
     };
   }
-  /* מפקחים ומטה: הסל שלהם בנוער */
+
+  /* ===== טעינה ===== */
   function start(s) {
-    if (s.me && !s.me.sal && (s.me.views || []).length) { location.replace('../noar/#/sal'); return; }
-    token = s.token; load();
+    token = s.token; schools = []; preview = !!(s.me && !s.me.sal && (s.me.views || []).length);
+    load();
+  }
+  function fetchData() {
+    if (!preview) return api('salMine', semel ? { semel: semel } : {});
+    var list = schools.length ? Promise.resolve({ ok: true, schools: schools }) : api('salAll', {});
+    return list.then(function (r) {
+      if (!r.ok) return r;
+      schools = r.schools.map(function (x) { return { semel: x.semel, name: x.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); });
+      if (!semel) semel = schools[0].semel;
+      return api('salView', { semel: semel }).then(function (v) { return Object.assign(v, { schools: schools, name: 'תצוגה מקדימה' }); });
+    });
   }
   function load() {
     document.body.classList.remove('at-login');
     APP.innerHTML = '<div class="loading">טוען…</div>';
-    api('salMine', semel ? { semel: semel } : {}).then(function (r) {
+    fetchData().then(function (r) {
       if (!r.ok) { APP.innerHTML = '<div class="state">' + U.ic('info') + '<div><b>' + esc(errText(r)) + '</b><div class="btns"><button type="button" class="btn ghost" id="re">לנסות שוב</button></div></div></div>'; $('#re').onclick = load; return; }
-      semel = r.school.semel;
+      D = r; semel = r.school.semel; readDrafts();
       $('#userBar').hidden = false; $('#who').textContent = r.name; $('#hs').textContent = r.school.name;
       $('#viewSw').hidden = r.schools.length < 2;
-      $('#viewSel').innerHTML = r.schools.map(function (s) { return '<option value="' + s.semel + '"' + (s.semel === semel ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
-      APP.innerHTML = '<p class="sm-lead">כדי לקבל את 35% הנותרים, עליכם להשלים ביצוע של 30% לפחות מסל התוכניות, לפני קבלת האישור לשלב הבא.</p><div class="page-head"><h1>' + esc(r.school.name) + '</h1></div><div id="board"></div>' + recs(r.recs);
-      U.board($('#board'), r, api, { own: true, reload: load });
-      window.scrollTo(0, 0);
+      $('#viewSel').innerHTML = r.schools.map(function (s) { return '<option value="' + esc(s.semel) + '"' + (s.semel === semel ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
+      comp = (U.COMP.filter(function (c) { return items(c[0]).length; })[0] || U.COMP[0])[0]; cur = '';
+      draw(); window.scrollTo(0, 0);
     }).catch(function () {});
   }
-  function recs(l) {
-    if (!l.length) return '';
-    return '<h2 class="section-title">המלצות מבתי ספר אחרים</h2>' + U.COMP.map(function (c) {
-      var x = l.filter(function (r) { return r.k === c[0]; });
-      return x.length ? '<details class="grp"><summary>' + c[1] + '<span class="c">' + (x.length === 1 ? 'המלצה אחת' : x.length + ' המלצות') + '</span></summary><div class="in sm-recs">' + x.map(function (r) {
-        return '<article><h3>' + esc(r.n) + '</h3><div class="small muted">' + esc(r.school) + (r.g ? ' · ' + esc(r.g) : '') + '</div>' + (r.note ? '<p>' + esc(r.note) + '</p>' : '') + (r.d ? '<p class="small muted">' + esc(r.d) + '</p>' : '') + '</article>';
-      }).join('') + '</div></details>' : '';
-    }).join('');
+
+  /* ===== טיוטה =====
+     drafts[id] = { m: 'done'|'undo'|'edit', ... } לתוכנית קיימת · { m: 'new', k, n, c, g, d, again } לתוכנית חדשה */
+  function readDrafts() {
+    drafts = {};
+    if (preview) return;
+    try { drafts = JSON.parse(localStorage.getItem(DRAFT + semel) || '{}') || {}; } catch (e) { drafts = {}; }
+    Object.keys(drafts).forEach(function (id) { if (drafts[id].m !== 'new' && !prog(id)) delete drafts[id]; });
+    dropSent();
   }
+  function keep() {
+    if (preview) return;
+    try { if (Object.keys(drafts).length) localStorage.setItem(DRAFT + semel, JSON.stringify(drafts)); else localStorage.removeItem(DRAFT + semel); } catch (e) {}
+  }
+  /* תשובה שאבדה בדרך: מה שהשרת כבר קיבל לא נשלח שוב */
+  function dropSent() {
+    var eq = function (w, x) { return w && w.n === x.n && w.c === x.c && (w.g || '') === x.g && (w.d || '') === x.d; };
+    Object.keys(drafts).forEach(function (id) {
+      var d = drafts[id], p = prog(id), got = false;
+      if (d.m === 'new') { var w = want(d); got = D.fresh.some(function (f) { return f.status === 'open' && f.want.k === d.k && eq(f.want, w); }); }
+      else if (d.m === 'done') got = p.done && p.day === d.day && p.paid === money(d.paid);
+      else if (d.m === 'undo') got = !p.done;
+      else if (d.m === 'edit') got = !!p.req && eq(p.req.want, want(d));
+      if (got) delete drafts[id];
+    });
+    keep();
+  }
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function want(d) { return { k: d.k, n: clean(d.n), g: clean(d.g), d: clean(d.d), c: money(d.c) }; }
+  function money(v) { var s = String(v == null ? '' : v).replace(/[,\s₪]/g, ''); return /^\d+(\.\d+)?$/.test(s) ? Math.round(Number(s)) : null; }
+  function today() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function prog(id) { return D.progs.filter(function (p) { return p.id === id; })[0]; }
+  /* מה יש ברכיב: תוכניות בסל, תוכניות שנשלחו לאישור, ותוכניות חדשות בטיוטה */
+  function items(k) {
+    var again = Object.keys(drafts).map(function (id) { return drafts[id].again; });
+    return D.progs.filter(function (p) { return p.k === k; }).map(function (p) { return { id: p.id, n: p.n, t: 'prog', p: p }; })
+      .concat(D.fresh.filter(function (f) { return f.want.k === k && again.indexOf(f.id) < 0; }).map(function (f) { return { id: f.id, n: f.want.n, t: 'fresh', f: f }; }))
+      .concat(Object.keys(drafts).filter(function (id) { return drafts[id].m === 'new' && drafts[id].k === k; }).map(function (id) { return { id: id, n: drafts[id].n || 'תוכנית חדשה', t: 'new' }; }));
+  }
+  function check(id) {
+    var d = drafts[id];
+    if (d.m === 'done') return !d.day || d.day > today() || d.day < DAY_MIN ? 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.' : !money(d.paid) ? 'כותבים כמה שולם, במספרים בלבד.' : '';
+    if (d.m === 'undo') return '';
+    if (!clean(d.n)) return 'כותבים את שם התוכנית.';
+    if (!money(d.c)) return 'כותבים סכום בשקלים, במספרים בלבד.';
+    var p = prog(id);
+    if (d.m === 'edit' && p) { var w = want(d); if (w.n === p.n && w.c === p.c && w.g === p.g && w.d === p.d) return 'לא נעשה שינוי בפרטי התוכנית.'; }
+    return '';
+  }
+
+  /* ===== הטופס ===== */
+  function inp(l, name, v, x) { return '<label>' + l + '<input name="' + name + '" value="' + esc(v) + '" ' + (x || '') + '></label>'; }
+  function fields(d) {
+    return inp('שם התוכנית', 'n', d.n, 'maxlength="200" autocomplete="off"') + inp('סכום (₪)', 'c', d.c, 'inputmode="numeric" autocomplete="off"') + inp('שכבות (רשות)', 'g', d.g, 'maxlength="60" autocomplete="off"') +
+      '<label>פירוט (רשות)<textarea name="d" maxlength="600">' + esc(d.d) + '</textarea></label>';
+  }
+  function head(n, sub, c) { return '<div class="sm-h"><div class="sm-t"><h2>' + esc(n) + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="sm-c">' + U.nis(c) + '</div></div>'; }
+  function card(it) {
+    var d = drafts[it.id];
+    if (it.t === 'new') return '<h2>תוכנית חדשה</h2><div class="nform sm-f">' + fields(d) + '<div class="btns"><button type="button" class="link" data-act="drop">מחיקת התוכנית</button></div></div>';
+    if (it.t === 'fresh') { var f = it.f;
+      return head(f.want.n, [f.want.g, f.want.d].filter(Boolean).map(esc).join(' · '), f.want.c) + (f.status === 'open' ? '<div class="sm-req"><b>הועברה לאישור המפקח/ת</b><div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(f.id) + '">ביטול הבקשה</button></div></div>' :
+        '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(f.note) + '</p><div class="btns"><button type="button" class="btn ghost" data-act="again">תיקון התוכנית</button></div></div>'); }
+    var p = it.p, m = d ? d.m : p.done ? 'done' : 'none', back = !p.req && p.last && p.last.status === 'back' ? p.last : null;
+    var opt = function (v, t) { return '<label class="tf-o"><input type="radio" name="m" value="' + v + '"' + ((m === 'undo' ? 'none' : m) === v ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+    var h = head(p.n, [p.g, p.d].filter(Boolean).map(esc).join(' · '), p.c);
+    if (p.req) h += '<div class="sm-req"><b>השינוי הועבר לאישור המפקח/ת</b>' + U.diff(p.req) + '<div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(p.req.id) + '">ביטול הבקשה</button></div></div>';
+    if (back) h += '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(back.note) + '</p></div>';
+    h += '<fieldset class="tf-m"><legend>מה מצב התוכנית?</legend>' + opt('none', 'עוד לא בוצעה') + opt('done', 'בוצעה') + opt('edit', 'רוצה לשנות') + '</fieldset>';
+    if (m === 'done') { var x = d || { day: p.day, paid: p.paid }; h += '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>'; }
+    if (m === 'edit') h += '<div class="nform sm-f">' + fields(d) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(d.reason) + '</textarea></label></div>';
+    return h;
+  }
+  function mark(it) { return drafts[it.id] ? '● ' : it.t === 'prog' && it.p.done ? '✓ ' : it.t === 'fresh' || (it.p && it.p.req) ? '… ' : ''; }
+  function draw() {
+    var l = items(comp), i = l.map(function (x) { return x.id; }).indexOf(cur);
+    if (i < 0) { i = 0; cur = l.length ? l[0].id : ''; }
+    var h = (preview ? '<div class="sm-note tf-prev">תצוגה מקדימה: כך המנהלים רואים את הטופס. שום דבר לא נשמר.</div>' : '') +
+      '<div class="page-head"><h1>' + esc(D.school.name) + '</h1></div>';
+    if (D.stage.state === 'fix') h += '<div class="sm-note warn"><b>נשמח להשלמה:</b> ' + esc(D.stage.back.note) + (preview ? '' : '<div class="btns"><button type="button" class="btn" data-act="stage"' + (D.stage.gate ? '' : ' disabled') + '>שליחה חוזרת לאישור</button></div>') + '</div>';
+    h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + U.COMP.map(function (c) { var x = items(c[0]), n = x.filter(function (y) { return y.p && y.p.done; }).length; return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === comp) + '"><b>' + c[1] + '</b><span>' + (x.length ? n + ' מתוך ' + x.length + ' בוצעו' : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
+    if (l.length) h += '<label class="tf-pick"><span>תוכנית <span class="n">' + (i + 1) + '</span> מתוך <span class="n">' + l.length + '</span></span><select id="pick">' + l.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + mark(x) + esc(x.n) + '</option>'; }).join('') + '</select></label>' +
+      '<section class="sm-p tf-card" id="card">' + card(l[i]) + '<p class="msg err" id="cmsg" role="alert"></p></section>' +
+      '<div class="tf-nav"><button type="button" class="btn ghost" data-act="prev"' + (i ? '' : ' disabled') + '>הקודמת</button><button type="button" class="btn ghost" data-act="next"' + (i < l.length - 1 ? '' : ' disabled') + '>הבאה</button></div>';
+    else h += '<p class="muted">' + (D.canAdd ? 'עוד אין תוכניות ברכיב הזה.' : 'אין תוכניות ברכיב הזה.') + '</p>';
+    if (D.canAdd) h += '<div class="btns"><button type="button" class="btn ghost" data-act="add">' + U.ic('plus') + 'הוספת תוכנית</button></div>';
+    APP.innerHTML = h + '<div class="tf-send"><span id="cnt" role="status"></span><button type="button" class="btn" id="send">שליחה</button></div>';
+    count();
+  }
+  function count() {
+    var n = Object.keys(drafts).length;
+    $('#cnt').textContent = n ? (n === 1 ? 'עדכון אחד מוכן לשליחה' : n + ' עדכונים מוכנים לשליחה') : 'עוד לא מילאתם עדכון';
+    $('#send').disabled = !n;
+  }
+  function setMode(m) {
+    var p = prog(cur), w = p.req ? p.req.want : p.last && p.last.status === 'back' ? p.last.want : p;
+    if (m === 'none') { if (p.done) drafts[cur] = { m: 'undo' }; else delete drafts[cur]; }
+    else if (m === 'done') { if (p.done) delete drafts[cur]; else drafts[cur] = { m: 'done', day: '', paid: p.c == null ? '' : p.c }; }
+    else drafts[cur] = { m: 'edit', k: p.k, n: w.n || '', c: w.c == null ? '' : w.c, g: w.g || '', d: w.d || '', reason: '' };
+    keep(); draw();
+    var el = $('#card input[name="m"]:checked'); if (el) el.focus({ preventScroll: true });
+  }
+  function go(id, focus) { cur = id; draw(); if (focus) { var f = $('#card .nform input'); if (f) f.focus({ preventScroll: true }); $('#card').scrollIntoView({ block: 'nearest' }); } }
+  function addNew(from) { var id = 'new' + Date.now().toString(36); drafts[id] = Object.assign({ m: 'new', k: comp, n: '', c: '', g: '', d: '' }, from || {}); keep(); go(id, true); }
+
+  APP.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!D || !t.name || t.name === 'm' || !t.closest('#card')) return;
+    var p = prog(cur);
+    if (!drafts[cur] && p) drafts[cur] = { m: 'done', day: p.day || '', paid: p.paid };
+    drafts[cur][t.name] = t.value; keep(); count(); $('#cmsg').textContent = '';
+  });
+  APP.addEventListener('change', function (e) {
+    if (!D || busy) return;
+    if (e.target.id === 'pick') go(e.target.value);
+    else if (e.target.name === 'm') setMode(e.target.value);
+  });
+  APP.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !D || busy) return;
+    if (b.dataset.comp) { comp = b.dataset.comp; cur = ''; draw(); $('[data-comp="' + comp + '"]').focus({ preventScroll: true }); return; }
+    if (b.id === 'send') return send();
+    if (b.id === 'more') { draw(); window.scrollTo(0, 0); return; }
+    var a = b.dataset.act, ids = items(comp).map(function (x) { return x.id; }), i = ids.indexOf(cur);
+    if (a === 'prev' || a === 'next') { go(ids[i + (a === 'next' ? 1 : -1)]); var nb = $('[data-act="' + a + '"]'); if (nb && !nb.disabled) nb.focus({ preventScroll: true }); $('.tf-pick').scrollIntoView({ block: 'nearest' }); }
+    else if (a === 'add') addNew();
+    else if (a === 'drop') { delete drafts[cur]; keep(); draw(); }
+    else if (a === 'again') { var f = D.fresh.filter(function (x) { return x.id === cur; })[0]; addNew({ n: f.want.n, c: f.want.c, g: f.want.g || '', d: f.want.d || '', again: f.id }); }
+    else if (a === 'cancel' || a === 'stage') {
+      if (preview) return U.toast('זו תצוגה מקדימה. לא נשמר כלום.');
+      busy = true; b.disabled = true;
+      api(a === 'cancel' ? 'salCancel' : 'salStage', Object.assign({ semel: semel, own: true }, a === 'cancel' ? { id: b.dataset.req } : { act: 'again' })).then(function (r) {
+        busy = false; b.disabled = false;
+        if (!r.ok) return U.toast(U.errText(r));
+        take(r); draw(); U.toast(a === 'cancel' ? 'הבקשה בוטלה' : 'נשלח שוב לאישור');
+      }).catch(function () { busy = false; });
+    }
+  });
+  function take(r) { ['school', 'sum', 'stage', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
+
+  /* ===== שליחה: פריט אחרי פריט. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
+  function showErr(id, t) {
+    var k = drafts[id].k || (prog(id) || {}).k; if (k) comp = k;
+    go(id); $('#cmsg').textContent = t; $('#card').scrollIntoView({ block: 'center' });
+  }
+  function send() {
+    var ids = Object.keys(drafts), bad = ids.filter(check)[0];
+    if (bad) return showErr(bad, check(bad));
+    if (preview) return U.toast('זו תצוגה מקדימה. לא נשמר כלום.');
+    busy = true;
+    var btn = $('#send'), n = 0, ok = { done: 0, ask: 0 };
+    btn.disabled = true; btn.classList.add('busy');
+    APP.querySelectorAll('input,select,textarea').forEach(function (x) { x.disabled = true; });
+    var fail = function (id, r) {
+      if (r.error !== 'network') { busy = false; keep(); if (drafts[id]) showErr(id, (n ? 'חלק מהעדכונים נשלחו. ' : '') + U.errText(r)); return; }
+      return fetchData().then(function (x) { busy = false; if (x.ok) { take(x); dropSent(); } if (!Object.keys(drafts).length) return thanks(ok); draw(); U.toast('אין חיבור לשרת. מה שלא נשלח נשמר כאן, ואפשר ללחוץ שוב על שליחה.'); });
+    };
+    var next = function () {
+      var id = ids.shift();
+      if (!id) { busy = false; keep(); return thanks(ok); }
+      n++; $('#cnt').textContent = 'שולחים ' + n + ' מתוך ' + (n + ids.length);
+      var d = drafts[id], base = { semel: semel, own: true }, isDone = d.m === 'done' || d.m === 'undo';
+      var x = isDone ? { id: id, on: d.m === 'done', paid: money(d.paid), day: d.day } : { want: want(d), reason: clean(d.reason) };
+      if (d.m === 'edit') x.id = id;
+      if (d.again) x.again = d.again;
+      return api(isDone ? 'salDone' : 'salChange', Object.assign(base, x)).then(function (r) {
+        if (!r.ok) { n--; return fail(id, r); }
+        take(r); delete drafts[id]; keep(); ok[isDone ? 'done' : 'ask']++;
+        return next();
+      });
+    };
+    next().catch(function () { busy = false; });
+  }
+  function thanks(ok) {
+    var li = [];
+    if (ok.done) li.push(ok.done === 1 ? 'עדכון ביצוע אחד נשמר.' : ok.done + ' עדכוני ביצוע נשמרו.');
+    if (ok.ask) li.push((ok.ask === 1 ? 'בקשה אחת הועברה' : ok.ask + ' בקשות הועברו') + ' לאישור המפקח/ת. נעדכן במייל כשתגיע תשובה.');
+    APP.innerHTML = '<section class="card tf-ok"><span class="tf-v">' + U.ic('check') + '</span><h1 tabindex="-1">תודה, התקבל</h1>' + li.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<div class="btns"><button type="button" class="btn ghost" id="more">חזרה לטופס</button></div></section>';
+    window.scrollTo(0, 0); $('.tf-ok h1').focus({ preventScroll: true });
+  }
+
   var s = session();
   if (s) start(s); else login();
 })();

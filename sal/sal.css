@@ -75,3 +75,21 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 #board .section-title+.sm-p,#board .section-title+form{margin-top:12px}
 .sm-p>.sm-bar{margin-top:14px}.sm-p>.small{margin:10px 0 0}
 #salOld{margin-top:24px}
+/* טופס המנהלים (28.12.26) */
+.tf-prev{margin:0 0 14px;border:1px dashed var(--amber)}
+.tf-pick{display:grid;gap:5px;font-weight:700;margin:0 0 10px}
+.tf-pick select{width:100%;min-width:0;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--ink)}
+.tf-card h2{margin:0;font-size:1.2rem;overflow-wrap:anywhere}.tf-card .msg:empty{display:none}.tf-card .msg{margin:12px 0 0}
+.tf-m{border:0;padding:0;margin:16px 0 0;display:grid;gap:8px}.tf-m legend{font-weight:700;padding:0;margin-bottom:8px}
+.tf-o{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
+.tf-o input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--navy)}
+.tf-o:has(input:checked){border-color:var(--navy);background:var(--blue-soft)}
+.tf-o:focus-within{outline:3px solid var(--amber);outline-offset:1px}
+@media (min-width:600px){.tf-m{grid-template-columns:repeat(3,1fr)}.tf-m legend{grid-column:1/-1}}
+.tf-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0}.tf-nav .btn{flex:1;max-width:200px;justify-content:center}
+.tf-send{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -6px 18px rgba(36,59,66,.1)}
+.tf-send .btn{min-width:120px;justify-content:center}.tf-send .btn:disabled{opacity:.45;cursor:not-allowed}
+.tf-ok{text-align:center;padding:34px 20px}.tf-ok h1{outline:0}.tf-ok .btns{justify-content:center}
+.tf-v{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--ok);color:#fff}.tf-v svg{width:36px;height:36px}
+.solo .top{position:static}
+.solo .toast{bottom:96px}
