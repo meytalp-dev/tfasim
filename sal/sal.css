@@ -94,3 +94,4 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 .tf-v{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--ok);color:#fff}.tf-v svg{width:36px;height:36px}
 .solo .top{position:static}
 .solo .toast{bottom:96px}
+.tf-ed{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:8px}
