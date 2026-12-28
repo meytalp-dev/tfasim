@@ -43,7 +43,14 @@
   };
   function errText(e) { return ERR[e] || ERR.server; }
 
+  /* קריאות שלא משנות כלום. כל פעולה אחרת מוחקת את מה שנשמר בזיכרון (CACHE), כדי שלא יוצג שלב ישן */
+  var READS = { board: 1, school: 1, views: 1, guest: 1, openLogin: 1, codeSend: 1, codeVerify: 1 };
   function api(action, data) {
+    if (READS[action]) return post(action, data);
+    wrote(data);
+    return post(action, data).then(function (r) { wrote(data); return r; }, function (e) { wrote(data); throw e; });
+  }
+  function post(action, data) {
     var body = JSON.stringify(Object.assign({ action: action, token: S.token }, data || {}));
     /* ApiRoute: ברשת שחוסמת את גוגל (משרד העבודה) עוברים דרך api.pedagogiamh.co.il */
     var route = window.ApiRoute ? window.ApiRoute.url(API) : Promise.resolve(API);
@@ -268,7 +275,7 @@
     boardView();
   }
   /* כל מעבר בין לשוניות או דפים נפתח מראש הדף (מיטל, 27.12.26) */
-  window.addEventListener('hashchange', function () { flush().then(function () { window.scrollTo(0, 0); return route(); }); });
+  window.addEventListener('hashchange', function () { (dirty || !refreshing ? flush() : Promise.resolve()).then(function () { window.scrollTo(0, 0); return route(); }); });
   $('#out').onclick = function () { logout(); };
 
   /* ===== הלוח ===== */
@@ -285,14 +292,35 @@
       return '<span class="tag ' + (TAGC[x] || '') + '"' + (x === '?' ? ' title="סימן שאלה"' : '') + '>' + esc(x) + '</span>';
     }).join('') + '</span>';
   }
+  /* מיטל, 28.12.26 (זמני טעינה במעברים): הרשימה האחרונה מוצגת מיד ומתעדכנת ברקע. אחרי שליחה, אישור או החזרה S.board מתאפס ונטענת מחדש */
+  function onBoard() { return location.hash.replace(/^#/, '').split('/')[0] !== 's'; }
   function boardView() {
-    APP.innerHTML = '<div class="loading">טוען את בתי הספר…</div>';
+    var had = S.board && Date.now() - S.boardAt < KEEP ? S.board : null, tok = S.token, gen = GEN;
+    var one = function (r) { return r.rows.length === 1 && !r.me.all && !r.me.supOf.length; };
+    if (had) { if (one(had)) { location.replace('#s/' + had.rows[0].semel); return; } drawBoard(); }
+    else APP.innerHTML = '<div class="loading">טוען את בתי הספר…</div>';
     api('board').then(function (r) {
-      if (!r.ok) { APP.innerHTML = '<div class="bad">' + esc(errText(r.error)) + '</div>'; return; }
-      S.board = r; S.me = r.me; header();
-      if (r.rows.length === 1 && !r.me.all && !r.me.supOf.length) { location.replace('#s/' + r.rows[0].semel); return; }
-      drawBoard();
+      if (tok !== S.token) return;
+      if (!r.ok) { if (!onBoard()) return; if (had) toast(errText(r.error)); else APP.innerHTML = '<div class="bad">' + esc(errText(r.error)) + '</div>'; return; }
+      if (gen !== GEN) { if (onBoard()) boardView(); return; }   /* משהו נשמר בזמן הטעינה: התשובה כבר ישנה */
+      var same = S.board && JSON.stringify(S.board) === JSON.stringify(r);
+      S.boardAt = Date.now();
+      if (!same) { S.board = r; S.me = r.me; }
+      if (!onBoard()) return;   /* עברו בינתיים לבית ספר */
+      if (same && $('#tb')) return;
+      header();
+      if (one(r)) { location.replace('#s/' + r.rows[0].semel); return; }
+      redrawBoard();
     }).catch(function () {});
+  }
+  /* ציור מחדש אחרי עדכון ברקע: נשארים באותה גלילה, באותו חיפוש ועם אותה רשימה פתוחה */
+  function redrawBoard() {
+    var q = $('#q'), foc = q && document.activeElement === q ? [q.selectionStart, q.selectionEnd] : null, fold = $('#app details.fold'), open = !!(fold && fold.open), y = window.scrollY, tw = $('#tw'), x = tw ? tw.scrollLeft : 0;
+    drawBoard();
+    if (open && $('#app details.fold')) $('#app details.fold').open = true;
+    if (foc) { $('#q').focus(); $('#q').setSelectionRange(foc[0], foc[1]); }
+    if ($('#tw')) $('#tw').scrollLeft = x;
+    window.scrollTo(0, y);
   }
   function vaadaTag(v) {
     if (!v) return '—';
@@ -481,18 +509,77 @@
   }
 
   /* ===== כרטיס בית הספר ===== */
+  /* מה שכבר נטען נשאר בזיכרון הדף (לא נשמר בדפדפן): סמל ← תשובת השרת כמו שהגיעה */
+  var KEEP = 600000, FRESH = 20000, HOLD = 8000, CACHE = {}, PEND = {}, GEN = 0, refreshing = null, touched = false;
+  function wrote(data) { GEN++; if (data && data.semel) delete CACHE[data.semel]; else CACHE = {}; }
+  function kept(semel) { var e = CACHE[semel]; return e && e.tok === S.token && Date.now() - e.at < KEEP ? e : null; }
+  function fetchSchool(semel) {
+    var tok = S.token, gen = GEN, k = tok + '|' + gen + '|' + semel;
+    if (PEND[k]) return PEND[k];
+    return (PEND[k] = api('school', { semel: semel }).then(function (r) {
+      delete PEND[k];
+      if (r.ok && gen === GEN && tok === S.token) CACHE[semel] = { raw: JSON.stringify(r), at: Date.now(), tok: tok };
+      return r;
+    }, function (e) { delete PEND[k]; throw e; }));
+  }
+  /* הלשונית שמוצגת עכשיו בבית הספר הזה, או null אם עברו משם */
+  function secNow(semel) { var h = location.hash.replace(/^#/, '').split('/'); return h[0] === 's' && h[1] === semel ? h[2] || '' : null; }
+  function useSchool(raw, semel) {
+    var r = JSON.parse(raw);
+    /* טעינה חוזרת של אותו בית ספר באמצע עדכון של הוועדה לא סוגרת את העדכון */
+    S.vedit = !!(S.vedit && S.sc && S.sc.school.semel === semel && r.can.vedit);
+    S.sc = r; S.d = JSON.parse(JSON.stringify(r.data)); S.loadedAt = Date.now(); dirty = false; touched = false;
+  }
   function schoolRoute(semel, sec) {
     /* מיטל, 10.12.26 ("הטעינה בין דף לדף איטית"): מעבר בין לשוניות לא טוען מחדש מהשרת. אחרי כל פעולה loadedAt מתאפס, אז אין נתונים ישנים */
-    if (S.sc && S.sc.school.semel === semel && S.loadedAt && Date.now() - S.loadedAt < 600000) return drawSchool(sec);
+    if (S.sc && S.sc.school.semel === semel && (dirty || S.loadedAt && Date.now() - S.loadedAt < KEEP)) return drawSchool(sec);   /* dirty = השמירה נכשלה: לא טוענים מעל מה שהוקלד */
+    var e = kept(semel), tok = S.token;
+    if (e) {   /* כבר נטען: מציגים מיד, ואם עברו יותר מ-20 שניות מעדכנים ברקע */
+      useSchool(e.raw, semel); drawSchool(sec);
+      if (Date.now() - e.at > FRESH) refreshSchool(semel, e.raw);
+      return;
+    }
     APP.innerHTML = '<div class="loading">טוען את בית הספר…</div>';
-    api('school', { semel: semel }).then(function (r) {
+    fetchSchool(semel).then(function (r) {
+      var now = secNow(semel);
+      if (now === null || tok !== S.token) return;   /* עברו בינתיים למקום אחר */
       if (!r.ok) { APP.innerHTML = '<div class="bad">' + esc(errText(r.error)) + '</div><p><a href="#d">לכל בתי הספר</a></p>'; return; }
-      /* טעינה חוזרת של אותו בית ספר באמצע עדכון של הוועדה לא סוגרת את העדכון */
-      S.vedit = !!(S.vedit && S.sc && S.sc.school.semel === semel && r.can.vedit);
-      S.sc = r; S.d = JSON.parse(JSON.stringify(r.data)); S.loadedAt = Date.now();
-      drawSchool(sec);
+      useSchool(JSON.stringify(r), semel);
+      drawSchool(now);
     }).catch(function () {});
   }
+  /* עדכון ברקע. עד שהוא חוזר, ולכל היותר 8 שניות, לא שומרים (flush ממתין), כדי שלא יישמר תכנון ישן מעל שינוי של מישהו אחר */
+  function refreshSchool(semel, raw) {
+    var sc = S.sc, gen = GEN, p = fetchSchool(semel).then(function (r) {
+      if (S.sc !== sc) return;
+      if (!r.ok || gen !== GEN) { S.loadedAt = 0; return; }
+      var fresh = JSON.stringify(r);
+      if (fresh === raw) return;
+      var now = secNow(semel), y = window.scrollY;
+      if (!dirty && (now === null || (touched && !canEdit()))) { S.loadedAt = 0; return; }   /* באמצע כתיבת המלצה או הערה: לא מחליפים את המסך, המעבר הבא יציג את החדש */
+      if (dirty) toast('התכנון עודכן בינתיים על ידי מישהו אחר ונטען מחדש. השינוי האחרון שלך לא נשמר, צריך לכתוב אותו שוב.');
+      useSchool(fresh, semel);
+      if (now !== null) { drawSchool(now); window.scrollTo(0, y); }
+    }).catch(function () {});
+    var hold = Promise.race([p, new Promise(function (ok) { setTimeout(ok, HOLD); })]).then(function () { if (refreshing === hold) refreshing = null; });
+    refreshing = hold;
+  }
+  ['input', 'click', 'pointerdown'].forEach(function (t) {
+    document.addEventListener(t, function (e) { if (e.target.closest && e.target.closest(t === 'pointerdown' ? '#main canvas' : '#main')) touched = true; }, true);
+  });
+  /* התחלת טעינה מוקדמת: כשהעכבר עומד על שורה. טעינה אחת בכל פעם, כדי לא להעמיס על השרת. לא בטלפון */
+  var preT = null;
+  function preload(e) {
+    var a = e.target.closest && e.target.closest('#tb tr.go, #sb tr.go, #kb a.kcard');
+    clearTimeout(preT);
+    if (!a) return;
+    var semel = a.dataset.s || a.getAttribute('href').split('/')[1];
+    preT = setTimeout(function () {
+      if (!onBoard() || kept(semel) || Object.keys(PEND).length) return;
+      fetchSchool(semel).catch(function () {});
+    }, 250);
+  }
+  if (window.matchMedia && matchMedia('(hover: hover)').matches) document.addEventListener('mouseover', preload);
   function secState(k) {
     var d = S.d, s = S.sc;
     if (k === 'info') return d.tags.growing && !d.tags.openYear ? 'part' : 'full';
@@ -752,6 +839,7 @@
   function setSaveState(t) { var el = $('#saveState'); if (el) el.textContent = t; }
   function flush() {
     clearTimeout(saveT);
+    if (refreshing) return refreshing.then(flush);
     if (!dirty || !S.sc || !canEdit()) return saving || Promise.resolve();
     dirty = false; setSaveState('שומר…');
     var semel = S.sc.school.semel, data = JSON.parse(JSON.stringify(S.d)), vd = veditOn();
