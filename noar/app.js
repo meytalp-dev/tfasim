@@ -292,7 +292,7 @@
       }).join('') + '</details>';
     }
     /* אחרי "המערכות" (מיטל, 25.12.26) */
-    if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a>';
+    if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a><a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>';
     SIDE.innerHTML = h + '</nav>';
     SIDE.hidden = false;
     bindQuickSearch();
@@ -778,7 +778,7 @@
   }
   function thTop(on) {
     return backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה בית ספרית</h1></div><div class="seg th-nav">' +
-      [['1', 'המדדים'], ['dirug', 'דירוג בתי הספר']].map(function (x) { return '<a href="#/tehuda/' + x[0] + '"' + (on === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+      [['1', 'המדדים'], ['dirug', 'דירוג בתי הספר'], ['chom', 'מפת חום']].map(function (x) { return '<a href="#/' + (x[0] === 'chom' ? 'd/' : 'tehuda/') + x[0] + '"' + (on === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
   }
   /* ===== דירוג בתי הספר (מיטל, 25.12.26) =====
      הציון, הממוצע והמקום מחושבים מראש ב-seed-tehuda.py מול כל בתי הספר, ולכן נכונים גם למפקח.ת שרואה רק את שלו.ה */
@@ -850,7 +850,7 @@
       var SCT = ['כללי', 'ערבי', 'חרדי'].filter(function (x) { return all.some(function (s) { return s.sector === x; }); });
       var list = all.filter(function (s) { return M.at[s.semel]; }).sort(function (a, b) { return has(b) - has(a) || (has(a) ? b.data.s - a.data.s : 0) || (a.name < b.name ? -1 : 1); });
       var seg = function () { return SCT.length < 2 ? '' : '<div class="seg th-sc" role="group" aria-label="מגזר">' + [''].concat(SCT).map(function (x) { return '<button type="button" data-c="' + x + '" aria-pressed="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '>' + (x ? 'מגזר ' + x : 'כל המגזרים') + '</button>'; }).join('') + '</div>'; };
-      APP.innerHTML = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה: מפת חום</h1><div class="meta">' + esc(r.view.label) + ' · ' + (all.length === 1 ? 'בית ספר אחד' : all.length + ' בתי ספר') + '</div></div>' + seg() +
+      APP.innerHTML = thTop('chom') + '<p class="th-tot">' + esc(r.view.label) + ' · ' + (all.length === 1 ? 'בית ספר אחד' : all.length + ' בתי ספר') + '</p>' + seg() +
         '<section class="hx"><div class="hx-key" role="group" aria-label="הדגשה לפי ציון">' + HEAT.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="false"><i class="h' + i + '"></i>' + x[1] + '</button>'; }).join('') +
         (all.every(has) ? '' : '<button type="button" data-b="9" aria-pressed="false"><i class="h-no"></i>לא בדירוג</button>') + '</div><div class="hx-key hx-z" role="group" aria-label="אזור במפה">' + ZONES.filter(function (x) { return !x[0] || list.some(function (s) { return zoneOf(M.at[s.semel][1]) === x[0]; }); }).map(function (x) { return '<button type="button" data-z="' + x[0] + '" aria-pressed="' + !x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="hx-box"><div class="hx-map"></div></div><div class="hx-info" aria-live="polite" hidden></div></section><p class="src"><a href="#/tehuda/dirug">דירוג בתי הספר בטבלה</a></p>';
       var map = $('.hx-map'), box = $('.hx-box'), info = $('.hx-info'), last = 0;
