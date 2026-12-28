@@ -1,0 +1,56 @@
+/* מונה: כפתור צף ופאנל שיחה (mona.js). אותם צבעים וגופנים של noar.css */
+.mona-btn{position:fixed;bottom:18px;left:18px;z-index:35;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:10px 20px;border:0;border-radius:30px;background:var(--navy);color:#fff;font:700 1rem var(--head);cursor:pointer;box-shadow:0 6px 20px rgba(36,59,66,.28)}
+.mona-btn svg{width:22px;height:22px}
+.mona{position:fixed;bottom:18px;left:18px;z-index:55;width:440px;height:min(720px,calc(100vh - 100px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 16px 50px rgba(36,59,66,.26)}
+.mona.big{width:min(720px,calc(100vw - 36px))}
+.mona svg{width:20px;height:20px}
+.mona-h{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-bottom:2px solid var(--navy);background:var(--bg)}
+.mona-h b{font:800 1.2rem var(--head);color:var(--navy)}
+.mona-left{font-size:.85rem;color:var(--warn);margin-inline-end:auto}
+.mona-i{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--navy);font-weight:600;font-size:.92rem;cursor:pointer}
+.mona-i:hover{background:var(--blue-soft)}
+.mona-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px}
+.mona-ask{display:grid}
+.mona-ask button{text-align:right;min-height:44px;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--blue);font-weight:600;line-height:1.4;cursor:pointer}
+.mona-ask button:hover{background:var(--blue-soft)}
+.mona button:disabled{opacity:.55;cursor:default}
+.mona-q{width:fit-content;max-width:88%;margin:18px 0 8px;padding:8px 14px;border-radius:12px;background:var(--navy);color:#fff;overflow-wrap:anywhere;white-space:pre-line}
+.mona-a{overflow-wrap:anywhere}
+.mona-a.wait{color:var(--muted)}
+.mona-t{margin:0 0 8px;white-space:pre-line}
+.mona-a.err .mona-t{color:var(--bad)}
+.mona-a a{font-weight:600}
+.mona-s{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px}
+.mona-a h3{font-size:.98rem;margin:10px 0 6px}
+.mona-tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.mona table{border-collapse:collapse;width:100%;font-size:.92rem}
+.mona th,.mona td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:normal}
+.mona th{background:var(--paper);color:var(--navy);font:700 .84rem var(--head)}
+.mona tbody tr:last-child td{border-bottom:0}
+.mona .n{font-variant-numeric:tabular-nums}
+.mona td.n{white-space:nowrap}
+.mona-l,.mona-acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--blue);font-weight:600;font-size:.9rem;cursor:pointer}
+.mona-acts{display:flex;flex-wrap:wrap;gap:0 18px}
+.mona-acts svg{width:17px;height:17px}
+.mona-src{margin:6px 0 0;color:var(--muted);font-size:.84rem}
+.mona-f{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.mona-f textarea{flex:1;min-width:0;min-height:46px;max-height:130px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;line-height:1.4;resize:none}
+.mona-send{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer}
+/* מקום לכפתור מתחת לסוף הדף */
+@media (max-width:1300px){body:has(.mona-btn:not([hidden])) .foot{padding-bottom:84px}}
+.present .mona-btn,.present .mona{display:none}
+@media print{.mona-btn,.mona{display:none!important}}
+/* טלפון: מסך מלא, וטבלה רחבה כרשימה */
+@media (max-width:700px){
+  body.mona-open{overflow:hidden}
+  .mona,.mona.big{top:0;bottom:auto;left:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0}
+  .mona-f{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .mona-tw:has(.wide){border:0;overflow:visible}
+  .mona .wide,.mona .wide tbody,.mona .wide tr,.mona .wide td{display:block}
+  .mona .wide thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mona .wide tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .mona .wide td{display:flex;justify-content:space-between;gap:14px;border:0;padding:2px 0;white-space:normal}
+  .mona .wide td::before{content:attr(data-t);color:var(--muted);flex:none;max-width:50%}
+  .mona .wide td:first-child{font-weight:700}
+  .mona .wide td:first-child::before{content:none}
+}
