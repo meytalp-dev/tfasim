@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>תאריך לוועדה מלווה ב'</title>
+<meta name="description" content="טופס קצר לעדכון התאריך של ועדה מלווה ב'.">
+<meta name="theme-color" content="#F6F2E9">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../noar/noar.css?v=31">
+<!-- תאריך ועדה ב' (28.12.26). בלי כניסה. התשובות נשמרות בשרת הטפסים הפעילים (כמו f.html), טופס vaada-b, לשונית "פניות — vaada-b".
+     הדף לא מציג תאריכים שמורים ולא מעדכן את מעגל או את נוער: מעדכנים אותם ידנית מהגיליון. כמה שליחות מאותו בית ספר = האחרונה קובעת -->
+<style>
+.solo .shell{display:block!important;max-width:860px}
+.gate-name b{font-size:clamp(1.8rem,7vw,2.5rem);line-height:1.15}
+.vb{max-width:520px;margin:0 auto;padding:22px 18px}
+.vb select,.vb input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);min-height:48px;font:inherit;font-size:16px;color:var(--ink);text-align:right}
+.vb select{-webkit-appearance:none;appearance:none;padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2326505E%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") no-repeat left 12px center/20px}
+.vb input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
+.vb input::-webkit-date-and-time-value{text-align:right}
+.vb select:focus,.vb input:focus-visible{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(38,80,94,.15)}
+.vb small{display:block;color:var(--muted);font-size:.95rem;margin-top:5px}
+.vb .er{color:var(--bad);font-weight:600;margin-top:5px}
+.vb .er:empty,.vb small:empty{display:none}
+.vb .bad{border-color:var(--bad)!important}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer;padding:6px 0}
+.ck input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--navy)}
+.vb .btn{width:100%;margin-top:16px;min-height:50px}
+.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+#done{text-align:center}
+#done svg{width:44px;height:44px;max-width:none;max-height:none;color:var(--navy)}
+#done h1{font-size:1.4rem;margin:8px 0}
+#done p{margin:0 0 8px}
+</style>
+</head>
+<body class="solo">
+<div class="shell"><main class="main">
+  <div class="gate-head">
+    <img src="../noar/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
+    <div class="gate-name"><b>תאריך לוועדה מלווה ב'</b><small>למנהלי ולמנהלות בתי הספר</small></div>
+  </div>
+  <form class="card vb" id="form" novalidate>
+    <label class="f"><span>בית הספר</span><select id="school"><option value="">בחירה מהרשימה</option></select><div class="er" id="e_school" role="alert"></div></label>
+    <label class="f"><span>שם מלא</span><input type="text" id="name" autocomplete="name" maxlength="80"><div class="er" id="e_name" role="alert"></div></label>
+    <label class="f"><span>תאריך הוועדה</span><input type="date" id="date" min="2027-05-02" max="2027-08-31"><small id="day">החל ממאי 2027</small><div class="er" id="e_date" role="alert"></div></label>
+    <label class="ck"><input type="checkbox" id="ok"><span>התאריך תואם עם המפקחים ועם הרשת</span></label><div class="er" id="e_ok" role="alert"></div>
+    <input type="text" class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" id="send">שליחה</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <section class="card vb" id="done" hidden tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l3 3 5-6"/></svg>
+    <h1>התאריך התקבל, תודה</h1><p id="sum"></p>
+    <button type="button" class="btn ghost" id="again">שינוי התאריך</button>
+  </section>
+</main></div>
+<footer class="foot">
+  <a class="helpbtn" id="help" href="mailto:merhav@pedagogiamh.co.il"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>נתקלתם בבעיה?</a>
+  <div class="org">מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</div>
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+</footer>
+<script src="https://pedagogiamh.co.il/api-route.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbwbyYKAW4g1p5vxJtLkOzqkM4BmnfCKwJ4vo-01nQVhF1YJpXTZEKZdH4u37RpfASsJ/exec', ID = 'vaada-b';
+  var MIN = '2027-05-01', MAX = '2027-08-31', DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  /* סמל, השם האחיד (school-names.js). לגיליון נשלח השם האחיד, ולמסך השם המוצג */
+  var SHOW = { '64101': 'צור בהאר' };
+  var S = [['64100', 'בית חנינה בנות'], ['64102', 'בית חנינה בנים'], ['64103', 'כפר עקב'], ['44011', 'עמל טייבה ב\''], ['55003', 'אורט כרמל'], ['54113', 'אכסאל'], ['54100', 'אל אמאני סכנין'], ['54108', 'אלחכמה כסרא-סמיע'], ['52918', 'ג\'וליס בנות'], ['54109', 'טורען'], ['54102', 'כפר יסיף'], ['54008', 'נצרת'], ['54101', 'ערערה'], ['52916', 'עתיד גליל מערבי ירכא בנים'], ['52922', 'עתיד טק ביר אל מכסור'], ['52909', 'תיכון טכנולוגי אי טק סקול (מסעדה)'], ['52920', 'תפן ליזמות'], ['84003', 'עמל רהט'], ['42925', 'אור דניאל'], ['62903', 'אור העתיד תורני מקצועי'], ['82923', 'בית דוד'], ['61902', 'הדר'], ['82922', 'ישיבת עתיד אור מנחם'], ['58801', 'טל חרמון'], ['55400', 'ישיבת חנוך לנער'], ['55501', 'כפר זיתים'], ['54009', 'מעיינות'], ['46101', 'נחלים'], ['52923', 'עתיד בת עמי'], ['42924', 'עתיד כפר חב"ד'], ['54107', 'אבו סנאן'], ['54105', 'אום אל פחם בנות'], ['54021', 'אנרג\'י טק'], ['55621', 'בית אל'], ['53405', 'דרור גליל'], ['53403', 'התיכון החברתי חיפה'], ['52921', 'צור ים'], ['51511', 'רימונים'], ['54017', 'רמת דוד'], ['43403', 'תיכון חברתי ת"א'], ['52919', 'עתיד זוקו'], ['54040', 'תיכון שיח'], ['45005', 'אורט אורמת'], ['45002', 'אורט תל נוף'], ['45001', 'אורט תעשייה אווירית'], ['45007', 'דן גורמה'], ['64001', 'עמל אשדוד'], ['44050', 'עמל טק אין'], ['82918', 'עתיד באר שבע'], ['42919', 'עתיד פלמחים'], ['65079', 'צור ברק'], ['82921', 'קמ"ג דימונה'], ['44008', 'תיכון החממה'], ['54112', 'אום אל פחם בנים'], ['83424', 'מצפה רמון'], ['64101', 'סור באהר'], ['52901', 'עתיד כרמיאל'], ['54106', 'שפרעם'], ['65007', 'אורט בית הערבה'], ['63401', 'חוש"ן'], ['83425', 'דרור נווה מדבר'], ['84101', 'לקייה'], ['84104', 'סכנין תל שבע'], ['84102', 'שגב שלום']];
+  var $ = function (id) { return document.getElementById(id); }, busy = false;
+  S.map(function (s) { return [s[0], SHOW[s[0]] || s[1]]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'he'); }).forEach(function (s) { var o = document.createElement('option'); o.value = s[0]; o.textContent = s[1]; $('school').appendChild(o); });
+  var q = new URLSearchParams(location.search).get('s') || '';
+  if (S.some(function (s) { return s[0] === q; })) $('school').value = q;
+
+  function day(v) { var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v); return p ? new Date(+p[1], p[2] - 1, +p[3]) : null; }
+  function he(v) { var d = day(v); return 'יום ' + DAYS[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); }
+  function dateErr(v) { var d = day(v); return !d ? 'נא לבחור תאריך.' : v < MIN ? 'ועדה ב\' מתקיימת החל ממאי 2027. נא לבחור תאריך ממאי.' : v > MAX ? 'נא לבחור תאריך עד סוף אוגוסט 2027.' : d.getDay() === 6 ? 'התאריך יוצא בשבת. נא לבחור יום אחר.' : ''; }
+  function err(k, t) { $('e_' + k).textContent = t; $(k).classList.toggle('bad', !!t); $(k).setAttribute('aria-invalid', t ? 'true' : 'false'); return t ? $(k) : null; }
+  $('date').onchange = function () { var v = this.value, e = v ? dateErr(v) : ''; $('day').textContent = v && !e ? he(v) : 'החל ממאי 2027'; err('date', e); };
+  $('school').onchange = function () { err('school', ''); help(); };
+  $('name').oninput = function () { err('name', ''); };
+  $('ok').onchange = function () { err('ok', ''); };
+  function shown() { var o = $('school').selectedOptions[0]; return $('school').value ? o.textContent : ''; }
+  function help() { $('help').href = 'mailto:merhav@pedagogiamh.co.il?subject=' + encodeURIComponent('תאריך ועדה ב\': נתקלתי בבעיה') + '&body=' + encodeURIComponent('שלום,\nבית הספר: ' + shown() + '\nמה ניסיתי לעשות: \nמה קרה: \n'); }
+  help();
+
+  function post(body) {
+    return (window.ApiRoute ? window.ApiRoute.url(API) : Promise.resolve(API)).then(function (u) {
+      var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 45000);
+      return fetch(u, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: c ? c.signal : undefined })
+        .then(function (r) { return r.json(); }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+    }).catch(function () { if (window.ApiRoute) window.ApiRoute.failed(); return { ok: false, error: 'network' }; });
+  }
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); if (busy) return;
+    var semel = $('school').value, name = $('name').value.trim(), date = $('date').value;
+    var bad = [err('school', semel ? '' : 'נא לבחור בית ספר.'), err('name', name.length < 2 ? 'נא לכתוב שם מלא.' : ''), err('date', dateErr(date)), err('ok', $('ok').checked ? '' : 'לפני השליחה נא לתאם את התאריך עם המפקחים ועם הרשת, ולסמן כאן.')].filter(Boolean)[0];
+    if (bad) { bad.focus(); return; }
+    busy = true; $('send').disabled = true; $('msg').className = 'msg'; $('msg').textContent = 'שולחים…';
+    var school = S.filter(function (s) { return s[0] === semel; })[0][1];
+    /* השרת דורש מייל. לא מבקשים אותו מהמנהלים, ולכן נשלחת כתובת המרחב */
+    post({ action: 'submit', id: ID, data: { school: school, name: name, email: 'merhav@pedagogiamh.co.il', semel: semel, date: date, coord: 'כן', website: $('website').value } }).then(function (r) {
+      busy = false; $('send').disabled = false;
+      if (!r || !r.ok) { $('msg').className = 'msg err'; $('msg').textContent = r && r.error === 'closed' ? 'הטופס סגור כרגע. אפשר לכתוב לנו דרך "נתקלתם בבעיה?" למטה.' : 'השליחה לא הצליחה. מה שמילאתם נשאר כאן, נא לנסות שוב.'; return; }
+      $('msg').textContent = ''; $('sum').textContent = shown() + ': ' + he(date) + '. נעדכן את התאריך במערכות.';
+      $('form').hidden = true; $('done').hidden = false; $('done').focus(); window.scrollTo(0, 0);
+    });
+  };
+  $('again').onclick = function () { $('done').hidden = true; $('form').hidden = false; $('date').focus(); };
+})();
+</script>
+</body>
+</html>
