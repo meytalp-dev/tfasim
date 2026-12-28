@@ -36,10 +36,9 @@ window.NoarPlanForms = (function () {
     return '<li class="' + (a.done ? 'done' : a.date && P.late(a) ? 'late' : '') + '"><input type="checkbox" data-wpi="' + esc(a.id) + '" data-wpf="done"' + (a.done ? ' checked' : '') + (ed ? '' : ' disabled') + ' aria-label="בוצע: ' + esc(a.text || 'פעולה') + '"><span class="d">' + (a.date ? P.dm(a.date) : '—') + '</span>' +
       '<button type="button" class="t" data-wpit="' + esc(a.id) + '"><b>' + esc(a.text || 'פעולה') + '</b>' + (school ? '<small>' + esc(P.nm(a.semel)) + '</small>' : '') + '</button></li>';
   }
-  function goalsPage(by, ed) {
-    var f = goalsRow(by), L = goalsList(by), h = '';
-    if (ed && f && !f.sent) h += '<div class="card tf-bar"><p><span class="tag amber">טיוטה</span> רק לך. המטה יראה אחרי השליחה.</p><button type="button" class="btn" data-tfsend>שליחה למטה</button></div>';
-    if (!L.length) h += '<div class="card"><p class="wp-empty">' + (ed ? 'כאן כותבים את האתגרים והיעדים שלך לשנה, עד שלושה. הכול רשות.' : 'עוד לא נשלחו יעדים.') + '</p></div>';
+  function goalsPage(by, ed, old) {
+    var L = goalsList(by), h = '';
+    if (!L.length && (ed || !old)) h += '<div class="card"><p class="wp-empty">' + (ed ? 'כאן כותבים את האתגרים והיעדים שלך לשנה, עד שלושה. הכול רשות.' : 'עוד לא נכתבו יעדים.') + '</p></div>';
     h += L.map(function (g, i) {
       var as = P.actions(g.id, by), row = function (t, v) { return v ? '<div><dt>' + t + '</dt><dd>' + v + '</dd></div>' : ''; }, st = function (x) { return x && (x.s || x.t) ? (x.s ? '<span class="tag ' + ({ yes: 'green', way: 'amber', no: 'red' })[x.s] + '">' + name(GS, x.s) + '</span> ' : '') + esc(x.t) : ''; };
       return '<section class="card tf-goal"><div class="tf-gh"><span class="wp-num n">' + (i + 1) + '</span><h2>' + esc(goalName(g)) + '</h2>' + (ed ? '<button type="button" class="btn ghost" data-tfgoal="' + esc(g.id) + '">עריכה</button><button type="button" class="wp-del" data-tfdel="' + esc(g.id) + '" aria-label="מחיקת היעד" title="מחיקת היעד">' + P.I.trash + '</button>' : '') + '</div>' +
@@ -201,9 +200,10 @@ window.NoarPlanForms = (function () {
   }
   function mark(me) { Object.keys(TASKS).forEach(function (k) { if (TASKS[k][0] === me.form && TASKS[k][1] === me.round) P.kitMark(k, me.semel); }); }
   function lock(on) { var d = el('tfDlg'); if (d) [].forEach.call(d.querySelectorAll('.tf-foot button,[data-up],#tfSem'), function (b) { b.disabled = on; }); }
-  function saveGoals(L, sent) {
+  /* בלי טיוטה ובלי שליחה (מיטל, 28.12.26): מה שנשמר, נשמר כנשלח */
+  function saveGoals(L) {
     var f = goalsRow(P.me());
-    return P.X().api('tofesSave', { as: 'mefakeach', form: 'yeadim', semel: '', round: YEAR, rev: f ? f.rev : 0, sent: !!sent, data: { g: L } }).then(function (r) { if (!r.ok) { P.X().toast(err(r)); return; } put(r.form); P.drop(r.gone || []); P.draw(); P.X().toast(sent ? 'היעדים נשלחו למטה' : 'נשמר'); }, function () {});
+    return P.X().api('tofesSave', { as: 'mefakeach', form: 'yeadim', semel: '', round: YEAR, rev: f ? f.rev : 0, sent: true, data: { g: L } }).then(function (r) { if (!r.ok) { P.X().toast(err(r)); return; } put(r.form); P.drop(r.gone || []); P.draw(); P.X().toast('נשמר'); }, function () {});
   }
 
   /* ===== קבצים ===== */
@@ -264,13 +264,12 @@ window.NoarPlanForms = (function () {
   }
   /* אירועים מהדף עצמו. מחזיר true כשהלחיצה טופלה */
   function click(t) {
-    var b = t.closest('[data-tfopen],[data-tfgoal],[data-tfdel],[data-tfsend],[data-tfact],[data-tfread]'), v; if (!b) return false;
+    var b = t.closest('[data-tfopen],[data-tfgoal],[data-tfdel],[data-tfact],[data-tfread]'), v; if (!b) return false;
     if ((v = b.getAttribute('data-tfopen'))) { v = v.split('|'); openForm(v[0], v[1], v[2], v[3]); }
     else if ((v = b.getAttribute('data-tfread'))) mateh(v, P.sid());
     else if (b.hasAttribute('data-tfgoal')) openGoal(b.getAttribute('data-tfgoal'));
     else if ((v = b.getAttribute('data-tfact'))) P.openDlg({ kind: 'action', slot: 0, goal: v, semel: '', date: '', text: '', done: '', by: P.me(), _draft: true });
     else if ((v = b.getAttribute('data-tfdel'))) { if (confirm(P.actions(v, P.me()).length ? 'למחוק את היעד ואת הפעולות שלו בבתי הספר?' : 'למחוק את היעד?')) saveGoals(goalsList(P.me()).filter(function (g) { return g.id !== v; })); }
-    else saveGoals(goalsList(P.me()), true);
     return true;
   }
   return { init: function (p) { P = p; }, set: function (t) { FORMS = (t && t.forms) || []; FILES = (t && t.files) || []; }, reset: function () { close(true); FORMS = []; FILES = []; }, goalsPage: goalsPage, schoolGoals: schoolGoals, schoolCard: schoolCard, checkBtn: checkBtn, goalOf: goalOf, goalName: goalName, isTask: function (k) { return !!TASKS[k]; }, mateh: mateh, click: click, pending: function () { return !!(D && (D.dirty || D.busy)); } };

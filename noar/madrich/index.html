@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>נוער: מדריך למפקחים</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{--navy:#26505E;--soft:#E4EEF0;--amber:#B8791C;--card:#FFFDF8;--ink:#243B42;--muted:#5F6A6C;--line:#DCD3C2;--bg:#F6F2E9;--red:#A3271C;--red-s:#F7D9D6;--or:#A4621A;--or-s:#F3E6CF;--gr:#4C6040;--gr-s:#E3E9DC;--head:Rubik,Assistant,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Assistant,'Segoe UI',Arial,sans-serif}
+a{color:var(--navy)}h1,h2,h3{font-family:var(--head);color:var(--navy);line-height:1.25;margin:0}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{border-bottom:2px solid var(--navy)}
+.top div{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img{height:42px;background:#fff;border-radius:6px;padding:3px 6px}
+.top b{font:800 1.25rem var(--head);color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:8px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:700 1rem var(--head);text-decoration:none;cursor:pointer}
+.btn.g{background:none;color:var(--navy)}
+.top .btn{margin-inline-start:auto}
+.shell{max-width:1180px;margin:auto;padding:24px 16px 50px}
+nav a{display:block;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--navy);color:#fff}
+nav a:not([aria-current]):hover{background:var(--soft)}
+.pick{display:block;margin-bottom:18px;font-weight:700}
+.pick select{display:block;width:100%;min-height:48px;margin-top:4px;border:1.5px solid var(--navy);border-radius:8px;background:var(--card);font:600 1.05rem Assistant,sans-serif;color:var(--navy);padding:0 12px}
+nav{display:none}
+main{min-width:0}
+h1{font-size:2rem;font-weight:800;margin-bottom:10px}h2{font-size:1.28rem;margin:30px 0 8px}h3{font-size:1.08rem}
+p{margin:0 0 12px;max-width:70ch}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st>li{counter-increment:s;position:relative;padding:4px 50px 16px 0;max-width:74ch}
+ol.st>li::before{content:counter(s);position:absolute;right:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--navy);display:grid;place-items:center;font:700 1rem var(--head)}
+.pic{display:block;width:100%;border:1px solid var(--line);border-radius:10px;margin:12px 0 16px;padding:12px;background:var(--bg)}.zoom{display:block}
+.pic.sm{max-width:440px}
+.cap{font-size:.9rem;color:var(--muted);margin-bottom:18px}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line);background:#fff;margin:12px 0 6px}
+.lv{display:grid;gap:10px;margin:14px 0 18px}
+.lv div{border-radius:10px;padding:14px 18px}.lv b{font:700 1.1rem var(--head)}.lv span{display:block}
+.lv .r{background:var(--red-s)}.lv .r b{color:var(--red)}.lv .o{background:var(--or-s)}.lv .o b{color:var(--or)}.lv .gr{background:var(--gr-s)}.lv .gr b{color:var(--gr)}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:right;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+thead th{background:var(--soft);color:var(--navy);font:700 .95rem var(--head)}tbody th{color:var(--navy);font-weight:700}
+.note{background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0;max-width:none}
+.nx{display:flex;justify-content:space-between;gap:12px;margin-top:34px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.92rem;padding:22px 16px 30px}
+@media(max-width:700px){table,tbody,tr,th,td{display:block;border:0}thead{display:none}tr{border-bottom:1px solid var(--line);padding:12px 14px}th,td{padding:0}td[data-t]::before{content:attr(data-t) ': ';color:var(--muted);font-size:.9rem}h1{font-size:1.7rem}}
+@media(min-width:900px){.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}nav{display:block;position:sticky;top:20px;align-self:start;border-inline-start:1px solid var(--line);padding-inline-start:12px}.pick{display:none}.lv{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div><img src="../logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"><b>נוער: מדריך למפקחים</b><a class="btn" href="../">כניסה לנוער</a></div></header>
+<div class="shell">
+<nav aria-label="נושאי המדריך" id="nav"></nav>
+<main>
+<label class="pick">נושא<select id="pick"></select></label>
+
+<section id="knisa" data-t="כניסה וסיור">
+<h1>כניסה וסיור</h1>
+<video controls playsinline preload="metadata" poster="video/siyur.jpg" src="video/siyur.mp4"></video>
+<p class="cap">סיור בנוער, שתי דקות. בלי קול, עם כיתובים. הנתונים ושמות בתי הספר לדוגמה בלבד.</p>
+<h2>איך נכנסים</h2>
+<ol class="st"><li>פותחים את <a href="../" dir="ltr">tfasim.pedagogiamh.co.il/noar</a>, במחשב או בטלפון.</li><li>כותבים את כתובת הג׳ימייל ולוחצים "שליחת קוד". לא נכנסים עם המייל של משרד העבודה.</li><li>מעתיקים את הקוד שהגיע במייל. אם הוא לא הגיע, בודקים בספאם.</li></ol>
+<img class="pic sm" src="img/login.jpg" alt="מסך הכניסה: שדה מייל וכפתור שליחת קוד" loading="lazy">
+<h2>מה רואים</h2>
+<p>במסך הראשון מופיעים רק בתי הספר שבאחריותכם. לחיצה על בית ספר פותחת את התיק שלו.</p>
+<img class="pic" src="img/home.jpg" alt="המסך הראשון: רשימת בתי הספר עם ציון תהודה, צמיחה והתמדה" loading="lazy">
+</section>
+
+<section id="tzvaim" data-t="אדומים, כתומים וירוקים">
+<h1>אדומים, כתומים וירוקים</h1>
+<p>הצבע נקבע לפי שני יעדים בלבד: צמיחה והתמדה.</p>
+<div class="lv"><div class="r"><b>אדום</b><span>לא עמד בשני היעדים</span></div><div class="o"><b>כתום</b><span>לא עמד באחד מהם</span></div><div class="gr"><b>ירוק</b><span>עמד ביעדים שיש להם נתון</span></div></div>
+<table><thead><tr><th>היעד</th><th>מתי עומדים בו</th></tr></thead><tbody>
+<tr><th>צמיחה</th><td>מספר התלמידים ירד בלא יותר מ-15% לעומת הממוצע של שלוש השנים הקודמות, או עלה</td></tr>
+<tr><th>התמדה</th><td>יחס ההתמדה הוא 50% לפחות: כמה מהתלמידים שהתחילו מחזור גם סיימו אותו</td></tr></tbody></table>
+<p>שני המדדים מגיעים מקובץ מדדי הצמיחה וההתמדה. כוכבית ליד ההתמדה אומרת שהיא מחושבת לפי מחזור אחד בלבד.</p>
+<p class="note"><b>הצבע וציון התהודה הם שני דברים שונים.</b> בית ספר יכול להיות אדום ולקבל ציון תהודה גבוה, כי התהודה בודקת עוד הרבה מדדים.</p>
+<h2>מה עושים עם זה</h2>
+<p>בתפריט יש דף לכל צבע. הכפתור "הצגה במצגת" פותח את סיכום בית הספר להקרנה, למשל בשיחה עם ההנהלה. בתיק של בית ספר אדום או כתום מופיעים גם הפערים הפדגוגיים שנכתבו בתובה.</p>
+</section>
+
+<section id="netunim" data-t="הנתונים ומאיפה הם">
+<h1>הנתונים ומאיפה הם</h1>
+<p>בתיק בית הספר מופיע סיכום למעלה, ומתחתיו כל הנושאים. ברוב הדפים כתוב בתחתית מה המקור.</p>
+<img class="pic" src="img/school.jpg" alt="ראש התיק של בית ספר: תלמידים, פער בתכנון, נשירה, חניכות, גמר, אקלים ותהודה" loading="lazy">
+<h2>נתונים שמתעדכנים לבד</h2>
+<table><thead><tr><th>מה רואים</th><th>מאיפה</th><th>כל כמה זמן</th></tr></thead><tbody>
+<tr><th>נוכחות מורים בהדרכות</th><td data-t="מאיפה">מנור</td><td data-t="עדכון">פעמיים ביום</td></tr>
+<tr><th>חניכות: מועסקים, נוכחות ושעות</th><td data-t="מאיפה">מערכת החניכות</td><td data-t="עדכון">פעם ביום</td></tr>
+<tr><th>ועדה מלווה</th><td data-t="מאיפה">מעגל</td><td data-t="עדכון">כמה פעמים ביום</td></tr>
+<tr><th>תכנון</th><td data-t="מאיפה">מערכת התכנון</td><td data-t="עדכון">כמה פעמים ביום</td></tr>
+<tr><th>בעלי תפקידים</th><td data-t="מאיפה">נספח בעלי התפקידים</td><td data-t="עדכון">פעמיים ביום</td></tr>
+<tr><th>חוסרים</th><td data-t="מאיפה">נגזרים מהמערכות האלה</td><td data-t="עדכון">נסגרים לבד כשהנתון מושלם במערכת</td></tr></tbody></table>
+<h2>נתונים מקבצים ומדוחות</h2>
+<p>הנתונים האלה מתעדכנים כשמתקבל קובץ חדש.</p>
+<table><thead><tr><th>מה רואים</th><th>מאיפה</th></tr></thead><tbody>
+<tr><th>תלמידים</th><td data-t="מאיפה">תשפ״ז: נוכחות לתשלום של נובמבר 2026, בלי תלמידי קורסים. שנים קודמות: קובץ מדדי ההתמדה והיציבות</td></tr>
+<tr><th>פער בתכנון</th><td data-t="מאיפה">ההפרש בין מספר התלמידים שאושר לתשפ״ז לבין נוכחות נובמבר</td></tr>
+<tr><th>צמיחה והתמדה</th><td data-t="מאיפה">קובץ מדדי הצמיחה וההתמדה</td></tr>
+<tr><th>נשירה</th><td data-t="מאיפה">תשפ״ו: דוח הנשירה, שנה מלאה. תשפ״ז: פרטי הנושרים עד נובמבר, ולכן לא משווים בין שתי השנים</td></tr>
+<tr><th>אקלים</th><td data-t="מאיפה">שאלוני האקלים של המורים ושל התלמידים</td></tr>
+<tr><th>גמר וציונים</th><td data-t="מאיפה">סיכום מבחני הגמר ודוח הזכאות של המשרד. הנתון של תשפ״ו עדיין חלקי</td></tr>
+<tr><th>חניכות בשנים קודמות</th><td data-t="מאיפה">דוח החניכות של המשרד, ממוצע חודשי</td></tr>
+<tr><th>יעדי הוועדה</th><td data-t="מאיפה">פרוטוקולים של הוועדות המלוות. בחלק מבתי הספר אלה הצעות שנוסחו לפי מה שנכתב במעגל</td></tr>
+<tr><th>פערים פדגוגיים מתובה</th><td data-t="מאיפה">התוכנית האישית והביקורים שבתובה. רק בבתי ספר אדומים וכתומים</td></tr></tbody></table>
+<h2>מצאתם נתון לא נכון?</h2>
+<p>בדפי הנתונים של בתי הספר שלכם יש כפתור "עריכת הנתונים". אפשר לתקן או למחוק, והנתון יסומן כ"נערך". אפשר גם להחזיר את הערך המקורי. אם הנתון הגיע ממערכת אחרת, כדאי לתקן אותו גם שם.</p>
+</section>
+
+<section id="tehuda" data-t="תהודה בית ספרית">
+<h1>תהודה בית ספרית</h1>
+<p>התהודה בודקת את בית הספר לפי 37 מדדים, שמחולקים לחמישה עקרונות:</p>
+<ol class="st"><li>האדם והחברה במרכז</li><li>תפיסה דואלית ופיתוח מיומנויות</li><li>רלוונטי לכל נער ונערה</li><li>מודל רלוונטי, מתחדש ודינאמי</li><li>פותח אפשרויות ואופקים</li></ol>
+<img class="pic" src="img/tehuda.jpg" alt="דף התהודה של בית ספר: ציון כולל, מקום בארץ ובין הדומים, והמדדים" loading="lazy">
+<h2>איך מחושב הציון</h2>
+<table><tbody>
+<tr><th>סף</th><td>לכל מדד יש סף. מדד שעומד בסף מקבל ניקוד מלא, ומדד שקרוב אליו מקבל ניקוד חלקי</td></tr>
+<tr><th>משקל</th><td>זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3. כל מדד אחר נספר פעם אחת</td></tr>
+<tr><th>נתון חסר</th><td>לא נכנס לחישוב ולא מוריד את הציון. לחלק מהמדדים עוד אין נתונים</td></tr>
+<tr><th>דומים</th><td>בתי ספר מאותו מגזר</td></tr>
+<tr><th>דירוג</th><td>רק לבתי ספר עם 10 מדדים לפחות</td></tr></tbody></table>
+<p>המקורות: שאלוני האקלים, דוחות המשרד, ההשתלמויות ומערכת החניכות. הציון לא מתעדכן לבד, אלא כשטוענים נתונים חדשים.</p>
+<h2>שלושה דפים בתפריט</h2>
+<ol class="st"><li><b>המדדים:</b> מה מודדים, איך, מה הסף ומה המקור של כל מדד.</li><li><b>דירוג בתי הספר:</b> המקום של בתי הספר שלכם בארץ ובין הדומים.</li><li><b>מפת חום:</b> נקודה לכל בית ספר, מאדום (ציון נמוך) עד ירוק (ציון גבוה). אלה צבעי הציון, ולא האדומים והכתומים של הצמיחה וההתמדה.</li></ol>
+<img class="pic" src="img/chom.jpg" alt="מפת החום של ציוני התהודה" loading="lazy">
+</section>
+
+<section id="sal" data-t="סל תוכניות">
+<h1>סל תוכניות</h1>
+<p>בדף רואים כמה מהסל נוצל בכל בית ספר, ומי עוד לא התחיל.</p>
+<img class="pic" src="img/sal.jpg" alt="דף סל התוכניות: אחוז הביצוע בכל בית ספר ובקשות לאישור" loading="lazy">
+<ol class="st"><li><b>בקשות לאישורך:</b> כשבית ספר מבקש לשנות תוכנית, הבקשה מופיעה בראש הדף.</li><li><b>30% ביצוע:</b> מכאן המפקח.ת הפדגוגי.ת יכול.ה לאשר את שלב ב׳, ואחריו מאושרת הפעימה השנייה של התקציב.</li></ol>
+<p>בתי הספר מסמנים בעצמם מה בוצע. הטופס שלהם עוד לא נפתח.</p>
+</section>
+
+<section id="tochnit" data-t="תוכנית העבודה שלכם">
+<h1>תוכנית העבודה שלכם</h1>
+<video controls playsinline preload="metadata" poster="video/tochnit.jpg" src="video/tochnit.mp4"></video>
+<p class="cap">מילוי תוכנית העבודה, כדקה וחצי. בלי קול, עם כיתובים. הנתונים לדוגמה בלבד.</p>
+<p>בתפריט, תחת "תוכנית העבודה שלי", יש שלושה דפים.</p>
+<h2>1. לוח מועדים</h2>
+<ol class="st"><li>לוחצים על המשבצת של בית הספר והביקור, כותבים תאריך ולוחצים "שמירה". מתחת לכל כותרת כתוב חלון הזמן המומלץ.</li><li>פגישה או משימה אחרת מוסיפים בתחתית הדף, ב"הוספת פגישה".</li><li>אחרי הביקור פותחים שוב את המשבצת ומסמנים "בוצע".</li></ol>
+<img class="pic" src="img/luz.jpg" alt="לוח המועדים: שורה לכל בית ספר ועמודה לכל ביקור וועדה" loading="lazy">
+<h2>2. יעדים</h2>
+<ol class="st"><li>לוחצים "כתיבת יעד". אפשר לכתוב עד שלושה יעדים לשנה.</li><li>כותבים מה האתגר, מה היעד, מה תעשו, עד מתי ואיך תדעו שהצלחתם, ובוחרים את בתי הספר שבמוקד. כל השדות רשות.</li><li>לוחצים "שמירה". אפשר לחזור ולערוך בכל זמן.</li><li>מתחת לכל יעד מוסיפים פעולות בבתי הספר, עם תאריך.</li></ol>
+<img class="pic" src="img/goals.jpg" alt="דף היעדים: יעד מלא עם האתגר, הפעולה והתאריך" loading="lazy">
+<h2>3. צ׳ק ליסט חודשי</h2>
+<ol class="st"><li>בוחרים חודש. מופיעות משימות הפיקוח שלו, והמועדים שקבעתם.</li><li>פותחים משימה ומסמנים באילו בתי ספר היא בוצעה. הסימון נשמר לבד.</li><li>ליד חלק מהמשימות יש "מילוי טופס", למשל לוועדת התמדה. אפשר לסמן שהמשימה בוצעה גם בלי הטופס.</li></ol>
+<img class="pic" src="img/check.jpg" alt="צ׳ק ליסט חודשי: משימות הפיקוח והמועדים" loading="lazy">
+<h2>תוכנית העבודה של בית ספר אחד</h2>
+<p>בתיק של בית הספר, תחת "לפיקוח", בוחרים "תוכנית עבודה". שם מופיעים רק המועדים, היעדים והטפסים של אותו בית ספר, ואפשר לערוך אותם משם.</p>
+</section>
+
+<div class="nx"><button class="btn g" id="pv" type="button"></button><button class="btn" id="nt" type="button"></button></div>
+</main>
+</div>
+<footer>נתקלתם בבעיה? בתחתית כל דף בנוער יש קישור לכתיבה אלינו.<br>מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה<br>נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></footer>
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('main section')),nav=document.getElementById('nav'),pick=document.getElementById('pick'),pv=document.getElementById('pv'),nt=document.getElementById('nt'),cur=0,first=true;
+  S.forEach(function(s){var a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.t;nav.appendChild(a);var o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.t;pick.appendChild(o);});
+  function show(){
+    var id=location.hash.slice(1);cur=Math.max(0,S.map(function(s){return s.id;}).indexOf(id));
+    S.forEach(function(s,i){s.hidden=i!==cur;if(i!==cur)[].forEach.call(s.querySelectorAll('video'),function(v){v.pause();});});
+    [].forEach.call(nav.children,function(a,i){if(i===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    pick.value=S[cur].id;pv.hidden=!cur;nt.hidden=cur===S.length-1;
+    if(cur)pv.textContent='הקודם: '+S[cur-1].dataset.t;if(cur<S.length-1)nt.textContent='הבא: '+S[cur+1].dataset.t;
+    if(!first)scrollTo(0,0);first=false;
+  }
+  [].forEach.call(document.querySelectorAll('img.pic'),function(i){var a=document.createElement('a');a.href=i.getAttribute('src');a.target='_blank';a.className='zoom';a.title='הגדלת התמונה';i.parentNode.insertBefore(a,i);a.appendChild(i);});
+  pick.onchange=function(){location.hash=pick.value;};pv.onclick=function(){location.hash=S[cur-1].id;};nt.onclick=function(){location.hash=S[cur+1].id;};
+  addEventListener('hashchange',show);show();
+})();
+</script>
+</body>
+</html>

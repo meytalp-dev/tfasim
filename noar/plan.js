@@ -3,7 +3,7 @@
    מפקח.ת: רק התוכנית שלו.ה, עם עריכה (השרת לא שולח תוכניות של אחרים). מטה: כל התוכניות, צפייה בלבד, ומבט ארצי.
    app.js קורא: init, sees, menu, page, tile, schoolPage, reset, pending. כל המחלקות ב-plan.css מתחילות ב-wp-.
    ניתוב:  מפקח.ת  #/tochnit/luz · goals · check
-           מטה     #/tochnit (מבט ארצי) · #/tochnit/hodesh/<2026-12> · #/tochnit/m/<מזהה>/<luz|goals|check>/<חודש>
+           מטה     #/tochnit (מבט ארצי) · #/tochnit/hodesh/<2026-12> · #/tochnit/m/<מזהה>/<all|luz|goals|check>/<חודש>
            שניהם   #/s/<סמל>/tochnit */
 window.NoarPlan = (function () {
   'use strict';
@@ -27,6 +27,7 @@ window.NoarPlan = (function () {
   };
   var SHORT = { visit1: 'ביקור 1', visit2: 'ביקור 2', vaada1: 'ועדה 1', visit3: 'ביקור 3', visit4: 'ביקור 4', visit5: 'ביקור 5', vaada2: 'ועדה 2', sum1: 'סיכום שנה', party1: 'מסיבת סיום' };
   var PAGES = [['luz', 'לוח מועדים', 'clock'], ['goals', 'יעדים', 'target'], ['check', 'צ׳ק ליסט חודשי', 'doc']];
+  var MPAGES = [['all', 'מה נכתב']].concat(PAGES);   /* מטה: קודם מה שהמפקח.ת כתב.ה (28.12.26) */
   /* מה שנכתב עם תאריך, מקובץ לשורות במבט החודשי של המטה */
   var OWN = [['ביקורים בבתי הספר', ['visit']], ['ועדות מלוות', ['vaada']], ['פעולות מתוך היעדים', ['action']], ['פגישות ומשימות נוספות', ['proj', 'staff', 'task', 'sum', 'party']]];
   var YEAR = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08'];
@@ -200,7 +201,7 @@ window.NoarPlan = (function () {
       X.side({ page: 'tochnit' });
       return wait(hash, function () {
         if (!supBy(p[1])) { location.replace('#/tochnit'); return; }
-        var s = PAGES.some(function (x) { return x[0] === p[2]; }) ? p[2] : 'luz';
+        var s = PAGES.some(function (x) { return x[0] === p[2]; }) ? p[2] : 'all';
         SID = p[1]; if (YEAR.indexOf(p[3]) > -1) CM = p[3]; pickSem(); show(function () { return planView(s); });
       });
     }
@@ -213,12 +214,12 @@ window.NoarPlan = (function () {
   }
   function pickSem() { var L = schools(); if (L.indexOf(SEM) < 0) SEM = L[0] || ''; }
   function planView(sub) {
-    var L = schools(), ed = edit(), t = PAGES.filter(function (x) { return x[0] === sub; })[0][1];
+    var L = schools(), ed = edit(), t = MPAGES.filter(function (x) { return x[0] === sub; })[0][1];
     var h = ed ? head(sub === 'goals' ? 'היעדים שלי' : t, 'תוכנית העבודה שלי · תשפ״ז · ' + L.length + ' בתי ספר')
       : head(esc(supBy(SID).name), 'תוכנית עבודה תשפ״ז · ' + L.length + ' בתי ספר · צפייה בלבד', X.back('#/tochnit', 'חזרה למבט הארצי')) +
-        '<div class="seg th-nav" role="group" aria-label="חלקי התוכנית">' + PAGES.map(function (x) { return '<a href="#/tochnit/m/' + esc(SID) + '/' + x[0] + '"' + (x[0] === sub ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+        '<div class="seg th-nav" role="group" aria-label="חלקי התוכנית">' + MPAGES.map(function (x) { return '<a href="#/tochnit/m/' + esc(SID) + '/' + x[0] + '"' + (x[0] === sub ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
     if (!L.length) return h + empty('אין בתי ספר בתוכנית הזאת.');
-    return h + (sub === 'goals' ? F.goalsPage(SID, ed) + goals() : sub === 'check' ? check() : luz());
+    return h + (sub === 'all' ? wrote() : sub === 'goals' ? F.goalsPage(SID, ed, hasOld()) + goals() : sub === 'check' ? check() : luz());
   }
 
   /* ----- לוח מועדים (מיטל, 24.12.26: "פשוט וברור"): שורה לבית ספר, עמודה לכל מועד. בטלפון בוחרים בית ספר ----- */
@@ -242,7 +243,12 @@ window.NoarPlan = (function () {
     return '<section class="card"><h2>הקרובים</h2>' + (next.length ? '<ul class="wp-next">' + next.map(function (x) {
         return '<li><button type="button" data-wpit="' + esc(x.id) + '"><small>' + (x.date === TODAY ? 'היום' : 'יום ' + DAYN[dow(x.date)]) + '</small><b>' + dm(x.date) + '</b><span>' + esc(x.semel ? nm(x.semel) : label(x)) + '</span>' + (x.semel ? '<small>' + esc(x.kind === 'task' ? label(x) : kindOf(x)[2]) + '</small>' : '') + '</button></li>';
       }).join('') + '</ul>' : empty('אין מועדים קרובים.')) + '</section>' +
-      '<section class="card"><h2>הביקורים והוועדות השנה</h2>' + (ed ? '<p class="small muted wp-how">לוחצים על משבצת כדי לקבוע תאריך, לשנות אותו או לסמן שבוצע.</p>' : '') +
+      stepsCard(L, ed) +
+      '<section class="card"><div class="wp-xh"><h2>פגישות נוספות</h2>' + (ed ? '<button type="button" class="btn ghost" data-wpnew>' + I.plus + 'הוספת פגישה</button>' : '') + '</div>' +
+      (lines(more) || empty('צפייה בפרויקטים, פגישות הנהלה וצוות ומשימות אחרות יופיעו כאן.')) + '</section>';
+  }
+  function stepsCard(L, ed) {
+    return '<section class="card"><h2>הביקורים והוועדות השנה</h2>' + (ed ? '<p class="small muted wp-how">לוחצים על משבצת כדי לקבוע תאריך, לשנות אותו או לסמן שבוצע.</p>' : '') +
       '<div class="wp-tw" tabindex="0" role="region" aria-label="הביקורים והוועדות לפי בית ספר"><table class="wp-t"><thead><tr><th scope="col">בית ספר</th>' + STEPS.map(function (k) { return '<th scope="col">' + SHORT[k[0] + k[1]] + '<small>' + winTxt(win(k)) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
       L.map(function (s) {
         var list = items(s);
@@ -250,9 +256,26 @@ window.NoarPlan = (function () {
       }).join('') + '</tbody></table></div>' +
       '<div class="wp-one"><label class="wp-pick">בית ספר<select data-wpsem data-ckf="wp-ls">' + L.map(function (s) {
         var list = items(s), all = stepsN(s), n = all.filter(function (k) { var x = stepOf(list, k); return x && x.date; }).length; return opt(s, nm(s) + ' · נקבעו ' + n + ' מתוך ' + all.length, s === SEM);
-      }).join('') + '</select></label>' + stepList(SEM, items(SEM), ed) + '</div></section>' +
-      '<section class="card"><div class="wp-xh"><h2>פגישות נוספות</h2>' + (ed ? '<button type="button" class="btn ghost" data-wpnew>' + I.plus + 'הוספת פגישה</button>' : '') + '</div>' +
-      (lines(more) || empty('צפייה בפרויקטים, פגישות הנהלה וצוות ומשימות אחרות יופיעו כאן.')) + '</section>';
+      }).join('') + '</select></label>' + stepList(SEM, items(SEM), ed) + '</div></section>';
+  }
+  /* ----- מטה: כל מה שהמפקח.ת כתב.ה, בדף אחד: יעדים ומטרות, משימות מכל החודשים, ביקורים וועדות ----- */
+  function hasOld() { return items(null, 'goal').some(function (g) { return g.text; }); }
+  function oldGoals() {
+    return schools().map(function (s) { return { s: s, g: items(s, 'goal').filter(function (g) { return g.text; }) }; }).filter(function (x) { return x.g.length; }).map(function (x) {
+      return '<section class="card"><h2>' + esc(nm(x.s)) + '</h2>' + goalOl(items(x.s), x.g) + '</section>';
+    }).join('');
+  }
+  function goalOl(list, gs) {
+    return '<ol class="wp-gl">' + gs.map(function (g) {
+      var a = list.filter(function (x) { return x.kind === 'action' && x.goal === g.id; });
+      return '<li><b>' + esc(g.text) + '</b>' + (a.length ? '<ul>' + a.map(function (x) { return '<li class="' + (x.done ? 'done' : '') + '">' + esc(x.text) + (x.date ? ' <span class="small">עד ' + X.fmtDate(x.date) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+  function wrote() {
+    var old = oldGoals(), T = dated().filter(function (x) { return x.kind !== 'action' && !win(kindOf(x)); }), next = T.filter(function (x) { return x.date >= TODAY; }), past = T.filter(function (x) { return x.date < TODAY; });
+    return '<h2 class="section-title">יעדים ומטרות</h2>' + F.goalsPage(SID, false, !!old) + old +
+      '<h2 class="section-title">משימות ופגישות</h2><section class="card">' + (next.length ? '<h2>הקרובות</h2>' + lines(next) : empty('אין משימות קרובות.')) + (past.length ? '<h3 class="wp-h3">שכבר עברו</h3>' + lines(past) : '') + '</section>' +
+      '<h2 class="section-title">ביקורים וועדות</h2>' + stepsCard(schools(), false);
   }
   function lines(a, noSchool) {
     return a.length ? '<ul class="wp-lines">' + a.map(function (x) {
@@ -352,7 +375,7 @@ window.NoarPlan = (function () {
   function nationView() {
     var L = supsSorted(), cur = curMonth(), m = CM = CM || cur;
     var row = function (s) {
-      return '<tr><th scope="row"><a href="#/tochnit/m/' + esc(s.id) + '/check/' + cur + '">' + esc(s.name) + '</a><small>' + s.semels.length + ' בתי ספר</small></th><td class="wp-fl n">' + of(fullN(s)) + '</td>' + YEAR.map(function (y) {
+      return '<tr><th scope="row"><a href="#/tochnit/m/' + esc(s.id) + '/all">' + esc(s.name) + '</a><small>' + s.semels.length + ' בתי ספר</small></th><td class="wp-fl n">' + of(fullN(s)) + '</td>' + YEAR.map(function (y) {
         var n = monthN(y, s.id);
         return '<td>' + (n.b ? '<a class="wp-pc ' + mCls(y, n) + '" href="#/tochnit/m/' + esc(s.id) + '/check/' + y + '" aria-label="' + esc(s.name + ', ' + ms(y) + ': בוצעו ' + of(n)) + '" title="בוצעו ' + of(n) + '"><b class="n">' + (mCls(y, n) === 'next' ? '—' : pct(n.a, n.b) + '%') + '</b></a>' : '<span class="wp-no">—</span>') + '</td>';
       }).join('') + '</tr>';
@@ -360,7 +383,7 @@ window.NoarPlan = (function () {
     var tot = YEAR.map(function (y) { return sum(L.map(function (s) { return monthN(y, s.id); })); });
     var h = head('תוכניות העבודה: מבט ארצי', 'תשפ״ז · ' + L.length + ' מפקחים');
     if (!L.length) return h + empty('אין עדיין מפקחים פעילים.');
-    return h + '<section class="card wp-wide"><h2>כמה מהמשימות בוצעו, לפי מפקח.ת וחודש</h2><p class="small muted wp-how">לחיצה על חודש פותחת את המשימות שלו. לחיצה על אחוז פותחת את הצ׳ק ליסט של המפקח.ת באותו חודש.</p>' +
+    return h + '<section class="card wp-wide"><h2>כמה מהמשימות בוצעו, לפי מפקח.ת וחודש</h2><p class="small muted wp-how">לחיצה על שם פותחת את מה שהמפקח.ת כתב.ה. לחיצה על חודש פותחת את המשימות שלו. לחיצה על אחוז פותחת את הצ׳ק ליסט של המפקח.ת באותו חודש.</p>' +
       '<div class="wp-tw" tabindex="0" role="region" aria-label="ביצוע לפי מפקח.ת וחודש"><table class="wp-t wp-nat"><thead><tr><th scope="col">מפקח.ת</th><th scope="col">המועדים נקבעו<small>בתי ספר</small></th>' + YEAR.map(function (y) { return '<th scope="col"' + (y === cur ? ' class="cur"' : '') + '><a href="#/tochnit/hodesh/' + y + '">' + ms(y) + '</a></th>'; }).join('') + '</tr></thead><tbody>' + L.map(row).join('') + '</tbody>' +
       '<tfoot><tr><th scope="row">כל המפקחים</th><td></td>' + tot.map(function (n) { return '<td class="n" title="בוצעו ' + of(n) + '">' + (n.b && (n.a || tot.indexOf(n) <= YEAR.indexOf(cur)) ? pct(n.a, n.b) + '%' : '—') + '</td>'; }).join('') + '</tr></tfoot></table></div>' +
       '<ul class="wp-key"><li class="ok">הושלם</li><li class="late">החודש עבר ונשארו משימות</li><li class="now">בעבודה</li><li class="next">עוד לא הגיע</li></ul>' +
@@ -369,7 +392,7 @@ window.NoarPlan = (function () {
   function supList(L, m) {
     return '<ul class="wp-track">' + L.map(function (s) {
       var n = monthN(m, s.id);
-      return '<li><a href="#/tochnit/m/' + esc(s.id) + '/check/' + m + '"><b>' + esc(s.name) + '</b>' + (n.b ? meter(n.a, n.b, 'בוצעו ' + of(n)) : '<br><span class="wp-no">אין משימות בחודש הזה</span>') + '<span class="wp-no">כל המועדים נקבעו ב-' + of(fullN(s)) + ' בתי ספר</span></a></li>';
+      return '<li><a href="#/tochnit/m/' + esc(s.id) + '/all/' + m + '"><b>' + esc(s.name) + '</b>' + (n.b ? meter(n.a, n.b, 'בוצעו ' + of(n)) : '<br><span class="wp-no">אין משימות בחודש הזה</span>') + '<span class="wp-no">כל המועדים נקבעו ב-' + of(fullN(s)) + ' בתי ספר</span></a></li>';
     }).join('') + '</ul>';
   }
   /* חודש אחד: כל משימה בשורה, וכמה כל מפקח.ת ביצע.ה */
@@ -411,10 +434,7 @@ window.NoarPlan = (function () {
     return h + L.map(function (s) {
       var list = items(semel, '', s.id), ed = s.id === MYID, mine = F.schoolGoals(semel, s.id, ed), gs = list.filter(function (x) { return x.kind === 'goal' && x.text; }), more = list.filter(function (x) { return isDated(x) && x.kind !== 'action' && !win(kindOf(x)); }).sort(byDate);
       return (ed ? '' : '<h2 class="section-title">' + esc(s.name) + '</h2>') + '<div class="wp-two"><section class="card"><h2>המועדים</h2>' + stepList(semel, list, ed) + (more.length ? '<h3 class="wp-h3">פגישות נוספות</h3>' + lines(more, true) : '') + '</section>' +
-        '<div>' + F.schoolCard(semel, s.id, ed) + '<section class="card"><h2>היעדים</h2>' + (mine ? '<ul class="tf-sg">' + mine + '</ul>' : '') + (gs.length ? (mine ? '<h3 class="wp-h3">מטרות שנכתבו לבית הספר</h3>' : '') + '<ol class="wp-gl">' + gs.map(function (g) {
-          var a = list.filter(function (x) { return x.kind === 'action' && x.goal === g.id; });
-          return '<li><b>' + esc(g.text) + '</b>' + (a.length ? '<ul>' + a.map(function (x) { return '<li class="' + (x.done ? 'done' : '') + '">' + esc(x.text) + (x.date ? ' <span class="small">עד ' + X.fmtDate(x.date) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</li>';
-        }).join('') + '</ol>' : mine ? '' : empty('אין יעד שבית הספר במוקד שלו.')) + (ed ? '<button type="button" class="btn ghost" data-wpgoals="' + esc(semel) + '">ליעדים שלי</button>' : '') + '</section></div></div>';
+        '<div>' + F.schoolCard(semel, s.id, ed) + '<section class="card"><h2>היעדים</h2>' + (mine ? '<ul class="tf-sg">' + mine + '</ul>' : '') + (gs.length ? (mine ? '<h3 class="wp-h3">מטרות שנכתבו לבית הספר</h3>' : '') + goalOl(list, gs) : mine ? '' : empty('אין יעד שבית הספר במוקד שלו.')) + (ed ? '<button type="button" class="btn ghost" data-wpgoals="' + esc(semel) + '">ליעדים שלי</button>' : '') + '</section></div></div>';
     }).join('');
   }
 

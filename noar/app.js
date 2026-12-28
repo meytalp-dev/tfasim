@@ -293,6 +293,8 @@
     }
     /* אחרי "המערכות" (מיטל, 25.12.26) */
     if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a><a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>';
+    /* מדריך וסרטונים (מיטל, 28.12.26). רק למי שהמדריך מסביר את המסכים שלהם */
+    if (!singleSchool() && seesTehuda()) h += '<a href="madrich/" target="_blank" rel="noopener">' + ic('external') + 'מדריך וסרטונים</a>';
     SIDE.innerHTML = h + '</nav>';
     SIDE.hidden = false;
     bindQuickSearch();
@@ -302,7 +304,7 @@
   function loginView() {
     SIDE.hidden = true;
     document.body.classList.add('at-login');
-    APP.innerHTML = '<div class="gate-head"><img src="logo-minhal.png" alt="משרד העבודה · המנהל להכשרה מקצועית"><div class="gate-name"><b>נוער</b><small>המערכות של יחידת הנוער</small></div></div>' +
+    APP.innerHTML = '<div class="gate-head"><img src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"><div class="gate-name"><b>נוער</b><small>המערכות של יחידת הנוער</small></div></div>' +
       '<div class="card login"><h1>כניסה</h1>' +
       '<p class="lead">כותבים את כתובת המייל שלך. נשלח אליה קוד כניסה.</p>' +
       '<form id="lf"><label class="f"><span>מייל</span><input type="email" id="le" class="ltr" dir="ltr" autocomplete="email" inputmode="email" required></label>' +
@@ -2432,7 +2434,7 @@
         '<div class="dots" role="tablist">' + slides.map(function (s, i) { return '<button type="button" data-go="' + i + '" aria-label="' + esc(s.t) + '" title="' + esc(s.t) + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
         '<select class="dsel" id="dSel" aria-label="מעבר לשקף">' + slides.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + esc(s.t) + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="btn" id="dNext" aria-label="השקף הבא">הבא</button></div>';
-      h += '<div class="src">נוער · יחידת הנוער · המנהל להכשרה מקצועית</div></article>';
+      h += '<div class="src">נוער · יחידת הנוער · מינהל הכשרות מקצועיות ופיתוח כוח אדם</div></article>';
       APP.innerHTML = h;
       var cur = 0, go = function (i) {
         cur = Math.max(0, Math.min(N - 1, i));
