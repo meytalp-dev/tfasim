@@ -2217,8 +2217,8 @@
       '</dl></div><div id="salBox"></div>';
   }
   /* ----- סל התוכניות (מיטל, 27.12.26): הלוח המשותף עם דף המנהלים (../sal/sal-ui.js). עד שהתוכניות הועתקו לשרת: התצוגה הקודמת ----- */
-  /* עד שהתוכניות מועתקות (adminSalImport) רק אדמין רואה את הלוח החדש: לפני ההעתקה הוא מציג 0% לכולם. אחרי ההעתקה: SAL_LIVE = true */
-  var SAL_LIVE = location.hostname === '127.0.0.1' && location.search !== '?salLive=0';   /* ההדגמה המקומית מציגה הכול */
+  /* התוכניות הועתקו לשרת ב-28.12.26. להחזרה לאדמין בלבד: SAL_LIVE = false */
+  var SAL_LIVE = !(location.hostname === '127.0.0.1' && location.search === '?salLive=0');   /* נפתח למפקחים ולמטה באישור מיטל, 28.12.26 */
   function salOn() { return seesTehuda() && (SAL_LIVE || (!!S.me && S.me.admin === true)); }
   function salBoard(s, sc) {
     var box = $('#salBoard');
