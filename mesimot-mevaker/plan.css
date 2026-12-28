@@ -953,3 +953,11 @@ h1,h2,h3,h2.sec,.page-head h1,.dk-h,.bkh,.up-day,.fx-t,.plan-t h2,.plan-sub,.tn,
 .ask label{display:block;margin:10px 0 4px}.ask textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:16px;background:#fff}
 .ask .tk-x{margin-top:8px}.btn.ok{background:#3E7D4F;border-color:#3E7D4F}.tk-ask.ok{color:#3E7D4F}
 .msmail{margin:0 0 14px}.msmail .mailbtns{margin-bottom:8px}
+.act-m{margin:0 0 14px}.tform{margin:0 0 16px}.tform .f1:not(:first-child){grid-column:1/-1}
+.acts li{flex-wrap:wrap}.act-n{flex:1 0 100%;padding:0 36px 10px 0;line-height:1.5}.act-n p{margin:0;white-space:pre-line}.act-n small{color:var(--muted)}.act-n a,.report a{color:var(--navy)}
+.act-e.todo{color:var(--warn);font-weight:600}
+.acts li>label{flex:1 1 320px}.subf .fn{grid-column:1/-1}.subf textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+@media (max-width:760px){.acts li>label{flex:1 0 100%}}
+.report{padding:22px 26px;line-height:1.6}.report h2{display:block;margin:0 0 4px;font-weight:700}.report h3{margin:22px 0 4px}.report b{font-weight:600}.report h2::before,.report h3::before{display:none}
+.rp{border-bottom:1px solid var(--line);padding-bottom:10px;break-inside:avoid}
+@media print{.top,.side,.foot,.scrim,.skip,.toast,.loc-n,.rep-f,.page-head{display:none!important}.shell,.main{display:block!important;margin:0!important;padding:0!important;max-width:none!important}body{background:#fff!important}.report{border:0;padding:0;box-shadow:none}}

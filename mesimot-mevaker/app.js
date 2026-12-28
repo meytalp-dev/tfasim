@@ -74,7 +74,7 @@
     busy: 'השרת עסוק. מנסים שוב בעוד רגע.', forbidden: 'השורה הזו לא באחריותך.', notfound: 'השורה לא נמצאה. מרעננים את הדף.',
     baddate: 'התאריך לא תקין.', order: 'סדר התאריכים לא תקין: ההתחלה מאוחרת מהסיום, או שההכנה מתחילה אחרי המועד.',
     nodate: 'כשיש זמן הכנה או תאריך סיום, ממלאים גם מועד.', empty: 'ממלאים לפחות משימה או אבן דרך.',
-    noname: 'חסר שם לתחום.', emptyask: 'כותבים מה הבקשה.', askopen: 'יש כבר בקשה שמחכה לתשובה.', answered: 'הבקשה כבר נענתה או בוטלה.', emptysub: 'כותבים מה צריך לעשות.', full: 'הגעתם למספר המרבי של תת-משימות במשימה אחת.', bad: 'הבקשה לא תקינה. מרעננים את הדף ומנסים שוב.'
+    noname: 'חסר שם לתחום.', emptyask: 'כותבים מה הבקשה.', askopen: 'יש כבר בקשה שמחכה לתשובה.', answered: 'הבקשה כבר נענתה או בוטלה.', badlink: 'הקישור למסמך צריך להתחיל ב-https://', emptysub: 'כותבים מה צריך לעשות.', full: 'הגעתם למספר המרבי של תת-משימות במשימה אחת.', bad: 'הבקשה לא תקינה. מרעננים את הדף ומנסים שוב.'
   };
 
   function api(a, data) {
@@ -134,7 +134,7 @@
       .then(function () { if (!bad) localStorage.removeItem('mesimot_mevaker_mv'); render(); toast(bad ? bad + ' עדכונים לא עברו. מרעננים את הדף ומנסים שוב.' : 'כל העדכונים עברו ונשמרו'); });
   }
   function take(r) {
-    S.me = r.me; S.year = r.year; S.title = r.title || ('תוכנית עבודה ' + r.year); S.org = r.org; S.subs = r.subs || {}; S.have = r.have || []; S.remind = r.remind; S.start = r.start; S.deadline = r.deadline;
+    S.me = r.me; S.year = r.year; S.title = r.title || ('תוכנית עבודה ' + r.year); S.org = r.org; S.subs = r.subs || {}; S.have = r.have || []; S.remind = r.remind; S.usName = r.usName || ''; S.start = r.start; S.deadline = r.deadline;
     S.people = r.people || []; S.topics = r.topics || []; S.ms = (r.ms || []).filter(function (m) { return SHOW_AUDIT || !isAudit(m); }).map(function (m) { m.co = m.co || []; m.check = m.check || []; m.asks = m.asks || []; return m; });
   }
   $('#out').onclick = function () { if (!leaveOk()) return; try { localStorage.removeItem(KEY); } catch (e) {} S.k = ''; S.me = null; S.dirty = {}; gate(); };
@@ -291,34 +291,47 @@
     return { top: open ? h : (old && x.st ? old : ''), bottom: open ? old : h };
   }
   /* הפעולות של משימה: מסמנים כל פעולה, וזה נשמר מיד */
+  function noteFld(v) { return '<label class="fn">מה נעשה, או הערה<textarea data-sf="n" rows="3" maxlength="1000">' + esc(v.n) + '</textarea></label><label class="fn">קישור למסמך (לא חובה)<input type="url" data-sf="l" dir="ltr" maxlength="500" placeholder="https://" value="' + esc(v.l) + '"></label>'; }
+  function docLink(c) { return /^https?:\/\//.test(c.l || '') ? '<a href="' + esc(c.l) + '" target="_blank" rel="noopener">למסמך</a>' : ''; }
+  function doneBy(c) { return c.d && c.a ? 'בוצע ' + heDate(c.a) + (c.w ? ' · ' + c.w : '') : ''; }
+  /* אחראי של תת-משימה במשימה של מישהו אחר: רק הערה */
+  function noteForm(x) { return '<div class="subf"><b class="fn">' + esc(x.was) + '</b>' + noteFld(x.v) + '<div class="tk-x"><button type="button" class="btn sm" data-subsave>' + ic('save') + 'שמירה</button><button type="button" class="linkbtn" data-subcancel>ביטול</button></div></div>'; }
   /* טופס של תת-משימה אחת: מה לעשות, מי אחראי, עד מתי */
   function subForm(x) {
     var v = x.v, m = msById(x.id);
     return '<div class="subf"><label class="f1">מה צריך לעשות<input type="text" data-sf="t" maxlength="200" value="' + esc(v.t) + '"></label>' +
       '<label>מי אחראי<select data-sf="o"><option value="">אחראי המשימה' + (m.owner ? ' (' + esc(personName(m.owner)) + ')' : '') + '</option>' + S.people.filter(function (p) { return p.role !== m.owner; }).map(function (p) { return '<option value="' + esc(p.role) + '"' + (v.o === p.role ? ' selected' : '') + '>' + esc(p.name || p.role) + '</option>'; }).join('') + '</select></label>' +
-      '<label>עד מתי<input type="date" data-sf="u" value="' + esc(v.u) + '"></label>' +
+      '<label>עד מתי<input type="date" data-sf="u" value="' + esc(v.u) + '"></label>' + noteFld(v) +
       '<div class="tk-x"><button type="button" class="btn sm" data-subsave>' + ic('save') + 'שמירה</button><button type="button" class="linkbtn" data-subcancel>ביטול</button>' + (x.i > -1 ? '<button type="button" class="linkbtn danger" data-subdel>מחיקה</button>' : '') + '</div></div>';
+  }
+  /* שינוי מהיר של המשימה עצמה, בתוך השורה. רק לניהול */
+  function taskForm(x) {
+    var v = x.v;
+    return '<div class="subf tform"><label class="f1">המשימה<input type="text" data-sf="t" maxlength="300" value="' + esc(v.t) + '"></label>' +
+      '<label>מי אחראי<select data-sf="o">' + ownerOptions(v.o, true) + '</select></label><label>עד מתי<input type="date" data-sf="u" value="' + esc(v.u) + '"></label>' +
+      '<label class="f1">יחד עם<input type="text" data-sf="p" maxlength="400" value="' + esc(v.p) + '"></label>' +
+      '<div class="tk-x"><button type="button" class="btn sm" data-subsave>' + ic('save') + 'שמירה</button><button type="button" class="linkbtn" data-subcancel>ביטול</button><a href="#/m/' + esc(x.id) + '?edit=1">כל הפרטים</a></div></div>';
   }
   function taskBody(m) {
     if (!m) return '';
     var t = topicById(m.topic), edit = canEditMs(t, m);
     var all = m.check.length && m.check.every(function (c) { return c.d; }), id = esc(m.id);
-    var ab = askBox(m, edit || isSub(m, S.me.role)), h = ab.top + '<h3>מה צריך לעשות</h3>';
-    var se = S.sub && S.sub.id === m.id ? S.sub : null;
+    var ab = askBox(m, edit || isSub(m, S.me.role)), se = S.sub && S.sub.id === m.id ? S.sub : null;
+    var h = ab.top + (!S.me.admin ? '' : se && se.i === -2 ? taskForm(se) : '<button type="button" class="btn ghost sm act-m" data-sub="-2">' + ic('edit') + 'שינוי אחראי, מועד ונוסח</button>') + '<h3>מה צריך לעשות</h3>';
     h += '<ul class="acts">' + m.check.map(function (c, i) {
-      if (se && se.i === i) return '<li class="ed">' + subForm(se) + '</li>';
+      if (se && se.i === i) return '<li class="ed">' + (edit ? subForm(se) : noteForm(se)) + '</li>';
       var mine = c.o && c.o === S.me.role, late = !c.d && c.u && c.u < today() && m.status !== 'בוצע' && m.status !== 'נדחה';
       var info = [c.o ? (mine ? '<b>באחריותך</b>' : esc(personName(c.o))) : '', c.u ? '<span' + (late ? ' class="warn"' : '') + '>עד ' + heDate(c.u) + (late ? ', באיחור' : '') + '</span>' : ''].filter(Boolean).join(' · ');
       return '<li class="' + (c.d ? 'on' : '') + (mine ? ' mine' : '') + '"><label><input type="checkbox" data-act="' + i + '"' + (c.d ? ' checked' : '') + (edit || mine ? '' : ' disabled') + '><span class="act-t">' + esc(c.t) + '</span></label>' +
-        (info ? '<span class="act-i">' + info + '</span>' : '') + (edit ? '<button type="button" class="linkbtn act-e" data-sub="' + i + '" aria-label="אחראי, מועד ועריכה: ' + esc(c.t) + '">' + (c.o || c.u ? 'עריכה' : 'אחראי ומועד') + '</button>' : '') + '</li>';
+        (info ? '<span class="act-i">' + info + '</span>' : '') + (edit || mine ? '<button type="button" class="linkbtn act-e' + (c.d && !c.n && !c.l ? ' todo' : '') + '" data-sub="' + i + '" aria-label="' + (edit ? 'אחראי, מועד והערה: ' : 'הערה: ') + esc(c.t) + '">' + (c.d && !c.n && !c.l ? 'לתעד מה נעשה' : !edit ? (c.n || c.l ? 'עריכת התיעוד' : 'הוספת הערה') : c.o || c.u || c.n || c.l ? 'עריכה' : 'אחראי, מועד והערה') + '</button>' : '') + (c.n || c.l || doneBy(c) ? '<div class="act-n">' + (c.n ? '<p>' + esc(c.n) + '</p>' : '') + '<small>' + [esc(doneBy(c)), docLink(c)].filter(Boolean).join(' · ') + '</small></div>' : '') + '</li>';
     }).join('') + (se && se.i === -1 ? '<li class="ed">' + subForm(se) + '</li>' : '') + '</ul>';
     if (edit && !(se && se.i === -1)) h += '<button type="button" class="btn ghost sm act-add" data-sub="-1">' + ic('plus') + 'הוספת תת-משימה</button>';
     if (edit && all && m.status !== 'בוצע') h += '<div class="all-ok"><span>כל הפעולות סומנו.</span><button type="button" class="btn sm" data-set="בוצע">' + ic('save') + 'המשימה בוצעה</button></div>';
     if (edit) h += '<div class="tk-st" role="group" aria-label="מצב המשימה"><b>מצב</b>' + STATUSES.map(function (s) { return '<button type="button" class="' + ST_CLASS[s] + (m.status === s ? ' on' : '') + '" data-set="' + esc(s) + '" aria-pressed="' + (m.status === s) + '"><i aria-hidden="true"></i>' + esc(s) + '</button>'; }).join('') + '</div>';
     if (isAudit(m)) h += '<div class="tk-q"><b>מה כתוב בדוח</b><p>' + esc(m.step) + '</p></div>';
     if (m.partners) h += '<p class="tk-p"><b>יחד עם:</b> ' + esc(m.partners) + '</p>';
-    if (m.us && !m.usDone) h += '<p class="tk-p"><b>מה אני יכולה לעשות:</b> ' + esc(m.us) + '</p>';
-    if (edit) h += '<div class="tk-f"><label for="qn' + id + '">עדכון: מה התקדם, מה חסר</label><textarea id="qn' + id + '" data-q="note" rows="2" maxlength="2000">' + esc(m.note) + '</textarea>' +
+    if (m.us && !m.usDone) h += '<p class="tk-p"><b>' + US() + ':</b> ' + esc(m.us) + '</p>';
+    if (edit) h += '<div class="tk-f"><label for="qn' + id + '">סיכום המשימה: מה נעשה ומה חסר (נכנס לסיכום לדיון)</label><textarea id="qn' + id + '" data-q="note" rows="2" maxlength="2000">' + esc(m.note) + '</textarea>' +
       '<div class="tk-x"><button type="button" class="btn sm" data-qsave>' + ic('save') + 'שמירת העדכון</button>' + 
       (route().name === 'm' ? '' : '<a href="#/m/' + id + '">עריכה ופרטים</a>') + '</div></div>';
     else if (m.note) h += '<p class="tk-p"><b>עדכון:</b> ' + esc(m.note) + '</p>';
@@ -349,6 +362,7 @@
     if (route().name === 'm') { var c = $('#qc'), md = $('#med'), op = md && md.open; if (c && m) c.innerHTML = taskBody(m); if (!Object.keys(S.dirty).length) { render(); if (op && $('#med')) $('#med').open = true; } } else render();
     window.scrollTo(0, y);
     var box = m && ($('#qc') || $('[data-tk="' + m.id + '"]')), f = sel && box && $(sel, box); if (f) f.focus({ preventScroll: true });
+    var r = box && box.getBoundingClientRect(); if (r && (r.top > innerHeight - 80 || r.bottom < 80)) window.scrollTo(0, window.scrollY + r.top - 90);
   }
   function boxOf(el) { var b = el.closest && el.closest('[data-tk]'); return b ? { el: b, m: msById(b.getAttribute('data-tk')) } : null; }
   APP.addEventListener('toggle', function (e) {
@@ -363,7 +377,7 @@
     if (!e.target.hasAttribute('data-act')) return;
     var b = boxOf(e.target), i = +e.target.getAttribute('data-act');
     var c = b.m.check[i], d = e.target.checked;
-    keepNotes(b); c.d = d; if (d && b.m.status === 'לא התחיל') b.m.status = 'בתהליך';
+    keepNotes(b); c.d = d; c.a = d ? today() : ''; c.w = d ? (S.me.name || S.me.role) : ''; if (d && b.m.status === 'לא התחיל') b.m.status = 'בתהליך';
     redraw(b.m); queue(b.m, 'tick', { i: i, was: c.t, d: d });
   });
   function subInput(e) { var k = e.target.getAttribute('data-sf'); if (!k || !S.sub) return; S.sub.v[k] = e.target.value; S.dirty['s' + S.sub.id] = 1; }
@@ -377,20 +391,25 @@
       if (q && S.dirty['s' + q.id] && !confirm('יש תת-משימה שלא נשמרה. להמשיך בלי לשמור אותה?')) return;
       keepNotes(b); closeSub();
       var i = +x.getAttribute('data-sub'), c = m.check[i] || {};
-      S.sub = { id: m.id, i: i, was: c.t || '', v: { t: c.t || '', o: c.o || '', u: c.u || '' } };
+      if (i === -2) S.sub = { id: m.id, i: i, v: { t: ttl(m), o: m.owner, u: m.date, p: m.partners } };
+      else S.sub = { id: m.id, i: i, was: c.t || '', v: { t: c.t || '', o: c.o || '', u: c.u || '', n: c.n || '', l: c.l || '' } };
     } else if (x.hasAttribute('data-subcancel')) { keepNotes(b); closeSub(); }
     else {
       var del = x.hasAttribute('data-subdel'), v = q.v; v.t = v.t.replace(/\s+/g, ' ').trim();
       if (!del && !v.t) { toast(ERR.emptysub); $('[data-sf=t]', b.el).focus(); return; }
+      if (!del && ((v.u && (v.u < '2026-12-01' || v.u > '2029-12-31')) || (q.i === -2 && m.date && !v.u))) { toast('בוחרים מועד תקין.'); $('[data-sf=u]', b.el).focus(); return; }
+      if (!del) { v.n = (v.n || '').trim(); v.l = (v.l || '').trim(); if (v.l && !/^https?:\/\/\S+$/.test(v.l)) { toast(ERR.badlink); $('[data-sf=l]', b.el).focus(); return; } }
+      if (q.i === -2) { closeSub(); var ch = { owner: v.o, date: v.u, partners: v.p }; ch[isAudit(m) || !m.step ? 'task' : 'step'] = v.t; quick(m, ch, b.el); return; }
       if (del && !confirm('למחוק את תת-המשימה?')) return;
       keepNotes(b); closeSub();
+      if (!canEditMs(topicById(m.topic), m)) { m.check[q.i].n = v.n; m.check[q.i].l = v.l; redraw(m); queue(m, 'subnote', { i: q.i, was: q.was, n: v.n, l: v.l }); return; }
       if (del) m.check.splice(q.i, 1);
-      else { var n = { t: v.t, d: q.i > -1 && m.check[q.i].d }; if (v.o) n.o = v.o; if (v.u) n.u = v.u; if (q.i > -1) m.check[q.i] = n; else m.check.push(n); }
-      redraw(m); queue(m, 'sub', del ? { i: q.i, was: q.was, del: 1 } : { i: q.i, was: q.was, t: v.t, o: v.o, u: v.u });
+      else { var n = Object.assign({ d: false }, m.check[q.i] || {}, { t: v.t, o: v.o, u: v.u, n: v.n, l: v.l }); if (q.i > -1) m.check[q.i] = n; else m.check.push(n); }
+      redraw(m); queue(m, 'sub', del ? { i: q.i, was: q.was, del: 1 } : { i: q.i, was: q.was, t: v.t, o: v.o, u: v.u, n: v.n, l: v.l });
       return;
     }
     redraw(m);
-    var box = $('#qc') || $('[data-tk="' + m.id + '"]'), f = box && ($('[data-sf=t]', box) || $('.act-add', box)); if (f) f.focus();
+    var box = $('#qc') || $('[data-tk="' + m.id + '"]'), f = box && ($('[data-sf=t]', box) || $('[data-sf=n]', box) || $('.act-add', box)); if (f) f.focus({ preventScroll: true });
   });
   APP.addEventListener('input', function (e) { if (e.target.hasAttribute('data-q')) S.dirty['q' + boxOf(e.target).m.id] = 1; });
   APP.addEventListener('click', function (e) {
@@ -444,8 +463,9 @@
       h += navLink('#/', ic('home'), 'בית', r.name === '');
       h += navLink('#/board', ic('board'), 'לוח המשימות', r.name === 'board');
       h += navLink('#/mails', ic('mail'), 'מיילים לאחראים', r.name === 'mails');
+      h += navLink('#/report', ic('doc'), 'סיכום לדיון', r.name === 'report');
       if (me.role === MERHAV) h += navLink('#/have', ic('save'), 'מה אפשר כבר לסמן', r.name === 'have', '<span class="cnt">' + haveList().filter(haveOpen).length + '</span>');
-      if (me.role === MERHAV) h += navLink('#/me', ic('me'), 'מה אני יכולה לעשות', r.name === 'me', '<span class="cnt">' + meList().filter(function (x) { return !x.done; }).length + '</span>');
+      if (me.role === MERHAV) h += navLink('#/me', ic('me'), US(), r.name === 'me', '<span class="cnt">' + meList().filter(function (x) { return !x.done; }).length + '</span>');
       if (hasMine()) h += navLink('#/mine', ic('me'), 'המשימות שלי', r.name === 'mine', '<span class="cnt">' + myList().filter(function (m) { return m.status !== 'בוצע'; }).length + '</span>');
     } else {
       h += navLink('#/', ic('me'), 'המשימות שלי', r.name === '' || r.name === 'mine');
@@ -478,9 +498,9 @@
     renderSide(r);
     var view = {
       '': me.admin ? viewHome : viewMine, mine: viewMine, board: viewBoard, t: viewTopic, mails: viewMails, me: viewMe, have: viewHave,
-      m: viewMs, 'new': viewMs, p: viewPerson, manage: viewManage, late: viewLate, updates: viewUpdates
+      m: viewMs, 'new': viewMs, p: viewPerson, report: viewReport, manage: viewManage, late: viewLate, updates: viewUpdates
     }[r.name] || viewHome;
-    if ((view === viewBoard || view === viewPerson || view === viewManage || view === viewLate || view === viewUpdates || view === viewMails || view === viewMe || view === viewHave) && !me.admin) view = viewMine;
+    if ((view === viewReport || view === viewBoard || view === viewPerson || view === viewManage || view === viewLate || view === viewUpdates || view === viewMails || view === viewMe || view === viewHave) && !me.admin) view = viewMine;
     var title = view(r);
     document.title = (title ? title + ' · ' : '') + S.title;
     if (nav) { window.scrollTo(0, 0); APP.focus({ preventScroll: true }); }
@@ -643,11 +663,12 @@
     } else toast(ok ? 'הנוסח המלא הועתק' : 'ההעתקה לא הצליחה');
   });
 
-  /* ---- מה אני יכולה לעשות: הפעולות של כניסת המרחב, ומה כבר קיים ואפשר לסמן. המלצות עם אותה פעולה מאוחדות לשורה אחת ---- */
+  /* ---- הפעולות של כניסת המרחב, ומה כבר קיים ואפשר לסמן. המלצות עם אותה פעולה מאוחדות לשורה אחת ---- */
   var ME_DOC = [4, 7, 9, 13, 15, 18, 22, 28, 29, 31, 33, 34, 35, 36, 48, 54, 55, 61], ME_SYS = [27, 37, 49, 50], ME_JOIN = { 30: 15, 23: 22 }, ME_LAW = [9, 13, 42];
   function byRec(n) { for (var i = 0; i < S.ms.length; i++) if (S.ms[i].rec === String(n)) return S.ms[i]; return null; }
   function haveList() { return S.have.map(function (x) { return { m: byRec(x[0]), st: x[1], has: x[2], miss: x[3] }; }).filter(function (x) { return x.m; }); }
   function haveOpen(x) { return x.m.status === 'לא התחיל' || (x.st === 'בוצע' && x.m.status === 'בתהליך'); }
+  function US() { return 'מה ' + (S.usName || 'המרחב הפדגוגי') + ' יכולה לעשות'; }
   function meList() {
     return S.ms.filter(function (m) { return m.us && m.rec !== '2' && !ME_JOIN[m.rec]; }).map(function (m) {
       var n = +m.rec, all = [m]; Object.keys(ME_JOIN).forEach(function (k) { var o = byRec(k); if (ME_JOIN[k] === n && o) all.push(o); });
@@ -659,7 +680,7 @@
     var all = meList(), have = haveList(), k = r.q.k || 'now', tabs = [['now', 'הכי דחוף'], ['doc', 'לכתוב טיוטה'], ['data', 'להוציא נתונים'], ['sys', 'מערכת והדגמה']];
     var inTab = function (x, t) { return t === 'now' ? x.due <= '2027-01-14' : x.kind === t; };
     var cnt = function (t) { return t === 'have' ? have.filter(haveOpen).length : all.filter(function (x) { return inTab(x, t) && !x.done; }).length; };
-    var h = k === 'have' ? pageHead('מה אפשר כבר לסמן', 'המלצות שכבר יש להן בסיס במערכות שלנו. לחיצה על הכפתור מעדכנת את המצב ואת מד ההתקדמות.') : pageHead('מה אני יכולה לעשות', 'רק הפעולות שלי. סיימתי ' + all.filter(function (x) { return x.done; }).length + ' מתוך ' + all.length);
+    var h = k === 'have' ? pageHead('מה אפשר כבר לסמן', 'המלצות שכבר יש להן בסיס במערכות שלנו. לחיצה על הכפתור מעדכנת את המצב ואת מד ההתקדמות.') : pageHead(US(), 'פעולות שאפשר לקדם בלי לחכות לאחראים. בוצעו ' + all.filter(function (x) { return x.done; }).length + ' מתוך ' + all.length);
     if (k !== 'have') h += '<div class="seg" role="group" aria-label="סוג הפעולה">' + tabs.map(function (t) { var on = t[0] === k; return '<a href="#/me?k=' + t[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + t[1] + ' <span class="c">' + cnt(t[0]) + '</span></a>'; }).join('') + '</div>';
     if (k === 'have') {
       h += '<ul class="me-list">' + have.map(function (x) {
@@ -678,7 +699,7 @@
     function send(el, d) { el.disabled = true; api('ms', d).then(function (res) { if (!res.ok) { toast(ERR[res.error] || ERR.server); return render(); } take(res); toast('נשמר'); render(); }); }
     $$('[data-me]').forEach(function (c) { c.onchange = function () { send(c, { id: c.getAttribute('data-me'), usDone: c.checked }); }; });
     $$('[data-mark]').forEach(function (b) { b.onclick = function () { send(b, { id: b.getAttribute('data-mark'), status: b.getAttribute('data-to') }); }; });
-    return k === 'have' ? 'מה אפשר כבר לסמן' : 'מה אני יכולה לעשות';
+    return k === 'have' ? 'מה אפשר כבר לסמן' : US();
   }
   /* ---- מיילים לאחראים: מייל אחד לכל אחראי, עם כל המשימות הפתוחות שלו ומה צריך לעשות בכל אחת ---- */
   function viewMails(r) { return mailsPage(r, false); }
@@ -758,13 +779,14 @@
         if ((f.st === 'late' || f.st === 'now') && bucket(m) !== f.st) return false;
         if (f.st && { run: 'בתהליך', none: 'לא התחיל', done: 'בוצע' }[f.st] && m.status !== { run: 'בתהליך', none: 'לא התחיל', done: 'בוצע' }[f.st]) return false;
         return !q || m.rec === q || [m.task, m.step, m.note, m.partners].join(' ').indexOf(q) > -1;
-      }).sort(byDate);
+      });
+      list = keepOpen(list, S.ms).sort(byDate);
       S.ctx = list.map(function (m) { return m.id; });
       $('#blist').innerHTML = list.length ? rowsHtml(list) : '<div class="state"><b>אין משימות שמתאימות לבחירה.</b></div>';
     }
-    $('#fq').oninput = function () { f.q = this.value; draw(); };
-    $('#fp').onchange = function () { f.p = this.value; draw(); };
-    $('#fst').onchange = function () { f.st = this.value; draw(); };
+    $('#fq').oninput = function () { S.open = ''; f.q = this.value; draw(); };
+    $('#fp').onchange = function () { S.open = ''; f.p = this.value; draw(); };
+    $('#fst').onchange = function () { S.open = ''; f.st = this.value; draw(); };
     $$('[data-t]').forEach(function (b) { b.onclick = function () { f.t = b.getAttribute('data-t'); S.open = ''; render(); }; });
     draw();
     return 'לוח המשימות';
@@ -822,11 +844,11 @@
       (!isNew && !aud && m.step && m.task ? '<div class="meta">משימה: ' + esc(m.task) + '</div>' : '') +
       (aud ? '<div class="tags">' + auditTag(m) + (m.sev ? '<span class="tag ' + sevCls(m.sev) + '">' + esc(m.sev) + '</span>' : '') + '</div>' : '') + '</div>';
     if (aud && isNew) h += '<div class="card recq"><h2 class="sec">מה כתוב בדוח</h2><p>' + esc(m.step) + '</p><small>פרק ' + esc(m.ch) + ' · ' + esc(S.subs[m.ch] || '') + '</small></div>';
-    if (m.us && isNew) h += '<div class="card usc"><h2 class="sec">' + ic('flag') + 'מה אני יכולה לעשות כאן</h2><p>' + esc(m.us) + '</p></div>';
+    if (m.us && isNew) h += '<div class="card usc"><h2 class="sec">' + ic('flag') + US() + '</h2><p>' + esc(m.us) + '</p></div>';
 
     if (!isNew) h += '<p class="mwho"><b>אחריות:</b> ' + (esc(ownersText(m)) || 'בלי אחראי') + ' · <b>עד:</b> ' + (esc(when(m)) || 'בלי מועד') + ' · ' + mark(m) + '</p><div class="card tk-b" id="qc" data-tk="' + esc(m.id) + '">' + taskBody(m) + '</div>' + msMailBtn(m);
     if (!edit) { APP.innerHTML = h; return ttl(m); }
-    if (!isNew) h += '<details class="card more" id="med"' + (S.dirty[m.id] ? ' open' : '') + '><summary>עריכת המשימה: מועד, אחראים ופרטים</summary>';
+    if (!isNew) h += '<details class="card more" id="med"' + (S.dirty[m.id] || r.q.edit ? ' open' : '') + '><summary>עריכת המשימה: מועד, אחראים ופרטים</summary>';
     var uid = m.id || 'new';
     h += '<form id="mform" class="mform" data-dk="' + esc(uid) + '" novalidate>';
     /* 1. סטטוס — כפתורים גדולים */
@@ -842,7 +864,7 @@
     if (aud) {
       h += (adm ? fld('המשימה (נושא בדוח)', '<input type="text" id="mt" data-f="task" value="' + esc(m.task) + '" maxlength="300">', 'mt') +
         fld('ההמלצה', '<textarea id="ms" data-f="step" rows="4" maxlength="1200">' + esc(m.step) + '</textarea>', 'ms') +
-        (m.us == null ? '' : fld('מה אני יכולה לעשות (רק אני רואה)', '<textarea id="mus" data-f="us" rows="2" maxlength="600">' + esc(m.us) + '</textarea>', 'mus')) +
+        (m.us == null ? '' : fld(US() + ' (לא מוצג לאחראים)', '<textarea id="mus" data-f="us" rows="2" maxlength="600">' + esc(m.us) + '</textarea>', 'mus')) +
         fld('התייחסות המינהל', '<textarea id="mr" data-f="resp" rows="3" maxlength="2000">' + esc(m.resp) + '</textarea>', 'mr')
         : (m.resp ? roField('התייחסות המינהל', m.resp) : ''));
     } else if (lead) {
@@ -935,6 +957,41 @@
     S.back = location.hash;
     var pl = $('#plink'); if (pl) pl.onclick = function () { copy(p.link, 'הקישור הועתק'); };
     return p.name || p.role;
+  }
+
+  /* ---- סיכום לדיון: מסמך שנבנה ממה שתועד. להדפסה, ל-PDF או להעתקה ל-Word ---- */
+  function moved(m) { return m.status === 'בוצע' || m.status === 'בתהליך' || !!m.note || m.check.some(function (c) { return c.d || c.n; }); }
+  function repHtml(list) {
+    var li = function (a) { return '<ul dir="rtl" style="margin:2px 0 6px;padding:0 22px 0 0">' + a.join('') + '</ul>'; }, o = prog(list);
+    var h = '<h2 style="color:#26505E">יישום המלצות דוח המבקר</h2><p>נכון ל-' + heDate(today()) + ': ' + o.done + ' מתוך ' + o.t + ' המלצות בוצעו, ' + o.run + ' בתהליך. היעד: ' + heDate(S.deadline) + '.</p>';
+    S.topics.forEach(function (t) {
+      var x = list.filter(function (m) { return m.topic === t.id && (S.rep.all || moved(m)); }).sort(function (a, b) { return a.rec - b.rec; }); if (!x.length) return;
+      h += '<h3 style="color:#26505E;border-bottom:2px solid #26505E;padding-bottom:4px">' + esc(t.name) + '</h3>' + x.map(function (m) {
+        var dn = m.check.filter(function (c) { return c.d; }), op = m.check.filter(function (c) { return !c.d; }), ok = m.asks.filter(function (a) { return a.st === 'אושר'; });
+        return '<div class="rp"><h4 style="margin:14px 0 2px">' + (m.rec ? 'המלצה ' + esc(m.rec) + ': ' : '') + esc(ttl(m)) + '</h4><p style="margin:0 0 6px"><b>מצב:</b> ' + esc(m.status) + ' · <b>אחריות:</b> ' + (esc(ownersText(m)) || 'טרם נקבעה') + (m.status === 'בוצע' ? '' : ' · <b>מועד:</b> ' + esc(when(m) || 'טרם נקבע')) + '</p>' +
+          (isAudit(m) ? '<p style="margin:0 0 6px"><b>מה כתוב בדוח:</b> ' + esc(m.step) + '</p>' : '') +
+          (m.note ? '<p style="margin:0 0 6px"><b>סיכום:</b> ' + esc(m.note).replace(/\n/g, '<br>') + '</p>' : '') +
+          (dn.length ? '<b>מה נעשה</b>' + li(dn.map(function (c) { return '<li>' + esc(c.t) + (c.a ? ' (' + heDate(c.a) + ')' : '') + (c.n ? '. ' + esc(c.n).replace(/\n/g, '<br>') : '') + (docLink(c) ? ' ' + docLink(c) : '') + '</li>'; })) : '') +
+          (ok.length ? '<b>אישורים של מנהלת האגף</b>' + li(ok.map(function (a) { return '<li>' + esc(a.t) + ' (' + dayOf(a.ra) + ')' + '</li>'; })) : '') +
+          (op.length && m.status !== 'בוצע' && m.status !== 'נדחה' ? '<b>מה נשאר</b>' + li(op.map(function (c) { return '<li>' + esc(c.t) + (c.u ? ' (עד ' + heDate(c.u) + ')' : '') + '</li>'; })) : '') + '</div>';
+      }).join('');
+    });
+    return h;
+  }
+  function viewReport() {
+    S.rep = S.rep || { t: '', all: false };
+    var base = S.ms.filter(function (m) { return !S.rep.t || m.topic === S.rep.t; }), n = base.filter(moved).length, miss = base.reduce(function (a, m) { return a + m.check.filter(function (c) { return c.d && !c.n && !c.l; }).length; }, 0);
+    var h = pageHead('סיכום לדיון', 'נבנה ממה שנכתב ליד כל פעולה ובסיכום של כל משימה');
+    h += '<div class="filters rep-f"><select id="rt" aria-label="תחום"><option value="">כל התחומים</option>' + S.topics.map(function (t) { return '<option value="' + esc(t.id) + '"' + (S.rep.t === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' +
+      '<select id="ra" aria-label="מה להציג"><option value="">רק מה שהתקדם (' + n + ')</option><option value="1"' + (S.rep.all ? ' selected' : '') + '>כל המשימות (' + base.length + ')</option></select></div>' +
+      '<div class="btns rep-f"><button type="button" class="btn" id="rprint">' + ic('doc') + 'הדפסה או PDF</button><button type="button" class="btn ghost" id="rcopy">' + ic('copy') + 'העתקה ל-Word</button></div>' +
+      (miss ? '<p class="rep-f warn">' + (miss === 1 ? 'פעולה אחת סומנה בלי תיעוד.' : miss + ' פעולות סומנו בלי תיעוד.') + '</p>' : '');
+    var doc = n || S.rep.all ? repHtml(base) : '';
+    APP.innerHTML = h + (doc ? '<article class="card report">' + doc + '</article>' : '<div class="state"><b>עוד לא תועדה התקדמות.</b></div>');
+    $('#rt').onchange = function () { S.rep.t = this.value; render(); }; $('#ra').onchange = function () { S.rep.all = !!this.value; render(); };
+    $('#rprint').onclick = function () { window.print(); };
+    $('#rcopy').onclick = function () { var a = $('.report'); if (!a) return; toast(copyRich('<div dir="rtl" style="direction:rtl;text-align:right;font-family:Arial,sans-serif;font-size:12pt;line-height:1.5">' + a.innerHTML + '</div>', a.innerText) ? 'הסיכום הועתק. מדביקים ב-Word עם Ctrl+V.' : 'ההעתקה לא הצליחה'); };
+    S.back = '#/report'; return 'סיכום לדיון';
   }
 
   /* ---- ניהול: מי טרם התחיל, והכתובות של האחראים ---- */
