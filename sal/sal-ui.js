@@ -90,6 +90,7 @@ window.SalUI = (function () {
     var b = function (act, icon, t, cls) { return '<button type="button" class="sm-b' + (cls || '') + (open === act ? ' on' : '') + '" data-open="' + act + '" aria-expanded="' + (open === act) + '">' + ic(icon) + '<span>' + t + '</span></button>'; };
     var h = '<article class="sm-p' + (p.done ? ' done' : p.req ? ' wait' : '') + '" data-pid="' + p.id + '"><div class="sm-h"><div class="sm-t"><h3>' + esc(p.n) + '</h3>' + (p.g || p.d ? '<p>' + [p.g, p.d].filter(Boolean).map(esc).join(' · ') + '</p>' : '') + '</div><div class="sm-c">' + nis(p.c) + '</div></div>';
     var tags = (p.done ? '<span class="tag green">בוצע' + (p.day ? ' ב-<span class="n">' + date(p.day) + '</span>' : '') + ' · שולם ' + nis(p.paid) + '</span>' : '') + (p.done && !p.day ? '<span class="tag amber">חסר תאריך ביצוע</span>' : '') + (p.done && typeof p.c === 'number' && p.paid > p.c ? '<span class="tag amber">מעל הסכום המאושר</span>' : '') +
+      (p.done && p.ok ? '<span class="tag ' + (p.ok === 'y' ? 'green">מוצלח' : 'amber">פחות מוצלח') + '</span>' : '') + (p.done && p.go ? '<span class="tag violet">מבקשים להמשיך לשנה הבאה</span>' : '') +
       (p.last && p.last.status === 'ok' ? '<span class="tag grey">שינוי אושר ' + date(p.last.decAt) + '</span>' : '') + (!can.own && p.rec ? '<span class="tag violet">מומלצת לבתי ספר אחרים</span>' : '');
     if (tags) h += '<div class="tags">' + tags + '</div>';
     if (!can.own && p.rec && p.recNote) h += '<p class="small">' + esc(p.recNote) + '</p>';

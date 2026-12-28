@@ -85,7 +85,8 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 .tf-o input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--navy)}
 .tf-o:has(input:checked){border-color:var(--navy);background:var(--blue-soft)}
 .tf-o:focus-within{outline:3px solid var(--amber);outline-offset:1px}
-@media (min-width:600px){.tf-m{grid-template-columns:repeat(3,1fr)}.tf-m legend{grid-column:1/-1}}
+@media (min-width:600px){.tf-m{grid-template-columns:repeat(3,1fr)}.tf-m.two{grid-template-columns:repeat(2,1fr)}.tf-m legend{grid-column:1/-1}}
+.tf-go{margin-top:10px}
 .tf-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0}.tf-nav .btn{flex:1;max-width:200px;justify-content:center}
 .tf-send{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -6px 18px rgba(36,59,66,.1)}
 .tf-send .btn{min-width:120px;justify-content:center}.tf-send .btn:disabled{opacity:.45;cursor:not-allowed}

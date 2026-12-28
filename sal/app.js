@@ -103,7 +103,7 @@
     Object.keys(drafts).forEach(function (id) {
       var d = drafts[id], p = prog(id), got = false;
       if (d.m === 'new') { var w = want(d); got = D.fresh.some(function (f) { return f.status === 'open' && f.want.k === d.k && eq(f.want, w); }); }
-      else if (d.m === 'done') got = p.done && p.day === d.day && p.paid === money(d.paid);
+      else if (d.m === 'done') got = p.done && p.day === d.day && p.paid === money(d.paid) && (p.ok || '') === (d.ok || '') && !!p.go === !!d.go;
       else if (d.m === 'undo') got = !p.done;
       else if (d.m === 'edit') got = !!p.req && eq(p.req.want, want(d));
       if (got) delete drafts[id];
@@ -152,10 +152,16 @@
     if (p.req) h += '<div class="sm-req"><b>השינוי הועבר לאישור המפקח/ת</b>' + U.diff(p.req) + '<div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(p.req.id) + '">ביטול הבקשה</button></div></div>';
     if (back) h += '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(back.note) + '</p></div>';
     h += '<fieldset class="tf-m"><legend>מה מצב התוכנית?</legend>' + opt('none', 'עוד לא בוצעה') + opt('done', 'בוצעה') + opt('edit', 'רוצה לשנות') + '</fieldset>';
-    if (m === 'done') { var x = d || { day: p.day, paid: p.paid }; h += '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>'; }
+    if (m === 'done') {
+      var x = d || seed(p), how = function (v, t) { return '<label class="tf-o"><input type="radio" name="ok" value="' + v + '"' + (x.ok === v ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+      h += '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>' +
+        '<fieldset class="tf-m two"><legend>איך היה?</legend>' + how('y', 'מוצלח') + how('n', 'פחות מוצלח') + '</fieldset>' +
+        '<label class="tf-o tf-go"><input type="checkbox" name="go"' + (x.go ? ' checked' : '') + '><span>מבקשים להמשיך לשנה הבאה</span></label>';
+    }
     if (m === 'edit') h += '<div class="nform sm-f">' + fields(d) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(d.reason) + '</textarea></label></div>';
     return h;
   }
+  function seed(p) { return { m: 'done', day: p.day || '', paid: p.paid, ok: p.ok || '', go: !!p.go }; }
   function mark(it) { return drafts[it.id] ? '● ' : it.t === 'prog' && it.p.done ? '✓ ' : it.t === 'fresh' || (it.p && it.p.req) ? '… ' : ''; }
   function draw() {
     var l = items(comp), i = l.map(function (x) { return x.id; }).indexOf(cur);
@@ -180,7 +186,7 @@
   function setMode(m) {
     var p = prog(cur), w = p.req ? p.req.want : p.last && p.last.status === 'back' ? p.last.want : p;
     if (m === 'none') { if (p.done) drafts[cur] = { m: 'undo' }; else delete drafts[cur]; }
-    else if (m === 'done') { if (p.done) delete drafts[cur]; else drafts[cur] = { m: 'done', day: '', paid: p.c == null ? '' : p.c }; }
+    else if (m === 'done') { if (p.done) delete drafts[cur]; else drafts[cur] = { m: 'done', day: '', paid: p.c == null ? '' : p.c, ok: '', go: false }; }
     else drafts[cur] = { m: 'edit', k: p.k, n: w.n || '', c: w.c == null ? '' : w.c, g: w.g || '', d: w.d || '', reason: '' };
     keep(); draw();
     var el = $('#card input[name="m"]:checked'); if (el) el.focus({ preventScroll: true });
@@ -192,8 +198,8 @@
     var t = e.target;
     if (!D || !t.name || t.name === 'm' || !t.closest('#card')) return;
     var p = prog(cur);
-    if (!drafts[cur] && p) drafts[cur] = { m: 'done', day: p.day || '', paid: p.paid };
-    drafts[cur][t.name] = t.value; keep(); count(); $('#cmsg').textContent = '';
+    if (!drafts[cur] && p) drafts[cur] = seed(p);
+    drafts[cur][t.name] = t.type === 'checkbox' ? t.checked : t.value; keep(); count(); $('#cmsg').textContent = '';
   });
   APP.addEventListener('change', function (e) {
     if (!D || busy) return;
@@ -244,7 +250,7 @@
       if (!id) { busy = false; keep(); return thanks(ok); }
       n++; $('#cnt').textContent = 'שולחים ' + n + ' מתוך ' + (n + ids.length);
       var d = drafts[id], base = { semel: semel, own: true }, isDone = d.m === 'done' || d.m === 'undo';
-      var x = isDone ? { id: id, on: d.m === 'done', paid: money(d.paid), day: d.day } : { want: want(d), reason: clean(d.reason) };
+      var x = isDone ? { id: id, on: d.m === 'done', paid: money(d.paid), day: d.day, ok: d.ok || '', go: !!d.go } : { want: want(d), reason: clean(d.reason) };
       if (d.m === 'edit') x.id = id;
       if (d.again) x.again = d.again;
       return api(isDone ? 'salDone' : 'salChange', Object.assign(base, x)).then(function (r) {
