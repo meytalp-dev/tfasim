@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>מערכת התכנון תשפ"ח: מדריך</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap">
+<style>
+:root{--navy:#13315C;--navy2:#1D4580;--soft:#EAF0F7;--or:#E07B24;--or-s:#FDF1E6;--ink:#0F1E2E;--muted:#55657A;--line:#D5DCE4;--bg:#F4F6F8;--f:'IBM Plex Sans Hebrew',Assistant,Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f);text-align:right}
+a{color:var(--navy2)}h1,h2{color:var(--navy);line-height:1.25;margin:0;font-weight:600}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:var(--navy);color:#fff}
+.top div{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.top img{height:40px;background:#fff;border-radius:4px;padding:4px 8px}
+.top b{font-size:1.2rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:4px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:600 1rem var(--f);text-decoration:none;cursor:pointer}
+.btn.g{background:#fff;color:var(--navy)}
+.top .btn{margin-inline-start:auto;background:#fff;color:var(--navy);border-color:#fff}
+.shell{max-width:1180px;margin:auto;padding:26px 16px 50px}
+nav{display:none}
+nav a{display:block;padding:11px 14px;text-decoration:none;font-weight:500;border-radius:4px}
+nav a[aria-current]{background:var(--navy);color:#fff}
+nav a:not([aria-current]):hover{background:var(--soft)}
+.pick{display:block;margin-bottom:20px;font-weight:600}
+.pick select{display:block;width:100%;min-height:50px;margin-top:4px;border:1.5px solid var(--navy);border-radius:4px;background:#fff;font:600 1.05rem var(--f);color:var(--navy);padding:0 12px}
+main{min-width:0}
+h1{font-size:2rem;margin-bottom:6px}h2{font-size:1.25rem;margin:32px 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+.due{font-size:1.1rem;margin-bottom:14px}.due b{font-weight:600}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st>li{counter-increment:s;position:relative;padding:4px 50px 16px 0;max-width:74ch}
+ol.st>li::before{content:counter(s);position:absolute;right:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:600;font-size:1rem}
+.pic{display:block;width:100%;border:1px solid var(--line);border-radius:6px;margin:10px 0 18px;background:#fff}.zoom{display:block}
+.cap{font-size:.92rem;color:var(--muted);margin-bottom:18px}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line);background:#13315C;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;background:#fff;border:1px solid var(--line)}
+th,td{text-align:right;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+thead th{background:var(--soft);color:var(--navy);font-weight:600}tbody th{color:var(--navy);font-weight:600}
+.dt{white-space:nowrap;font-weight:600}
+.note{background:var(--or-s);border-radius:6px;padding:14px 18px;margin:16px 0;max-width:none}
+.nx{display:flex;justify-content:space-between;gap:12px;margin-top:36px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.95rem;padding:24px 16px 32px}
+footer .btn{margin-bottom:12px}
+@media(max-width:700px){table,tbody,tr,th,td{display:block;border:0}thead{display:none}table{border:1px solid var(--line)}tr{border-bottom:1px solid var(--line);padding:12px 14px}th,td{padding:0}h1{font-size:1.65rem}}
+@media(min-width:900px){.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}nav{display:block;position:sticky;top:20px;align-self:start}.pick{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div><img src="../logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"><b>מערכת התכנון תשפ"ח: מדריך</b><a class="btn" href="../">כניסה למערכת</a></div></header>
+<div class="shell">
+<nav aria-label="תפקיד" id="nav"></nav>
+<main>
+<label class="pick">מה התפקיד שלכם?<select id="pick"></select></label>
+<section id="tahalich" data-t="התהליך והמועדים">
+<h1>תכנון תשפ"ח: התהליך והמועדים</h1>
+<p>המערכת נפתחת ב-3.1.2027 וננעלת ב-21.2.2027. התכנון עובר מגורם לגורם, וכל אחד ממלא את החלק שלו.</p>
+<table><thead><tr><th>מי</th><th>מה עושים</th><th>עד מתי</th></tr></thead><tbody>
+<tr><th><a href="#menahel">מנהלי בתי הספר</a></th><td>ממלאים את התכנון, מצהירים ושולחים. אחרי האישורים מעבירים לרשת</td><td class="dt">21.1.2027</td></tr>
+<tr><th><a href="#miktzoi">מפקחים מקצועיים</a></th><td>הצהרה על הסדנה ועל המורים, והמלצה על עסק בית ספרי</td><td class="dt">28.1.2027</td></tr>
+<tr><th><a href="#tipuli">מפקחים טיפוליים</a></th><td>אישור מספר התלמידים בחינוך המיוחד</td><td class="dt">28.1.2027</td></tr>
+<tr><th><a href="#reshet">הרשתות</a></th><td>בדיקת התכנון וחתימה דיגיטלית</td><td class="dt">4.2.2027</td></tr>
+<tr><th><a href="#pedagogi">מפקחים פדגוגיים</a></th><td>המלצה על כל חלק, והעברה לוועדת התכנון</td><td class="dt">11.2.2027</td></tr></tbody></table>
+<p>המפקחים המקצועיים והטיפוליים עובדים במקביל. אם יש בבית הספר כיתת אופק תעסוקתי, גם רפרנט התוכנית מאשר באותו שלב. ועדת התכנון מתכנסת בתחילת מרץ 2027.</p>
+<h2>איך נכנסים</h2><ol class="st"><li>פותחים את <a href="../" dir="ltr">tfasim.pedagogiamh.co.il/tichnun</a>, במחשב או בטלפון.</li><li>כותבים את כתובת המייל שלכם. אם המערכת מבקשת קוד, הוא נשלח אליכם במייל. לא הגיע? בודקים בספאם.</li><li>המייל לא מזוהה? לוחצים "נתקלתם בבעיה?" בתחתית הדף.</li></ol>
+<h2>ההנחיות המלאות</h2><p><a href="/hearchut-tashpach-r4n8/">מסמך ההנחיות לתכנון תשפ"ח</a></p>
+</section>
+<section id="menahel" data-t="מנהלי בתי הספר">
+<h1>מנהלי בתי הספר</h1>
+<p class="due">ממלאים ושולחים <b>עד 21.1.2027</b></p><video controls playsinline preload="none" poster="video/menahel.jpg" src="video/menahel.mp4" aria-label="סרטון למנהלי בתי הספר"></video>
+<p class="cap">2:50 דקות, בלי קול, עם כיתובים. הנתונים והשמות בסרטון מומצאים.</p><h2>לפי הסדר</h2><ol class="st"><li><b>פרטי בית ספר:</b> בודקים שהפרטים והשמות נכונים.</li><li><b>מדדים ותכנון המשרד:</b> כאן רואים את מספר התלמידים לתכנון ואיך הוא חושב. אין מה למלא.</li><li><b>כיתות ומגמות:</b> שורה לכל כיתה, עם שכבה, מגמות ומספר תלמידים. השורה למעלה מראה כמה תלמידים נשאר לשבץ. תכנון שעובר את מספר התלמידים של המשרד לא יישלח.</li><li><b>פעילויות נוספות:</b> מסמנים מה מבקשים וממלאים את הפרטים. ליד כל פעילות כתובה הזכאות.</li><li><b>סלים וחינוך מיוחד:</b> כותבים על מה מתכננים להוציא את הסל התפעולי, ואת סך תלמידי החינוך המיוחד. סל התוכניות וסל החומרים מחושבים לבד. התעריף של סל התוכניות יפורסם במאי 2027.</li><li><b>סיכום ושליחה:</b> אם חסר משהו, זה כתוב למעלה. מסמנים את שלושת סעיפי ההצהרה, כותבים שם ושולחים.</li><li><b>העברה לרשת:</b> כשכל האישורים הגיעו, חוזרים ללשונית "אישורים" ולוחצים "העברה לחתימת הרשת". התכנון לא עובר לבד.</li></ol><img class="pic" src="img/menahel-classes.jpg" alt="לשונית כיתות ומגמות: שורת המצב למעלה, ומתחתיה שורה לכל כיתה" loading="lazy"><h2>כדאי לדעת</h2><table><tbody>
+<tr><th>שמירה</th><td>הכול נשמר לבד. אפשר לעצור ולהמשיך בזמן אחר</td></tr>
+<tr><th>כיתה קטנה</th><td>כיתה מתחת ל-15 תלמידים, ובכיתה ט' מתחת ל-10, נצבעת. כותבים לה נימוק</td></tr>
+<tr><th>אופק תעסוקתי</th><td>מוסיפים שורה ומסמנים בתיבה. התלמידים לא נספרים במכסה</td></tr>
+<tr><th>חינוך מיוחד</th><td>עד 25% מהתלמידים בתכנון</td></tr>
+<tr><th>מגמה חדשה</th><td>ממלאים בקשה בתחתית הלשונית "כיתות ומגמות"</td></tr>
+<tr><th>אחרי השליחה</th><td>התכנון נעול. אם הוא חוזר לתיקון, הסיבה כתובה במסך הראשי. מתקנים ושולחים שוב</td></tr></tbody></table><img class="pic" src="img/menahel-signs.jpg" alt="לשונית אישורים: מי אישר, והכפתור להעברה לחתימת הרשת" loading="lazy">
+</section>
+<section id="miktzoi" data-t="מפקחים מקצועיים">
+<h1>מפקחים מקצועיים</h1>
+<p class="due">מצהירים ומאשרים <b>עד 28.1.2027</b></p><video controls playsinline preload="none" poster="video/miktzoi.jpg" src="video/miktzoi.mp4" aria-label="סרטון למפקחים המקצועיים"></video>
+<p class="cap">1:08 דקות, בלי קול, עם כיתובים. הנתונים והשמות בסרטון מומצאים.</p><h2>לפי הסדר</h2><ol class="st"><li>ברשימה מופיעים בתי הספר שיש בהם מגמה שבאחריותכם. נקודה כתומה מסמנת תכנון שמחכה לכם.</li><li>פותחים בית ספר ולוחצים "למילוי ההצהרה / האישור". יש טופס לכל מגמה.</li><li>ממלאים: תקינות הסדנה, ציוד ובטיחות, מצבת המורים וההסמכה שלהם.</li><li>אם בית הספר ביקש עסק בית ספרי (117), הטופס שלו מופיע בתוך ההצהרה. קוראים וממליצים. אם העסק לא שייך למגמה שלכם, בוחרים "לא רלוונטי למגמה הזו".</li><li>לוחצים "הצהרה ואישור".</li></ol><img class="pic" src="img/miktzoi-form.jpg" alt="הצהרת מפקח.ת מקצועי.ת: תקינות הסדנה, הציוד והמורים" loading="lazy"><h2>משהו לא תקין?</h2><p>כותבים סיבה ולוחצים "החזרה למנהל.ת". המנהל.ת מתקן.ת ושולח.ת שוב.</p><h2>צריך לשנות אישור שכבר נתתם?</h2><p>פותחים את בית הספר, ובלשונית "אישורים" לוחצים על השורה "לשינוי האישור או ההערה".</p>
+</section>
+<section id="tipuli" data-t="מפקחים טיפוליים">
+<h1>מפקחים טיפוליים</h1>
+<p class="due">מאשרים <b>עד 28.1.2027</b></p><video controls playsinline preload="none" poster="video/tipuli.jpg" src="video/tipuli.mp4" aria-label="סרטון למפקחים הטיפוליים"></video>
+<p class="cap">1:03 דקות, בלי קול, עם כיתובים. הנתונים והשמות בסרטון מומצאים.</p><h2>לפי הסדר</h2><ol class="st"><li>ברשימה מופיעים בתי הספר שבאחריותכם. נקודה כתומה מסמנת תכנון שמחכה לכם.</li><li>פותחים בית ספר. בלשונית "סלים וחינוך מיוחד" רואים מה מילא.ה המנהל.ת.</li><li>בלשונית "אישורים" מופיע הטופס: כמה תלמידי חינוך מיוחד יש, וכמה מותר. עד 25% מהתלמידים בתכנון.</li><li>אפשר להוסיף הערה. לוחצים "אישור החינוך המיוחד".</li></ol><img class="pic" src="img/tipuli-form.jpg" alt="טופס אישור החינוך המיוחד: מספר התלמידים מול המותר" loading="lazy"><h2>משהו לא נכון?</h2><p>כותבים סיבה ולוחצים "החזרה למנהל.ת". המנהל.ת מתקן.ת ושולח.ת שוב.</p><h2>צריך לשנות אישור שכבר נתתם?</h2><p>פותחים את בית הספר, ובלשונית "אישורים" לוחצים על השורה "לשינוי האישור או ההערה".</p>
+</section>
+<section id="reshet" data-t="הרשתות">
+<h1>הרשתות</h1>
+<p class="due">חותמים <b>עד 4.2.2027</b></p><video controls playsinline preload="none" poster="video/reshet.jpg" src="video/reshet.mp4" aria-label="סרטון לרשתות"></video>
+<p class="cap">1:02 דקות, בלי קול, עם כיתובים. הנתונים והשמות בסרטון מומצאים.</p><h2>לפי הסדר</h2><ol class="st"><li>ברשימה מופיעים כל בתי הספר של הרשת, והשלב של כל אחד. נקודה כתומה מסמנת תכנון שמחכה לחתימה.</li><li>פותחים בית ספר ולוחצים "לסיכום ולחתימה".</li><li>עוברים על הסיכום. לחיצה על "לפרטים" פותחת את הטבלאות של כל חלק.</li><li>כותבים את שם החותם.ת בשם הרשת, וחותמים בתיבה באצבע או בעכבר.</li><li>לוחצים "חתימה ואישור". התכנון עובר למפקח.ת הפדגוגי.ת.</li></ol><img class="pic" src="img/reshet-sign.jpg" alt="סיכום לרשת: מספרי התכנון, שם וחתימה" loading="lazy"><h2>משהו לא נכון?</h2><p>כותבים בהערות מה לתקן ולוחצים "החזרה למנהל.ת". אפשר גם להדפיס את הסיכום או לשמור אותו כ-PDF.</p>
+</section>
+<section id="pedagogi" data-t="מפקחים פדגוגיים">
+<h1>מפקחים פדגוגיים</h1>
+<p class="due">ממליצים ומעבירים לוועדה <b>עד 11.2.2027</b></p><video controls playsinline preload="none" poster="video/pedagogi.jpg" src="video/pedagogi.mp4" aria-label="סרטון למפקחים הפדגוגיים"></video>
+<p class="cap">1:49 דקות, בלי קול, עם כיתובים. הנתונים והשמות בסרטון מומצאים.</p><h2>לפי הסדר</h2><ol class="st"><li>ברשימה מופיעים בתי הספר שבאחריותכם. נקודה כתומה מסמנת תכנון שמחכה לכם.</li><li><b>כיתות ומגמות:</b> קוראים את הנימוק של כל כיתה קטנה, ואם הוא מקובל לוחצים "ממליץ.ה לאשר את החריגה". בתחתית הלשונית מסמנים המלצה: ממליץ.ה, ממליץ.ה בהסתייגויות או לא ממליץ.ה.</li><li><b>פעילויות נוספות:</b> ממליצים על כל פעילות בנפרד. אצל רכז.ת חברתי.ת ורכז.ת פדגוגי.ת מסמנים גם זכאות לתקצוב. בתחתית מסמנים המלצה על כל הלשונית.</li><li><b>סיכום והמלצה:</b> אם חסרה המלצה, זה כתוב למעלה. כותבים נימוק ומעבירים לרכזת הוועדה.</li></ol><img class="pic" src="img/pedagogi-classes.jpg" alt="כיתה קטנה עם נימוק המנהל.ת והכפתור לאישור החריגה" loading="lazy"><h2>שלוש אפשרויות בסיום</h2><table><tbody>
+<tr><th>ממליצים</th><td>כותבים נימוק ומעבירים לוועדה</td></tr>
+<tr><th>לא ממליצים</th><td>התכנון עובר לוועדה עם ההמלצה השלילית והנימוק</td></tr>
+<tr><th>צריך תיקון</th><td>כותבים סיבה ומחזירים למנהל.ת</td></tr></tbody></table>
+<p class="note">בהסתייגויות ובאי-המלצה חובה לכתוב הערה. את ההחלטה הסופית מקבלת ועדת התכנון.</p>
+</section>
+
+<div class="nx"><button class="btn g" id="pv" type="button"></button><button class="btn" id="nt" type="button"></button></div>
+</main>
+</div>
+<footer><a class="btn g" href="mailto:merhav@pedagogiamh.co.il?subject=%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%9F%3A%20%D7%A0%D7%AA%D7%A7%D7%9C%D7%AA%D7%99%20%D7%91%D7%91%D7%A2%D7%99%D7%94&body=%D7%A9%D7%9C%D7%95%D7%9D%2C%0A%D7%91%D7%99%D7%AA%20%D7%94%D7%A1%D7%A4%D7%A8%3A%20%0A%D7%9E%D7%94%20%D7%A0%D7%99%D7%A1%D7%99%D7%AA%D7%99%20%D7%9C%D7%A2%D7%A9%D7%95%D7%AA%3A%20%0A%D7%9E%D7%94%20%D7%A7%D7%A8%D7%94%3A%20%0A">נתקלתם בבעיה?</a><br>המרחב הפדגוגי · מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה<br>נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos</a></footer>
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('main section')),nav=document.getElementById('nav'),pick=document.getElementById('pick'),pv=document.getElementById('pv'),nt=document.getElementById('nt'),cur=0,first=true;
+  S.forEach(function(s){var a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.t;nav.appendChild(a);var o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.t;pick.appendChild(o);});
+  function show(){
+    var id=location.hash.slice(1);cur=Math.max(0,S.map(function(s){return s.id;}).indexOf(id));
+    S.forEach(function(s,i){s.hidden=i!==cur;if(i!==cur)[].forEach.call(s.querySelectorAll('video'),function(v){v.pause();});});
+    [].forEach.call(nav.children,function(a,i){if(i===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    pick.value=S[cur].id;pv.hidden=!cur;nt.hidden=cur===S.length-1;
+    if(cur)pv.textContent='הקודם: '+S[cur-1].dataset.t;if(cur<S.length-1)nt.textContent='הבא: '+S[cur+1].dataset.t;
+    if(!first)scrollTo(0,0);first=false;
+  }
+  [].forEach.call(document.querySelectorAll('img.pic'),function(i){var a=document.createElement('a');a.href=i.getAttribute('src');a.target='_blank';a.className='zoom';a.title='הגדלת התמונה';i.parentNode.insertBefore(a,i);a.appendChild(i);});
+  pick.onchange=function(){location.hash=pick.value;};pv.onclick=function(){location.hash=S[cur-1].id;};nt.onclick=function(){location.hash=S[cur+1].id;};
+  addEventListener('hashchange',show);show();
+})();
+</script>
+</body>
+</html>
