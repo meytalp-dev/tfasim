@@ -645,3 +645,13 @@ table.salt td.n{white-space:nowrap}
 .nav a .cnt.small,.tag.g-small{background:#E7E7E3;color:#4A4F52}
 .tag.g-red{background:var(--bad-soft);color:var(--bad)}
 .nav a.on .cnt.ladun,.nav a.on .cnt.havraa,.nav a.on .cnt.small{background:#fff}
+/* ===== סדנאות ומורים במגמות (29.12.26) ===== */
+.sdl{padding:4px 18px}
+.sd{border-bottom:1px solid var(--line)}.sd:last-child{border-bottom:0}
+div.sd,.sd>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;min-height:44px}
+.sd>summary{cursor:pointer;list-style:none}.sd>summary::-webkit-details-marker{display:none}
+.sd-n{flex:1 1 260px;min-width:0}.sd-n b{color:var(--navy)}.sd-s{display:block}
+.sd>summary::after{content:"";width:9px;height:9px;border:solid var(--amber);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-inline-start:4px}.sd[open]>summary::after{transform:rotate(225deg)}
+div.sd::after{content:"";width:9px;flex:none;margin-inline-start:4px}
+.sd .kv{margin:0 0 14px;padding:12px 14px;background:var(--paper);border-radius:var(--r)}
+@media (max-width:640px){.sd-n{flex-basis:100%}.sd .tags{flex:1}}

@@ -127,15 +127,16 @@
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10.5 7.5v5l4-2.5z"/>',
+    gear: '<path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     bars: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.info) + '</svg>'; }
 
   /* מקטעים: אייקון וקבוצה בתפריט. הכותרת והרשימה עצמה מגיעות מהשרת (menu) בלבד */
-  var SEC_IC = { zehut: 'id', maarachot: 'link', talmidim: 'users', tichnunGap: 'scale', aklim: 'climate', chanichut: 'hands', gmar: 'cap', rasmi: 'bars', chosarim: 'alert', pearim: 'gap', sal: 'basket', yeadim: 'target', chozkot: 'scale', hatmada: 'trend', tuvaPearim: 'gap', bikurim: 'eye', tehuda: 'wave' };
+  var SEC_IC = { zehut: 'id', maarachot: 'link', talmidim: 'users', tichnunGap: 'scale', aklim: 'climate', chanichut: 'hands', gmar: 'cap', rasmi: 'bars', sadnaot: 'gear', chosarim: 'alert', pearim: 'gap', sal: 'basket', yeadim: 'target', chozkot: 'scale', hatmada: 'trend', tuvaPearim: 'gap', bikurim: 'eye', tehuda: 'wave' };
   var GROUPS = [
-    ['snap', 'תמונת מצב', ['zehut', 'maarachot', 'talmidim', 'tichnunGap', 'aklim', 'chanichut', 'gmar', 'rasmi']],
+    ['snap', 'תמונת מצב', ['zehut', 'maarachot', 'talmidim', 'tichnunGap', 'aklim', 'chanichut', 'gmar', 'rasmi', 'sadnaot']],
     ['track', 'מעקב ויעדים', ['chosarim', 'pearim', 'sal', 'yeadim', 'chozkot']],
     ['sup', 'לפיקוח', ['hatmada', 'tuvaPearim', 'bikurim', 'tehuda']]
   ];
@@ -1602,6 +1603,7 @@
     if (sec === 'sal') { var sl = rows[0] && rows[0].data || {}; return sl.status ? esc(sl.status) : ''; }
     if (sec === 'yeadim') return rows.length + ' יעדים';
     if (sec === 'tuvaPearim') return 'החסם המרכזי והפעולות למעקב';
+    if (sec === 'sadnaot') { var sq = sdCount(sdList(s, sc)); return [sq.n + ' מגמות', sq.ws ? sdGap(sq.ws) + ' בסדנה' : '', sq.t ? sdShort(sq.t) + ' במורים' : '', !sq.ws && !sq.t ? 'לא דווח על פערים' : '', sq.no ? 'טרם מולא: ' + sq.no : ''].filter(Boolean).join(' · '); }
     if (sec === 'tichnunGap') { var gd = gapOf(s); return gd && isNum(gd.gap) ? 'נובמבר מול תשפ"ז: ' + (gd.gap > 0 ? '+' : '') + fmtN(gd.gap) : 'אין נתון'; }
     if (sec === 'bikurim') return s.link ? 'קישור לתובה' : 'בקרוב';
     if (sec === 'rasmi') {
@@ -1669,6 +1671,7 @@
     if (sec === 'chosarim') return renderChosarim(s);
     if (sec === 'gmar') return renderGmar(s);
     if (sec === 'tuvaPearim') return renderTuvaPearim(s);
+    if (sec === 'sadnaot') return renderSadnaot(s, sc);
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
@@ -2422,6 +2425,37 @@
   }
 
   /* ----- פערים פדגוגיים מתובה (מיטל, 10.12.26): כמו שהם, בלי סיכום. ishit = החסם מהתוכנית האישית · visit = פעולות למעקב מהביקור האחרון ----- */
+  /* ----- סדנאות ומורים במגמות (מיטל, 29.12.26): סקר המפקחים המקצועיים. המפקח.ת מטבלת השליטה, לא מהסקר ----- */
+  var SD_WS = { ok: ['סדנה מצוידת', 'green'], part: ['סדנה מצוידת חלקית', 'amber'], none: ['אין סדנה בבית הספר', 'red'], '': ['סדנה: טרם מולא', 'grey'] };
+  var SD_T = { ok: ['אין מחסור במורים', 'green'], part: ['מחסור חלקי במורים', 'amber'], none: ['מחסור משמעותי במורים', 'red'], '': ['מורים: טרם מולא', 'grey'] };
+  function sdBad(v) { return v === 'part' || v === 'none'; }
+  function sdGap(n) { return n === 1 ? 'פער אחד' : n + ' פערים'; }
+  function sdShort(n) { return n === 1 ? 'מחסור אחד' : n + ' מחסורים'; }
+  function sdList(s, sc) {
+    var row = (s.rows || [])[0], L = ((row && row.data && row.data.list) || []).slice(), seen = {}, mg = {};
+    L.forEach(function (m) { seen[m.code] = 1; });
+    (sc.megamot || []).forEach(function (m) { mg[m.code] = m; if (!seen[m.code] && String(m.code) !== '1805') L.push({ code: m.code, name: m.name, out: 1 }); });
+    L = L.map(function (m) { return Object.assign({ ws: '', t: '' }, m, { sups: (mg[m.code] || {}).sups || [] }); });
+    var rank = function (m) { return m.out ? 4 : m.ws === 'none' || m.t === 'none' ? 0 : sdBad(m.ws) || sdBad(m.t) ? 1 : !m.ws || !m.t ? 2 : 3; };
+    return L.map(function (m, i) { return [rank(m), i, m]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+  }
+  function sdCount(L) {
+    var f = function (fn) { return L.filter(fn).length; };
+    return { n: L.length, ws: f(function (m) { return sdBad(m.ws); }), t: f(function (m) { return sdBad(m.t); }), no: f(function (m) { return !m.ws || !m.t; }) };
+  }
+  function renderSadnaot(s, sc) {
+    var L = sdList(s, sc), q = sdCount(L), tag = function (x) { return '<span class="tag ' + x[1] + '">' + esc(x[0]) + '</span>'; };
+    var h = '<div class="pstats">' + kpiText('מגמות', q.n) + kpiText('פער בסדנה', q.ws, '', q.ws ? 'k-flag' : 'k-ok') + kpiText('מחסור במורים', q.t, '', q.t ? 'k-flag' : 'k-ok') + (q.no ? kpiText('טרם מולא במלואו', q.no) : '') + '</div><div class="card sdl">';
+    h += L.map(function (m) {
+      var head = '<span class="sd-n"><b>' + esc(m.name) + '</b> <span class="muted small n">' + esc(m.code) + '</span><span class="small muted sd-s">' + (m.sups.length ? 'מפקח/ת מקצועי/ת: ' + esc(m.sups.join(', ')) : 'מפקח/ת מקצועי/ת: טרם מולא') + '</span></span>' +
+        '<span class="tags">' + (m.out ? tag(['לא נכללה בסקר', 'grey']) : tag(SD_WS[m.ws] || SD_WS['']) + tag(SD_T[m.t] || SD_T[''])) + '</span>';
+      var D = [['סדנה וציוד', m.miss], ['הפער בסדנה קיים', m.wsSince], ['הסיבה לפער', m.wsWhy], ['על הסדנה', m.wsNote], ['המחסור במורים קיים', m.tSince], ['הסיבה למחסור', m.tWhy], ['הערות והמלצות', m.note]].filter(function (x) { return x[1]; });
+      if (!D.length) return '<div class="sd">' + head + '</div>';
+      return '<details class="sd"><summary>' + head + '</summary><dl class="kv">' + D.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details>';
+    }).join('');
+    return h + '</div><p class="small muted">מטה ומפקחים בלבד. לפי דיווח המפקחים המקצועיים.</p>';
+  }
+
   function renderTuvaPearim(s) {
     var rows = s.rows || [], one = function (sub) { return rows.filter(function (r) { return r.sub === sub && r.data; })[0]; };
     var ish = one('ishit'), vis = one('visit'), h = '';
