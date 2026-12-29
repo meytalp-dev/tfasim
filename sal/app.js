@@ -5,9 +5,9 @@
 (function () {
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycby5B1DZNqxs35dAZdDQIdh6PNzYHQ1MWQAqhDsxji_WnYKd8SXU_nR6Bj2zqS5eAX777Q/exec';
-  var KEY = 'noar_session', DRAFT = 'sal_draft_', DAY_MIN = '2026-07-01';
+  var KEY = 'noar_session', DRAFT = 'sal_draft_', DAY_MIN = '2026-07-01', PLAN_MAX = '2027-08-31';
   var U = window.SalUI, esc = U.esc, APP = document.getElementById('app'), token = '', semel = '';
-  var D = null, drafts = {}, comp = 'a', cur = '', preview = false, schools = [], busy = false;
+  var D = null, drafts = {}, comp = 'a', cur = '', parked = {}, preview = false, schools = [], busy = false;
   /* ?s=<סמל> מהמייל: פותח את בית הספר הזה, אם הוא ברשימה של מי שנכנס */
   var asked = (/[?&]s=(\d{5})(?:&|$)/.exec(location.search) || [])[1] || '';
   function has(list, s) { return list.some(function (x) { return x.semel === s; }); }
@@ -105,11 +105,14 @@
   }
 
   /* ===== טיוטה =====
-     drafts[id] = { m: 'mark', dn, day, paid, ok, go } סימון · drafts['e:' + id] = { m: 'edit', ... } בקשה לשינוי · { m: 'new', k, n, c, g, d, again } תוכנית חדשה.
-     אותן שאלות כמו בוועדה המלווה (מיטל, 28.12.26), והתשובות מוצגות שם */
+     drafts[id] = { m: 'mark', dn, day, start, plan, paid, ok, go } סימון · drafts['e:' + id] = { m: 'edit', ... } בקשה לשינוי · { m: 'new', k, n, c, g, d, again } תוכנית חדשה.
+     אותן שאלות כמו בוועדה המלווה (מיטל, 28.12.26), והתשובות מוצגות שם.
+     ביצוע (מיטל, 29.12.26): בוצע / התחיל ונמצא בתהליך + תאריך התחלה / לא בוצע + מתוכנן ל / בקשת שינוי (פותח את הבקשה, ולא נשמר כסימון).
+     "עדיין לא" (w) מסימונים קודמים מוצג כ"לא בוצע" */
+  function dnOf(p) { return p.dn === 'w' ? 'n' : p.dn || ''; }
   function pidOf(id) { return id.replace(/^e:/, ''); }
   function readDrafts() {
-    drafts = {};
+    drafts = {}; parked = {};
     if (preview) return;
     try { drafts = JSON.parse(localStorage.getItem(DRAFT + semel) || '{}') || {}; } catch (e) { drafts = {}; }
     Object.keys(drafts).forEach(function (id) { if (drafts[id].m !== 'new' && !((drafts[id].m === 'mark' || (drafts[id].m === 'edit' && /^e:/.test(id))) && prog(pidOf(id)))) delete drafts[id]; });
@@ -134,7 +137,9 @@
   /* הסימון בטיוטה זהה למה ששמור */
   function same(d, p) {
     var y = d.dn === 'y';
-    return (p.dn || '') === (d.dn || '') && (p.go || '') === (d.go || '') && (!y || ((p.day || '') === (d.day || '') && p.paid === money(d.paid) && (p.ok || '') === (d.ok || '')));
+    if (d.dn === 'p' && (p.start || '') !== (d.start || '')) return false;
+    if (dnOf(d) === 'n' && (p.plan || '') !== (d.plan || '')) return false;
+    return dnOf(p) === dnOf(d) && (p.go || '') === (d.go || '') && (!y || ((p.day || '') === (d.day || '') && p.paid === money(d.paid) && (p.ok || '') === (d.ok || '')));
   }
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function want(d) { return { k: d.k, n: clean(d.n), g: clean(d.g), d: clean(d.d), c: money(d.c) }; }
@@ -152,6 +157,8 @@
     var d = drafts[id], p = prog(pidOf(id));
     /* סומן במעגל לפני שהיה תאריך: אפשר לשמור גם בלי להשלים */
     var noDay = d.m === 'mark' && p.done && !p.day && !d.day;
+    if (d.m === 'mark' && d.dn === 'p') return !d.start || d.start > today() || d.start < DAY_MIN ? 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.' : '';
+    if (d.m === 'mark' && dnOf(d) === 'n') return d.plan && d.plan !== p.plan && (d.plan < today() || d.plan > PLAN_MAX) ? 'בוחרים מועד מהיום ועד סוף אוגוסט 2027.' : '';
     if (d.m === 'mark') return d.dn !== 'y' ? '' : !noDay && (!d.day || d.day > today() || d.day < DAY_MIN) ? 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.' : !money(d.paid) ? 'כותבים כמה שולם, במספרים בלבד.' : '';
     if (!clean(d.n)) return 'כותבים את שם התוכנית.';
     if (!money(d.c)) return 'כותבים סכום בשקלים, במספרים בלבד.';
@@ -173,28 +180,31 @@
       return head(f.want.n, [f.want.g, f.want.d].filter(Boolean).map(esc).join(' · '), f.want.c) + (f.status === 'open' ? '<div class="sm-req"><b>הועברה לאישור המפקח/ת</b><div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(f.id) + '">ביטול הבקשה</button></div></div>' :
         '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(f.note) + '</p><div class="btns"><button type="button" class="btn ghost" data-act="again">תיקון התוכנית</button></div></div>'); }
     var p = it.p, x = d || seed(p), ed = drafts['e:' + p.id], back = !p.req && p.last && p.last.status === 'back' ? p.last : null;
-    var ask = function (t, name, opts) { return '<fieldset class="tf-m' + (opts.length === 2 ? ' two' : '') + '"><legend>' + t + '</legend>' + opts.map(function (o) { return '<label class="tf-o"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (x[name] === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</fieldset>'; };
+    /* בקשת שינוי פתוחה בטיוטה מסומנת בשאלה, אלא אם יש גם סימון ביצוע חדש */
+    var sel = ed && dnOf(x) === dnOf(p) ? 'c' : dnOf(x);
+    var ask = function (t, name, opts) { return '<fieldset class="tf-m' + (opts.length === 3 ? '' : ' two') + '"><legend>' + t + '</legend>' + opts.map(function (o) { return '<label class="tf-o"><input type="radio" name="' + name + '" value="' + o[0] + '"' + ((name === 'dn' ? sel : x[name]) === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</fieldset>'; };
     var h = head(p.n, [p.g, p.d].filter(Boolean).map(esc).join(' · '), p.c);
     if (p.req) h += '<div class="sm-req"><b>השינוי הועבר לאישור המפקח/ת</b>' + U.diff(p.req) + '<div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(p.req.id) + '">ביטול הבקשה</button></div></div>';
     if (back) h += '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(back.note) + '</p></div>';
-    h += ask('ביצוע', 'dn', [['y', 'בוצע'], ['n', 'לא בוצע'], ['w', 'עדיין לא']]);
+    h += ask('ביצוע', 'dn', [['y', 'בוצע'], ['p', 'התחיל ונמצא בתהליך'], ['n', 'לא בוצע'], ['c', 'בקשת שינוי']]);
+    if (sel === 'p') h += '<div class="nform sm-f">' + inp('תאריך התחלה', 'start', x.start || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + '</div>';
+    if (sel === 'n') h += '<div class="nform sm-f">' + inp('מתוכנן ל- (אם כבר נקבע מועד)', 'plan', x.plan || '', 'type="date" min="' + today() + '" max="' + PLAN_MAX + '"') + '</div>';
+    if (ed) h += '<div class="nform sm-f tf-ed" data-edit><b>בקשה לשינוי התוכנית</b>' + fields(ed) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(ed.reason) + '</textarea></label><div class="btns"><button type="button" class="link" data-act="unedit">ביטול השינוי</button></div></div>';
     /* מוצג גם לפני שסימנו ביצוע, כדי שיראו את כל השאלות (מיטל, 29.12.26). מילוי שלו מסמן "בוצע" */
-    if (x.dn === 'y' || !x.dn) h += (x.dn ? '' : '<p class="muted tf-if">אם התוכנית בוצעה, ממלאים גם:</p>') + '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>' +
+    if (sel === 'y' || !sel) h += (sel ? '' : '<p class="muted tf-if">אם התוכנית בוצעה, ממלאים גם:</p>') + '<div class="nform sm-f">' + inp('מתי התוכנית בוצעה?', 'day', x.day || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + inp('כמה שולם בפועל? (₪)', 'paid', x.paid == null ? '' : x.paid, 'inputmode="numeric" autocomplete="off"') + '</div>' +
       ask('הצלחה', 'ok', [['y', 'מוצלח'], ['n', 'פחות מוצלח']]);
     h += ask('המשך לשנה הבאה (תשפ"ח)', 'go', [['y', 'מבקשים להמשיך'], ['n', 'לא ממשיכים']]);
-    h += ed ? '<div class="nform sm-f tf-ed" data-edit><b>בקשה לשינוי התוכנית</b>' + fields(ed) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(ed.reason) + '</textarea></label><div class="btns"><button type="button" class="link" data-act="unedit">ביטול השינוי</button></div></div>' :
-      '<div class="btns"><button type="button" class="btn ghost" data-act="edit">רוצה לשנות את התוכנית</button></div>';
     return h;
   }
-  function seed(p) { return { m: 'mark', dn: p.dn || '', day: p.day || '', paid: p.done ? p.paid : p.c == null ? '' : p.c, ok: p.ok || '', go: p.go || '' }; }
-  function mark(it) { return drafts[it.id] || drafts['e:' + it.id] ? '● ' : it.t === 'prog' && it.p.done ? '✓ ' : it.t === 'fresh' || (it.p && it.p.req) ? '… ' : ''; }
+  function seed(p) { return { m: 'mark', dn: dnOf(p), day: p.day || '', start: p.start || '', plan: p.plan || '', paid: p.done ? p.paid : p.c == null ? '' : p.c, ok: p.ok || '', go: p.go || '' }; }
+  function mark(it) { return drafts[it.id] || drafts['e:' + it.id] ? '● ' : it.t === 'prog' && U.counted(it.p) ? '✓ ' : it.t === 'fresh' || (it.p && it.p.req) ? '… ' : ''; }
   function draw() {
     var l = items(comp), i = l.map(function (x) { return x.id; }).indexOf(cur);
     if (i < 0) { i = 0; cur = l.length ? l[0].id : ''; }
     var h = (preview ? '<div class="sm-note tf-prev">תצוגה מקדימה: כך המנהלים רואים את הטופס. שום דבר לא נשמר.</div>' : '') +
       '<div class="page-head"><h1>' + esc(D.school.name) + '</h1></div>';
     if (D.stage.state === 'fix') h += '<div class="sm-note warn"><b>נשמח להשלמה:</b> ' + esc(D.stage.back.note) + (preview ? '' : '<div class="btns"><button type="button" class="btn" data-act="stage"' + (D.stage.gate ? '' : ' disabled') + '>שליחה חוזרת לאישור</button></div>') + '</div>';
-    h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + U.COMP.map(function (c) { var x = items(c[0]), n = x.filter(function (y) { return y.p && y.p.done; }).length; return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === comp) + '"><b>' + c[1] + '</b><span>' + (x.length ? n + ' מתוך ' + x.length + ' בוצעו' : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + U.COMP.map(function (c) { var x = items(c[0]), n = x.filter(function (y) { return y.p && U.counted(y.p); }).length, pr = x.some(function (y) { return y.p && y.p.dn === 'p'; }); return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === comp) + '"><b>' + c[1] + '</b><span>' + (x.length ? n + ' מתוך ' + x.length + (pr ? ' בוצעו ובתהליך' : ' בוצעו') : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
     if (l.length) h += '<label class="tf-pick"><span>תוכנית <span class="n">' + (i + 1) + '</span> מתוך <span class="n">' + l.length + '</span></span><select id="pick">' + l.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + mark(x) + esc(x.n) + '</option>'; }).join('') + '</select></label>' +
       '<section class="sm-p tf-card" id="card">' + card(l[i]) + '<p class="msg err" id="cmsg" role="alert"></p></section>' +
       '<div class="tf-nav"><button type="button" class="btn ghost" data-act="prev"' + (i ? '' : ' disabled') + '>הקודמת</button><button type="button" class="btn ghost" data-act="next"' + (i < l.length - 1 ? '' : ' disabled') + '>הבאה</button></div>';
@@ -209,7 +219,15 @@
     $('#send').disabled = !n;
   }
   function setDn(v) {
-    var p = prog(cur), d = drafts[cur] || (drafts[cur] = seed(p));
+    var p = prog(cur), e = 'e:' + cur;
+    /* מעבר בין התשובות: מה שהוקלד נשמר בצד וחוזר אם חוזרים אליה, אבל נשלחת רק התשובה המסומנת */
+    if (v === 'c') {
+      var m = drafts[cur];
+      if (m) { parked[cur] = m; drafts[cur] = Object.assign(seed(p), { go: m.go }); if (same(drafts[cur], p)) delete drafts[cur]; }
+      return openEdit();
+    }
+    if (drafts[e]) { parked[e] = drafts[e]; delete drafts[e]; if (parked[cur]) { parked[cur].go = (drafts[cur] || seed(p)).go; drafts[cur] = parked[cur]; delete parked[cur]; } }
+    var d = drafts[cur] || (drafts[cur] = seed(p));
     d.dn = v; if (v !== 'y') d.ok = '';
     if (same(d, p)) delete drafts[cur];
     keep(); draw();
@@ -217,7 +235,7 @@
   }
   function openEdit() {
     var p = prog(cur), w = p.req ? p.req.want : p.last && p.last.status === 'back' ? p.last.want : p;
-    drafts['e:' + cur] = { m: 'edit', k: p.k, n: w.n || '', c: w.c == null ? '' : w.c, g: w.g || '', d: w.d || '', reason: '' };
+    drafts['e:' + cur] = parked['e:' + cur] || { m: 'edit', k: p.k, n: w.n || '', c: w.c == null ? '' : w.c, g: w.g || '', d: w.d || '', reason: '' };
     keep(); draw();
     var el = $('[data-edit] input'); if (el) el.focus({ preventScroll: true });
   }
@@ -248,8 +266,7 @@
     var a = b.dataset.act, ids = items(comp).map(function (x) { return x.id; }), i = ids.indexOf(cur);
     if (a === 'prev' || a === 'next') { go(ids[i + (a === 'next' ? 1 : -1)]); var nb = $('[data-act="' + a + '"]'); if (nb && !nb.disabled) nb.focus({ preventScroll: true }); $('.tf-pick').scrollIntoView({ block: 'nearest' }); }
     else if (a === 'add') addNew();
-    else if (a === 'edit') openEdit();
-    else if (a === 'unedit') { delete drafts['e:' + cur]; keep(); draw(); $('[data-act="edit"]').focus({ preventScroll: true }); }
+    else if (a === 'unedit') { delete drafts['e:' + cur]; keep(); draw(); $('#card input[name="dn"]').focus({ preventScroll: true }); }
     else if (a === 'drop') { delete drafts[cur]; keep(); draw(); }
     else if (a === 'again') { var f = D.fresh.filter(function (x) { return x.id === cur; })[0]; addNew({ n: f.want.n, c: f.want.c, g: f.want.g || '', d: f.want.d || '', again: f.id }); }
     else if (a === 'cancel' || a === 'stage') {
@@ -265,7 +282,7 @@
   function take(r) { ['school', 'sum', 'stage', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
 
   /* ===== שליחה: כל סימוני הביצוע בפנייה אחת, ואחריהם הבקשות אחת אחת. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
-  function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', ok: y ? d.ok : '', go: d.go }; }
+  function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', start: d.dn === 'p' ? d.start : undefined, plan: dnOf(d) === 'n' ? d.plan || '' : undefined, ok: y ? d.ok : '', go: d.go }; }
   function showErr(id, t) {
     var pid = pidOf(id), k = (prog(pid) || drafts[id]).k; if (k) comp = k;
     go(pid); $('#cmsg').textContent = t; $('#card').scrollIntoView({ block: 'center' });

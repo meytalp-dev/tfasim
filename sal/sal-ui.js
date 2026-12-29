@@ -10,7 +10,7 @@ window.SalUI = (function () {
     star: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7l5.6-.7L12 4z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'
   };
-  var ERR = { day: 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.', money: 'כותבים סכום בשקלים, במספרים בלבד.', name: 'כותבים את שם התוכנית.', kind: 'בוחרים רכיב.', same: 'לא נעשה שינוי בפרטי התוכנית.', note: 'כותבים הערה קצרה כדי שיהיה ברור מה להשלים.',
+  var ERR = { start: 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.', plan: 'בוחרים מועד מהיום ועד סוף אוגוסט 2027.', day: 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.', money: 'כותבים סכום בשקלים, במספרים בלבד.', name: 'כותבים את שם התוכנית.', kind: 'בוחרים רכיב.', same: 'לא נעשה שינוי בפרטי התוכנית.', note: 'כותבים הערה קצרה כדי שיהיה ברור מה להשלים.',
     personal: 'בלי מספרי טלפון, תעודות זהות או כתובות מייל בטקסט.', gate: 'האישור נפתח מ-30% ביצוע, ואחרי שניתן אי אפשר לרדת מתחתיו.', openreq: 'יש בקשה פתוחה לתוכנית הזו. קודם משיבים עליה.', changed: 'המצב השתנה בינתיים. הדף עודכן.',
     full: 'הגעתם למספר המרבי.', network: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', forbidden: 'אין הרשאה לפעולה הזו.' };
   function errText(r) { return ERR[r && r.error] || 'משהו השתבש. מנסים שוב בעוד רגע.'; }
@@ -24,10 +24,14 @@ window.SalUI = (function () {
   function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 4500); }
   function compName(k) { return (COMP.filter(function (c) { return c[0] === k; })[0] || [])[1] || ''; }
 
+  /* נספרת בביצוע: בוצעה, או התחילה ונמצאת בתהליך (מיטל, 29.12.26) */
+  function counted(p) { return !!p.done || p.dn === 'p'; }
+  function did(sum) { return sum.nProc ? 'בוצעו ובתהליך' : 'בוצעו'; }
+
   /* ===== מד ההתקדמות: קו ב-30% ===== */
   function meter(sum, slim) {
     var p = Math.min(1, sum.pct || 0), okk = sum.base > 0 && sum.done >= sum.base * GATE;
-    return '<span class="sm-bar' + (okk ? ' ok' : '') + (slim ? ' slim' : '') + '" role="img" aria-label="בוצעו ' + pct(sum.pct || 0) + ' מהסל. הסף לשלב ב\' הוא 30%">' + (p ? '<i style="width:' + (p * 100).toFixed(1) + '%"></i>' : '') + '<em style="inset-inline-start:30%"></em></span>';
+    return '<span class="sm-bar' + (okk ? ' ok' : '') + (slim ? ' slim' : '') + '" role="img" aria-label="' + did(sum) + ' ' + pct(sum.pct || 0) + ' מהסל. הסף לשלב ב\' הוא 30%">' + (p ? '<i style="width:' + (p * 100).toFixed(1) + '%"></i>' : '') + '<em style="inset-inline-start:30%"></em></span>';
   }
   var STATE = { work: ['בביצוע', 'grey'], sup: ['אצל המפקח/ת', 'amber'], fix: ['נשמח להשלמה', 'amber'], 'final': ['לאישור פעימה שנייה', 'violet'], done: ['הפעימה השנייה אושרה', 'green'] };
   function stateTag(st) { var s = STATE[st.state]; return '<span class="tag ' + s[1] + '">' + s[0] + '</span>'; }
@@ -36,7 +40,7 @@ window.SalUI = (function () {
     var s = d.sum, st = d.stage, left = Math.max(0, Math.ceil(s.base * GATE - s.done));
     var step = function (t, on, now, sub) { return '<li class="' + (on ? 'on' : now ? 'now' : '') + '"><span class="dot">' + (on ? ic('check') : '') + '</span><div><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div></li>'; };
     var by = function (x) { return x ? esc(x.name) + ' · <span class="n">' + date(x.at) + '</span>' + (x.pct ? ' · <span class="n">' + pct(x.pct) + '</span>' : '') : ''; };
-    var h = '<section class="card sm-top"><div class="sm-nums"><div class="sm-pct n">' + pct(s.pct) + '</div><div><b>בוצעו ' + nis(s.done) + '</b><span class="muted"> מתוך ' + nis(s.base) + '</span>' +
+    var h = '<section class="card sm-top"><div class="sm-nums"><div class="sm-pct n">' + pct(s.pct) + '</div><div><b>' + did(s) + ' ' + nis(s.done) + '</b><span class="muted"> מתוך ' + nis(s.base) + '</span>' +
       '<div class="small muted">' + (s.baseN ? 'סכום הסל: <span class="n">' + s.baseN + '</span> תלמידים × 3,400 ₪' : '') + '</div></div></div>' + meter(s) + '<div class="sm-scale small"><span style="inset-inline-start:30%">30%</span></div>';
     if (st.state === 'work') h += '<p class="sm-left">' + (left ? 'נותרו עוד <b>' + nis(left) + '</b> עד 30%.' : '') + '</p>';
     h += '<ol class="sm-steps">' + step('ביצוע של 30%', st.gate, !st.gate, '') +
@@ -88,9 +92,9 @@ window.SalUI = (function () {
   }
   function prog(p, can, open) {
     var b = function (act, icon, t, cls) { return '<button type="button" class="sm-b' + (cls || '') + (open === act ? ' on' : '') + '" data-open="' + act + '" aria-expanded="' + (open === act) + '">' + ic(icon) + '<span>' + t + '</span></button>'; };
-    var h = '<article class="sm-p' + (p.done ? ' done' : p.req ? ' wait' : '') + '" data-pid="' + p.id + '"><div class="sm-h"><div class="sm-t"><h3>' + esc(p.n) + '</h3>' + (p.g || p.d ? '<p>' + [p.g, p.d].filter(Boolean).map(esc).join(' · ') + '</p>' : '') + '</div><div class="sm-c">' + nis(p.c) + '</div></div>';
+    var h = '<article class="sm-p' + (counted(p) ? ' done' : p.req ? ' wait' : '') + '" data-pid="' + p.id + '"><div class="sm-h"><div class="sm-t"><h3>' + esc(p.n) + '</h3>' + (p.g || p.d ? '<p>' + [p.g, p.d].filter(Boolean).map(esc).join(' · ') + '</p>' : '') + '</div><div class="sm-c">' + nis(p.c) + '</div></div>';
     var tags = (p.done ? '<span class="tag green">בוצע' + (p.day ? ' ב-<span class="n">' + date(p.day) + '</span>' : '') + ' · שולם ' + nis(p.paid) + '</span>' : '') + (p.done && !p.day ? '<span class="tag amber">חסר תאריך ביצוע</span>' : '') + (p.done && typeof p.c === 'number' && p.paid > p.c ? '<span class="tag amber">מעל הסכום המאושר</span>' : '') +
-      (p.done && p.ok ? '<span class="tag ' + (p.ok === 'y' ? 'green">מוצלח' : 'amber">פחות מוצלח') + '</span>' : '') + (p.dn === 'n' ? '<span class="tag red">לא בוצע</span>' : p.dn === 'w' ? '<span class="tag grey">עדיין לא בוצע</span>' : '') + (p.go === 'y' ? '<span class="tag violet">מבקשים להמשיך לשנה הבאה</span>' : p.go === 'n' ? '<span class="tag grey">לא ממשיכים לשנה הבאה</span>' : '') +
+      (p.done && p.ok ? '<span class="tag ' + (p.ok === 'y' ? 'green">מוצלח' : 'amber">פחות מוצלח') + '</span>' : '') + (p.dn === 'p' ? '<span class="tag green">התחיל ונמצא בתהליך' + (p.start ? ' · מ-<span class="n">' + date(p.start) + '</span>' : '') + '</span>' : p.dn === 'n' ? '<span class="tag ' + (p.plan ? 'grey' : 'red') + '">לא בוצע' + (p.plan ? ' · מתוכנן ל-<span class="n">' + date(p.plan) + '</span>' : '') + '</span>' : p.dn === 'w' ? '<span class="tag grey">עדיין לא בוצע</span>' : '') + (p.go === 'y' ? '<span class="tag violet">מבקשים להמשיך לשנה הבאה</span>' : p.go === 'n' ? '<span class="tag grey">לא ממשיכים לשנה הבאה</span>' : '') +
       (p.last && p.last.status === 'ok' ? '<span class="tag grey">שינוי אושר ' + date(p.last.decAt) + '</span>' : '') + (!can.own && p.rec ? '<span class="tag violet">מומלצת לבתי ספר אחרים</span>' : '');
     if (tags) h += '<div class="tags">' + tags + '</div>';
     if (!can.own && p.rec && p.recNote) h += '<p class="small">' + esc(p.recNote) + '</p>';
@@ -113,7 +117,7 @@ window.SalUI = (function () {
   function board(root, d, api, opts) {
     var own = !!opts.own, semel = d.school.semel, open = null, adding = null, busy = false;
     var call = function (a, x) { return api(a, Object.assign({ semel: semel }, own ? { own: true } : {}, x || {})); };
-    var counts = function (k) { var l = d.progs.filter(function (p) { return p.k === k; }); return { n: l.length, done: l.filter(function (p) { return p.done; }).length }; };
+    var counts = function (k) { var l = d.progs.filter(function (p) { return p.k === k; }); return { n: l.length, done: l.filter(counted).length, proc: l.some(function (p) { return p.dn === 'p'; }) }; };
     if (!keep[semel]) keep[semel] = (COMP.filter(function (c) { return counts(c[0]).n; })[0] || COMP[0])[0];
     if (opts.comp) keep[semel] = opts.comp;
     function draw() {
@@ -123,7 +127,7 @@ window.SalUI = (function () {
       h += '<h2 class="section-title">התוכניות</h2>';
       if (d.canAdd && own) h += adding ? addForm(adding.want, adding.id) : '<div class="btns" style="margin-bottom:14px"><button type="button" class="btn" data-act="add">' + ic('plus') + 'הוספת תוכנית</button></div>';
       if (d.progs.length) {
-        h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + COMP.map(function (c) { var x = counts(c[0]); return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === k) + '"><b>' + c[1] + '</b><span class="n">' + (x.n ? x.done + ' מתוך ' + x.n + ' בוצעו' : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
+        h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + COMP.map(function (c) { var x = counts(c[0]); return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === k) + '"><b>' + c[1] + '</b><span class="n">' + (x.n ? x.done + ' מתוך ' + x.n + (x.proc ? ' בוצעו ובתהליך' : ' בוצעו') : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
         h += list.length ? '<div class="sm-list">' + list.map(function (p) { return prog(p, d.can, open && open.id === p.id ? open.kind : ''); }).join('') + '</div>' : '<p class="muted">אין תוכניות ברכיב הזה.</p>';
       } else if (!d.fresh.length) h += '<p class="muted">' + (own ? 'עוד אין תוכניות ברשימה. מוסיפים כל תוכנית, והיא נכנסת לסל אחרי אישור המפקח/ת.' : 'בית הספר עוד לא הוסיף תוכניות.') + '</p>';
       root.innerHTML = h;
@@ -177,5 +181,5 @@ window.SalUI = (function () {
     };
     draw();
   }
-  return { board: board, meter: meter, stateTag: stateTag, diff: diff, decide: decide, nis: nis, pct: pct, date: date, esc: esc, ic: ic, toast: toast, errText: errText, compName: compName, COMP: COMP };
+  return { board: board, meter: meter, counted: counted, did: did, stateTag: stateTag, diff: diff, decide: decide, nis: nis, pct: pct, date: date, esc: esc, ic: ic, toast: toast, errText: errText, compName: compName, COMP: COMP };
 })();

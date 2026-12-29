@@ -84,6 +84,8 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 .tf-o{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
 .tf-o input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--navy)}
 .tf-o:has(input:checked){border-color:var(--navy);background:var(--blue-soft)}
+.tf-o:has(input[name=dn][value=y]:checked),.tf-o:has(input[name=dn][value=p]:checked){border-color:var(--ok);background:var(--ok-soft)}
+.tf-o input[name=dn][value=y],.tf-o input[name=dn][value=p]{accent-color:var(--ok)}
 .tf-o:focus-within{outline:3px solid var(--amber);outline-offset:1px}
 @media (min-width:600px){.tf-m{grid-template-columns:repeat(3,1fr)}.tf-m.two{grid-template-columns:repeat(2,1fr)}.tf-m legend{grid-column:1/-1}}
 .tf-go{margin-top:10px}.tf-if{margin:16px 0 0}.tf-if[hidden]{display:none}

@@ -2008,8 +2008,8 @@
       else {
         if (!P.length && items.length) say.push('יש יעד, אבל אין בסל תוכנית שתומכת בו.');
         else if (P.length && !Y.length) say.push('יש תוכניות בסל, אבל אין יעד ועדה בתחום.');
-        if (P.length && c('dn', 'y') + c('dn', 'n') + c('dn', 'w') === 0) say.push('עוד לא סומן במעגל אם התוכניות בוצעו.');
-        else if (P.length && !c('dn', 'y')) say.push('אף תוכנית בתחום עוד לא סומנה כבוצעה.');
+        if (P.length && c('dn', 'y') + c('dn', 'p') + c('dn', 'n') + c('dn', 'w') === 0) say.push('עוד לא סומן במעגל אם התוכניות בוצעו.');
+        else if (P.length && !c('dn', 'y') && !c('dn', 'p')) say.push('אף תוכנית בתחום עוד לא סומנה כבוצעה.');
         if (P.some(function (i) { return i.ok === 'n' && i.go === 'y'; })) say.push('יש תוכנית שסומנה לא מוצלחת, וממשיכים איתה לתשפ"ח.');
         if (P.some(function (i) { return i.ok === 'y' && i.go === 'n'; })) say.push('יש תוכנית שסומנה מוצלחת, ולא ממשיכים איתה לתשפ"ח.');
       }
@@ -2341,14 +2341,14 @@
         if (x.kind === 'req') return '<article class="sm-p wait" data-q="' + esc(x.semel) + '">' + t + '<p>' + esc(x.n) + ' · ' + esc(U.compName(x.k)) + (x.type === 'new' ? ' · תוכנית חדשה' : '') + '</p></div></div>' + U.diff(x) + (x.reason ? '<p>' + esc(x.reason) + '</p>' : '') + '<div class="small muted">' + esc(x.by) + ' · ' + U.date(x.at) + '</div>' + U.decide(x) + '</article>';
         var sp = x.stage.sup;
         return '<article class="sm-p wait">' + t + '<p>' + (x.kind === 'sup' ? 'מעבר לשלב ב\' בסל התוכניות' : 'אישור הפעימה השנייה (35%)') + '</p></div><div class="sm-c">' + U.pct(x.sum.pct) + '</div></div>' + U.meter(x.sum) +
-          '<p class="small">בוצעו ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + '</p>' +
+          '<p class="small">' + U.did(x.sum) + ' ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + '</p>' +
           (x.kind === 'final' && sp ? '<div class="sm-note"><b>אושר בפיקוח הפדגוגי:</b> ' + esc(sp.name) + ' · <span class="n">' + U.date(sp.at) + '</span> · <span class="n">' + U.pct(sp.pct) + '</span> ביצוע' + (sp.note ? '<br>' + esc(sp.note) : '') + '</div>' : '') +
           (x.stage.finBack ? '<div class="sm-note warn"><b>חזר להשלמה:</b> ' + esc(x.stage.finBack.note) + '</div>' : '') + '<div class="btns"><a class="btn" href="#/s/' + esc(x.semel) + '/sal">לצפייה ולאישור</a></div></article>';
       };
       var draw = function () {
         var sups = {}; r.schools.forEach(function (s) { s.sups.forEach(function (x) { sups[x] = 1; }); });
         var supL = Object.keys(sups).sort(), all = r.schools.filter(function (s) { return !SA.sup || s.sups.indexOf(SA.sup) > -1; });
-        var tot = all.reduce(function (a, s) { a.base += s.sum.base; a.done += s.sum.done; return a; }, { base: 0, done: 0 }); tot.pct = tot.base ? tot.done / tot.base : 0;
+        var tot = all.reduce(function (a, s) { a.base += s.sum.base; a.done += s.sum.done; a.nProc += s.sum.nProc || 0; return a; }, { base: 0, done: 0, nProc: 0 }); tot.pct = tot.base ? tot.done / tot.base : 0;
         var gate = all.filter(function (s) { return s.stage.gate; }).length, fin = all.filter(function (s) { return s.stage.state === 'done'; }).length, none = all.filter(function (s) { return !s.started; });
         var h = '<div class="page-head"><h1>סל תוכניות</h1><div class="meta">' + esc(r.view.label) + ' · ' + (r.schools.length === 1 ? 'בית ספר אחד' : r.schools.length + ' בתי ספר') + '</div></div>';
         if (r.view.role === 'mefakeach' || r.fin) {
@@ -2357,7 +2357,7 @@
           h += r.inbox.length ? '<div class="sm-list" id="salIn" style="margin-top:12px">' + vis.map(item).join('') + '</div>' + (vis.length < r.inbox.length ? '<div class="btns"><button type="button" class="btn ghost" id="saMore">הצגת כל הבקשות (' + r.inbox.length + ')</button></div>' : '') : '<p class="muted">אין כרגע בקשות לאישורך.</p>';
         }
         h += '<h2 class="section-title">מבט על: ניצול הסל בבתי הספר</h2><div class="pstats">' +
-          '<div class="pstat"><span class="t">בוצע מכל הסלים</span><span class="v n">' + U.pct(tot.pct) + '</span>' + U.meter(tot, 1) + '<span class="hint">' + U.nis(tot.done) + ' מתוך ' + U.nis(tot.base) + '</span></div>' +
+          '<div class="pstat"><span class="t">' + (tot.nProc ? 'בוצע ובתהליך' : 'בוצע') + ' מכל הסלים</span><span class="v n">' + U.pct(tot.pct) + '</span>' + U.meter(tot, 1) + '<span class="hint">' + U.nis(tot.done) + ' מתוך ' + U.nis(tot.base) + '</span></div>' +
           stat('הגיעו ל-30%', gate, all.length, '', '') + stat('הפעימה השנייה אושרה', fin, all.length, '', '') + stat('עוד לא התחילו', none.length, all.length, 'k-flag', '') + '</div>';
         h += '<div class="ctrl"><div class="seg" role="group" aria-label="תצוגה"><button type="button" data-sa="all"' + (SA.tab === 'all' ? ' class="on"' : '') + '>כל בתי הספר</button><button type="button" data-sa="none"' + (SA.tab === 'none' ? ' class="on"' : '') + '>עוד לא התחילו (' + none.length + ')</button></div>' +
           (supL.length > 1 ? '<select id="saSup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supL.map(function (x) { return '<option' + (SA.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>';
@@ -2386,9 +2386,9 @@
     });
   }
   /* ----- התוכניות בסל לפי רכיב (מיטל, 24.12.26): רכיב אחד בכל פעם. items מגיע מהמעגל עם הסימונים של המנהל.ת:
-     dn ביצוע (y/n/w) · ok הצלחה (רק כשבוצע) · go ממשיכים לתשפ"ח. c חסר = לא צוין סכום ----- */
+     dn ביצוע (y/p/n/w; p = התחיל ונמצא בתהליך, נספר עם שבוצעו) · ok הצלחה (רק כשבוצע) · go ממשיכים לתשפ"ח. c חסר = לא צוין סכום ----- */
   var SAL_COMP = [['a', 'מקצוע וחניכות', 35, ''], ['t', 'ייעוצי-טיפולי', 20, 'פיתוח חוסן ומיטביות, מניעת התנהגויות סיכון וטיפוח אקלים'], ['p', 'פדגוגיה חדשנית', 25, ''], ['h', 'חברתי-ערכי', 20, '']];
-  var SAL_TXT = { dn: { y: ['בוצע', 'green'], n: ['לא בוצע', 'red'], w: ['עדיין לא', 'grey'] }, ok: { y: ['מוצלח', 'green'], n: ['פחות מוצלח', 'red'] }, go: { y: ['מבקשים להמשיך לתשפ"ח', 'green'], n: ['לא ממשיכים', 'grey'] } };
+  var SAL_TXT = { dn: { y: ['בוצע', 'green'], p: ['התחיל ונמצא בתהליך', 'green'], n: ['לא בוצע', 'red'], w: ['עדיין לא', 'grey'] }, ok: { y: ['מוצלח', 'green'], n: ['פחות מוצלח', 'red'] }, go: { y: ['מבקשים להמשיך לתשפ"ח', 'green'], n: ['לא ממשיכים', 'grey'] } };
   var SL = { k: 'a' };
   function salUI(s) {
     var box = $('#salBox'), r = (s.rows || [])[0], items = r && r.data && Array.isArray(r.data.items) ? r.data.items : null;
@@ -2396,6 +2396,7 @@
     if (!items) { box.innerHTML = '<h2 class="section-title">התוכניות בסל</h2>' + stateBox('info', 'אין פירוט תוכניות', 'הפירוט יופיע אחרי שהמנהל.ת יוסיפו את התוכניות במעגל.'); return; }
     var of = function (k) { return items.filter(function (x) { return x.k === k; }); };
     var cnt = function (l, f, v) { return l.filter(function (x) { return x[f] === v; }).length; };
+    var did = function (l) { var p = cnt(l, 'dn', 'p'); return [p ? 'בוצעו ובתהליך' : 'בוצעו', cnt(l, 'dn', 'y') + p]; };
     var tags = function (x) {
       var h = ['dn', 'ok', 'go'].map(function (f) { var m = SAL_TXT[f][x[f]]; return m ? '<span class="tag ' + m[1] + '">' + esc(m[0]) + '</span>' : ''; }).join('');
       return '<span class="salm">' + (h || '<span class="tag grey">טרם סומן</span>') + '</span>';
@@ -2404,14 +2405,14 @@
       var h = '<h2 class="section-title">התוכניות בסל, לפי רכיב</h2><div class="pstats salc" role="group" aria-label="רכיב בסל">' + SAL_COMP.map(function (c) {
         var l = of(c[0]);
         return '<button type="button" class="pstat' + (c[0] === SL.k ? ' on' : '') + '" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === SL.k) + '"><span class="t">' + c[1] + '</span><span class="v n">' + l.length + '</span>' +
-          '<span class="hint">תוכניות · בוצעו ' + cnt(l, 'dn', 'y') + '</span></button>';
+          '<span class="hint">תוכניות · ' + did(l).join(' ') + '</span></button>';
       }).join('') + '</div>';
       var c = SAL_COMP.filter(function (x) { return x[0] === SL.k; })[0], l = of(c[0]);
       h += '<h3 class="sum-sub">' + c[1] + '</h3><p class="small muted">' + (c[3] ? c[3] + '. ' : '') + 'חלק הרכיב בסל לפי מסמך ההיערכות: ' + c[2] + '%</p>';
       if (!l.length) h += stateBox('info', 'אין תוכניות ברכיב הזה', '');
       else {
         var g = l.some(function (x) { return x.g; }), un = l.filter(function (x) { return !x.dn; }).length;
-        h += '<p class="salsum">בוצעו <b>' + cnt(l, 'dn', 'y') + '</b> · מוצלחות <b>' + cnt(l, 'ok', 'y') + '</b> · ממשיכות לתשפ"ח <b>' + cnt(l, 'go', 'y') + '</b>' + (un ? ' · טרם סומנו <b>' + un + '</b>' : '') + '</p>' +
+        h += '<p class="salsum">' + did(l)[0] + ' <b>' + did(l)[1] + '</b> · מוצלחות <b>' + cnt(l, 'ok', 'y') + '</b> · ממשיכות לתשפ"ח <b>' + cnt(l, 'go', 'y') + '</b>' + (un ? ' · טרם סומנו <b>' + un + '</b>' : '') + '</p>' +
           '<div class="tscroll"><table class="mt fit salt"><thead><tr><th>תוכנית</th>' + (g ? '<th>שכבות</th>' : '') + '<th>עלות</th></tr></thead><tbody>' + l.map(function (x) {
           return '<tr><th class="mg"><b>' + esc(x.n) + '</b>' + (x.d ? '<span class="d">' + esc(x.d) + '</span>' : '') + tags(x) + edn(r.data, ['items', items.indexOf(x)]) + '</th>' + (g ? '<td>' + esc(x.g || '') + '</td>' : '') + '<td class="n">' + (isNum(x.c) ? fmtMoney(x.c) : '<span class="muted">לא צוין</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
