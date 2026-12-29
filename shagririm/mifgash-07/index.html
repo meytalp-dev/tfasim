@@ -419,6 +419,8 @@ select{font:16px var(--ff);width:210px;max-width:100%}
   };
 
   /* התיק והשאלון נטענים לפי המפתח האישי. מהשאלון נשמרים בדף רק סיכומים, בלי שמות ובלי טקסט חופשי */
+  /* נקודת הפתיחה = תחילת השנה בלבד. מ-25.1 התשובות שייכות למיפוי השני (אותו תנאי: mRound ב-mipui/common.js) */
+  function r1(date) { var p = String(date || "").split("."), m = +p[1]; return !(m <= 8 && (m > 1 || +p[0] >= 25)); }
   function get(u) { return fetch(u, { credentials: "omit" }).then(function (r) { return r.json(); }); }
   shell();
   if (K) {
@@ -431,7 +433,7 @@ select{font:16px var(--ff);width:210px;max-width:100%}
     var p2 = get(MIPUI + "?action=me&k=" + encodeURIComponent(K)).then(function (me) {
       if (!me || !me.ok || !me.s) return;
       return get(MIPUI + "?action=results&s=" + encodeURIComponent(me.s) + "&k=" + encodeURIComponent(K)).then(function (r) {
-        var a = ((r && r.rows) || []).filter(function (x) { return !x.test; }), c = function (f) { return a.filter(f).length; };
+        var a = ((r && r.rows) || []).filter(function (x) { return !x.test && r1(x.date); }), c = function (f) { return a.filter(f).length; };
         if (a.length < MIN) return;
         base = { n: a.length, week: c(function (x) { return x.freq === "week" || x.freq === "day"; }), cls: c(function (x) { return /^c[123]$/.test(x["class"]); }), rules: c(function (x) { return x.r3 >= 4; }), share: c(function (x) { return x.sc2 >= 4; }) };
         var bk = Object.keys(BLOCKS).map(function (k) { return [k, c(function (x) { return (x.block || []).indexOf(k) > -1; })]; }).filter(function (x) { return x[1] > 1; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 3);

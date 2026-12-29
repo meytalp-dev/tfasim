@@ -2,6 +2,17 @@
 var MIPUI_API = 'https://script.google.com/macros/s/AKfycbw0-QV5XFBSOIhyxShk6z5ZcmhE_paMCZm2tKW6nlpXbFwalyOeQDL5ayQUbsWrmM91/exec';
 var MIPUI_BASE = 'https://tfasim.pedagogiamh.co.il/shagririm/mipui/';
 
+/* שני סבבי מיפוי (מיטל, 29.12.26): תחילת השנה, והמיפוי השני מ-25.1.27.
+   השרת מחזיר לכל תשובה תאריך d.M בלי שנה, ולכן ההפרדה כאן ובלי שינוי בשרת. נכון לתשפ"ז בלבד.
+   אותו תנאי נמצא גם ב-mifgash-07 (נקודת הפתיחה): משנים בשני המקומות. */
+var MIPUI_R2 = { d: 25, m: 1, start: '2027-01-25', end: '2027-02-04', endHe: '4.2' };
+function mRound(date) {
+  var p = String(date || '').split('.'), d = +p[0], m = +p[1];
+  return m <= 8 && (m > MIPUI_R2.m || d >= MIPUI_R2.d) ? 2 : 1;
+}
+function mToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); }
+function mRoundNow() { return mToday() >= MIPUI_R2.start ? 2 : 1; }
+
 function mEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

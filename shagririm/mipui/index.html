@@ -51,7 +51,7 @@
 
 <script src="schools.js"></script>
 <script src="survey.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=r2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function () {
@@ -103,7 +103,10 @@
   function renderCoord(me) {
     document.getElementById('who').textContent = me.name + ' · ' + me.school;
     var qUrl = MIPUI_BASE + 'q.html?s=' + me.s;
-    var msg = 'שלום לכולם, אני ממפה איך הצוות שלנו משתמש ב-AI, כדי שנבנה יחד למידה שמתאימה לנו באמת. ' +
+    var today = mToday(), second = !oneRound(me.s) && mRoundNow() === 2;
+    var msg = second ? 'שלום לכולם, בתחילת השנה מיפינו איך הצוות שלנו משתמש ב-AI. עכשיו ממלאים שוב את אותו שאלון, כדי לראות מה השתנה ומה עוד חסר לנו. ' +
+      'זה לוקח כ-4 דקות, וחשוב למלא גם אם כבר עניתם אז. אשמח שתמלאו עד ' + (today <= MIPUI_R2.end ? MIPUI_R2.endHe : 'סוף השבוע') + ':\n' + qUrl :
+      'שלום לכולם, אני ממפה איך הצוות שלנו משתמש ב-AI, כדי שנבנה יחד למידה שמתאימה לנו באמת. ' +
       'זה לוקח כ-4 דקות. אשמח שכל אחד ואחת ימלאו עד סוף השבוע:\n' + qUrl;
     main.innerHTML =
       '<div class="h2">' + mEsc(me.school) + '</div><p class="sub">' + (DATA_ONLY ? 'הנתונים של הצוות שלכם.' : 'השאלון לצוות מוכן. שלחו אותו לצוות, וכאן תראו את התשובות מצטברות.') + '</p>' +
@@ -472,7 +475,7 @@
   }
 
   // היגדים: ממוצע לכל משפט
-  function gridCard(rows, qid, title) {
+  function gridCard(rows, qid, title, second) {
     var q = Q[qid];
     var h = '<div class="card"><h3>' + title + ' <span class="chip g">ממוצע מתוך 5</span></h3>';
     var all = [];
@@ -481,7 +484,7 @@
       if (a != null) all.push(a);
       h += '<div class="bar"><span>' + mEsc(it.he) + '</span><div class="tr"><div class="fl" style="width:' + (a == null ? 0 : a / 5 * 100) + '%"></div></div><span class="v">' + (a == null ? '–' : a.toFixed(1)) + '</span></div>';
     });
-    if (all.length) h += '<p class="note">מדד כולל: <b>' + (all.reduce(function (x, y) { return x + y; }, 0) / all.length).toFixed(1) + '</b> מתוך 5. משווים אליו במועד ב׳.</p>';
+    if (all.length) h += '<p class="note">מדד כולל: <b>' + (all.reduce(function (x, y) { return x + y; }, 0) / all.length).toFixed(1) + '</b> מתוך 5.' + (second ? '' : ' משווים אליו במיפוי השני.') + '</p>';
     return h + '</div>';
   }
   // תוצאות השאלות שהרכז/ת הוסיף/ה
@@ -607,14 +610,37 @@
     return h + '</table></div></div>';
   }
 
-  function draw(box, r) {
+  /* סבב מוצג: 1 = תחילת השנה, 2 = המיפוי השני. הבחירה מופיעה רק מפתיחת הסבב השני */
+  var RP = new URLSearchParams(location.search).get('r');
+  var RND = RP === '1' ? 1 : RP === '2' ? 2 : mRoundNow();
+  function oneRound(s) { return typeof MIPUI_BRAND !== 'undefined' && !!MIPUI_BRAND[s]; }
+  function roundBtns(n1, n2) {
+    return '<div class="row" style="margin-bottom:12px">' + [[1, 'תחילת השנה', n1], [2, 'המיפוי השני', n2]].map(function (x) {
+      return '<button class="btn sm' + (RND === x[0] ? ' pri' : '') + '" data-rnd="' + x[0] + '" aria-pressed="' + (RND === x[0]) + '">' + x[1] + (x[2] == null ? '' : ' · ' + x[2]) + '</button>';
+    }).join(' ') + '</div>';
+  }
+  function draw(box, r0) {
+    var r = r0, sel = '', two = false;
+    if (!oneRound(r0.s)) {
+      var R0 = r0.rows || [], real = function (k) { return R0.filter(function (x) { return !x.test && mRound(x.date) === k; }).length; };
+      two = mRoundNow() === 2 || R0.some(function (x) { return mRound(x.date) === 2; });
+      var cur = two ? RND : 1;
+      if (two) sel = roundBtns(real(1), real(2));
+      r = Object.assign({}, r0, { rows: R0.filter(function (x) { return mRound(x.date) === cur; }) });
+      if (!r0.agg) r.first = r.rows.filter(function (x) { return !x.test && x.first === 'yes' && x.name; }).map(function (x) { return x.name; });
+      else { var sc = {}; r.rows.forEach(function (x) { sc[x.sch] = 1; }); r.nSchools = Object.keys(sc).length; }
+    }
+    drawRound(box, r, sel, two && RND === 2);
+    box.querySelectorAll('[data-rnd]').forEach(function (b) { b.onclick = function () { RND = +b.getAttribute('data-rnd'); draw(box, r0); }; });
+  }
+  function drawRound(box, r, sel, second) {
     var all = r.rows || [];
     var rows = all.filter(function (x) { return !x.test; });
     var tests = all.length - rows.length;
     var n = rows.length;
-    var testNote = tests ? '<p class="note" style="margin-bottom:10px">' + (r.agg ? 'מילויי ניסיון של רכזים' : 'מילויי ניסיון שלכם') + ': ' + tests + ' (לא נספרים).</p>' : '';
+    var testNote = sel + (tests ? '<p class="note" style="margin-bottom:10px">' + (r.agg ? 'מילויי ניסיון של רכזים' : 'מילויי ניסיון שלכם') + ': ' + tests + ' (לא נספרים).</p>' : '');
     if (!n) {
-      box.innerHTML = testNote + '<div class="empty"><b>עוד אין תשובות מהצוות.</b><br>ברגע שהמורים יתחילו לענות, הדשבורד יתמלא כאן.</div>';
+      box.innerHTML = testNote + '<div class="empty"><b>' + (second ? 'עוד אין תשובות במיפוי השני.' : 'עוד אין תשובות מהצוות.') + '</b><br>ברגע שהמורים יתחילו לענות, הדשבורד יתמלא כאן.</div>';
       return;
     }
     var weekly = rows.filter(function (x) { return x.freq === 'week' || x.freq === 'day'; }).length;
@@ -644,8 +670,8 @@
     h += fold('תדירות ומה מעכב', '<div class="g2">' + bars(rows, 'freq', null, 'fixed') + bars(rows, 'block') + '</div>');
     h += fold('ביטחון ומוכנות', '<div class="g2">' + scaleCard(rows, 'conf') + scaleCard(rows, 'ready') + '</div>');
     h += fold('כלים ושימושים', '<div class="g2">' + bars(rows, 'tools') + bars(rows, 'use') + '</div>');
-    h += fold('בכיתה, ושימוש נכון', '<div class="g2">' + bars(rows, 'class', null, 'fixed') + gridCard(rows, 'right', 'שימוש נכון') + '</div>');
-    h += fold('בבית הספר, ואיך נוח ללמוד', '<div class="g2">' + gridCard(rows, 'school', 'בבית הספר שלנו') + bars(rows, 'learn') + '</div>');
+    h += fold('בכיתה, ושימוש נכון', '<div class="g2">' + bars(rows, 'class', null, 'fixed') + gridCard(rows, 'right', 'שימוש נכון', second) + '</div>');
+    h += fold('בבית הספר, ואיך נוח ללמוד', '<div class="g2">' + gridCard(rows, 'school', 'בבית הספר שלנו', second) + bars(rows, 'learn') + '</div>');
     h += fold('ותק', '<div class="g2">' + bars(rows, 'sen', null, 'fixed') + '<div></div></div>');
     var ex = extraCards(rows, r.extra || []);
     if (ex) h += fold('השאלות שהוספתם', ex);
@@ -711,7 +737,7 @@
       var lines = [['מס׳', 'תאריך'].concat(cols.map(function (c) { return c.h; })).map(esc).join(',')];
       rows.forEach(function (x, i) { lines.push([i + 1, x.date || ''].concat(cols.map(function (c) { return c.v(x); })).map(esc).join(',')); });
       var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'מיפוי-צוות-בלי-שמות.csv';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = second ? 'מיפוי-צוות-סבב-שני-בלי-שמות.csv' : 'מיפוי-צוות-בלי-שמות.csv';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
       toast('הקובץ ירד. עכשיו מעלים אותו ל-Gemini');
     };
@@ -746,19 +772,47 @@
     mGet({ action: 'admin', k: K }).then(function (r) {
       if (!r.ok) { renderEntry('המפתח לא תקין.'); return; }
       admData = r.schools;
+      if (mRoundNow() === 2) return admRounds();
       drawAdmin();
     }).catch(function () { document.getElementById('adm').innerHTML = '<div class="empty">השרת לא ענה. רעננו בעוד רגע.</div>'; });
   }
+  /* השרת סופר את כל התשובות ביחד, ולכן בסבב השני סופרים כאן לפי תאריך. בית ספר שלא נטען = null, לא "טרם שלחו" */
+  function admRounds() {
+    var list = admData.filter(function (s) { return s.n > 0; }), i = 0, done = 0;
+    admData.forEach(function (s) { s.r1 = s.r2 = 0; });
+    if (!list.length) return drawAdmin();
+    function next() {
+      if (i >= list.length) return;
+      var s = list[i++];
+      mGet({ action: 'results', s: s.s, k: K }).then(function (r) {
+        if (!r.ok) throw 0;
+        var rows = (r.rows || []).filter(function (x) { return !x.test; });
+        s.r2 = oneRound(s.s) ? 0 : rows.filter(function (x) { return mRound(x.date) === 2; }).length;
+        s.r1 = rows.length - s.r2;
+      }).catch(function () { s.r1 = s.r2 = null; }).then(function () {
+        done++;
+        var b = document.getElementById('adm'); if (!b) return;
+        if (done === list.length) return drawAdmin();
+        b.innerHTML = '<div class="loading">סופר לפי סבב: ' + done + ' מתוך ' + list.length + '…</div>';
+        next();
+      });
+    }
+    for (var w = 0; w < 6; w++) next();
+  }
   function drawAdmin() {
+      var two = mRoundNow() === 2;
+      if (two) admData.forEach(function (s) { if (s.all == null) s.all = s.n; s.n = RND === 2 ? s.r2 : s.r1; });
+      var bad = admData.filter(function (s) { return s.n == null; });
       var TN = { tools: 'כלים', lead: 'הובלה' };
       var inF = function (s) { return admF === 'all' ? true : !ADM_SPECIAL[s.s] && s.tracks.indexOf(admF) > -1; };
-      var list = admData.filter(inF).sort(function (a, b) { return b.n - a.n || a.school.localeCompare(b.school, 'he'); });
+      var list = admData.filter(inF).sort(function (a, b) { return (b.n || 0) - (a.n || 0) || a.school.localeCompare(b.school, 'he'); });
       var real = list.filter(function (s) { return !ADM_SPECIAL[s.s]; });
-      var tot = real.reduce(function (a, s) { return a + s.n; }, 0);
+      var tot = real.reduce(function (a, s) { return a + (s.n || 0); }, 0);
       var act = real.filter(function (s) { return s.n > 0; }).length;
       var miss = real.filter(function (s) { return s.n === 0; }).sort(function (a, b) { return a.school.localeCompare(b.school, 'he'); });
       var who = function (s) { return (s.coords || []).filter(function (c) { return admF === 'all' || c.t === admF; }); };
-      var h = '<div class="row" style="margin-bottom:14px">' + ['all', 'tools', 'lead'].map(function (f) {
+      var h = (two ? roundBtns(null, null) : '') + (bad.length ? '<p class="note" style="margin-bottom:10px"><b>לא נטענו:</b> ' + mEsc(bad.map(function (s) { return s.school; }).join(', ')) + '. רעננו בעוד רגע.</p>' : '') +
+        '<div class="row" style="margin-bottom:14px">' + ['all', 'tools', 'lead'].map(function (f) {
           return '<button class="btn sm' + (admF === f ? ' pri' : '') + '" data-f="' + f + '">' + (f === 'all' ? 'כל המסלולים' : TN[f]) + '</button>';
         }).join(' ') + '</div>' +
         '<div class="g4" style="margin-bottom:16px"><div class="kpi"><div class="v">' + tot + '</div><div class="l">תשובות בסך הכול</div></div>' +
@@ -767,7 +821,7 @@
         '<p class="note">כל התשובות ביחד, בלי שמות' + (admF === 'all' ? '' : ' · מסלול ' + TN[admF]) + '.</p></div>' +
         '<button class="btn pri sm" id="aggB">פתיחת הדשבורד</button></div></div>';
       if (miss.length) {
-        h += '<div class="card" style="margin-bottom:16px;border-color:var(--orange)"><h3 style="margin-bottom:4px">טרם שלחו · ' + miss.length + ' מתוך ' + real.length + '</h3>' +
+        h += '<div class="card" style="margin-bottom:16px;border-color:var(--orange)"><h3 style="margin-bottom:4px">' + (two && RND === 2 ? 'טרם ענו במיפוי השני' : 'טרם שלחו') + ' · ' + miss.length + ' מתוך ' + real.length + '</h3>' +
           '<p class="note" style="margin-bottom:10px">אין עדיין אף תשובה מהצוות. אי אפשר לדעת מכאן אם הקישור נשלח ולא ענו, או שלא נשלח.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">' +
           miss.map(function (s) {
             var c = who(s).map(function (x) { return x.n; }).join(', ');
@@ -778,17 +832,20 @@
       h += '<div class="card"><table class="t"><tr><th>בית ספר</th><th>מסלול</th><th>ענו</th><th>צוות</th><th>היענות</th></tr>';
       list.forEach(function (s) {
         var tr = s.tracks.map(function (t) { return '<span class="chip' + (t === 'lead' ? ' o' : '') + '">' + (t === 'lead' ? 'הובלה' : 'כלים') + '</span>'; }).join(' ');
-        h += '<tr class="clk" data-s="' + s.s + '"><td>' + mEsc(s.school) + ' <a class="note" href="?k=' + encodeURIComponent(K) + '&s=' + s.s + '" onclick="event.stopPropagation()">דף הרכז</a></td><td>' + tr + '</td><td><b>' + s.n + '</b></td><td>' + (s.staff || '–') + '</td><td>' + (s.staff ? pct(s.n, s.staff) + '%' : '–') + '</td></tr>';
+        h += '<tr class="clk" data-s="' + s.s + '"><td>' + mEsc(s.school) + ' <a class="note" href="?k=' + encodeURIComponent(K) + '&s=' + s.s + '" onclick="event.stopPropagation()">דף הרכז</a></td><td>' + tr + '</td><td><b>' + (s.n == null ? 'לא נטען' : s.n) + '</b></td><td>' + (s.staff || '–') + '</td><td>' + (s.staff && s.n != null ? pct(s.n, s.staff) + '%' : '–') + '</td></tr>';
       });
       h += '</table></div>';
       document.getElementById('adm').innerHTML = h;
       document.querySelectorAll('#adm [data-f]').forEach(function (b) {
         b.onclick = function () { admF = b.getAttribute('data-f'); drawAdmin(); };
       });
+      document.querySelectorAll('#adm [data-rnd]').forEach(function (b) {
+        b.onclick = function () { RND = +b.getAttribute('data-rnd'); drawAdmin(); };
+      });
       document.getElementById('aggB').onclick = aggDash;
       if (miss.length) {
         document.getElementById('cpMiss').onclick = function () {
-          copy('טרם שלחו את מיפוי הצוות' + (admF === 'all' ? '' : ' · מסלול ' + TN[admF]) + ' (' + miss.length + '):\n' + miss.map(function (s) {
+          copy((two && RND === 2 ? 'טרם ענו במיפוי השני' : 'טרם שלחו את מיפוי הצוות') + (admF === 'all' ? '' : ' · מסלול ' + TN[admF]) + ' (' + miss.length + '):\n' + miss.map(function (s) {
             var c = who(s).map(function (x) { return x.n; }).join(', ');
             return '• ' + s.school + (c ? ' — ' + c : '');
           }).join('\n'), 'הרשימה הועתקה');
@@ -814,7 +871,7 @@
   /* 28.10.26: דשבורד משותף — אוסף את התוצאות של כל בית ספר שבסינון (6 בקשות במקביל) ומוחק שמות */
   var AGG_SKIP = { '54d26c': 1 }; // ממ"ד ת"א (השתלמות לרני), לא מבתי הספר של המנהל
   function aggDash() {
-    var list = admData.filter(function (s) { return !ADM_SPECIAL[s.s] && !AGG_SKIP[s.s] && s.n > 0 && (admF === 'all' || s.tracks.indexOf(admF) > -1); });
+    var list = admData.filter(function (s) { return !ADM_SPECIAL[s.s] && !AGG_SKIP[s.s] && (s.all == null ? s.n : s.all) > 0 && (admF === 'all' || s.tracks.indexOf(admF) > -1); });
     main.innerHTML = '<button class="btn sm" id="bk"><svg class="i"><use href="#i-back"/></svg>כל בתי הספר</button>' +
       '<div class="h2" style="margin-top:12px">דשבורד כל בתי הספר' + (admF === 'all' ? '' : ' · ' + (admF === 'lead' ? 'הובלה' : 'כלים')) + '</div>' +
       '<p class="sub" id="aggS">כל התשובות מ-' + list.length + ' בתי ספר, בלי שמות.</p><div id="dash"><div class="loading" id="aggP">טוען 0 מתוך ' + list.length + '…</div></div>';
@@ -826,7 +883,7 @@
       if (i >= list.length) return;
       var s = list[i++];
       mGet({ action: 'results', s: s.s, k: K }).then(function (r) {
-        if (r.ok) (r.rows || []).forEach(function (x) { x.name = ''; rows.push(x); }); else fail.push(s.school);
+        if (r.ok) (r.rows || []).forEach(function (x) { x.name = ''; x.sch = s.s; rows.push(x); }); else fail.push(s.school);
       }).catch(function () { fail.push(s.school); }).then(function () {
         done++;
         var p = document.getElementById('aggP'); if (p) p.textContent = 'טוען ' + done + ' מתוך ' + list.length + '…';

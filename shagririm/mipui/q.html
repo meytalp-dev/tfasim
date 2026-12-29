@@ -41,7 +41,7 @@
 
 <script src="schools.js"></script>
 <script src="survey.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=r2"></script>
 <script>
 (function () {
   var P = new URLSearchParams(location.search);
@@ -59,7 +59,8 @@
     fl.src = 'learni-logo.png'; fl.alt = 'לרני'; fl.style.height = '48px';
     document.getElementById('footText').textContent = 'השתלמות צוות: הטמעה ושינוי בעידן ה-AI · לרני';
   }
-  var DONE_KEY = 'mipui_done_' + S + '_' + SV.id;
+  var R2 = !BR && mRoundNow() === 2; // המיפוי השני: מי שמילא בתחילת השנה ממלא שוב
+  var DONE_KEY = 'mipui_done_' + S + '_' + SV.id + (R2 ? '_r2' : '');
   var QKEY = 'mipui_queue';
   var app = document.getElementById('app');
   var answers = {};
@@ -73,6 +74,7 @@
           peekW: function (p) { return p + '% משתמשים ב-AI לפחות פעם בשבוע.'; }, peekB: 'המעכב הנפוץ: ',
           again: 'כבר מילאת את השאלון מהמכשיר הזה. תודה!', againBtn: 'מילוי נוסף (מכשיר משותף)',
           bad: 'הקישור לא שלם. בקשו מרכז/ת החדשנות את הקישור של בית הספר.',
+          r2: 'זה המיפוי השני: אותן שאלות כמו בתחילת השנה, כדי לראות מה השתנה. ממלאים גם אם כבר עניתם אז.',
           test: 'מצב בדיקה: התשובה לא תיספר בתוצאות של הצוות.', name: 'שם פרטי ושם משפחה', write: 'כתבו כאן…' },
     ar: { lang: 'עברית', sub: 'استبيان للطاقم', start: 'نبدأ', next: 'التالي', back: 'رجوع', finish: 'إرسال', skip: 'تخطي',
           min: 'حوالي 4 دقائق', priv: 'سري', q: 'سؤال', of: 'من', pick: 'اختاروا حتى', thanks: 'شكرًا!',
@@ -81,6 +83,7 @@
           peekW: function (p) { return p + '% يستخدمون الذكاء الاصطناعي مرة في الأسبوع على الأقل.'; }, peekB: 'العائق الأكثر شيوعًا: ',
           again: 'لقد ملأت الاستبيان من هذا الجهاز. شكرًا!', againBtn: 'تعبئة إضافية (جهاز مشترك)',
           bad: 'الرابط غير مكتمل. اطلبوا من منسق/ة التجديد رابط المدرسة.',
+          r2: 'هذا هو الاستبيان الثاني: نفس الأسئلة كما في بداية السنة، لنرى ما الذي تغيّر. نملؤه حتى لو أجبتم في المرة الأولى.',
           test: 'وضع تجربة: الإجابة لن تُحسب في نتائج الطاقم.', name: 'الاسم الشخصي واسم العائلة', write: 'اكتبوا هنا…' }
   };
   function t(k) { return T[lang][k]; }
@@ -143,7 +146,7 @@
       document.getElementById('againB').onclick = function () { mStore(DONE_KEY, null); render(); };
       return;
     }
-    app.innerHTML = '<div class="qstart"><h1>' + mEsc(L(SV.title)) + '</h1><p>' + mEsc(BR && BR.intro ? L({ he: BR.intro }) : L(SV.intro)) + '</p>' +
+    app.innerHTML = '<div class="qstart"><h1>' + mEsc(L(SV.title)) + '</h1><p>' + mEsc(BR && BR.intro ? L({ he: BR.intro }) : L(SV.intro)) + '</p>' + (R2 ? '<p>' + t('r2') + '</p>' : '') +
       '<div class="meta"><span><svg class="i"><use href="#i-clock"/></svg>' + t('min') + '</span></div>' +
       (TEST ? '<div class="testbar">' + t('test') + '</div>' : '') +
       '<div><button class="btn pri" id="go" style="min-width:180px">' + t('start') + '</button></div></div>';
@@ -304,6 +307,7 @@
     app.innerHTML = '<div class="qstart" style="text-align:center"><div class="done-ic"><svg class="i"><use href="#i-check"/></svg></div>' +
       '<h1>' + t('thanks') + (first && lang === 'he' ? ' ' + mEsc(first) + '!' : '') + '</h1><p>' + t('thanksP') + '</p>' +
       (TEST ? '<div class="testbar">' + t('test') + '</div>' : '') + '<div id="peek"></div></div>';
+    if (R2) return; // ההצצה מהשרת סופרת את שני הסבבים ביחד
     mGet({ action: 'peek', s: S }, 15000).then(function (r) {
       if (!r || !r.ok || r.n < 3) return;
       var blk = SV.questions.filter(function (q) { return q.id === 'block'; })[0].opts.filter(function (o) { return o.id === r.topBlock; })[0];
