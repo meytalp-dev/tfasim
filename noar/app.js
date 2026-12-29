@@ -1309,8 +1309,8 @@
     }
     /* מגמות (מיטל, 29.12.26): ריבוע אחד למגמות בירידה, לסדנאות ולמורים. למי שהמקטע לא פתוח לו.ה נשאר "מגמות בירידה" */
     if (hasSd(secs)) {
-      var sq = sdCount(sdList(secs.sadnaot, sc)), hot = function (n, t, c) { return n ? '<b class="' + c + '">' + t + ' ' + n + '</b>' : ''; };
-      cell('sadnaot', 'מגמות', '<span class="n">' + sq.n + '</span>', [hot(megDown(mgd).length, 'בירידה', 'hb'), hot(sq.ws, 'פער בסדנה', 'hw'), hot(sq.t, 'מחסור במורים', 'hw'), sq.no ? 'טרם מולא ' + sq.no : ''].filter(Boolean).join(' · ') || 'לא דווח על פערים');
+      var sl = sdList(secs.sadnaot, sc), sno = sdCount(sl).no;
+      cell('sadnaot', 'מגמות · ' + sl.length, sdLine('סדנאות', sl.map(sdWs), 'כולן מצוידות', 'פער ב-') + sdLine('מורים', sl.map(function (m) { return m.t; }), 'אין מחסור', 'מחסור ב-'), sno ? 'טרם מולא: ' + sno : '');
     }
     /* נשירה (מיטל, 24.12.26): תשפ"ו שנה מלאה, תשפ"ז עד נובמבר, מול הרשת ומול בתי ספר דומים (אותו מגזר). מגיע מ-hatmada, ולכן רק למטה ולמפקחים */
     if (secs.hatmada) neshiraRows(secs.hatmada).reverse().forEach(function (r) {
@@ -2436,6 +2436,14 @@
   var SD_WS = { ok: ['סדנה מצוידת', 'green'], part: ['סדנה מצוידת חלקית', 'amber'], none: ['אין סדנה בבית הספר', 'red'], '': ['סדנה: טרם מולא', 'grey'] };
   var SD_T = { ok: ['אין מחסור במורים', 'green'], part: ['מחסור חלקי במורים', 'amber'], none: ['מחסור משמעותי במורים', 'red'], '': ['מורים: טרם מולא', 'grey'] };
   function sdBad(v) { return v === 'part' || v === 'none'; }
+  /* אין סדנה בבית הספר, אבל לומדים בסדנה במכללה (מיטל, 29.12.26): כתום, לא אדום */
+  function sdWs(m) { return m.ws === 'none' && /מכלל/.test(String(m.miss || '') + String(m.wsWhy || '')) ? 'part' : m.ws; }
+  /* שורת מצב בריבוע: הצבע לפי המגמה במצב החמור ביותר. אפור = לא דווח על פער, אבל לא הכול מולא */
+  function sdLine(t, vs, ok, bad) {
+    var n = vs.filter(sdBad).length, un = vs.filter(function (v) { return !v; }).length;
+    var c = vs.indexOf('none') > -1 ? 'red' : n ? 'amber' : un ? 'grey' : 'green';
+    return '<span class="sdq ' + c + '"><i aria-hidden="true"></i><span><b>' + t + ':</b> ' + (n ? bad + n : un === vs.length ? 'טרם מולא' : un ? 'לא דווח על פער' : ok) + '</span></span>';
+  }
   function sdGap(n) { return n === 1 ? 'פער אחד' : n + ' פערים'; }
   function sdShort(n) { return n === 1 ? 'מחסור אחד' : n + ' מחסורים'; }
   function sdList(s, sc) {
@@ -2455,7 +2463,7 @@
     var h = '<div class="pstats">' + kpiText('מגמות', q.n) + (md && md.tr && md.tr.length ? kpiText('מגמות בירידה', dn, '', dn ? 'k-miss' : 'k-ok') : '') + kpiText('פער בסדנה', q.ws, '', q.ws ? 'k-flag' : 'k-ok') + kpiText('מחסור במורים', q.t, '', q.t ? 'k-flag' : 'k-ok') + (q.no ? kpiText('טרם מולא במלואו', q.no) : '') + '</div><h2 class="section-title">סדנאות ומורים</h2><div class="card sdl">';
     h += L.map(function (m) {
       var head = '<span class="sd-n"><b>' + esc(m.name) + '</b> <span class="muted small n">' + esc(m.code) + '</span><span class="small muted sd-s">' + (m.sups.length ? 'מפקח/ת מקצועי/ת: ' + esc(m.sups.join(', ')) : 'מפקח/ת מקצועי/ת: טרם מולא') + '</span></span>' +
-        '<span class="tags">' + (m.out ? tag(['לא נכללה בסקר', 'grey']) : tag(SD_WS[m.ws] || SD_WS['']) + tag(SD_T[m.t] || SD_T[''])) + '</span>';
+        '<span class="tags">' + (m.out ? tag(['לא נכללה בסקר', 'grey']) : tag(m.ws !== sdWs(m) ? ['סדנה במכללה, לא בבית הספר', 'amber'] : SD_WS[m.ws] || SD_WS['']) + tag(SD_T[m.t] || SD_T[''])) + '</span>';
       var D = [['סדנה וציוד', m.miss], ['הפער בסדנה קיים', m.wsSince], ['הסיבה לפער', m.wsWhy], ['על הסדנה', m.wsNote], ['המחסור במורים קיים', m.tSince], ['הסיבה למחסור', m.tWhy], ['הערות והמלצות', m.note]].filter(function (x) { return x[1]; });
       if (!D.length) return '<div class="sd">' + head + '</div>';
       return '<details class="sd"><summary>' + head + '</summary><dl class="kv">' + D.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details>';
