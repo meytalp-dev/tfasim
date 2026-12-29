@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>עדכון פרטי הכשרה · רכזי ביטחון</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23224292' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/><path d='M9 12l2 2 4-4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- עדכון פרטי הכשרה לרכזי ביטחון (29.12.26). השרת: רויטל\rakaz-bitachon-gas (merhav). בלי ת"ז. הדף לא מציג נתונים שמורים -->
+<style>
+:root{
+  --navy:#224292; --blue:#185CFF; --sky:#74C3ED; --blue-soft:#eaf0ff;
+  --ink:#16203c; --muted:#65739a; --line:#e3e9f5; --bg:#f6f8fd; --mint:#12b39f; --danger:#d64550;
+  --ease:cubic-bezier(.22,.9,.3,1);
+  --shadow-m:0 2px 6px rgba(34,66,146,.06), 0 18px 44px rgba(34,66,146,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Assistant','Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.62;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px;position:relative}
+.strip{height:6px;background:linear-gradient(90deg,var(--navy),var(--blue) 38%,var(--sky) 68%,var(--navy))}
+.site{padding:24px 0 4px}
+.site .wrap{display:flex;justify-content:center}
+.logo{height:56px;width:auto;display:block}
+@media (max-width:480px){.logo{height:46px}}
+.hero{text-align:center;padding:18px 0 0}
+.hero h1{font-family:'Rubik',sans-serif;font-size:clamp(25px,6vw,36px);line-height:1.2;margin:8px 0 10px;font-weight:700;color:var(--navy)}
+.hero p{font-size:17px;color:#3d4a70;max-width:56ch;margin:0 auto 6px}
+.steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.steps a{font-size:14px;color:var(--navy);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:600}
+.steps a:hover{border-color:var(--blue)}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:26px 28px;margin-top:22px;scroll-margin-top:12px}
+@media (max-width:560px){.card{padding:22px 16px}}
+.card h2{font-family:'Rubik',sans-serif;font-size:21px;color:var(--navy);margin:0 0 2px;font-weight:700}
+.card .sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.grp{font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;color:var(--blue);margin:22px 0 -8px;padding-top:14px;border-top:1px dashed var(--line)}
+.q{margin-top:18px}
+.q[hidden]{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.row2 .q{margin-top:18px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.ql{display:block;font-family:'Rubik',sans-serif;font-size:17px;color:var(--navy);font-weight:600;margin-bottom:7px;line-height:1.35}
+.ql .req{color:var(--blue)}
+.hint{color:var(--muted);font-size:14.5px;margin:-3px 0 8px;line-height:1.5}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;padding:12px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;
+  font-family:inherit;font-size:17px;color:var(--ink);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+textarea{min-height:84px;resize:vertical}
+input[type=email],input[type=tel],input[type=number],input.ltr{direction:ltr;text-align:right}
+input[readonly]{background:#f1f4fb;color:#3d4a70}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:44px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2365739a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:20px;background-position:left 16px center}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background-color:#fff;box-shadow:0 0 0 4px rgba(24,92,255,.12)}
+.bad{border-color:var(--danger)!important;background-color:#fff7f8!important}
+.err{display:none;color:var(--danger);font-size:14.5px;font-weight:600;margin-top:6px}
+.err.on{display:block}
+/* כן/לא · יש/אין */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;cursor:pointer;
+  font-weight:600;font-size:16.5px;transition:border-color .18s var(--ease),background .18s var(--ease)}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label:has(input:checked){border-color:var(--blue);background:#fff;color:var(--navy);box-shadow:0 0 0 3px rgba(24,92,255,.10)}
+.seg label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.seg.bad label{border-color:var(--danger)}
+#form input.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);opacity:0;pointer-events:none}
+.actions{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
+.btn{width:100%;padding:16px 22px;border:0;border-radius:16px;cursor:pointer;font-family:'Rubik',sans-serif;font-size:19px;font-weight:600;color:#fff;
+  background:linear-gradient(100deg,var(--navy),var(--blue) 70%);box-shadow:0 8px 22px rgba(24,92,255,.26);transition:transform .16s var(--ease)}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #c9d5ee;background:#fff;color:var(--navy);border-radius:14px;
+  padding:11px 18px;font-family:'Rubik',sans-serif;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;margin:6px 4px 0}
+.btn2:hover{border-color:var(--blue)}
+.btn2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.helpbtn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:#fff}
+.helpbtn:hover{color:var(--navy);border-color:#c9d5ee}
+.helpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.draft{font-size:14px;color:var(--muted);margin-top:10px}
+.draft button{font:inherit;color:var(--navy);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.msg{display:none;border-radius:18px;padding:26px 22px;margin-top:22px;text-align:center}
+.msg.on{display:block}
+.msg.ok{background:linear-gradient(160deg,#eafaf6,#f4fffd);border:1px solid #b9ebe1}
+.msg.fail{background:#fff7f8;border:1px solid #f4c9ce}
+.msg svg{width:42px;height:42px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msg.ok svg{stroke:var(--mint)} .msg.fail svg{stroke:var(--danger)}
+.msg h2{font-family:'Rubik',sans-serif;font-size:22px;margin:10px 0 6px;color:var(--navy)}
+.msg p{margin:0;color:#3d4a70;font-size:16.5px}
+footer{text-align:center;padding:34px 20px 44px;color:var(--muted);font-size:14.5px}
+footer a{color:var(--navy);font-weight:600;text-decoration:none}
+.credit{margin-top:10px;font-size:.72rem;color:#8A97A6}
+.file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;padding:22px 16px;border:2px dashed #c9d5ee;border-radius:14px;background:#fbfcff;
+  color:var(--navy);font-weight:600;cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease)}
+.pick:hover,.file:focus-visible + .pick{border-color:var(--blue);background:var(--blue-soft)}
+.pick svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chosen{display:flex;align-items:center;gap:12px;padding:10px;border:2px solid var(--line);border-radius:14px;background:#fbfcff}
+.chosen img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}
+.chosen .fname{flex:1;min-width:0;font-size:15.5px;overflow-wrap:anywhere}
+.rm{flex:none;font:inherit;font-size:15px;font-weight:600;color:var(--danger);background:none;border:0;padding:8px;cursor:pointer}
+[hidden]{display:none!important}
+input[type=date]{width:100%;min-width:0;min-height:52px;padding:12px 15px;border:2px solid var(--line);border-radius:14px;background:#fbfcff;font-family:inherit;font-size:17px;color:var(--ink);text-align:right;-webkit-appearance:none;appearance:none;display:block}
+input::-webkit-date-and-time-value{text-align:right}
+.sub2{margin-top:18px;border:0;padding:0;min-width:0}
+.failmsg{color:var(--danger);font-weight:600;margin:12px 0 0}
+.failmsg:empty{display:none}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<header class="site"><div class="wrap"><img class="logo" src="https://pedagogiamh.co.il/vaada/logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם"></div></header>
+<main class="wrap">
+  <div class="hero"><h1>עדכון פרטי הכשרה · רכזי ביטחון</h1></div>
+  <form id="form" novalidate>
+    <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <section class="card">
+      <h2>פרטים אישיים</h2>
+      <div class="row2">
+        <div class="q"><label class="ql" for="first">שם פרטי <span class="req">*</span></label><input type="text" id="first" maxlength="60" autocomplete="given-name"><div class="err" id="e_first" role="alert">נא לכתוב שם פרטי</div></div>
+        <div class="q"><label class="ql" for="last">שם משפחה <span class="req">*</span></label><input type="text" id="last" maxlength="60" autocomplete="family-name"><div class="err" id="e_last" role="alert">נא לכתוב שם משפחה</div></div>
+        <div class="q"><label class="ql" for="phone">נייד עדכני <span class="req">*</span></label><input type="tel" id="phone" maxlength="20" autocomplete="tel" inputmode="tel"><div class="err" id="e_phone" role="alert">נא לכתוב מספר נייד תקין, 10 ספרות</div></div>
+        <div class="q"><label class="ql" for="email">מייל עדכני <span class="req">*</span></label><input type="email" id="email" maxlength="120" autocomplete="email"><div class="err" id="e_email" role="alert">נא לכתוב כתובת מייל תקינה</div></div>
+      </div>
+      <div class="q"><label class="ql" for="school">רכז/ת ביטחון של בית הספר <span class="req">*</span></label><select id="school"><option value="">בחירה מהרשימה</option></select><div class="err" id="e_school" role="alert">נא לבחור בית ספר</div></div>
+    </section>
+    <section class="card">
+      <h2>קורס רכזי ביטחון</h2>
+      <div class="q"><span class="ql" id="l_course">האם עברת קורס רכזי ביטחון של משרד החינוך? <span class="req">*</span></span>
+      <div class="seg" id="course" role="radiogroup" aria-labelledby="l_course"><label><input type="radio" name="course" value="yes">כן</label><label><input type="radio" name="course" value="no">לא</label></div>
+      <div class="err" id="e_course" role="alert">נא לבחור כן או לא</div></div>
+      <div id="yes" hidden>
+        <div class="q"><label class="ql" for="date">תאריך הקורס או הריענון האחרון <span class="req">*</span></label><input type="date" id="date" min="1980-01-01"><div class="err" id="e_date" role="alert">נא לבחור תאריך שכבר עבר</div></div>
+        <div class="q"><span class="ql" id="l_file">צילום תעודת הקורס או הריענון האחרון <span class="req">*</span></span>
+          <p class="hint">תמונה או PDF. נא להסתיר את מספר הזהות לפני הצילום.</p>
+          <input class="file" type="file" id="file" accept="image/*,application/pdf,.pdf" aria-labelledby="l_file">
+          <label class="pick" for="file" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg><span>צירוף התעודה</span></label>
+          <div class="chosen" id="chosen" hidden><img id="thumb" alt="התעודה שנבחרה"><div class="fname" id="fname" dir="auto"></div><button type="button" class="rm" id="rm">הסרה</button></div>
+          <div class="err" id="e_file" role="alert">נא לצרף צילום של התעודה</div></div>
+      </div>
+      <div id="no" hidden>
+        <div class="q"><span class="ql" id="l_planned">האם מתוכננת יציאה לקורס? <span class="req">*</span></span>
+      <div class="seg" id="planned" role="radiogroup" aria-labelledby="l_planned"><label><input type="radio" name="planned" value="yes">כן</label><label><input type="radio" name="planned" value="no">לא</label></div>
+      <div class="err" id="e_planned" role="alert">נא לבחור כן או לא</div></div>
+        <div class="row2" id="plan" hidden>
+          <div class="q"><label class="ql" for="when">מתי? <span class="req">*</span></label><input type="text" id="when" maxlength="100"><div class="err" id="e_when" role="alert">נא לכתוב מתי</div></div>
+          <div class="q"><label class="ql" for="where">היכן? <span class="req">*</span></label><input type="text" id="where" maxlength="150"><div class="err" id="e_where" role="alert">נא לכתוב היכן</div></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn" id="send" type="submit">שליחה</button><p class="failmsg" id="fail" role="alert"></p></div>
+    </section>
+  </form>
+  <section class="msg ok" id="done" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg><h2>הפרטים התקבלו, תודה</h2><p>אם משהו ישתנה, אפשר למלא שוב עם אותו נייד והפרטים יתעדכנו.</p></section>
+</main>
+<footer>
+  <a class="helpbtn" id="help" href="mailto:merhav@pedagogiamh.co.il"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>נתקלתם בבעיה?</a>
+  <div style="margin-top:14px">מינהל הכשרות מקצועיות ופיתוח כוח אדם · משרד העבודה</div>
+  <div class="credit">נבנה על ידי <a href="https://impactos.co.il/" target="_blank" rel="noopener">impactos · impactos.co.il</a></div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycby1-M4xEClXG4qltAuyr0e4bKZ1mk9_QKMAz6-6pOqSAvpp-IlZOMKhJLjXSzHW5Qbs_Q/exec';
+  var S = [["54107","אבו סנאן"],["54105","אום אל פחם בנות"],["54112","אום אל פחם בנים"],["42925","אור דניאל"],["62903","אור העתיד תורני מקצועי"],["45005","אורט אורמת"],["65007","אורט בית הערבה"],["55003","אורט כרמל"],["45002","אורט תל נוף"],["45001","אורט תעשייה אווירית"],["54113","אכסאל"],["54100","אל אמאני סכנין"],["54108","אלחכמה כסרא-סמיע"],["54021","אנרג'י טק"],["55621","בית אל"],["82923","בית דוד"],["64100","בית חנינה בנות"],["64102","בית חנינה בנים"],["52918","ג'וליס בנות"],["45007","דן גורמה"],["53405","דרור גליל"],["83425","דרור נווה מדבר"],["61902","הדר"],["53403","התיכון החברתי חיפה"],["63401","חוש\"ן"],["54109","טורען"],["58801","טל חרמון"],["55400","ישיבת חנוך לנער"],["82922","ישיבת עתיד אור מנחם"],["55501","כפר זיתים"],["54102","כפר יסיף"],["64103","כפר עקב"],["84101","לקייה"],["54009","מעיינות"],["83424","מצפה רמון"],["46101","נחלים"],["54008","נצרת"],["84104","סכנין תל שבע"],["64001","עמל אשדוד"],["44011","עמל טייבה ב'"],["44050","עמל טק אין"],["84003","עמל רהט"],["54101","ערערה"],["82918","עתיד באר שבע"],["52923","עתיד בת עמי"],["52916","עתיד גליל מערבי ירכא בנים"],["52919","עתיד זוקו"],["52922","עתיד טק ביר אל מכסור"],["42924","עתיד כפר חב\"ד"],["52901","עתיד כרמיאל"],["42919","עתיד פלמחים"],["64104","צור בהאר"],["65079","צור ברק"],["52921","צור ים"],["82921","קמ\"ג דימונה"],["51511","רימונים"],["54017","רמת דוד"],["84102","שגב שלום"],["54106","שפרעם"],["44008","תיכון החממה"],["43403","תיכון חברתי ת\"א"],["52909","תיכון טכנולוגי אי טק סקול (מסעדה)"],["54040","תיכון שיח"],["52920","תפן ליזמות"]];
+  var MAX = 10 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024, SIDE = 2000, OK = /\.(jpe?g|png|webp|heic|heif|pdf)$/i;
+  var ERR = { school: 'בית הספר לא נמצא ברשימה. נא לבחור שוב.', name: 'נא למלא שם פרטי ושם משפחה.', email: 'כתובת המייל לא תקינה.', phone: 'מספר הנייד לא תקין.', date: 'התאריך לא תקין.', file: 'הקובץ לא נקלט. נא לצרף אותו שוב.', type: 'אפשר לצרף תמונה או PDF בלבד.', size: 'הקובץ גדול מדי (עד 10MB).', plan: 'נא להשלים את פרטי הקורס המתוכנן.', busy: 'המערכת עמוסה כרגע. נא לנסות שוב בעוד רגע.', limit: 'הטופס לא מקבל עוד תשובות היום. נא לנסות שוב מחר.' };
+  var $ = function (id) { return document.getElementById(id); }, file = null, thumb = '', busy = false;
+  S.forEach(function (s) { var o = document.createElement('option'); o.value = s[0]; o.textContent = s[1]; $('school').appendChild(o); });
+  var now = new Date(); $('date').max = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+
+  function val(id) { return $(id).value.trim(); }
+  function pick(n) { var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; }
+  function tel(v) { var d = v.replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); return /^05\d{8}$/.test(d) ? d : ''; }
+  function err(id, on, msg) { var e = $('e_' + id), t = id === 'file' ? $('pick') : $(id); if (msg) e.textContent = msg; e.classList.toggle('on', !!on); t.classList.toggle('bad', !!on); return on ? id : ''; }
+  function view() { var c = pick('course'), p = pick('planned'); $('yes').hidden = c !== 'yes'; $('no').hidden = c !== 'no'; $('plan').hidden = p !== 'yes'; }
+  ['course', 'planned'].forEach(function (n) { $(n).addEventListener('change', function () { err(n, false); view(); }); });
+  ['first', 'last', 'phone', 'email', 'school', 'date', 'when', 'where'].forEach(function (id) { $(id).addEventListener('input', function () { err(id, false); }); });
+  view();
+
+  function help() { var o = $('school').selectedOptions[0]; $('help').href = 'mailto:merhav@pedagogiamh.co.il?subject=' + encodeURIComponent('טופס רכזי ביטחון: נתקלתי בבעיה') + '&body=' + encodeURIComponent('שלום,\r\nבית הספר: ' + ($('school').value ? o.textContent : '') + '\r\nמה ניסיתי לעשות: \r\nמה קרה: \r\n'); }
+  $('school').addEventListener('change', help); help();
+
+  function clearFile() { file = null; $('file').value = ''; if (thumb) URL.revokeObjectURL(thumb); thumb = ''; $('chosen').hidden = true; $('pick').hidden = false; }
+  $('file').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    if (!OK.test(f.name)) { clearFile(); return err('file', true, ERR.type); }
+    if (/\.pdf$/i.test(f.name) && f.size > MAX) { clearFile(); return err('file', true, ERR.size); }
+    err('file', false); file = f;
+    var pdf = /\.pdf$/i.test(f.name); $('thumb').hidden = pdf;
+    if (!pdf) { thumb = URL.createObjectURL(f); $('thumb').src = thumb; }
+    $('fname').textContent = f.name; $('chosen').hidden = false; $('pick').hidden = true;
+  });
+  $('thumb').addEventListener('error', function () { this.hidden = true; });
+  $('rm').addEventListener('click', clearFile);
+
+  function raw(f) {
+    return new Promise(function (ok, no) {
+      if (f.size > MAX) return no('size');
+      var r = new FileReader(); r.onerror = function () { no('file'); };
+      r.onload = function () { ok({ fileName: f.name, data: String(r.result).split(',')[1] }); }; r.readAsDataURL(f);
+    });
+  }
+  /* צילום גדול מהטלפון מוקטן לפני השליחה */
+  function prepare(f) {
+    if (!f) return Promise.resolve({});
+    if (f.size <= KEEP || /\.pdf$/i.test(f.name)) return raw(f);
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onerror = function () { URL.revokeObjectURL(url); raw(f).then(ok, no); };
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, SIDE / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'), x;
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        ok({ fileName: f.name.replace(/\.[^.]+$/, '') + '.jpg', data: c.toDataURL('image/jpeg', 0.86).split(',')[1] });
+      };
+      img.src = url;
+    });
+  }
+  function fail(t) { busy = false; $('fail').textContent = t; $('send').disabled = false; $('send').textContent = 'שליחה'; }
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); if (busy) return; $('fail').textContent = '';
+    var c = pick('course'), p = pick('planned'), d = val('date'), bad = [
+      err('first', !val('first')), err('last', !val('last')), err('phone', !tel(val('phone'))), err('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))),
+      err('school', !val('school')), err('course', !c),
+      err('date', c === 'yes' && (!d || d > $('date').max || d < $('date').min)), err('file', c === 'yes' && !file, c === 'yes' && !file ? 'נא לצרף צילום של התעודה' : ''),
+      err('planned', c === 'no' && !p), err('when', c === 'no' && p === 'yes' && !val('when')), err('where', c === 'no' && p === 'yes' && !val('where'))
+    ].filter(Boolean)[0];
+    if (bad) { var t = bad === 'file' ? $('pick') : $(bad); t.scrollIntoView({ block: 'center' }); (t.querySelector('input') || (bad === 'file' ? $('file') : t)).focus({ preventScroll: true }); return; }
+    busy = true; $('send').disabled = true; $('send').textContent = 'שולחים…';
+    prepare(c === 'yes' ? file : null).then(function (f) {
+      var body = { first: val('first'), last: val('last'), phone: tel(val('phone')), email: val('email'), semel: val('school'), course: c, website: $('website').value };
+      if (c === 'yes') { body.date = d; body.fileName = f.fileName; body.data = f.data; }
+      else { body.planned = p; if (p === 'yes') { body.when = val('when'); body.where = val('where'); } }
+      return fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (!r.ok) return fail(ERR[r.error] || 'השליחה לא הצליחה. מה שמילאתם נשאר כאן, נא לנסות שוב.');
+      busy = false; $('form').hidden = true; $('done').classList.add('on'); window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
+    }).catch(function (e) { fail(ERR[e] || 'השליחה לא הצליחה. מה שמילאתם נשאר כאן, נא לנסות שוב.'); });
+  });
+})();
+</script>
+</body>
+</html>
