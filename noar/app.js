@@ -92,7 +92,8 @@
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(AS_KEY); } catch (e) {}
     S.token = ''; S.me = null; S.as = ''; S.home = null; S.homeP = null; S.schools = {};
     if (silent) toast('הכניסה פגה. נכנסים שוב.');
-    if (location.hash && location.hash !== '#/') location.hash = '#/'; else route();
+    /* הקישור מהמייל לסיכום הסל נשמר גם כשהכניסה פגה */
+    if (location.hash && location.hash !== '#/' && !(silent && /^#\/sal\/ishur\/\d+$/.test(location.hash))) location.hash = '#/'; else route();
   }
   function asArg() { return S.as ? { as: S.as } : {}; }
 
@@ -426,6 +427,7 @@
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
       if (p[0] === 'kesher' && seesKesher()) { sideMenu({ page: 'kesher' }); return KESHER.page(p[1] || ''); }
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
+      if (p[0] === 'sal' && p[1] === 'ishur' && /^\d{1,8}$/.test(p[2] || '') && salOn()) return salSumView(p[2]);
       if (p[0] === 'sal' && salOn()) return salAllView(p[1]);
       if (MONA) MONA.sync(home);
       if (p[0] === 'mipui' && MIPUI && MIPUI.sees() && (!p[1] || /^\d{1,8}$/.test(p[1]))) return MIPUI.page(p.slice(1));
@@ -2349,6 +2351,20 @@
     }).catch(function () {});
   }
   var SA = { tab: 'all', sup: '', more: false };
+  /* #/sal/ishur/<סמל>: הסיכום לאישור, מהמייל. מי שיש לו.ה גם מבט מטה וגם מבט מפקח רואה כאן כמפקח.ת, אחרת אין כפתורי אישור */
+  function salSumView(semel) {
+    sideMenu({ page: 'sal' });
+    var as = (S.me.views || []).some(function (v) { return v.role === 'mefakeach'; }) ? { as: 'mefakeach' } : asArg();
+    return api('salView', Object.assign({ semel: semel }, as)).then(function (r) {
+      if (r.ok || as.as === S.as) return r;
+      as = asArg(); return api('salView', Object.assign({ semel: semel }, as));
+    }).then(function (r) {
+      if (!r.ok) throw r;
+      APP.innerHTML = '<a class="back" href="#/sal">' + ic('back') + 'כל הסלים</a><div class="page-head"><h1>סל התוכניות: ' + esc(r.school.name) + '</h1><div class="meta">סיכום מה שבית הספר כתב</div></div><div id="salSum"></div>';
+      SalUI.summary($('#salSum'), r, function (a, d) { return api(a, Object.assign({}, as, d)); }, { reload: function () { salSumView(semel); } });
+      window.scrollTo(0, 0);
+    });
+  }
   function salAllView(tab) {
     SA.tab = tab === 'none' ? 'none' : 'all';
     sideMenu({ page: tab === 'none' ? 'sal/none' : 'sal' });
@@ -2359,10 +2375,10 @@
         var t = '<div class="sm-h"><div class="sm-t"><h3><a href="#/s/' + esc(x.semel) + '/sal">' + esc(x.school) + '</a></h3>';
         if (x.kind === 'req') return '<article class="sm-p wait" data-q="' + esc(x.semel) + '">' + t + '<p>' + esc(x.n) + ' · ' + esc(U.compName(x.k)) + (x.type === 'new' ? ' · תוכנית חדשה' : '') + '</p></div></div>' + U.diff(x) + (x.reason ? '<p>' + esc(x.reason) + '</p>' : '') + '<div class="small muted">' + esc(x.by) + ' · ' + U.date(x.at) + '</div>' + U.decide(x) + '</article>';
         var sp = x.stage.sup;
-        return '<article class="sm-p wait">' + t + '<p>' + (x.kind === 'sup' ? 'מעבר לשלב ב\' בסל התוכניות' : 'אישור הפעימה השנייה (35%)') + '</p></div><div class="sm-c">' + U.pct(x.sum.pct) + '</div></div>' + U.meter(x.sum) +
+        return '<article class="sm-p wait">' + t + '<p>' + (x.kind === 'exec' ? 'אישור הביצוע בסל התוכניות' : x.kind === 'sup' ? (x.stage && r.schools.some(function (s) { return s.semel === x.semel && s.exec && s.exec.state === 'wait'; }) ? 'אישור הביצוע והמעבר לשלב ב\'' : 'מעבר לשלב ב\' בסל התוכניות') : 'אישור הפעימה השנייה (35%)') + '</p></div><div class="sm-c">' + U.pct(x.sum.pct) + '</div></div>' + U.meter(x.sum) +
           '<p class="small">' + U.did(x.sum) + ' ' + U.nis(x.sum.done) + ' מתוך ' + U.nis(x.sum.base) + '</p>' +
           (x.kind === 'final' && sp ? '<div class="sm-note"><b>אושר בפיקוח הפדגוגי:</b> ' + esc(sp.name) + ' · <span class="n">' + U.date(sp.at) + '</span> · <span class="n">' + U.pct(sp.pct) + '</span> ביצוע' + (sp.note ? '<br>' + esc(sp.note) : '') + '</div>' : '') +
-          (x.stage.finBack ? '<div class="sm-note warn"><b>חזר להשלמה:</b> ' + esc(x.stage.finBack.note) + '</div>' : '') + '<div class="btns"><a class="btn" href="#/s/' + esc(x.semel) + '/sal">לצפייה ולאישור</a></div></article>';
+          (x.stage.finBack ? '<div class="sm-note warn"><b>חזר להשלמה:</b> ' + esc(x.stage.finBack.note) + '</div>' : '') + '<div class="btns"><a class="btn" href="' + (x.kind === 'final' ? '#/s/' + esc(x.semel) + '/sal' : '#/sal/ishur/' + esc(x.semel)) + '">' + (x.kind === 'final' ? 'לצפייה ולאישור' : 'לסיכום ולאישור') + '</a></div></article>';
       };
       var draw = function () {
         var sups = {}; r.schools.forEach(function (s) { s.sups.forEach(function (x) { sups[x] = 1; }); });
@@ -2382,7 +2398,7 @@
           (supL.length > 1 ? '<select id="saSup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supL.map(function (x) { return '<option' + (SA.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>';
         if (SA.tab === 'none') h += whoMissing('עוד לא התחילו', none.map(function (s) { return { s: s, note: s.sups.join(', ') }; }));
         else h += '<div class="sm-rows">' + all.slice().sort(function (a, b) { return b.sum.pct - a.sum.pct || (a.name < b.name ? -1 : 1); }).map(function (s) {
-          return '<a class="sm-row" href="#/s/' + esc(s.semel) + '/sal"><b>' + esc(s.name) + '</b><span class="p n">' + U.pct(s.sum.pct) + '</span>' + U.meter(s.sum, 1) + '<span class="amt">' + U.nis(s.sum.done) + ' מתוך ' + U.nis(s.sum.base) + (s.sum.n ? '' : ' · אין עדיין תוכניות') + '</span><span class="tags">' + (s.started ? U.stateTag(s.stage) : '<span class="tag grey">עוד לא התחילו</span>') + (s.open ? '<span class="tag amber">' + (s.open === 1 ? 'בקשת שינוי אחת' : s.open + ' בקשות שינוי') + '</span>' : '') + '</span></a>';
+          return '<a class="sm-row" href="#/s/' + esc(s.semel) + '/sal"><b>' + esc(s.name) + '</b><span class="p n">' + U.pct(s.sum.pct) + '</span>' + U.meter(s.sum, 1) + '<span class="amt">' + U.nis(s.sum.done) + ' מתוך ' + U.nis(s.sum.base) + (s.sum.n ? '' : ' · אין עדיין תוכניות') + '</span><span class="tags">' + (s.started ? U.stateTag(s.stage) + (s.exec && s.stage.state !== 'fix' ? U.execTag(s.exec, s.sum) : '') : '<span class="tag grey">עוד לא התחילו</span>') + (s.open ? '<span class="tag amber">' + (s.open === 1 ? 'בקשת שינוי אחת' : s.open + ' בקשות שינוי') + '</span>' : '') + '</span></a>';
         }).join('') + '</div>';
         APP.innerHTML = h;
         if ($('#saMore')) $('#saMore').onclick = function () { SA.more = true; draw(); };

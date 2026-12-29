@@ -203,20 +203,38 @@
     if (i < 0) { i = 0; cur = l.length ? l[0].id : ''; }
     var h = (preview ? '<div class="sm-note tf-prev">תצוגה מקדימה: כך המנהלים רואים את הטופס. שום דבר לא נשמר.</div>' : '') +
       '<div class="page-head"><h1>' + esc(D.school.name) + '</h1></div>';
-    if (D.stage.state === 'fix') h += '<div class="sm-note warn"><b>נשמח להשלמה:</b> ' + esc(D.stage.back.note) + (preview ? '' : '<div class="btns"><button type="button" class="btn" data-act="stage"' + (D.stage.gate ? '' : ' disabled') + '>שליחה חוזרת לאישור</button></div>') + '</div>';
+    h += execNote();
     h += '<div class="sm-tabs" role="group" aria-label="רכיב בסל">' + U.COMP.map(function (c) { var x = items(c[0]), n = x.filter(function (y) { return y.p && U.counted(y.p); }).length, pr = x.some(function (y) { return y.p && y.p.dn === 'p'; }); return '<button type="button" data-comp="' + c[0] + '" aria-pressed="' + (c[0] === comp) + '"><b>' + c[1] + '</b><span>' + (x.length ? n + ' מתוך ' + x.length + (pr ? ' בוצעו ובתהליך' : ' בוצעו') : 'אין תוכניות') + '</span></button>'; }).join('') + '</div>';
     if (l.length) h += '<label class="tf-pick"><span>תוכנית <span class="n">' + (i + 1) + '</span> מתוך <span class="n">' + l.length + '</span></span><select id="pick">' + l.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + mark(x) + esc(x.n) + '</option>'; }).join('') + '</select></label>' +
       '<section class="sm-p tf-card" id="card">' + card(l[i]) + '<p class="msg err" id="cmsg" role="alert"></p></section>' +
       '<div class="tf-nav"><button type="button" class="btn ghost" data-act="prev"' + (i ? '' : ' disabled') + '>הקודמת</button><button type="button" class="btn ghost" data-act="next"' + (i < l.length - 1 ? '' : ' disabled') + '>הבאה</button></div>';
     else h += '<p class="muted">' + (D.canAdd ? 'עוד אין תוכניות ברכיב הזה.' : 'אין תוכניות ברכיב הזה.') + '</p>';
     if (D.canAdd) h += '<div class="btns"><button type="button" class="btn ghost" data-act="add">' + U.ic('plus') + 'הוספת תוכנית</button></div>';
-    APP.innerHTML = h + '<div class="tf-send"><span id="cnt" role="status"></span><button type="button" class="btn" id="send">שליחה</button></div>';
+    APP.innerHTML = h + '<div class="tf-send"><span id="cnt" role="status"></span><div class="btns"><button type="button" class="btn ghost" id="send">שליחה</button><button type="button" class="btn" id="finish">סיימנו למלא, להעביר לאישור המפקח/ת</button></div><p class="small muted tf-fin" id="finHint"></p></div>';
     count();
+  }
+  /* אישור הביצוע (מיטל, 29.12.26): "סיימנו למלא" מעביר את הסל למפקח/ת, והתשובה חוזרת במייל ומוצגת כאן */
+  function execNote() {
+    var x = D.exec || { state: '' }, fix = D.stage.state === 'fix';
+    if (x.state === 'back' || fix) return '<div class="sm-note warn"><b>הביצוע עוד לא אושר. הסיבה:</b> ' + esc(fix ? D.stage.back.note : x.note) + '<div class="small">אחרי התיקון לוחצים על "סיימנו למלא".</div></div>';
+    if (x.stale) return '<div class="sm-note warn">עדכנתם את הסל אחרי שהועבר לאישור. לוחצים שוב על "סיימנו למלא", כדי שהמפקח/ת יאשרו גם את העדכון.</div>';
+    if (x.state === 'wait') return '<div class="sm-note">הביצוע ממתין לאישור המפקח/ת (הועבר ב-<span class="n">' + U.date(x.at) + '</span>).</div>';
+    if (x.state === 'ok') return '<div class="sm-note">הביצוע אושר: ' + esc(x.name) + ' · <span class="n">' + U.date(x.at) + '</span></div>';
+    return '';
+  }
+  /* תוכניות בלי סימון, אחרי הטיוטה */
+  function unmarked() { return D.progs.filter(function (p) { var d = drafts[p.id]; return !(d ? d.dn : p.dn) && !drafts['e:' + p.id] && !p.req; }).length; }
+  function canFinish() {
+    var x = D.exec || { state: '' };
+    if (Object.keys(drafts).length) return true;
+    return (D.sum.nMark > 0 || D.progs.some(function (p) { return p.req; }) || D.fresh.some(function (f) { return f.status === 'open'; })) && (x.stale || D.stage.state === 'fix' || (x.state !== 'wait' && x.state !== 'ok'));
   }
   function count() {
     var n = Object.keys(drafts).length;
     $('#cnt').textContent = n ? (n === 1 ? 'עדכון אחד מוכן לשליחה' : n + ' עדכונים מוכנים לשליחה') : 'עוד לא מילאתם עדכון';
-    $('#send').disabled = !n;
+    $('#send').disabled = !n; $('#finish').disabled = !canFinish();
+    var u = unmarked();
+    $('#finHint').textContent = u ? (u === 1 ? 'תוכנית אחת עוד לא סומנה.' : u + ' תוכניות עוד לא סומנו.') : '';
   }
   function setDn(v) {
     var p = prog(cur), e = 'e:' + cur;
@@ -261,7 +279,7 @@
   APP.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !D || busy) return;
     if (b.dataset.comp) { comp = b.dataset.comp; cur = ''; draw(); $('[data-comp="' + comp + '"]').focus({ preventScroll: true }); return; }
-    if (b.id === 'send') return send();
+    if (b.id === 'send' || b.id === 'finish') return send(b.id === 'finish');
     if (b.id === 'more') { draw(); window.scrollTo(0, 0); return; }
     var a = b.dataset.act, ids = items(comp).map(function (x) { return x.id; }), i = ids.indexOf(cur);
     if (a === 'prev' || a === 'next') { go(ids[i + (a === 'next' ? 1 : -1)]); var nb = $('[data-act="' + a + '"]'); if (nb && !nb.disabled) nb.focus({ preventScroll: true }); $('.tf-pick').scrollIntoView({ block: 'nearest' }); }
@@ -269,17 +287,17 @@
     else if (a === 'unedit') { delete drafts['e:' + cur]; keep(); draw(); $('#card input[name="dn"]').focus({ preventScroll: true }); }
     else if (a === 'drop') { delete drafts[cur]; keep(); draw(); }
     else if (a === 'again') { var f = D.fresh.filter(function (x) { return x.id === cur; })[0]; addNew({ n: f.want.n, c: f.want.c, g: f.want.g || '', d: f.want.d || '', again: f.id }); }
-    else if (a === 'cancel' || a === 'stage') {
+    else if (a === 'cancel') {
       if (preview) return U.toast('זו תצוגה מקדימה. לא נשמר כלום.');
       busy = true; b.disabled = true;
-      api(a === 'cancel' ? 'salCancel' : 'salStage', Object.assign({ semel: semel, own: true }, a === 'cancel' ? { id: b.dataset.req } : { act: 'again' })).then(function (r) {
+      api('salCancel', { semel: semel, own: true, id: b.dataset.req }).then(function (r) {
         busy = false; b.disabled = false;
         if (!r.ok) return U.toast(U.errText(r));
-        take(r); draw(); U.toast(a === 'cancel' ? 'הבקשה בוטלה' : 'נשלח שוב לאישור');
+        take(r); draw(); U.toast('הבקשה בוטלה');
       }).catch(function () { busy = false; });
     }
   });
-  function take(r) { ['school', 'sum', 'stage', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
+  function take(r) { ['school', 'sum', 'stage', 'exec', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
 
   /* ===== שליחה: כל סימוני הביצוע בפנייה אחת, ואחריהם הבקשות אחת אחת. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
   function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', start: d.dn === 'p' ? d.start : undefined, plan: dnOf(d) === 'n' ? d.plan || '' : undefined, ok: y ? d.ok : '', go: d.go }; }
@@ -287,17 +305,18 @@
     var pid = pidOf(id), k = (prog(pid) || drafts[id]).k; if (k) comp = k;
     go(pid); $('#cmsg').textContent = t; $('#card').scrollIntoView({ block: 'center' });
   }
-  function send() {
+  /* fin = "סיימנו למלא": קודם נשמר כל מה שבטיוטה, ורק אחרי שהכול נשמר הסל עובר למפקח/ת */
+  function send(fin) {
     var ids = Object.keys(drafts), bad = ids.filter(check)[0];
     if (bad) return showErr(bad, check(bad));
     if (preview) return U.toast('זו תצוגה מקדימה. לא נשמר כלום.');
     busy = true;
-    var btn = $('#send'), n = 0, ok = { done: 0, ask: 0 };
-    btn.disabled = true; btn.classList.add('busy');
+    var btn = $(fin ? '#finish' : '#send'), n = 0, ok = { done: 0, ask: 0 };
+    $('#send').disabled = $('#finish').disabled = true; btn.classList.add('busy');
     APP.querySelectorAll('input,select,textarea').forEach(function (x) { x.disabled = true; });
     var fail = function (id, r) {
       if (r.error !== 'network') { busy = false; keep(); if (drafts[id]) showErr(id, (n ? 'חלק מהעדכונים נשלחו. ' : '') + U.errText(r)); return; }
-      return fetchData().then(function (x) { busy = false; if (x.ok) { take(x); dropSent(); } if (!Object.keys(drafts).length) return thanks(ok); draw(); U.toast('אין חיבור לשרת. מה שלא נשלח נשמר כאן, ואפשר ללחוץ שוב על שליחה.'); });
+      return fetchData().then(function (x) { busy = false; if (x.ok) { take(x); dropSent(); } if (!Object.keys(drafts).length && !fin) return thanks(ok); draw(); U.toast('אין חיבור לשרת. מה שלא נשלח נשמר כאן, ואפשר ללחוץ שוב.'); });
     };
     var marks = ids.filter(function (id) { return drafts[id].m === 'mark'; });
     ids = ids.filter(function (id) { return drafts[id].m !== 'mark'; });
@@ -315,7 +334,17 @@
     };
     var next = function () {
       var id = ids.shift();
-      if (!id) { busy = false; keep(); if (ok.done) api('salSync', { semel: semel, own: true }).catch(function () {}); return thanks(ok); }
+      if (!id) {
+        keep();
+        var sync = function () { busy = false; if (ok.done || ok.fin) api('salSync', { semel: semel, own: true }).catch(function () {}); return thanks(ok); };
+        if (!fin) return sync();
+        $('#cnt').textContent = 'מעבירים לאישור';
+        return api('salStage', { semel: semel, own: true, act: 'finish' }).then(function (r) {
+          if (r.ok) { take(r); ok.fin = true; return sync(); }
+          busy = false; if (ok.done) api('salSync', { semel: semel, own: true }).catch(function () {});
+          draw(); U.toast(r.error === 'empty' ? 'עוד לא סומנה אף תוכנית.' : (ok.done || ok.ask ? 'העדכונים נשמרו, אבל הסל עוד לא הועבר לאישור. ' : '') + U.errText(r));
+        });
+      }
       n++; $('#cnt').textContent = 'שולחים ' + n + ' מתוך ' + (n + ids.length);
       var d = drafts[id], base = { semel: semel, own: true }, x = { want: want(d), reason: clean(d.reason) };
       if (d.m === 'edit') x.id = pidOf(id);
@@ -330,8 +359,10 @@
   }
   function thanks(ok) {
     var li = [];
+    if (ok.fin) li.push('הסל הועבר לאישור ' + (D.school.sups && D.school.sups.length ? esc(D.school.sups.join(', ')) : 'המפקח/ת') + '. נעדכן במייל כשתגיע תשובה.');
     if (ok.done) li.push(ok.done === 1 ? 'עדכון ביצוע אחד נשמר.' : ok.done + ' עדכוני ביצוע נשמרו.', 'מה שמילאתם יופיע גם בוועדה המלווה.');
-    if (ok.ask) li.push((ok.ask === 1 ? 'בקשה אחת הועברה' : ok.ask + ' בקשות הועברו') + ' לאישור המפקח/ת. נעדכן במייל כשתגיע תשובה.');
+    if (ok.ask) li.push((ok.ask === 1 ? 'בקשה אחת הועברה' : ok.ask + ' בקשות הועברו') + ' לאישור המפקח/ת.' + (ok.fin ? '' : ' נעדכן במייל כשתגיע תשובה.'));
+    if (!ok.fin && canFinish()) li.push('סיימתם את כל הסל? חוזרים לטופס ולוחצים על "סיימנו למלא", והמפקח/ת יקבלו מייל לאישור הביצוע.');
     APP.innerHTML = '<section class="card tf-ok"><span class="tf-v">' + U.ic('check') + '</span><h1 tabindex="-1">תודה, התקבל</h1>' + li.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<div class="btns"><button type="button" class="btn ghost" id="more">חזרה לטופס</button></div></section>';
     window.scrollTo(0, 0); $('.tf-ok h1').focus({ preventScroll: true });
   }

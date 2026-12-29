@@ -34,14 +34,23 @@ window.SalUI = (function () {
     return '<span class="sm-bar' + (okk ? ' ok' : '') + (slim ? ' slim' : '') + '" role="img" aria-label="' + did(sum) + ' ' + pct(sum.pct || 0) + ' מהסל. הסף לשלב ב\' הוא 30%">' + (p ? '<i style="width:' + (p * 100).toFixed(1) + '%"></i>' : '') + '<em style="inset-inline-start:30%"></em></span>';
   }
   var STATE = { work: ['בביצוע', 'grey'], sup: ['אצל המפקח/ת', 'amber'], fix: ['נשמח להשלמה', 'amber'], 'final': ['לאישור פעימה שנייה', 'violet'], done: ['הפעימה השנייה אושרה', 'green'] };
+  /* אישור הביצוע (מיטל, 29.12.26). ביצוע שעוד לא אושר נספר באחוזים, ומסומן */
+  function execTag(x, sum) {
+    if (!x || !(sum.nMark > 0)) return '';
+    if (x.stale) return '<span class="tag amber">עודכן אחרי ההעברה לאישור</span>';
+    return x.state === 'ok' ? '<span class="tag green">הביצוע אושר</span>' : x.state === 'wait' ? '<span class="tag amber">הביצוע ממתין לאישור המפקח/ת</span>' : x.state === 'back' ? '<span class="tag amber">הביצוע לא אושר</span>' : '<span class="tag grey">הביצוע עוד לא הועבר לאישור</span>';
+  }
   function stateTag(st) { var s = STATE[st.state]; return '<span class="tag ' + s[1] + '">' + s[0] + '</span>'; }
 
   function top(d, own) {
-    var s = d.sum, st = d.stage, left = Math.max(0, Math.ceil(s.base * GATE - s.done));
+    var x = d.exec || { state: '' }, s = d.sum, st = d.stage, left = Math.max(0, Math.ceil(s.base * GATE - s.done));
     var step = function (t, on, now, sub) { return '<li class="' + (on ? 'on' : now ? 'now' : '') + '"><span class="dot">' + (on ? ic('check') : '') + '</span><div><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div></li>'; };
     var by = function (x) { return x ? esc(x.name) + ' · <span class="n">' + date(x.at) + '</span>' + (x.pct ? ' · <span class="n">' + pct(x.pct) + '</span>' : '') : ''; };
     var h = '<section class="card sm-top"><div class="sm-nums"><div class="sm-pct n">' + pct(s.pct) + '</div><div><b>' + did(s) + ' ' + nis(s.done) + '</b><span class="muted"> מתוך ' + nis(s.base) + '</span>' +
       '<div class="small muted">' + (s.baseN ? 'סכום הסל: <span class="n">' + s.baseN + '</span> תלמידים × 3,400 ₪' : '') + '</div></div></div>' + meter(s) + '<div class="sm-scale small"><span style="inset-inline-start:30%">30%</span></div>';
+    var et = execTag(d.exec, s);
+    if (et) h += '<p class="sm-left">' + et + (x.state === 'ok' || x.state === 'wait' ? ' <span class="small muted">' + by(x) + '</span>' : '') + '</p>';
+    if (x.state === 'back' && st.state !== 'fix' && !own) h += '<div class="sm-note warn"><b>הביצוע לא אושר. הסיבה:</b> ' + esc(x.note) + '</div>';
     if (st.state === 'work') h += '<p class="sm-left">' + (left ? 'נותרו עוד <b>' + nis(left) + '</b> עד 30%.' : '') + '</p>';
     h += '<ol class="sm-steps">' + step('ביצוע של 30%', st.gate, !st.gate, '') +
       step('אישור הפיקוח הפדגוגי', !!st.sup, st.state === 'sup' || st.state === 'fix', st.sup ? by(st.sup) : st.state === 'sup' ? 'הבקשה הועברה ל' + esc((d.school.sups || []).join(', ')) : '') +
@@ -49,14 +58,16 @@ window.SalUI = (function () {
     if (st.sup && st.sup.note && !own) h += '<div class="sm-note">הערת הפיקוח: ' + esc(st.sup.note) + '</div>';
     if (st.finBack && !own) h += '<div class="sm-note warn"><b>חזר להשלמה לפני הפעימה השנייה:</b> ' + esc(st.finBack.note) + '</div>';
     if (st.state === 'fix') h += '<div class="sm-note warn"><b>נשמח להשלמה:</b> ' + esc(st.back.note) + '<div class="small muted">' + esc(st.back.name) + ' · ' + date(st.back.at) + '</div>' + (own ? '<div class="btns"><button type="button" class="btn" data-act="again"' + (st.gate ? '' : ' disabled') + '>שליחה חוזרת לאישור</button></div>' : '') + '</div>';
-    if (d.can.sup && (st.state === 'work' || st.state === 'sup')) h += approveBox('sup', st.state === 'work', 'אישור מעבר לשלב ב\'');
+    var ex = d.can.sup && x.state === 'wait' && st.state !== 'sup';
+    if (ex) h += approveBox('exec', false, 'אישור הביצוע');
+    if (d.can.sup && ((st.state === 'work' && !ex) || st.state === 'sup')) h += approveBox('sup', st.state === 'work', x.state === 'wait' ? 'אישור הביצוע והמעבר לשלב ב\'' : 'אישור מעבר לשלב ב\'');
     if (d.can.fin && st.state === 'final') h += approveBox('fin', false, 'אישור הפעימה השנייה');
     return h + '</section>';
   }
   function approveBox(who, locked, t) {
     return '<div class="sm-appr" data-appr="' + who + '">' + (locked ? '<div class="btns"><button type="button" class="btn" disabled>' + ic('lock') + t + '</button></div><p class="small muted">האישור ייפתח כשהביצוע יגיע ל-30%.</p>' :
-      '<div class="btns"><button type="button" class="btn sm-green" data-act="' + who + 'Ok">' + ic('check') + t + '</button><button type="button" class="btn ghost" data-act="' + who + 'BackOpen">נשמח להשלמה</button></div>' +
-      '<form class="nform sm-f" data-form="' + who + 'Back" hidden><label>מה להשלים?<textarea required maxlength="600"></textarea></label><div class="btns"><button class="btn">שליחה</button></div></form>') + '</div>';
+      '<div class="btns"><button type="button" class="btn sm-green" data-act="' + who + 'Ok">' + ic('check') + t + '</button><button type="button" class="btn ghost" data-act="' + who + 'BackOpen">' + (who === 'fin' ? 'נשמח להשלמה' : 'לא מאשר/ת') + '</button></div>' +
+      '<form class="nform sm-f" data-form="' + who + 'Back" hidden><label>' + (who === 'fin' ? 'מה להשלים?' : 'מה הסיבה?') + '<textarea required maxlength="600"></textarea></label><div class="btns"><button class="btn">שליחה</button></div></form>') + '</div>';
   }
 
   /* ===== היה / מבוקש ===== */
@@ -160,8 +171,9 @@ window.SalUI = (function () {
       else if (act === 'cancel') send('salCancel', { id: rq }, 'הבקשה בוטלה', a);
       else if (act === 'yes') send('salDecide', { id: rq, yes: true }, 'השינוי אושר, ובית הספר יקבל מייל', a);
       else if (act === 'noOpen') { fm = a.closest('.sm-req').querySelector('[data-form="no"]'); fm.hidden = !fm.hidden; if (!fm.hidden) fm.querySelector('textarea').focus(); }
-      else if (act === 'supBackOpen' || act === 'finBackOpen') { fm = a.closest('.sm-appr').querySelector('form'); fm.hidden = !fm.hidden; if (!fm.hidden) fm.querySelector('textarea').focus(); }
+      else if (act === 'supBackOpen' || act === 'finBackOpen' || act === 'execBackOpen') { fm = a.closest('.sm-appr').querySelector('form'); fm.hidden = !fm.hidden; if (!fm.hidden) fm.querySelector('textarea').focus(); }
       else if (act === 'supOk') send('salStage', { act: 'supOk' }, 'המעבר לשלב ב\' אושר והועבר לאישור הפעימה השנייה', a);
+      else if (act === 'execOk') send('salStage', { act: 'execOk' }, 'הביצוע אושר, ובית הספר יקבל מייל', a);
       else if (act === 'finOk') send('salStage', { act: 'finOk' }, 'הפעימה השנייה אושרה, ובית הספר יקבל מייל', a);
       else if (act === 'again') send('salStage', { act: 'again' }, 'הבקשה נשלחה שוב לאישור', a);
     };
@@ -177,9 +189,60 @@ window.SalUI = (function () {
       }
       else if (kind === 'rec') send('salRec', { id: pid, on: true, note: g('note') }, 'תודה, ההמלצה נשמרה', btn);
       else if (kind === 'no') send('salDecide', { id: f.dataset.req, yes: false, note: ta.value }, 'ההערה נשלחה לבית הספר', btn);
-      else if (kind === 'supBack' || kind === 'finBack') send('salStage', { act: kind, note: ta.value }, kind === 'supBack' ? 'ההערה נשלחה לבית הספר' : 'ההערה נשלחה לפיקוח הפדגוגי', btn);
+      else if (kind === 'supBack' || kind === 'finBack' || kind === 'execBack') send('salStage', { act: kind, note: ta.value }, kind === 'finBack' ? 'ההערה נשלחה לפיקוח הפדגוגי' : 'ההערה נשלחה לבית הספר', btn);
     };
     draw();
   }
-  return { board: board, meter: meter, counted: counted, did: did, stateTag: stateTag, diff: diff, decide: decide, nis: nis, pct: pct, date: date, esc: esc, ic: ic, toast: toast, errText: errText, compName: compName, COMP: COMP };
+
+  /* ===== סיכום לאישור (מיטל, 29.12.26): מה שבית הספר כתב, ובתחתית מאשר/ת או לא מאשר/ת עם סיבה. לכאן מגיעים מהמייל ===== */
+  function summary(root, data, api, opts) {
+    var d = data, busy = false, no = false, semel = d.school.semel, shut = {};
+    var OK = { y: 'מוצלח', n: 'פחות מוצלח' }, GO = { y: 'מבקשים להמשיך בתשפ"ח', n: 'לא ממשיכים בתשפ"ח' };
+    var line = function (p) {
+      var a = [compName(p.k)];
+      if (p.done) a.push('שולם ' + nis(p.paid) + (p.day ? ' · ' + date(p.day) : ''));
+      else if (p.dn === 'p') a.push('התחיל ב-' + date(p.start));
+      else if (p.plan) a.push('מתוכנן ל-' + date(p.plan));
+      if (OK[p.ok]) a.push(OK[p.ok]);
+      if (GO[p.go]) a.push(GO[p.go]);
+      return '<li><div class="sm-h"><b>' + esc(p.n) + '</b><span>' + nis(p.c) + '</span></div><div class="small muted">' + a.join(' · ') + '</div></li>';
+    };
+    function draw() {
+      var x = d.exec || { state: '' }, st = d.stage, wait = x.state === 'wait' || st.state === 'sup', gate = st.state === 'sup', can = d.can.sup && wait;
+      var grp = function (k, t, l, body) { if (!l.length) return ''; var op = k in shut ? !shut[k] : k !== 'none' && k !== 'n'; return '<details class="grp" data-g="' + k + '"' + (op ? ' open' : '') + '><summary>' + t + '<span class="c n">' + l.length + '</span></summary><div class="in">' + (body || '<ul class="sm-sum">' + l.map(line).join('') + '</ul>') + '</div></details>'; };
+      var P = d.progs, asks = P.filter(function (p) { return p.req; }).map(function (p) { return { r: p.req, n: p.n }; }).concat(d.fresh.filter(function (r) { return r.status === 'open'; }).map(function (r) { return { r: r, n: r.want.n }; }));
+      var h = '<section class="card sm-top"><div class="sm-nums"><div class="sm-pct n">' + pct(d.sum.pct) + '</div><div><b>' + did(d.sum) + ' ' + nis(d.sum.done) + '</b><span class="muted"> מתוך ' + nis(d.sum.base) + '</span></div></div>' + meter(d.sum) + '<div class="sm-scale small"><span style="inset-inline-start:30%">30%</span></div>' +
+        '<p class="sm-left">' + execTag(x, d.sum) + (x.at ? ' <span class="small muted">' + esc(x.name) + (x.name ? ' · ' : '') + '<span class="n">' + date(x.at) + '</span></span>' : '') + '</p>' +
+        (x.state === 'back' ? '<div class="sm-note warn"><b>הסיבה:</b> ' + esc(x.note) + '</div>' : '') + (st.finBack && gate ? '<div class="sm-note warn"><b>חזר להשלמה לפני הפעימה השנייה:</b> ' + esc(st.finBack.note) + '</div>' : '') + '</section>';
+      h += '<div class="card">' + grp('ask', 'בקשות שינוי', asks, asks.map(function (a) { return '<div class="sm-req"><b>' + esc(a.n) + '</b>' + diff(a.r) + (a.r.reason ? '<p>' + esc(a.r.reason) + '</p>' : '') + (d.can.sup ? decide(a.r) : '') + '</div>'; }).join('')) +
+        grp('y', 'בוצע', P.filter(function (p) { return p.done; })) + grp('p', 'התחיל ונמצא בתהליך', P.filter(function (p) { return p.dn === 'p'; })) +
+        grp('n', 'לא בוצע', P.filter(function (p) { return p.dn === 'n' || p.dn === 'w'; })) + grp('none', 'לא סומן', P.filter(function (p) { return !p.dn && !p.done && !p.req; })) + '</div>';
+      if (can) h += '<div class="tf-send sm-dec"><span>' + (gate ? 'האישור הוא גם למעבר לשלב ב\'' : 'אישור הביצוע') + '</span><div class="btns"><button type="button" class="btn sm-green" data-act="ok">' + ic('check') + 'מאשר/ת</button><button type="button" class="btn ghost" data-act="no" aria-expanded="' + no + '">לא מאשר/ת</button></div>' +
+        (no ? '<form class="nform sm-f" data-form="back"><label>מה הסיבה?<textarea required maxlength="600"></textarea></label><div class="btns"><button class="btn">שליחה לבית הספר</button></div></form>' : '') + '</div>';
+      root.innerHTML = h;
+      root.querySelectorAll('details').forEach(function (e) { e.ontoggle = function () { shut[e.dataset.g] = !e.open; }; });
+    }
+    function send(a, x, t, el) {
+      if (busy) return; busy = true; el.disabled = true; el.classList.add('busy');
+      api(a, Object.assign({ semel: semel }, x)).then(function (r) {
+        busy = false; el.disabled = false; el.classList.remove('busy');
+        if (!r.ok) { toast(errText(r)); if (r.error === 'changed' && opts.reload) opts.reload(); return; }
+        d = r; no = false; draw(); toast(t); if (a === 'salStage') window.scrollTo(0, 0);
+      }, function (e) { busy = false; el.disabled = false; el.classList.remove('busy'); if (!e || e.message !== 'session') toast(errText({ error: 'network' })); });
+    }
+    root.onclick = function (e) {
+      var a = e.target.closest('[data-act]'); if (!a) return; var act = a.dataset.act, gate = d.stage.state === 'sup';
+      if (act === 'ok') send('salStage', { act: gate ? 'supOk' : 'execOk' }, 'הביצוע אושר, ובית הספר יקבל מייל', a);
+      else if (act === 'no') { no = !no; draw(); if (no) root.querySelector('[data-form="back"] textarea').focus(); }
+      else if (act === 'yes') send('salDecide', { id: a.dataset.req, yes: true }, 'השינוי אושר, ובית הספר יקבל מייל', a);
+      else if (act === 'noOpen') { var f = a.closest('.sm-req').querySelector('form'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); }
+    };
+    root.onsubmit = function (e) {
+      e.preventDefault(); var f = e.target, note = f.querySelector('textarea').value, b = f.querySelector('button.btn');
+      if (f.dataset.form === 'back') send('salStage', { act: d.stage.state === 'sup' ? 'supBack' : 'execBack', note: note }, 'הסיבה נשלחה לבית הספר', b);
+      else send('salDecide', { id: f.dataset.req, yes: false, note: note }, 'ההערה נשלחה לבית הספר', b);
+    };
+    draw();
+  }
+  return { summary: summary, board: board, meter: meter, counted: counted, did: did, stateTag: stateTag, execTag: execTag, diff: diff, decide: decide, nis: nis, pct: pct, date: date, esc: esc, ic: ic, toast: toast, errText: errText, compName: compName, COMP: COMP };
 })();

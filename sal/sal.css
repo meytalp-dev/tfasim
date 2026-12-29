@@ -91,6 +91,9 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 .tf-go{margin-top:10px}.tf-if{margin:16px 0 0}.tf-if[hidden]{display:none}
 .tf-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0}.tf-nav .btn{flex:1;max-width:200px;justify-content:center}
 .tf-send{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -6px 18px rgba(36,59,66,.1)}
+.tf-send{flex-wrap:wrap}.tf-send .btns{margin:0}.tf-send .tf-fin{flex-basis:100%;margin:0}.tf-send .tf-fin:empty{display:none}
+@media(max-width:640px){.tf-send{gap:8px;padding:10px 12px}.tf-send>span,.tf-send .btns{flex-basis:100%}.tf-send .btns{flex-wrap:nowrap}.tf-send #send{min-width:84px}.tf-send #finish{flex:1}}
+.sm-sum{list-style:none;margin:0;padding:0}.sm-sum li{padding:10px 0;border-top:1px solid var(--line)}.sm-sum li:first-child{border-top:0}.sm-dec form{flex-basis:100%}.sm-dec textarea{min-height:76px}
 .tf-send .btn{min-width:120px;justify-content:center}.tf-send .btn:disabled{opacity:.45;cursor:not-allowed}
 .tf-ok{text-align:center;padding:34px 20px}.tf-ok h1{outline:0}.tf-ok .btns{justify-content:center}
 .tf-v{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--ok);color:#fff}.tf-v svg{width:36px;height:36px}
