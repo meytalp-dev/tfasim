@@ -655,3 +655,4 @@ div.sd,.sd>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;p
 div.sd::after{content:"";width:9px;flex:none;margin-inline-start:4px}
 .sd .kv{margin:0 0 14px;padding:12px 14px;background:var(--paper);border-radius:var(--r)}
 @media (max-width:640px){.sd-n{flex-basis:100%}.sd .tags{flex:1}}
+.section-title+.sdl{margin-top:12px}.kn .hint .hb{color:var(--bad)}.kn .hint .hw{color:var(--warn)}

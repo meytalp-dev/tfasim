@@ -369,13 +369,13 @@
     var req = Object.assign({ semel: semel }, asArg());
     /* תעודת הזהות מציגה גם את המספרים המרכזיים מהמערכות (SPEC-2 §2.6). שני המקטעים פתוחים לכל החמישה */
     /* נתוני המשרד מציגים גם את שורת החניכות החיה (תשפ"ז). שני המקטעים פתוחים לכל החמישה */
-    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' ? [sec, 'tichnunGap', 'maarachot'] : sec === 'chosarim' ? [sec, 'maarachot'] : [sec];
+    if (sec) req.sections = sec === 'zehut' ? ['zehut', 'maarachot'] : ['rasmi', 'chanichut', 'gmar'].indexOf(sec) > -1 ? ['gmar', 'rasmi', 'chanichut', 'maarachot'] : sec === 'aklim' ? ['aklim', 'sal', 'yeadim'] : sec === 'talmidim' ? [sec, 'tichnunGap', 'maarachot'] : sec === 'chosarim' || sec === 'sadnaot' ? [sec, 'maarachot'] : [sec];
     return api('school', req).then(function (r) {
       if (!r.ok) throw r;
       /* raw = הנתונים כפי שהשרת שלח, לפני הניקוי לתצוגה: מסך העריכה עובד מולם. _ed = העריכות, צמודות לנתונים של השורה */
       r.raw = JSON.parse(JSON.stringify(r.sections || {}));
       cleanSchool(r);
-      (r.menu || []).forEach(function (m) { if (m.id === 'tehuda') m.title = 'תהודה בית ספרית'; });
+      (r.menu || []).forEach(function (m) { if (m.id === 'tehuda') m.title = 'תהודה בית ספרית'; if (m.id === 'sadnaot') m.title = 'מגמות'; });
       if (!sec) r.full = true;
       else if (c) { r.sections = Object.assign({}, c.sections, r.sections); r.raw = Object.assign({}, c.raw, r.raw); r.full = c.full; }
       S.schools[semel] = r;
@@ -1285,6 +1285,7 @@
   /* ===== תיק בית הספר ===== */
   /* שורת הדשבורד בראש התיק (מיטל, 10.12.26): תלמידים · פער בתכנון · מדד חניכות · הדרכה ממנור · חוסרים.
      secs = המקטעים שהשרת החזיר למבט. כל קובייה מובילה לפירוט */
+  function hasSd(secs) { return !!(secs && secs.sadnaot && secs.sadnaot.rows && secs.sadnaot.rows.length); }
   function dashRow(sc, secs) {
     secs = secs || {};
     var X = msIndex(secs.maarachot), out = [], base = '#/s/' + esc(sc.semel) + '/';
@@ -1302,9 +1303,14 @@
     else cell('tichnunGap', 'פער בתכנון', tx('אין נתון'), tg && isNum(tg.nov) ? 'אין תכנון מאושר לתשפ"ז' : tg && isNum(tg.plan) ? 'אין נוכחות נובמבר' : '');
     /* מגמות בירידה (מיטל, 24.12.26): 5 תלמידים ומעלה מתשפ"ה לתשפ"ז, אחרי חיבור מגמות שהוחלפו */
     var mgd = megamotData(secs.maarachot);
-    if (mgd && mgd.tr && mgd.tr.some(function (x) { return megDiff(x) != null; })) {
+    if (!hasSd(secs) && mgd && mgd.tr && mgd.tr.some(function (x) { return megDiff(x) != null; })) {
       var dn = megDown(mgd);
       cell('talmidim', 'מגמות בירידה', dn.length ? '<span class="n">' + dn.length + '</span>' : tx('אין'), dn.length ? esc(dn[0][0]) + ' ' + sgn(megDiff(dn[0])) : 'מתשפ"ה לתשפ"ז', dn.length ? 'k-bad' : '');
+    }
+    /* מגמות (מיטל, 29.12.26): ריבוע אחד למגמות בירידה, לסדנאות ולמורים. למי שהמקטע לא פתוח לו.ה נשאר "מגמות בירידה" */
+    if (hasSd(secs)) {
+      var sq = sdCount(sdList(secs.sadnaot, sc)), hot = function (n, t, c) { return n ? '<b class="' + c + '">' + t + ' ' + n + '</b>' : ''; };
+      cell('sadnaot', 'מגמות', '<span class="n">' + sq.n + '</span>', [hot(megDown(mgd).length, 'בירידה', 'hb'), hot(sq.ws, 'פער בסדנה', 'hw'), hot(sq.t, 'מחסור במורים', 'hw'), sq.no ? 'טרם מולא ' + sq.no : ''].filter(Boolean).join(' · ') || 'לא דווח על פערים');
     }
     /* נשירה (מיטל, 24.12.26): תשפ"ו שנה מלאה, תשפ"ז עד נובמבר, מול הרשת ומול בתי ספר דומים (אותו מגזר). מגיע מ-hatmada, ולכן רק למטה ולמפקחים */
     if (secs.hatmada) neshiraRows(secs.hatmada).reverse().forEach(function (r) {
@@ -1603,7 +1609,7 @@
     if (sec === 'sal') { var sl = rows[0] && rows[0].data || {}; return sl.status ? esc(sl.status) : ''; }
     if (sec === 'yeadim') return rows.length + ' יעדים';
     if (sec === 'tuvaPearim') return 'החסם המרכזי והפעולות למעקב';
-    if (sec === 'sadnaot') { var sq = sdCount(sdList(s, sc)); return [sq.n + ' מגמות', sq.ws ? sdGap(sq.ws) + ' בסדנה' : '', sq.t ? sdShort(sq.t) + ' במורים' : '', !sq.ws && !sq.t ? 'לא דווח על פערים' : '', sq.no ? 'טרם מולא: ' + sq.no : ''].filter(Boolean).join(' · '); }
+    if (sec === 'sadnaot') { var sq = sdCount(sdList(s, sc)); var sdn = megDown(megamotData(secs && secs.maarachot)).length; return [sq.n + ' מגמות', sdn ? sdn + ' בירידה' : '', sq.ws ? sdGap(sq.ws) + ' בסדנה' : '', sq.t ? sdShort(sq.t) + ' במורים' : '', !sq.ws && !sq.t && !sdn ? 'לא דווח על פערים' : '', sq.no ? 'טרם מולא: ' + sq.no : ''].filter(Boolean).join(' · '); }
     if (sec === 'tichnunGap') { var gd = gapOf(s); return gd && isNum(gd.gap) ? 'נובמבר מול תשפ"ז: ' + (gd.gap > 0 ? '+' : '') + fmtN(gd.gap) : 'אין נתון'; }
     if (sec === 'bikurim') return s.link ? 'קישור לתובה' : 'בקרוב';
     if (sec === 'rasmi') {
@@ -1642,7 +1648,7 @@
       }
       h += '<div id="secBody">' + sectionBody(sec, s, sc, r.sections) + '</div>' + (sec === 'maarachot' ? '' : edLog(sec, r));
       /* נתוני המשרד: שלושה מקורות, שורת מקור מתחת לכל טבלה (renderRasmi) */
-      if (s.state === 'ok' && sec !== 'maarachot' && sec !== 'rasmi' && (s.src || s.srcDate)) h += '<div class="src">מקור: ' + esc(s.src || '') + (s.srcDate ? ' · ' + fmtDate(s.srcDate) : '') + '</div>';
+      if (s.state === 'ok' && sec !== 'maarachot' && sec !== 'rasmi' && sec !== 'sadnaot' && (s.src || s.srcDate)) h += '<div class="src">מקור: ' + esc(s.src || '') + (s.srcDate ? ' · ' + fmtDate(s.srcDate) : '') + '</div>';
       APP.innerHTML = h;
       if (can) edBar(semel, sec, sub);
       bindSection(sec, s, sc);
@@ -1671,7 +1677,7 @@
     if (sec === 'chosarim') return renderChosarim(s);
     if (sec === 'gmar') return renderGmar(s);
     if (sec === 'tuvaPearim') return renderTuvaPearim(s);
-    if (sec === 'sadnaot') return renderSadnaot(s, sc);
+    if (sec === 'sadnaot') return renderSadnaot(s, sc, secs && secs.maarachot);
     if (sec === 'tichnunGap') return renderTichnunGap(s);
     return renderGeneric(s);
   }
@@ -2444,9 +2450,9 @@
     var f = function (fn) { return L.filter(fn).length; };
     return { n: L.length, ws: f(function (m) { return sdBad(m.ws); }), t: f(function (m) { return sdBad(m.t); }), no: f(function (m) { return !m.ws || !m.t; }) };
   }
-  function renderSadnaot(s, sc) {
-    var L = sdList(s, sc), q = sdCount(L), tag = function (x) { return '<span class="tag ' + x[1] + '">' + esc(x[0]) + '</span>'; };
-    var h = '<div class="pstats">' + kpiText('מגמות', q.n) + kpiText('פער בסדנה', q.ws, '', q.ws ? 'k-flag' : 'k-ok') + kpiText('מחסור במורים', q.t, '', q.t ? 'k-flag' : 'k-ok') + (q.no ? kpiText('טרם מולא במלואו', q.no) : '') + '</div><div class="card sdl">';
+  function renderSadnaot(s, sc, ms) {
+    var L = sdList(s, sc), q = sdCount(L), md = megamotData(ms), dn = megDown(md).length, tag = function (x) { return '<span class="tag ' + x[1] + '">' + esc(x[0]) + '</span>'; };
+    var h = '<div class="pstats">' + kpiText('מגמות', q.n) + (md && md.tr && md.tr.length ? kpiText('מגמות בירידה', dn, '', dn ? 'k-miss' : 'k-ok') : '') + kpiText('פער בסדנה', q.ws, '', q.ws ? 'k-flag' : 'k-ok') + kpiText('מחסור במורים', q.t, '', q.t ? 'k-flag' : 'k-ok') + (q.no ? kpiText('טרם מולא במלואו', q.no) : '') + '</div><h2 class="section-title">סדנאות ומורים</h2><div class="card sdl">';
     h += L.map(function (m) {
       var head = '<span class="sd-n"><b>' + esc(m.name) + '</b> <span class="muted small n">' + esc(m.code) + '</span><span class="small muted sd-s">' + (m.sups.length ? 'מפקח/ת מקצועי/ת: ' + esc(m.sups.join(', ')) : 'מפקח/ת מקצועי/ת: טרם מולא') + '</span></span>' +
         '<span class="tags">' + (m.out ? tag(['לא נכללה בסקר', 'grey']) : tag(SD_WS[m.ws] || SD_WS['']) + tag(SD_T[m.t] || SD_T[''])) + '</span>';
@@ -2454,7 +2460,7 @@
       if (!D.length) return '<div class="sd">' + head + '</div>';
       return '<details class="sd"><summary>' + head + '</summary><dl class="kv">' + D.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details>';
     }).join('');
-    return h + '</div><p class="small muted">מטה ומפקחים בלבד. לפי דיווח המפקחים המקצועיים.</p>';
+    return h + '</div><p class="small muted">מטה ומפקחים בלבד. לפי דיווח המפקחים המקצועיים.</p><p class="src rs-src">מקור: ' + esc(s.src || '') + (s.srcDate ? ' · ' + fmtDate(s.srcDate) : '') + '</p>' + megamotTable(ms);
   }
 
   function renderTuvaPearim(s) {
