@@ -71,7 +71,7 @@ window.NoarMipui = (function () {
 
   /* ===== הטופס ===== */
   function info() { return by(D.semel); }
-  function skip(n) { return info().noChan && (n === 35 || (n > 8 && n < 14)); }
+  function skip(n) { return info().noChan && KIT.some(function (k) { return k.q.some(function (q) { return q.n === n && q.x; }); }); }
   function canEdit(part) { return L.part === 'all' || L.part === part; }
   function done(q) { var a = D.a[q.n]; return !!a && (q.c.length ? !!a.v : q.f.every(function (f, i) { return !!(a.t && a.t[i]); })); }
   function qs(k) { return k.q.filter(function (q) { return q.n && !skip(q.n); }); }
@@ -128,12 +128,13 @@ window.NoarMipui = (function () {
     var ks = Object.keys(Q); if (!ks.length || !X.live()) return Promise.resolve();
     var semel = ks[0].split('|')[0], set = {}, sent = {}, gen = GEN;
     ks.forEach(function (k) { var x = k.split('|'); if (x[0] === semel) { set[x[1]] = sent[k] = Q[k]; delete Q[k]; } });
-    return BUSY = X.api('mipuiSave', { as: Object.keys(set).length && L && L.part === 'all' ? 'mateh' : 'mefakeach', semel: semel, set: set }).then(function (r) {
+    return BUSY = X.api('mipuiSave', { as: Object.keys(set).length && L && L.part === 'all' ? 'mateh' : 'mefakeach', semel: semel, set: set, ver: window.MIPUI_VER }).then(function (r) {
       if (gen !== GEN) return; BUSY = null;
       if (!r.ok) {
         if (r.error === 'forbidden' || r.error === 'bad') { say('לא נשמר. ' + (ERR[r.error] || 'מרעננים את הדף ומנסים שוב.'), true); return; }
         Object.keys(sent).forEach(function (k) { if (!Q[k]) Q[k] = sent[k]; }); say('לא נשמר. ' + (ERR[r.error] || '') + ' ננסה שוב בעוד רגע.', true); TM = setTimeout(push, 10000); return;
       }
+      X.saved(semel);
       if (D && D.semel === semel) {
         r.refused.forEach(function (n) { if (Q[semel + '|' + n]) return; delete D.a[n]; var f = el('mpq' + n); if (f) f.querySelector('.mp-err').textContent = 'התשובה לא נשמרה: יש בה מייל, טלפון או מספר זהות. מוחקים אותו והיא תישמר.'; });
         if (r.refused.length) prog();
