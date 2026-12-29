@@ -267,9 +267,9 @@
     if (!singleSchool()) {
       h += '<a href="#/"' + (!ctx.semel && !ctx.page ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>';
       /* אדומים, כתומים, ירוקים: טאב לכל צבע (מיטל, 24.12.26). רק כשהשרת שלח מדדים (מטה ומפקחים) */
-      if (S.home && (S.home.schools || []).some(levelOf)) h += Object.keys(LEVELS).map(function (p) {
+      if (S.home && (S.home.groups || (S.home.schools || []).some(levelOf))) h += Object.keys(LEVELS).map(function (p) {
         var L = LEVELS[p];
-        return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return s[L.k]; }).length + '</span></a>';
+        return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return inLevel(s, L.k); }).length + '</span></a>';
       }).join('');
       if (salOn()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
       if (PLAN) h += PLAN.menu(ctx.page);
@@ -568,9 +568,22 @@
     ktumim: { k: 'orange', menu: 'כתומים', title: 'בתי ספר כתומים', sub: 'לא עמדו ביעד אחד מתוך השניים' },
     yerukim: { k: 'green', menu: 'ירוקים', title: 'בתי ספר ירוקים', sub: 'עמדו ביעדים שיש להם נתון' }
   };
-  function isBad(s) { return !!(s.red || s.orange); }
+  /* חלוקה שנקבעה במטה (מיטל, 29.12.26): מגיעה מהשרת רק למטה (home.groups, ו-grp ו-small לכל בית ספר). בלי groups הכול לפי המדדים, כמו קודם */
+  var LEVELS0 = LEVELS;
+  function setLevels(home) {
+    LEVELS = LEVELS0;
+    if (!home.groups) return;
+    LEVELS = {};
+    home.groups.forEach(function (g) { LEVELS[g.page] = { k: g.k, name: g.name, menu: g.menu, title: g.title, sub: g.sub }; });
+  }
+  function inLevel(s, k) { return s.grp ? (k === 'small' ? !!s.small : s.grp === k) : !!s[k]; }
+  function isBad(s) { return s.grp ? s.grp !== 'green' : !!(s.red || s.orange); }
   function levelOf(s) { return s.red || s.orange || s.green || null; }
-  function levelCls(s) { return s.red ? ' lvl red' : s.orange ? ' lvl orange' : s.green ? ' lvl green' : ''; }
+  function grpTags(s) {
+    if (!s.grp) return '';
+    return Object.keys(LEVELS).map(function (p) { var L = LEVELS[p]; return L.k !== 'green' && inLevel(s, L.k) ? '<span class="tag g-' + L.k + '">' + esc(L.k === 'small' ? 'בית ספר קטן' : L.name) + '</span>' : ''; }).join('');
+  }
+  function levelCls(s) { return s.grp ? ' lvl ' + s.grp : s.red ? ' lvl red' : s.orange ? ' lvl orange' : s.green ? ' lvl green' : ''; }
   function realFlags(s) { return shownFlags(s).filter(function (f) { return f.id !== 'new' && f.id !== 'noChanichut'; }); }
   function flagTags(s) {
     return shownFlags(s).map(function (f) {
@@ -588,14 +601,14 @@
     var v = home.view || {}, sum = home.summary || {}, list = home.schools || [], n = list.length;
     var role = v.role, me = curView() || {};
     var title = role === 'mateh' ? 'כל בתי הספר' : role === 'reshet' ? 'בתי הספר של ' + (me.scopeLabel || 'הרשת') : 'בתי הספר שלי';
-    var flagged = list.filter(isBad).length, hasLevels = list.some(levelOf);
+    var flagged = list.filter(isBad).length, hasLevels = !!home.groups || list.some(levelOf), badT = home.groups ? 'אדום, לדון והבראה' : 'אדומים וכתומים';
     var st = sum.students || {};
     var gapsLive = !!(sum.coverage && sum.coverage.chosarim);
     var h = '<div class="page-head"><h1>' + esc(title) + '</h1><div class="meta">מבט: ' + esc(v.label || '') + (me.scopeLabel && role !== 'mateh' ? ' · ' + esc(me.scopeLabel) : '') + '</div></div>';
     h += '<div class="pstats">' +
       stat('בתי ספר', n, null, '', '') +
       (st.n ? '<div class="pstat"><span class="t">תלמידים · ' + hy(st.year) + '</span><span class="v n">' + fmtN(st.n) + '</span><span class="hint">לפי ' + st.schools + ' מתוך ' + n + ' בתי ספר</span></div>' : '') +
-      (hasLevels ? stat('אדומים וכתומים', flagged, n, 'k-flag', '') : '') +
+      (hasLevels ? stat(badT, flagged, n, 'k-flag', '') : '') +
       (gapsLive ? stat('חוסרים פתוחים', sum.gaps || 0, null, '', '') : '<div class="pstat"><span class="t">חוסרים</span><span class="v" style="font-size:1.05rem">בקרוב</span><span class="hint">ייפתח בשלב הבא</span></div>') +
       (sum.newSchools ? stat('בתי ספר חדשים', sum.newSchools, n, 'k-new', '') : '') +
       '</div>';
@@ -612,7 +625,7 @@
         (netList.length > 1 ? '<select id="fnet" aria-label="רשת"><option value="">כל הרשתות</option>' + netList.map(function (x) { return '<option' + (F.net === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
         '<div class="seg" role="group" aria-label="תצוגה"><button type="button" data-mode="list"' + (F.mode === 'list' ? ' class="on"' : '') + '>רשימה אחת</button>' +
         (supList.length > 1 ? '<button type="button" data-mode="sup"' + (F.mode === 'sup' ? ' class="on"' : '') + '>לפי מפקח/ת</button>' : '') +
-        (hasLevels ? '<button type="button" data-mode="flag"' + (F.flagged ? ' class="on"' : '') + '>רק אדומים וכתומים</button>' : '') + '</div>' : '') +
+        (hasLevels ? '<button type="button" data-mode="flag"' + (F.flagged ? ' class="on"' : '') + '>רק ' + badT + '</button>' : '') + '</div>' : '') +
         '</div>';
     }
     h += '<div id="slist"></div>';
@@ -648,7 +661,7 @@
   }
   /* תגית החוסרים ירדה מהכרטיס (מיטל, 25.12.26); החוסרים עצמם נשארים בתיק ובמניין שבראש הדף */
   function schoolTile(s) {
-    var tags = tqSlot(s.semel) + redTags(levelOf(s), s.semel, s.network) + flagTags(s);
+    var tags = grpTags(s) + tqSlot(s.semel) + redTags(levelOf(s), s.semel, s.network) + flagTags(s);
     return '<a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span>' +
       '<span class="sub">' + esc([s.network, s.district].filter(Boolean).join(' · ')) + (s.sups && s.sups.length ? ' · ' + esc(s.sups.join(', ')) : '') + '</span>' +
       (tags ? '<span class="tags">' + tags + '</span>' : '') +
@@ -671,7 +684,7 @@
       rows.forEach(function (s) { (s.sups && s.sups.length ? s.sups : ['בלי מפקח/ת']).forEach(function (x) { (by[x] = by[x] || []).push(s); }); });
       return h + Object.keys(by).sort().map(function (k) {
         var fl = by[k].filter(isBad).length;
-        return '<details class="grp"><summary>' + esc(k) + '<span class="c">' + by[k].length + ' בתי ספר' + (fl ? ' · ' + fl + ' אדומים וכתומים' : '') + '</span></summary><div class="in"><div class="grid">' + by[k].map(function (s) { return schoolTile(s); }).join('') + '</div></div></details>';
+        return '<details class="grp"><summary>' + esc(k) + '<span class="c">' + by[k].length + ' בתי ספר' + (fl ? ' · ' + fl + ' ' + (S.home.groups ? 'באדום, בלדון ובהבראה' : 'אדומים וכתומים') : '') + '</span></summary><div class="in"><div class="grid">' + by[k].map(function (s) { return schoolTile(s); }).join('') + '</div></div></details>';
       }).join('');
     }
     return h + '<div class="grid">' + rows.map(function (s) { return schoolTile(s); }).join('') + '</div>';
@@ -687,16 +700,16 @@
      יעד הצמיחה: ירידה של עד 15% מממוצע 3 השנים הקודמות. יעד ההתמדה: לפחות 50%. החלוקה לצבעים ב-splitRed.
      המדדים מחושבים בשרת מקובץ מדדי ההתמדה והיציבות, ומגיעים רק למבטים שרואים התמדה */
   function levelView(home, page) {
-    var L = LEVELS[page], all = home.schools || [], any = all.filter(levelOf);
+    var L = LEVELS[page], all = home.schools || [], any = home.groups ? all : all.filter(levelOf);
     /* מבט שלא מקבל מדדים (מנהל, רכז, רשת): לא מציגים "אין", זה היה מטעה. חזרה לבית */
     if (!any.length) { location.replace('#/'); return; }
     sideMenu({ page: page });
-    var list = all.filter(function (s) { return s[L.k]; }).sort(function (a, b) { return (a[L.k].ratio || 0) - (b[L.k].ratio || 0); });
-    var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>' + L.title + '</h1><div class="meta">' + hy(levelOf(any[0]).year) + ' · ' + L.sub + '</div></div>';
+    var list = all.filter(function (s) { return inLevel(s, L.k); }).sort(function (a, b) { return ((levelOf(a) || {}).ratio || 0) - ((levelOf(b) || {}).ratio || 0); });
+    var h = backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>' + L.title + '</h1><div class="meta">' + (home.groups ? esc(L.sub) : hy(levelOf(any[0]).year) + ' · ' + L.sub) + '</div></div>';
     h += '<div class="pstats">' + kpi(L.title, list.length, all.length) + '</div>';
     h += '<p class="small muted">יעד הצמיחה: ירידה של עד 15% ממוצע שלוש השנים הקודמות. יעד ההתמדה: לפחות 50%. מתוך קובץ מדדי ההתמדה והיציבות.</p>';
     h += list.length ? '<div class="grid">' + list.map(function (s) {
-      return '<div class="rcard"><a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + tqSlot(s.semel) + redTags(s[L.k], s.semel, s.network) + '</span></a>' +
+      return '<div class="rcard"><a class="stile' + levelCls(s) + '" href="#/s/' + esc(s.semel) + '"><span class="nm">' + esc(s.name) + '<span class="n">' + esc(s.semel) + '</span></span><span class="sub">' + esc([s.network, (s.sups || []).join(', ')].filter(Boolean).join(' · ')) + '</span><span class="tags">' + grpTags(s) + tqSlot(s.semel) + redTags(levelOf(s), s.semel, s.network) + '</span></a>' +
         '<a class="btn ghost" data-present href="#/s/' + esc(s.semel) + '/sikum/live" aria-label="הצגה במצגת · ' + esc(s.name) + '">' + ic('screen') + 'הצגה במצגת</a></div>';
     }).join('') + '</div>' : stateBox('info', 'אין ' + L.title + ' בהיקף שלך', '');
     APP.innerHTML = h;
@@ -1420,6 +1433,7 @@
   function growthText(g) { return isNum(g) ? '<span class="n">' + gWords(g) + '</span>' : ''; }
   /* אדום = לא עמד בשני היעדים. לא עמד ביעד אחד = כתום, ולא ברשימת האדומים (מיטל, 24.12.26) */
   function splitRed(home) {
+    setLevels(home);
     var n = 0, o = 0;
     (home.schools || []).forEach(function (s) {
       if (s.red && s.red.fails.length < 2) { s.orange = s.red; delete s.red; }
@@ -1530,7 +1544,7 @@
     if (sc.isNew) fl.push('<span class="tag violet">' + NEW_TEXT + '</span>');
     if (sc.noChanichut) fl.push('<span class="tag grey">לא בחניכות</span>');
     var hs = homeSchool(sc.semel);
-    if (hs) { if (levelOf(hs)) fl.push(redTags(levelOf(hs), sc.semel, sc.network)); realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); }); }
+    if (hs) { if (hs.grp) fl.push(grpTags(hs)); if (levelOf(hs)) fl.push(redTags(levelOf(hs), sc.semel, sc.network)); realFlags(hs).forEach(function (f) { fl.push('<span class="tag amber">' + esc(f.text) + '</span>'); }); }
     return '<div class="card school-head"><h1>' + esc(sc.name) + '</h1><div class="facts">' +
       '<span><b>סמל</b><span class="n">' + esc(sc.semel) + '</span></span>' +
       (sc.network ? '<span><b>רשת</b>' + esc(sc.network) + '</span>' : '') +
@@ -1565,7 +1579,7 @@
   function stateLine(sec, s, sc) {
     if (s.state === 'soon') return 'בקרוב';
     if (s.state === 'new') return NEW_TEXT;
-    if (s.state === 'empty') return (sec === 'chanichut' || sec === 'rasmi') && sc.noChanichut ? 'לא בחניכות' : sec === 'tuvaPearim' ? 'רק לבתי ספר אדומים וכתומים' : 'טרם מולא';
+    if (s.state === 'empty') return (sec === 'chanichut' || sec === 'rasmi') && sc.noChanichut ? 'לא בחניכות' : sec === 'tuvaPearim' ? 'רק לבתי ספר שלא עמדו ביעד' : 'טרם מולא';
     return '';
   }
   function tileLine(sec, s, sc, secs) {
@@ -1646,7 +1660,7 @@
     if (s.state === 'soon') return stateBox('clock', 'בקרוב', 'המקטע ייפתח בשלב הבא של המערכת.');
     if (s.state === 'new') return stateBox('sparkle', NEW_TEXT, '');
     if (s.state === 'empty' && sec !== 'sal') return sec === 'chanichut' && sc.noChanichut ? stateBox('info', 'לא בחניכות', 'בית הספר לא משתתף בתוכנית החניכות.') :
-      sec === 'tuvaPearim' ? stateBox('info', 'מוצג רק לבתי ספר אדומים וכתומים', 'הפערים מתובה נאספו לבתי הספר שלא עמדו ביעד הצמיחה או ההתמדה.') : stateBox('info', 'טרם מולא', '');
+      sec === 'tuvaPearim' ? stateBox('info', 'מוצג רק לבתי ספר שלא עמדו ביעד', 'הפערים מתובה נאספו לבתי הספר שלא עמדו ביעד הצמיחה או ההתמדה.') : stateBox('info', 'טרם מולא', '');
     if (sec === 'aklim') return '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" id="akBtn" aria-expanded="false" aria-controls="akIns">' + ic('target') + '<span>תובנות: תוכנית העבודה מול האקלים</span></button></div><div id="akIns" aria-live="polite"></div><div id="aklimBox"></div>';
     if (sec === 'chanichut') return renderChan(s);
     if (sec === 'hatmada') return renderHatmada(s);
@@ -2473,11 +2487,11 @@
       var sc = r.school, S2 = r.sections || {};
       sideMenu({ semel: semel, school: sc, menu: r.menu, sec: '' });
       /* מיטל 15.12.26: הסיכום כמצגת — שקף לכל נושא, מעבר בחיצים. בהדפסה כל שקף בעמוד משלו */
-      var hs = homeSchool(semel), isRed = !!(hs && (hs.red || hs.orange)), slides = [], part = function (sec, title, body, k) { if (S2[sec]) slides.push({ t: title, b: body, k: k || sec }); };
+      var hs = homeSchool(semel), isRed = !!(hs && (hs.red || hs.orange || (hs.grp && hs.grp !== 'green'))), slides = [], part = function (sec, title, body, k) { if (S2[sec]) slides.push({ t: title, b: body, k: k || sec }); };
       var h = '<div class="noprint">' + backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '</div>';
       h += '<article class="summary deck"><div class="page-head"><h1>סיכום בית הספר · ' + esc(sc.name) + '</h1><div class="meta"><span class="n">' + esc(sc.semel) + '</span> · הופק ' + fmtDate(ymd(new Date())) + '</div>' +
         '<div class="btns noprint"><a class="btn" data-present href="#/s/' + esc(semel) + '/sikum/live">' + ic('screen') + 'הצגה במצגת</a><button type="button" class="btn ghost" id="printBtn">' + ic('print') + 'הדפסה או PDF</button></div></div>';
-      slides.push({ k: 'matzav', t: 'תמונת מצב', b: (isRed ? '<div class="tags">' + redTags(hs.red || hs.orange, semel, sc.network) + '</div>' : '') + dashRow(sc, S2) });
+      slides.push({ k: 'matzav', t: 'תמונת מצב', b: (isRed ? '<div class="tags">' + redTags(levelOf(hs), semel, sc.network) + '</div>' : '') + dashRow(sc, S2) });
       /* בלי תעודת זהות במצגת (מיטל, 24.12.26). היא נשארת בתיק בית הספר */
       /* מפקחים מקצועיים לפי מגמה, במקומה (מיטל, 24.12.26) */
       var mgs = sc.megamot || [];
@@ -2966,6 +2980,7 @@
   });
 
   if (MONA) MONA.init({
+    groups: function () { return !!(S.home && S.home.groups); },
     api: api, esc: esc, toast: toast, fmtDate: fmtDate, role: curRole, each: function (sel, root, fn) { $$(sel, root).forEach(fn); },
     school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }
   });

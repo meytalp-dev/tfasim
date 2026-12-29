@@ -28,10 +28,14 @@
     tehuda: ['אילו בתי ספר בתחתית הדירוג של תהודה?', 'אילו בתי ספר בראש הדירוג של תהודה?', 'באילו מדדים יש הכי הרבה בתי ספר חלשים?', 'מה המקום הממוצע של כל רשת בתהודה?'],
     school: ['אילו חוסרים פתוחים יש ב$?', 'איך השתנו מספר התלמידים וההתמדה ב$ לאורך השנים?', 'מה מצב החניכות ב$ מתחילת השנה?', 'אילו יעדים נקבעו ל$?']
   };
+  var ASK_G = { home: ['מה מספר התלמידים וההתמדה בכל בית ספר אדום?'].concat(ASK.home.slice(1)),
+    levels: ['כמה בתי ספר יש בכל קבוצה, לפי רשת?'].concat(ASK.levels.slice(1)) };
   function here() {
     var p = location.hash.replace(/^#\/?/, '').split('/'), s = p[0] === 's' && /^\d{1,8}$/.test(p[1] || '') ? X.school(p[1]) : null;
     if (s) return { semel: s.semel, q: ASK.school.map(function (q) { return q.replace('$', function () { return s.name; }); }) };
-    var k = p[0] === 'd' ? p[1] : /^(adumim|ktumim|yerukim)$/.test(p[0]) ? 'levels' : p[0];
+    var k = p[0] === 'd' ? p[1] : /^(adumim|ktumim|yerukim|g-\w+)$/.test(p[0]) ? 'levels' : p[0];
+    /* למטה החלוקה נקבעה ידנית, בלי כתומים (מיטל, 29.12.26) */
+    if (X.groups && X.groups()) { if (k === 'levels') return { semel: '', q: ASK_G.levels }; if (!Object.prototype.hasOwnProperty.call(ASK, k) || k === 'home' || k === 'school') return { semel: '', q: ASK_G.home }; }
     return { semel: '', q: Object.prototype.hasOwnProperty.call(ASK, k) && k !== 'school' ? ASK[k] : ASK.home };
   }
 

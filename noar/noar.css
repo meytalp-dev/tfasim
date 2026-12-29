@@ -636,3 +636,12 @@ table.salt td.n{white-space:nowrap}
 @keyframes hx-pulse{0%{opacity:var(--o,.6);transform:scale(1)}80%,100%{opacity:0;transform:scale(var(--z,2))}}
 @media (prefers-reduced-motion:reduce){.hx-h,.hx-h i::after{animation:none;transition:none}}
 @media (max-width:640px){.hx{padding:14px 8px;margin-inline:-6px}.hx-h{padding:0}.hx-key{gap:6px;padding:0 4px}.hx-key button{padding:4px 11px;font-size:.88rem}}
+
+/* 29.12.26: קבוצות שנקבעו במטה: אדום, לדון, הבראה, קטנים. לדון = כחול, הבראה = סגול, קטנים = אפור */
+.stile.lvl.ladun .nm::before{background:#2F5FA8}.stile.lvl.ladun .nm{color:#2F5FA8}
+.stile.lvl.havraa .nm::before{background:#7A4A97}.stile.lvl.havraa .nm{color:#7A4A97}
+.nav a .cnt.ladun,.tag.g-ladun{background:#E3EBF7;color:#2F5FA8}
+.nav a .cnt.havraa,.tag.g-havraa{background:#EFE6F4;color:#7A4A97}
+.nav a .cnt.small,.tag.g-small{background:#E7E7E3;color:#4A4F52}
+.tag.g-red{background:var(--bad-soft);color:var(--bad)}
+.nav a.on .cnt.ladun,.nav a.on .cnt.havraa,.nav a.on .cnt.small{background:#fff}
