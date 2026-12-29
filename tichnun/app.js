@@ -822,7 +822,7 @@
     if (k === 'grades') return (s.metrics || {}).novHas ? 'תכנון המשרד: ' + fmtN(s.metrics.novTotal) + ' תלמידים' : 'מדדי בית הספר';
     if (k === 'classes') return d.classes.length ? (sum.classes - sum.ofekClasses) + ' כיתות · ' + fmtN(sum.total) + ' תלמידים' + (sum.ofek ? ' · אופק תעסוקתי: ' + fmtN(sum.ofek) : '') : 'כיתה, מגמות ומספר תלמידים';
     if (k === 'acts') return actKeys(d).length ? actKeys(d).length + ' פעילויות נבחרו' : 'תגבורים, רכזים, עולים ועוד';
-    if (k === 'sal') { var sl = salTotals(), tf = tafEnt(); return (tf.val != null ? 'תפעולי ₪' + fmtN(tf.val) + ' · ' : '') + 'תוכניות ₪' + fmtN(sl.total) + ' · חומרים ₪' + fmtN(salMat().total) + (d.sped.now !== '' ? ' · חינוך מיוחד: ' + fmtN(d.sped.now) : ''); }
+    if (k === 'sal') { var sl = salTotals(), tf = tafEnt(); return (tf.val != null ? 'תפעולי ₪' + fmtN(tf.val) + ' · ' : '') + (SAL_RATE ? 'תוכניות ₪' + fmtN(sl.total) + ' · ' : '') + 'חומרים ₪' + fmtN(salMat().total) + (d.sped.now !== '' ? ' · חינוך מיוחד: ' + fmtN(d.sped.now) : ''); }
     if (k === 'roles') { var rl = rolesCur().length; return rl ? rl + ' בעלי תפקידים' + (d.roles ? '' : ' · מהנספח שהוגש') : 'מי ממלא.ת כל תפקיד בשנה הבאה'; }
     if (k === 'signs') { if (s.status === 'draft') return 'אחרי השליחה: ' + s.signs.items.length + ' אישורים במקביל'; var ok = s.signs.items.filter(function (x) { return x.state === 'ok'; }).length; return ok + ' מתוך ' + s.signs.items.length + ' אישורים'; }
     if (k === 'send') return s.can.act ? (s.status === 'sup' ? 'המלצה, או החזרה עם סיבה' : 'אישור או החזרה עם סיבה') : s.can.edit ? (s.missing.length ? 'חסרים ' + s.missing.length + ' פרטים' : 'מוכן לשליחה') : 'כל התכנון בעמוד אחד, להדפסה';
@@ -1697,7 +1697,7 @@
       }).join(''));
     /* כל הסלים וחינוך מיוחד (מיטל, 21.12.26: באותו דף) */
     var slt = salTotals(), taf = tafEnt();
-    h += scard(null, 'סלים וחינוך מיוחד', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(slt.total) + '</b>' +
+    h += scard(null, 'סלים וחינוך מיוחד', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות: <b>' + salAmt(slt.total) + '</b>' +
       (slt.nChg ? ' · <span class="opent">' + (slt.nChg === 1 ? 'פרק אחד שונה' : slt.nChg + ' פרקים שונו') + '</span>' : '') +
       ' · סל חומרים <b>₪' + fmtN(salMat().total) + '</b> · חינוך מיוחד: <b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b> מתוך <b>' + fmtN(sp.cap) + '</b> מותרים' +
       (spOver ? ' · <span class="tag small">חריגה של ' + fmtN(-sp.room) + '</span>' : ''),
@@ -1908,7 +1908,7 @@
       scard(null, 'כיתות ומגמות', '<b>' + fmtN(sum.classes - sum.ofekClasses) + '</b> כיתות · <b>' + fmtN(sum.total) + '</b> תלמידים' + (ofekN() ? ' · אופק תעסוקתי: <b>' + fmtN(ofekN()) + '</b>' : ''), classesTableHtml()) +
       (nm.length ? scard(null, 'בקשה לפתיחת מגמה חדשה', nm.map(function (x) { return '<b>' + esc(x.megama || '—') + '</b>'; }).join(' · '), nm.map(function (x) { return newMegReview(x); }).join('')) : '') +
       scard(null, 'פעילויות נוספות', acts.length ? '<b>' + acts.length + '</b> ' + (acts.length === 1 ? 'פעילות' : 'פעילויות') : 'לא נבחרו פעילויות', acts.map(function (a) { return actReview(a[0], d.acts[a[0]]); }).join('')) +
-      scard(null, 'סלים', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות <b>₪' + fmtN(t.total) + '</b> · סל חומרים <b>₪' + fmtN(salMat().total) + '</b>', salDetHtml()) +
+      scard(null, 'סלים', (taf.val != null ? 'סל תפעולי <b>₪' + fmtN(taf.val) + '</b> · ' : '') + 'סל תוכניות: <b>' + salAmt(t.total) + '</b> · סל חומרים <b>₪' + fmtN(salMat().total) + '</b>', salDetHtml()) +
       scard(null, 'חינוך מיוחד', '<b>' + (sp.now === '' ? '—' : fmtN(sp.now)) + '</b> מתוך <b>' + fmtN(sp.cap) + '</b> מותרים', spedHtml()) + '</div>';
   }
   /* ===== הרשת: סיכום כולל + חתימה (מיטל, 9.12.26) ===== */
@@ -1959,22 +1959,25 @@
   function normT(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   /* סל תוכניות = נוסחה בלבד (מיטל, 24.12.26 ו-27.12.26): 3,400 ₪ × מספר התלמידים, מחולק לארבעה רכיבים קבועים. לא ממלאים, לא מעדכנים ולא מאשרים */
   var SAL_PCT = [['a', 'מקצוע וחניכות', 35], ['p', 'פדגוגיה חדשנית', 25], ['t', 'ייעוצי-טיפולי', 20], ['h', 'חברתי-ערכי', 20]];
+  /* התעריף לתלמיד מוסתר (מיטל, 29.12.26): לפי מסמך ההנחיות הוא יפורסם במאי 2027. כשיתפרסם: SAL_RATE = הסכום, והסכומים חוזרים לכל המסכים */
+  var SAL_RATE = 0, SAL_LATER = 'התעריף יפורסם במאי 2027';
+  function salAmt(v) { return SAL_RATE ? money(v) : SAL_LATER; }
   function salN() { return S.sc.approvedN != null ? S.sc.approvedN : (S.sc.summary || {}).total || 0; }
   function salCurC() {
-    var ent = salN() * 3400, o = {};
+    var ent = salN() * SAL_RATE, o = {};
     SAL_PCT.forEach(function (c) { o[c[0]] = { s: ent ? Math.round(ent * c[2] / 100) : '', d: '' }; });
     return o;
   }
-  function salTotals() { var n = salN(); return { cur: salCurC(), chg: {}, nChg: 0, total: n * 3400, n: n, ent: n * 3400, stChg: false }; }
+  function salTotals() { var n = salN(); return { cur: salCurC(), chg: {}, nChg: 0, total: n * SAL_RATE, n: n, ent: n * SAL_RATE, stChg: false }; }
   function salMat() { return window.TichnunSal ? window.TichnunSal.calc(S.d.classes) : { rows: [], total: 0, month: 0 }; }
   function salStHtml(chg) { return chg ? '<span class="tag q">שונה</span>' : '<span class="muted">ללא שינוי</span>'; }
   function money(v) { return v === '' || v == null ? '—' : '₪' + fmtN(v); }
   /* טבלת סל התוכניות. edit = עם שדות לעריכה */
   function salProgTable() {
     var t = salTotals();
-    return '<div class="tablewrap"><table class="grid salfix"><thead><tr><th>רכיב</th><th class="n">אחוז מהסל</th><th class="n">סכום ל' + esc(S.me.year) + '</th></tr></thead><tbody>' +
-      SAL_PCT.map(function (c) { return '<tr><td data-l="רכיב"><b>' + c[1] + '</b></td><td data-l="אחוז מהסל" class="n">' + c[2] + '%</td><td data-l="סכום" class="n">' + money(t.cur[c[0]].s) + '</td></tr>'; }).join('') +
-      '<tr class="tot"><td>סה"כ</td><td class="n">100%</td><td class="n"><b>' + money(t.total) + '</b></td></tr></tbody></table></div>';
+    return '<div class="tablewrap"><table class="grid salfix"><thead><tr><th>רכיב</th><th class="n">אחוז מהסל</th>' + (SAL_RATE ? '<th class="n">סכום ל' + esc(S.me.year) + '</th>' : '') + '</tr></thead><tbody>' +
+      SAL_PCT.map(function (c) { return '<tr><td data-l="רכיב"><b>' + c[1] + '</b></td><td data-l="אחוז מהסל" class="n">' + c[2] + '%</td>' + (SAL_RATE ? '<td data-l="סכום" class="n">' + money(t.cur[c[0]].s) + '</td>' : '') + '</tr>'; }).join('') +
+      '<tr class="tot"><td>סה"כ</td><td class="n">100%</td>' + (SAL_RATE ? '<td class="n"><b>' + money(t.total) + '</b></td>' : '') + '</tr></tbody></table></div>' + (SAL_RATE ? '' : '<p class="hint">' + SAL_LATER + '.</p>');
   }
   function salMatHtml() {
     var m = salMat();
@@ -2032,7 +2035,7 @@
     var row = function (n, ent, ask, over) { return '<tr' + (over ? ' class="neg"' : '') + '><td data-l="הסל"><b>' + n + '</b></td><td data-l="הזכאות" class="n">' + ent + '</td><td data-l="בתכנון" class="n">' + ask + (over ? ' <span class="tag small">מעל הזכאות</span>' : '') + '</td></tr>'; };
     return '<div class="tablewrap"><table class="grid salsum"><thead><tr><th>הסל</th><th class="n">הזכאות</th><th class="n">בתכנון</th></tr></thead><tbody>' +
       row('סל תפעולי', e.val == null ? '—' : money(e.val), e.req == null ? '—' : money(e.req), e.over) +
-      row('סל תוכניות', t.ent ? money(t.ent) : '—', money(t.total), t.ent && t.total > t.ent) +
+      row('סל תוכניות', SAL_RATE ? t.ent ? money(t.ent) : '—' : SAL_LATER, SAL_RATE ? money(t.total) : '—', false) +
       row('סל חומרים מתכלים', money(m.total), money(m.total), false) + '</tbody></table></div>';
   }
   function salDetHtml() {
@@ -2044,8 +2047,8 @@
     M.innerHTML = pageHead('סלים וחינוך מיוחד', 'הסל התפעולי, סל התוכניות וסל החומרים, ומספר התלמידים בחינוך המיוחד. את החינוך המיוחד מאשר.ת המפקח.ת הטיפולי.ת.') +
       signInfo('sal') + tafHtml(ed) +
       '<div class="card"><h2>סל תוכניות להעשרה וטיפוח הלומד</h2>' +
-      '<div class="sumline"><span>תלמידים בתכנון: <b>' + fmtN(t.n) + '</b>' + '</span><span>הזכאות: <b>' + money(t.ent) + '</b> (' + fmtN(t.n) + ' × 3,400)</span></div>' +
-      '<p class="hint">הסכומים מחושבים לפי מספר התלמידים, 3,400 ₪ לתלמיד.ה. לא ממלאים כאן כלום.</p>' + salProgTable() + '</div>' +
+      '<div class="sumline"><span>תלמידים בתכנון: <b>' + fmtN(t.n) + '</b>' + '</span>' + (SAL_RATE ? '<span>הזכאות: <b>' + money(t.ent) + '</b> (' + fmtN(t.n) + ' × ' + fmtN(SAL_RATE) + ')</span>' : '') + '</div>' +
+      '<p class="hint">הסל מחושב לפי מספר התלמידים. לא ממלאים כאן כלום.</p>' + salProgTable() + '</div>' +
       '<div class="card">' + salMatHtml() + '</div>' +
       '<div class="card"><h2>חינוך מיוחד</h2><p class="hint">עד 25% מסך התכנון ל' + esc(S.me.year) + ', בלי אופק תעסוקתי. חריגה דורשת אישור ועדה.</p>' +
       '<label class="f"><span>סך הכל תלמידי חינוך מיוחד</span>' + nIn('spNow', d.sped.now) + '</label>' +
