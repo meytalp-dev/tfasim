@@ -1288,8 +1288,8 @@
   function hasSd(secs) { return !!(secs && secs.sadnaot && secs.sadnaot.rows && secs.sadnaot.rows.length); }
   function dashRow(sc, secs) {
     secs = secs || {};
-    var X = msIndex(secs.maarachot), out = [], base = '#/s/' + esc(sc.semel) + '/';
-    var cell = function (href, t, v, hint, cls) { out.push('<a class="kn' + (cls ? ' ' + cls : '') + '" href="' + base + href + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
+    var X = msIndex(secs.maarachot), out = { a: [], b: [], c: [], d: [] }, base = '#/s/' + esc(sc.semel) + '/';
+    var cell = function (href, t, v, hint, cls) { out[t === 'מגמות בירידה' || /^(sadnaot|rasmi|maarachot\/chanichut)$/.test(href) ? 'b' : href === 'aklim' ? 'c' : /^(maarachot\/menor|chosarim|tehuda)$/.test(href) ? 'd' : 'a'].push('<a class="kn' + (cls ? ' ' + cls : '') + '" href="' + base + href + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
     var tx = function (t) { return '<span class="tx">' + esc(t) + '</span>'; };
     /* תלמידים: השנה האחרונה שיש בה מספר */
     /* מיטל 15.12.26: שתי קוביות; 24.12.26: תשפ"ז ראשונה ואחריה תשפ"ו. תשפ"ז = נוכחות נובמבר (בלי קורסים), לכל בתי הספר */
@@ -1360,8 +1360,11 @@
     if (tc && tc.t) cell('tehuda', 'תהודה בית ספרית', '<span class="tq-sq"><b>' + tqFinal(tc.score, sc.pk) + '</b></span>', (pkList(sc.pk).length ? 'ציון כולל · ' + pkText(tc.score, sc.pk) : 'ציון כולל · ' + tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף') +
       (tk ? '<span class="avgline">' + tqAvg(tc.score, 'ממוצע ארצי', tk.n[0]) + tqAvg(tc.score, 'ממוצע הדומים', tk.d[0]) + '</span>' : ''));
     else if (tc) cell('tehuda', 'תהודה בית ספרית', tx('אין עדיין נתון'), '');
-    else if (secs.hatmada) out.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
-    return '<div class="knums dash">' + out.join('') + '</div>';
+    else if (secs.hatmada) out.d.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
+    /* חלוקה לקבוצות (מיטל, 29.12.26) */
+    return '<div class="dgs">' + [['a', 'תלמידים והתמדה'], ['b', 'מגמות, חניכות וגמר'], ['c', 'אקלים'], ['d', 'התנהלות בית הספר']].map(function (g) {
+      return out[g[0]].length ? '<section class="dg dg-' + g[0] + '" style="--n:' + out[g[0]].length + '"><h3>' + g[1] + '</h3><div class="knums dash">' + out[g[0]].join('') + '</div></section>' : '';
+    }).join('') + '</div>';
   }
   /* ממוצע אקלים ב-3 השנים האחרונות שיש בהן נתון. פדגוגי = "פדגוגיה" (מורים) + "חוויית הלמידה" (תלמידים), כמו בדוח הפדגוגיה של האקלים.
      רגשי-חברתי = כל שאר הממדים של מורים ותלמידים, בלי תנאים פיזיים ובלי אקלים פנימייה */
