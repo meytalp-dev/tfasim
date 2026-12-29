@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>יחידה 7 · תיק ההטמעה שלנו: צוות, תלמידים וניהול</title>
+<title>יחידה 7 · תוכנית העבודה שלנו להטמעת AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -103,7 +103,11 @@ select{font:16px var(--ff);width:210px;max-width:100%}
 .opt{border-radius:10px;text-align:start;border-color:#AEBBC6}
 .sum{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.sum .nm{color:var(--c);font-size:19px;font-weight:700}
 .stuckbtn{z-index:6}
-@media(max-width:560px){.dl{grid-template-columns:1fr}.dl dd{border:0;padding-top:0}.dl dt{padding-bottom:0}.row{grid-template-columns:1fr;gap:2px}.dots button{width:30px}}
+@media(max-width:560px){.dl{grid-template-columns:1fr}.dl dd{border:0;padding-top:0}.dl dt{padding-bottom:0}.row{grid-template-columns:1fr;gap:2px}.dots button{width:24px}}
+.pl{white-space:pre-line}.doc{overflow-wrap:anywhere}.doc h3{color:var(--a);font-size:17px;margin:14px 0 2px}.doc p{margin:2px 0}.doc .sum{padding:8px 0}
+.tw{overflow-x:auto}.doc table{width:100%;border-collapse:collapse;font-size:15px}.doc th,.doc td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}.doc th{background:#F1F5F9;overflow-wrap:normal}
+@media(max-width:560px){.dots{flex-wrap:nowrap;gap:3px}.dots button{width:auto;flex:1;min-width:0}.doc table{font-size:14px}.doc th,.doc td{padding:5px}.doc th:nth-child(2){white-space:nowrap}.pair{gap:14px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font-size:12pt;line-height:1.4}header,.bar,.nav,.np,.stuckbtn,.saved,.modal,.warn#nokey{display:none!important}.wrap{padding:0;max-width:none}.step{border:0;padding:0;margin:0}.doc .sum,.doc tr{break-inside:avoid}.doc h3{break-after:avoid}}
 </style>
 </head>
 <body>
@@ -144,14 +148,14 @@ select{font:16px var(--ff);width:210px;max-width:100%}
   var H = {};
   location.hash.replace(/^#/, "").split("&").forEach(function (kv) { var p = kv.split("="); if (p[0]) { try { H[p[0]] = decodeURIComponent(p[1] || ""); } catch (e) { H[p[0]] = ""; } } });
   var K = /^[A-Za-z0-9]{6,40}$/.test(H.k || "") ? H.k : "";
-  var T = H.t === "h" ? "h" : "k", DUE = { k: "11.1", h: "13.1" };
+  var T = H.t === "h" ? "h" : "k", DUE = { k: "18.1", h: "20.1" }, M10 = { k: "8.2", h: "10.2" };
   var L = 0;
   try { L = (H.l || localStorage.getItem("shag-lang")) === "ar" ? 1 : 0; } catch (e) { L = H.l === "ar" ? 1 : 0; }
   var $ = function (id) { return document.getElementById(id); };
   function h(x) { return String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   var X = {
-    h1: ["תיק ההטמעה שלנו: צוות, תלמידים וניהול", "ملف التطبيق الخاص بنا: الطاقم، الطلاب والإدارة"],
+    h1: ["תוכנית העבודה שלנו להטמעת AI", "خطة عملنا لتطبيق AI"],
     trk: ["שגרירי חדשנות · {t} · יחידה 7 · בקצב אישי", "سفراء الابتكار · {t} · الوحدة 7 · بوتيرة شخصية"],
     k: ["מסלול הכלים", "مسار الأدوات"], h: ["מסלול ההובלה", "مسار القيادة"],
     who: ["מה שתכתבו כאן נשמר לבד בתיק ההטמעה.", "ما تكتبونه هنا يُحفظ تلقائيًا في ملف التطبيق."],
@@ -170,34 +174,53 @@ select{font:16px var(--ff);width:210px;max-width:100%}
     s_h: ["מעדכנים מה קרה מאז", "نحدّث ما حدث منذ ذلك الحين"], s_a: ["שלוש הפעולות שלכם", "خطواتكم الثلاث"], actn: ["פעולה {i}", "الخطوة {i}"], actph: ["למשל: מפגש שיתוף פעם בחודש", "مثلًا: لقاء مشاركة مرة في الشهر"],
     trq: ["ההדרכה לצוות התקיימה?", "هل تم الإرشاد للطاقم؟"], trplan: ["התאריך שקבעתם: {d}", "التاريخ الذي حددتموه: {d}"], trn: ["כמה מורים השתתפו?", "كم معلمًا شارك؟"], trt: ["כמה מהם ניסו משהו אחריה?", "كم منهم جرّب شيئًا بعده؟"],
     trhint: ["לא יודעים כמה ניסו? שואלים בקבוצת הצוות: \"מי ניסה משהו מאז ההדרכה? סמנו לייק\".", "لا تعرفون كم جرّبوا؟ اسألوا في مجموعة الطاقم: \"من جرّب شيئًا منذ الإرشاد؟ ضعوا إعجابًا\"."], trnew: ["מתי ההדרכה תתקיים?", "متى سيتم الإرشاد؟"],
-    g1: ["1. בוחרים מה מודדים", "1. نختار ماذا نقيس"], g1one: ["1. מה מודדים", "1. ماذا نقيس"], g2: ["2. קובעים את היעד", "2. نحدد الهدف"], g3: ["3. מה עושים כדי להגיע לשם", "3. ماذا نفعل كي نصل إلى هناك"],
-    now: ["היום", "اليوم"], till: ["עד מפגש 10", "حتى اللقاء 10"], of: ["{b} מתוך {n}", "{b} من {n}"], first: ["בוחרים קודם מה מודדים", "نختار أولًا ماذا نقيس"], today: ["היום: {b}", "اليوم: {b}"],
+    g1: ["1. בוחרים מה מודדים", "1. نختار ماذا نقيس"], g1one: ["1. מה מודדים", "1. ماذا نقيس"], g2: ["2. קובעים את היעד", "2. نحدد الهدف"], 
+    now: ["היום", "اليوم"], till: ["עד מפגש 10 ({d})", "حتى اللقاء 10 ({d})"], end: ["עד סוף השנה", "حتى نهاية السنة"], lowend: ["היעד לסוף השנה צריך להיות לפחות כמו היעד למפגש 10.", "هدف نهاية السنة يجب ألا يقل عن هدف اللقاء 10."], of: ["{b} מתוך {n}", "{b} من {n}"], first: ["בוחרים קודם מה מודדים", "نختار أولًا ماذا نقيس"], today: ["היום: {b}", "اليوم: {b}"],
     nowhow: ["לא יודעים? שואלים בישיבת הצוות או בקבוצה, וסופרים כמה הרימו יד.", "لا تعرفون؟ اسألوا في اجتماع الطاقم أو في المجموعة، وعدّوا الأيدي."],
     dot: ["כל נקודה היא מורה אחד מתוך {n} שענו. ", "كل نقطة هي معلم واحد من {n} أجابوا. "], leg: ["מלא: היום. מקווקו: מה שנוסיף עד מפגש 10.", "ممتلئ: اليوم. متقطع: ما سنضيفه حتى اللقاء 10."], low: ["היעד צריך להיות גבוה מהמספר של היום.", "يجب أن يكون الهدف أعلى من الرقم الحالي."], high: ["היעד גבוה ממספר המורים שענו.", "الهدف أعلى من عدد المعلمين الذين أجابوا."],
-    act: ["פעולה אחת", "خطوة واحدة"], whoq: ["מי אחראי/ת", "من المسؤول/ة"], whohint: ["כותבים תפקיד, בלי שמות", "نكتب الوظيفة، بدون أسماء"], whoph: ["למשל: רכז/ת התקשוב ושני מורים מובילים", "مثلًا: مركّز/ة الحوسبة ومعلمان قائدان"], when: ["מתי מתחילים", "متى نبدأ"], know: ["איך נדע שהגענו:", "كيف نعرف أننا وصلنا:"],
-    mng: ["את השלב הזה ממלאים בשיחה קצרה עם המנהל/ת.", "نملأ هذه المرحلة في حديث قصير مع المدير/ة."], other: ["משהו אחר", "شيء آخر"], otherq: ["מה מודדים?", "ماذا نقيس؟"], otherph: ["משהו שאפשר לספור. למשל: דוחות שמוכנים בזמן", "شيء يمكن عدّه. مثلًا: تقارير جاهزة في الوقت"], agree: ["מה סוכם עם ההנהלה", "ما اتُّفق عليه مع الإدارة"], agph: ["למשל: 10 דקות בכל ישיבת צוות מוקדשות ל-AI", "مثلًا: 10 دقائق في كل اجتماع طاقم مخصصة لـ AI"],
-    f_h: ["עוברים על התיק ומגישים", "نراجع الملف ونسلّم"], notyet: ["עוד לא מולא", "لم يُملأ بعد"], fromto: ["מ-{a} ל-{b}", "من {a} إلى {b}"], starts: ["מתחילים ב-{d}", "نبدأ في {d}"], agreed: ["סוכם עם ההנהלה: ", "اتُّفق مع الإدارة: "],
+    whoq: ["מי אחראי/ת", "من المسؤول/ة"], whohint: ["כותבים תפקיד, בלי שמות", "نكتب الوظيفة، بدون أسماء"], whoph: ["למשל: רכז/ת התקשוב ושני מורים מובילים", "مثلًا: مركّز/ة الحوسبة ومعلمان قائدان"], when: ["מתי מתחילים", "متى نبدأ"], p_h: ["מה הבעיה שהתוכנית פותרת?", "ما المشكلة التي تحلها الخطة؟"], p_data: ["מה הצוות ענה", "ماذا أجاب الطاقم"], p_block: ["מה מעכב את המורים:", "ما الذي يعيق المعلمين:"], p_of: ["{b} מתוך {n}", "{b} من {n}"],
+    p_prob: ["מה הבעיה?", "ما المشكلة؟"], p_probph: ["למשל: חמישה מתוך 12 מורים לא משתמשים ב-AI, ומי שמשתמש עושה את זה רק בהכנה בבית", "مثلًا: خمسة من 12 معلمًا لا يستخدمون AI، ومن يستخدمه يفعل ذلك فقط في التحضير بالبيت"],
+    p_why: ["מה הסיבה?", "ما السبب؟"], p_whyh: ["לא בטוחים? שואלים שניים או שלושה מורים", "لستم متأكدين؟ اسألوا معلمَين أو ثلاثة"], p_whyph: ["למשל: אין להם זמן להכין פעילות חדשה, והם לא יודעים מה מותר לתלמידים", "مثلًا: ليس لديهم وقت لتحضير فعالية جديدة، ولا يعرفون ما المسموح للطلاب"],
+    v_h: ["מה המהלך המרכזי שלנו?", "ما خطوتنا المركزية؟"], v_prev: ["מה כבר כתבתם על הפעולות", "ما كتبتموه عن الخطوات"], v_move: ["מה עושים?", "ماذا نفعل؟"], v_moveh: ["מהלך אחד, שממשיכים איתו עד סוף השנה", "خطوة مركزية واحدة، نستمر بها حتى نهاية السنة"], v_moveph: ["למשל: שני מורים מנוסים מכינים עם מורים אחרים פעילות אחת בכל שבוע, בשעת הצוות", "مثلًا: معلمان ذوا خبرة يحضّران مع معلمين آخرين فعالية واحدة كل أسبوع، في ساعة الطاقم"],
+    v_fit: ["למה דווקא זה יפתור את הבעיה?", "لماذا ستحل هذه الخطوة المشكلة؟"], v_fitph: ["למשל: ההכנה נעשית יחד ובזמן קיים, ולכן לא צריך זמן נוסף בבית", "مثلًا: التحضير يتم معًا وفي وقت قائم، لذلك لا حاجة لوقت إضافي في البيت"],
+    v_learn: ["מה התלמידים יידעו לעשות טוב יותר, ואיך נראה את זה?", "ما الذي سيتقنه الطلاب أكثر، وكيف سنرى ذلك؟"], v_learnph: ["למשל: התלמידים יבדקו תשובה של AI מול חומר הלימוד, ויסבירו מה תיקנו ולמה", "مثلًا: يفحص الطلاب إجابة AI مقابل مادة التعليم، ويشرحون ماذا صححوا ولماذا"],
+    st_do: ["מה עושים?", "ماذا نفعل؟"], st_cls: ["באילו מקצועות ובאילו כיתות?", "في أي مواضيع وأي صفوف؟"], st_clsph: ["למשל: חשמל י\"א, אנגלית י'", "مثلًا: كهرباء الحادي عشر، إنجليزية العاشر"], st_when: ["מתי מתחילים", "متى نبدأ"], st_ev: ["איזה תוצר של תלמידים נאסוף?", "أي ناتج للطلاب سنجمع؟"], st_evh: ["תוצר אחד, בלי שמות של תלמידים", "ناتج واحد، بدون أسماء طلاب"], st_evph: ["למשל: תשובה של AI עם התיקונים וההסברים של התלמידים", "مثلًا: إجابة AI مع تصحيحات الطلاب وشروحاتهم"],
+    h_h: ["איך נלווה את המורים, ומה יעזור לנו להצליח?", "كيف نرافق المعلمين، وما الذي يساعدنا على النجاح؟"], h_sup: ["מי יושב עם המורים, מתי ולכמה זמן?", "من يجلس مع المعلمين، متى ولكم من الوقت؟"], h_supph: ["למשל: רכז/ת התקשוב ומורה מוביל/ה, 30 דקות בכל יום שלישי", "مثلًا: مركّز/ة الحوسبة ومعلم/ة قائد/ة، 30 دقيقة كل يوم ثلاثاء"], h_risk: ["מה עלול להיתקע?", "ما الذي قد يتعثر؟"], h_riskph: ["למשל: שעת הצוות מתבטלת בתקופת מבחנים", "مثلًا: تُلغى ساعة الطاقم في فترة الامتحانات"], h_then: ["ומה עושים אז?", "وماذا نفعل حينها؟"], h_thenph: ["למשל: עוברים למפגש קצר של שני מורים, ומחזירים את הקבוצה אחרי המבחנים", "مثلًا: ننتقل إلى لقاء قصير لمعلمَين، ونعيد المجموعة بعد الامتحانات"],
+    d_till: ["עד {d}", "حتى {d}"], d_why: ["הסיבה: ", "السبب: "], d_fit: ["למה זה יעזור: ", "لماذا سيساعد: "], d_then: ["מה עושים אז: ", "ماذا نفعل حينها: "], d_t: ["תוכנית עבודה להטמעת AI", "خطة عمل لتطبيق AI"], d_y: ["שנת הלימודים תשפ\"ז", "السنة الدراسية 2026-2027"], d_by: ["הוכן על ידי: {n}", "إعداد: {n}"], d_goals: ["היעדים", "الأهداف"], d_meas: ["מה מודדים", "ماذا نقيس"], d_move: ["המהלך", "الخطوة المركزية"], d_prob: ["הבעיה והסיבה", "المشكلة والسبب"], d_learn: ["מה התלמידים ילמדו", "ماذا سيتعلم الطلاب"], d_st: ["שלבי העבודה", "مراحل العمل"], d_sup: ["הליווי", "المرافقة"], d_risk: ["מה עלול להיתקע", "ما الذي قد يتعثر"], d_ev: ["תוצר תלמידים: ", "ناتج الطلاب: "], d_start: ["מתחילים ב-{d}", "نبدأ في {d}"],
+    print: ["הדפסה או שמירה כ-PDF", "طباعة أو حفظ كـ PDF"], prefilled: ["הכנסנו כאן מה שכתבתם קודם. עברו עליו והשלימו.", "أدخلنا هنا ما كتبتموه سابقًا. راجعوه وأكملوه."], added: ["היחידה התעדכנה: מהתיק שהגשתם בונים עכשיו תוכנית עבודה. כל מה שכתבתם נשמר. נשאר להשלים:", "تم تحديث الوحدة: من الملف الذي سلمتموه نبني الآن خطة عمل. كل ما كتبتموه محفوظ. بقي إكمال:"],
+    path: ["אחרי ההגשה ניפגש לשיחה אישית ונדייק יחד. אחרי האישור, התוכנית תישלח למנהל/ת ולמפקח/ת.", "بعد التسليم نلتقي في حديث شخصي وندقق معًا. بعد الموافقة، تُرسل الخطة إلى المدير/ة والمفتش/ة."],
+    know: ["איך נדע שהגענו:", "كيف نعرف أننا وصلنا:"],
+    mng: ["כדאי למלא את השלב הזה בשיחה קצרה עם המנהל/ת.", "يُفضّل ملء هذه المرحلة في حديث قصير مع المدير/ة."], other: ["משהו אחר", "شيء آخر"], otherq: ["מה מודדים?", "ماذا نقيس؟"], otherph: ["משהו שאפשר לספור. למשל: דוחות שמוכנים בזמן", "شيء يمكن عدّه. مثلًا: تقارير جاهزة في الوقت"], agree: ["מה סוכם עם ההנהלה", "ما اتُّفق عليه مع الإدارة"], agph: ["למשל: 10 דקות בכל ישיבת צוות מוקדשות ל-AI", "مثلًا: 10 دقائق في كل اجتماع طاقم مخصصة لـ AI"],
+    f_h: ["עוברים על התוכנית ומגישים", "نراجع الخطة ونسلّمها"], notyet: ["עוד לא מולא", "لم يُملأ بعد"], fromto: ["מ-{a} ל-{b}", "من {a} إلى {b}"], starts: ["מתחילים ב-{d}", "نبدأ في {d}"], agreed: ["סוכם עם ההנהלה: ", "اتُّفق مع الإدارة: "],
     fold: ["איפה שמורים החומרים?", "أين تُحفظ المواد؟"], foldh: ["לא חובה. מקום אחד לכל התוצרים, שכל הצוות מכיר", "ليس إلزاميًا. مكان واحد لكل النواتج، يعرفه كل الطاقم"], foldph: ["קישור לתיקייה המשותפת", "رابط المجلد المشترك"],
-    left: ["נשאר להשלים:", "بقي إكمال:"], send: ["הגשת התיק", "تسليم الملف"], sent: ["התיק הוגש ב-{d}. בהמשך ניפגש לשיחה אישית ונעבור עליו יחד.", "سُلّم الملف في {d}. لاحقًا سنلتقي في حديث شخصي ونراجعه معًا."], due: ["הגשה עד {d}. אפשר לתקן גם אחרי ההגשה, והתיקון נשמר לבד.", "التسليم حتى {d}. يمكن التعديل بعد التسليم أيضًا، والتعديل يُحفظ تلقائيًا."],
+    left: ["נשאר להשלים:", "بقي إكمال:"], send: ["הגשת תוכנית העבודה", "تسليم خطة العمل"], sent: ["תוכנית העבודה הוגשה ב-{d}.", "سُلّمت خطة العمل في {d}."], due: ["הגשה עד {d}. אפשר לתקן גם אחרי ההגשה, והתיקון נשמר לבד.", "التسليم حتى {d}. يمكن التعديل بعد التسليم أيضًا، والتعديل يُحفظ تلقائيًا."],
     fb: ["איך הייתה היחידה? לא חובה", "كيف كانت الوحدة؟ ليس إلزاميًا"], fbr: ["1 לא טובה · 5 מצוינת", "1 ليست جيدة · 5 ممتازة"], fbs: ["איפה נתקעתם, או מה היה חסר?", "أين علقتم، أو ماذا كان ينقص؟"], sending: ["שולחים…", "نرسل…"]
   };
   function tx(k, o) { var s = X[k][L]; Object.keys(o || {}).forEach(function (a) { s = s.split("{" + a + "}").join(o[a]); }); return s; }
-  var STEPS = [["קוראים את התיק", "نقرأ الملف"], ["מה קרה מאז", "ماذا حدث منذ ذلك الحين"], ["יעד לצוות", "هدف للطاقم"], ["יעד לתלמידים", "هدف للطلاب"], ["יעד לניהול", "هدف للإدارة"], ["התיק המלא והגשה", "الملف الكامل والتسليم"]];
-  var COL = ["var(--ink)", "var(--ink)", "var(--a)", "var(--a2)", "var(--a4)", "var(--ok)"];
+  var STEPS = [["קוראים את התיק", "نقرأ الملف"], ["מה קרה מאז", "ماذا حدث منذ ذلك الحين"], ["הבעיה", "المشكلة"], ["המהלך", "الخطوة المركزية"], ["יעד לצוות", "هدف للطاقم"], ["יעד לתלמידים", "هدف للطلاب"], ["יעד לניהול", "هدف للإدارة"],
+    ["שלב א'", "المرحلة أ"], ["שלב ב'", "المرحلة ب"], ["שלב ג'", "المرحلة ج"], ["ליווי והנהלה", "المرافقة والإدارة"], ["תוכנית העבודה והגשה", "خطة العمل والتسليم"]];
+  var COL = ["var(--ink)", "var(--ink)", "var(--a3)", "var(--a3)", "var(--a)", "var(--a2)", "var(--a4)", "var(--a)", "var(--a)", "var(--a)", "var(--a2)", "var(--ok)"], LAST = STEPS.length - 1, G0 = 4;
+  /* 29.12.26 (מיטל): היחידה היא תוכנית עבודה עד סוף השנה. שלושת השלבים: מה קורה עד מתי. {d} = תאריך מפגש 10 במסלול */
+  var STG = [
+    { t: ["עד מפגש 10 ({d})", "حتى اللقاء 10 ({d})"], h: ["קבוצה קטנה מתנסה", "مجموعة صغيرة تجرّب"], ph: ["למשל: שני מורים מעבירים את הפעילות בשתי כיתות, ונפגשים פעם בשבוע לתקן אותה", "مثلًا: معلمان يقدّمان الفعالية في صفين، ويلتقيان مرة في الأسبوع لتحسينها"] },
+    { t: ["עד אמצע אפריל", "حتى منتصف نيسان"], h: ["מתקנים ומרחיבים", "نصحّح ونوسّع"], ph: ["למשל: מתקנים לפי מה שלמדנו, ושלושה מורים נוספים מצטרפים עם מורה מלווה", "مثلًا: نصحّح وفق ما تعلمناه، وينضم ثلاثة معلمين آخرين مع معلم مرافق"] },
+    { t: ["עד סוף השנה", "حتى نهاية السنة"], h: ["הופכים את זה לקבוע", "نجعله ثابتًا"], ph: ["למשל: הפעילויות נכנסות לתוכניות ההוראה, ובכל ישיבת צוות יש 10 דקות לשיתוף", "مثلًا: تدخل الفعاليات في خطط التدريس، وفي كل اجتماع طاقم 10 دقائق للمشاركة"] }
+  ];
+  var BLOCKS = { time: ["אין זמן ללמוד את זה", "لا وقت لتعلمه"], know: ["לא יודעים מאיפה להתחיל", "لا يعرفون من أين يبدأون"], cheat: ["חשש שתלמידים יעתיקו", "قلق من أن ينسخ الطلاب"], ethics: ["שאלות של אתיקה ופרטיות", "أسئلة أخلاقية وخصوصية"], access: ["אין ציוד או גישה מתאימה", "لا توجد أجهزة أو وصول مناسب"], policy: ["לא ברור מה מותר בבית הספר", "ليس واضحًا ما المسموح في المدرسة"], noneed: ["לא רואים בזה צורך", "لا يرون حاجة لذلك"] };
   /* האפשרויות נשמרות תמיד בעברית. b = המדד בנתוני השאלון */
   var G = {
-    s: { n: ["צוות", "الطاقم"], h: ["מה ישתנה בצוות עד מפגש 10?", "ماذا سيتغير في الطاقم حتى اللقاء 10؟"], ph: ["למשל: מפגש שיתוף של 20 דקות פעם בחודש, בתוך ישיבת צוות", "مثلًا: لقاء مشاركة لمدة 20 دقيقة مرة في الشهر، ضمن اجتماع الطاقم"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
+    s: { n: ["צוות", "الطاقم"], h: ["מה ישתנה בצוות עד מפגש 10?", "ماذا سيتغير في الطاقم حتى اللقاء 10؟"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
       m: [["מורים שאומרים שבצוות משתפים ולומדים יחד על AI", "معلمون يقولون إن الطاقم يتشارك ويتعلم معًا عن AI", "share"], ["מורים שיודעים מה מותר ומה אסור בבית הספר", "معلمون يعرفون ما المسموح وما الممنوع في المدرسة", "rules"], ["מורים שמשתמשים ב-AI כל שבוע או יותר", "معلمون يستخدمون AI كل أسبوع أو أكثر", "week"]] },
-    t: { n: ["תלמידים", "الطلاب"], h: ["מה ישתנה אצל התלמידים עד מפגש 10?", "ماذا سيتغير لدى الطلاب حتى اللقاء 10؟"], ph: ["למשל: כל מורה בקבוצה המובילה מעביר/ה פעילות אחת עם AI בכיתה", "مثلًا: كل معلم/ة في المجموعة القائدة يقدّم/تقدّم فعالية واحدة مع AI في الصف"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
+    t: { n: ["תלמידים", "الطلاب"], h: ["מה ישתנה אצל התלמידים עד מפגש 10?", "ماذا سيتغير لدى الطلاب حتى اللقاء 10؟"], ev: ["אותה שאלה בשאלון הצוות, בפעם השנייה", "السؤال نفسه في استبيان الطاقم، للمرة الثانية"],
       m: [["מורים שהפעילו תלמידים עם AI בחודש האחרון", "معلمون شغّلوا طلابًا مع AI في الشهر الأخير", "cls"]] },
-    m: { n: ["ניהול", "الإدارة"], h: ["מה ישתנה בניהול עד מפגש 10?", "ماذا سيتغير في الإدارة حتى اللقاء 10؟"], ph: ["למשל: מכינים כל סיכום ישיבה עם הסקיל ממפגש 6, ובודקים אותו לפני ששולחים", "مثلًا: نُعدّ كل ملخص اجتماع بمساعدة المهارة من اللقاء 6، ونفحصه قبل الإرسال"], ev: ["סופרים כמה כאלה היו עד מפגש 10", "نعدّ كم كان منها حتى اللقاء 10"],
+    m: { n: ["ניהול", "الإدارة"], h: ["מה ישתנה בניהול עד מפגש 10?", "ماذا سيتغير في الإدارة حتى اللقاء 10؟"], ev: ["סופרים כמה כאלה היו עד מפגש 10", "نعدّ كم كان منها حتى اللقاء 10"],
       m: [["סיכומי ישיבות צוות שיוצאים באותו יום", "ملخصات اجتماعات الطاقم التي تُرسل في اليوم نفسه"], ["הודעות להורים שהוכנו בעזרת AI ונבדקו לפני שליחה", "رسائل للأهل أُعدّت بمساعدة AI وفُحصت قبل الإرسال"], ["מסמכי תכנון שההנהלה הכינה בעזרת AI", "مستندات تخطيط أعدّتها الإدارة بمساعدة AI"]] }
   };
   var STATES = [["עוד לא התחלנו", "لم نبدأ بعد"], ["התחלנו", "بدأنا"], ["סיימנו", "أنهينا"], ["ירד מהתוכנית", "أُزيلت من الخطة"]];
 
-  var LS = "tik-s7-" + (K || "local"), st = {}, chap = {}, base = null, ready = !K, cur = 0;
+  var LS = "tik-s7-" + (K || "local"), st = {}, chap = {}, base = null, ready = !K, got = false, cur = 0;
   try { st = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) {}
-  cur = Math.max(0, Math.min(5, (+H.p || +st._p || 1) - 1));
+  cur = Math.max(0, Math.min(LAST, (+H.p || (st._v === 2 ? +st._p : 0) || 1) - 1));
   function val(k) { return String(st[k] == null ? "" : st[k]).trim(); }
   function iso(x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x); return m ? +m[3] + "." + +m[2] + "." + m[1].slice(2) : x; }
   function store() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} }
@@ -229,7 +252,7 @@ select{font:16px var(--ff);width:210px;max-width:100%}
     var b = now(g), goal = +val(g + "_goal") || 0, N = base && auto(g) !== null ? base.n : 0, n = N || Math.min(Math.max(goal, b || 0), 60), s = "";
     if (b === null) return "";
     for (var i = 0; i < n; i++) s += '<i class="' + (i < b ? "n" : i < goal ? "g" : "") + '"></i>';
-    var msg = goal > b ? (N && goal > N ? tx("high") : tx("leg")) : val(g + "_goal") !== "" ? tx("low") : "";
+    var msg = goal > b && val(g + "_end") !== "" && +val(g + "_end") < goal ? tx("lowend") : goal > b ? (N && goal > N ? tx("high") : tx("leg")) : val(g + "_goal") !== "" ? tx("low") : "";
     return '<div class="pd" aria-hidden="true">' + s + '</div><div class="leg">' + (N ? tx("dot", { n: N }) : "") + msg + "</div>";
   }
 
@@ -268,45 +291,77 @@ select{font:16px var(--ff);width:210px;max-width:100%}
     if (a !== null) s += '<div><label class="f">' + tx("now") + pre() + '</label><div class="today">' + tx("of", { b: a, n: base.n }) + "</div></div>";
     else if (g === "s" && !meas(g)) s += '<div><label class="f">' + tx("now") + '</label><div class="today">' + tx("first") + "</div></div>";
     else s += num(g + "_now", tx("now"));
-    s += num(g + "_goal", tx("till")) + "</div>" + (a === null && g !== "m" && meas(g) ? '<p class="leg">' + tx("nowhow") + "</p>" : "") + '<div id="pd" aria-live="polite">' + dots(g) + "</div>";
-    s += "<h3>" + tx("g3") + "</h3>" + field(g + "_act", tx("act"), "", d.ph[L], 1) + field(g + "_who", tx("whoq"), tx("whohint"), tx("whoph")) + date(g + "_when", tx("when"));
-    if (g === "m") s += field("m_agree", tx("agree"), "", tx("agph"), 1);
+    s += num(g + "_goal", tx("till", { d: M10[T] })) + num(g + "_end", tx("end")) + "</div>" + (a === null && g !== "m" && meas(g) ? '<p class="leg">' + tx("nowhow") + "</p>" : "") + '<div id="pd" aria-live="polite">' + dots(g) + "</div>";
     return s + '<p style="margin-top:16px"><b>' + tx("know") + "</b> " + d.ev[L] + "</p>";
   }
-  function goalOk(g) {
-    var b = now(g);
-    return !!mname(g) && b !== null && +val(g + "_goal") > b && !!val(g + "_act") && !!val(g + "_who") && !!val(g + "_when") && (g !== "m" || !!val("m_agree"));
+  /* 29.12.26: שדות התוכנית (p_, v_, st1_..st3_, h_, *_end, plan_sub) נשמרים בעמודת ה-JSON ומוצגים באדווה, בלי עמודות חדשות בגיליון */
+  var PRE = { v_move: "s_act", st1_do: "t_act", st1_who: "t_who", st1_when: "t_when", h_sup: "s_who" };
+  function prefill() { if (!got || st._v === 2) return; Object.keys(PRE).forEach(function (k) { if (!val(k) && val(PRE[k])) st[k] = val(PRE[k]); }); st._v = 2; }
+  function preNote(keys) { return keys.some(function (k) { return PRE[k] && val(k) && val(k) === val(PRE[k]); }) ? '<p class="tip">' + tx("prefilled") + "</p>" : ""; }
+  function vProb() {
+    var c3 = chap["3"] || {}, c2 = chap["2"] || {}, c5 = chap["5"] || {}, nd = c5.needt || c3.needt || c2.needt || c2.need, s = "<h2>" + tx("p_h") + "</h2>";
+    if (base) s += "<h3>" + tx("p_data") + "</h3><p>" + tx("basetxt", { n: base.n, w: base.week, c: base.cls, r: base.rules, s: base.share }) + "</p>";
+    if (base && base.block && base.block.length) s += "<p><b>" + tx("p_block") + "</b></p><ul>" + base.block.map(function (b) { return "<li>" + BLOCKS[b[0]][L] + ": " + tx("p_of", { b: b[1], n: base.bn }) + "</li>"; }).join("") + "</ul>";
+    if (nd) s += '<div class="mine"><b>' + tx("need") + "</b>" + h(nd) + "</div>";
+    return s + field("p_prob", tx("p_prob"), "", tx("p_probph"), 1) + field("p_why", tx("p_why"), tx("p_whyh"), tx("p_whyph"), 1);
   }
+  function vMove() {
+    var a = [1, 2, 3].map(function (i) { return val("act" + i); }).filter(String);
+    return "<h2>" + tx("v_h") + "</h2>" + (a.length ? '<details class="more"><summary>' + tx("v_prev") + "</summary><ol>" + a.map(function (x) { return "<li>" + h(x) + "</li>"; }).join("") + "</ol></details>" : "") + preNote(["v_move"]) +
+      field("v_move", tx("v_move"), tx("v_moveh"), tx("v_moveph"), 1) + field("v_fit", tx("v_fit"), "", tx("v_fitph"), 1) + field("v_learn", tx("v_learn"), "", tx("v_learnph"), 1);
+  }
+  function stT(i) { return STG[i].t[L].replace("{d}", M10[T]); }
+  function vStage(i) {
+    var p = "st" + (i + 1) + "_";
+    return "<h2>" + STEPS[G0 + 3 + i][L] + ": " + STG[i].h[L] + "</h2><p>" + stT(i) + "</p>" + preNote([p + "do", p + "who"]) + field(p + "do", tx("st_do"), "", STG[i].ph[L], 1) + field(p + "cls", tx("st_cls"), "", tx("st_clsph")) +
+      field(p + "who", tx("whoq"), tx("whohint"), tx("whoph")) + (i ? "" : date(p + "when", tx("st_when"))) + field(p + "ev", tx("st_ev"), tx("st_evh"), tx("st_evph"));
+  }
+  function vHelp() {
+    return "<h2>" + tx("h_h") + "</h2>" + '<p class="tip">' + tx("mng") + "</p>" + preNote(["h_sup"]) + field("h_sup", tx("h_sup"), tx("whohint"), tx("h_supph")) + field("h_risk", tx("h_risk"), "", tx("h_riskph")) + field("h_then", tx("h_then"), "", tx("h_thenph")) + field("m_agree", tx("agree"), "", tx("agph"), 1);
+  }
+  function goalOk(g) { var b = now(g); return !!mname(g) && b !== null && +val(g + "_goal") > b && val(g + "_end") !== "" && +val(g + "_end") >= +val(g + "_goal"); }
+  function all(keys) { return keys.every(function (k) { return !!val(k); }); }
   function missing() {
     var m = [];
     if (!val("ok")) m.push(0);
     if (!val("trheld") || [1, 2, 3].some(function (i) { return val("act" + i) && !val("state" + i); })) m.push(1);
-    ["s", "t", "m"].forEach(function (g, i) { if (!goalOk(g)) m.push(i + 2); });
+    if (!all(["p_prob", "p_why"])) m.push(2);
+    if (!all(["v_move", "v_fit", "v_learn"])) m.push(3);
+    ["s", "t", "m"].forEach(function (g, i) { if (!goalOk(g)) m.push(G0 + i); });
+    [1, 2, 3].forEach(function (n) { var p = "st" + n + "_"; if (!all([p + "do", p + "cls", p + "who", p + "ev"].concat(n === 1 ? [p + "when"] : []))) m.push(G0 + 2 + n); });
+    if (!all(["h_sup", "h_risk", "h_then", "m_agree"])) m.push(10);
     return m;
   }
-  function vFull() {
-    var miss = missing();
-    return "<h2>" + tx("f_h") + "</h2>" + ["s", "t", "m"].map(function (g, i) {
-      var b = now(g), ok = mname(g) && b !== null && val(g + "_goal");
-      return '<div class="sum" style="--c:' + COL[i + 2] + '"><div class="nm">' + G[g].n[L] + "</div>" + (ok ? "<b>" + h(mname(g)) + ": " + tx("fromto", { a: b, b: h(val(g + "_goal")) }) + "</b><br>" + h(val(g + "_act")) + '<div class="leg">' + h(val(g + "_who")) + (val(g + "_when") ? " · " + tx("starts", { d: iso(val(g + "_when")) }) : "") + "</div>" : '<span class="leg">' + tx("notyet") + "</span>") +
-        (g === "m" && val("m_agree") ? tx("agreed") + h(val("m_agree")) : "") + "</div>"; }).join("") +
-      field("folder", tx("fold"), tx("foldh"), tx("foldph")) +
-      (miss.length ? '<div class="warn"><b>' + tx("left") + '</b><div class="opts">' + miss.map(function (i) { return '<button type="button" class="opt" data-n="' + i + '">' + STEPS[i][L] + "</button>"; }).join("") + "</div></div>"
-        : '<button type="button" class="btn ok" id="submit" style="margin-inline:0">' + tx("send") + "</button>") +
-      '<p class="sub" role="status">' + (val("submitted") ? tx("sent", { d: h(val("submitted")) }) : "") + '</p><p class="leg">' + tx("due", { d: DUE[T] }) + "</p>" +
-      '<details class="more"' + (val("submitted") ? " open" : "") + "><summary>" + tx("fb") + "</summary><p>" + tx("fbr") + "</p>" + opts("fb_rate", ["1", "2", "3", "4", "5"].map(function (x) { return [x, x]; })) + field("fb_stuck", tx("fbs"), "", "", 1) + "</details>";
+  /* המסמך עצמו: מה שהמנהל/ת והמפקח/ת מקבלים, וגם מה שמודפס */
+  function vDoc() {
+    var e = '<span class="leg">' + tx("notyet") + "</span>", v = function (k) { return val(k) ? '<span class="pl">' + h(val(k)) + "</span>" : e; }, sec = function (k, x) { return "<h3>" + tx(k) + "</h3>" + x; };
+    return '<article class="doc"><h2>' + tx("d_t") + (H.sc ? " · " + h(H.sc) : "") + '</h2><p class="leg">' + tx("d_y") + (H.n ? " · " + tx("d_by", { n: h(H.n) }) : "") + "</p>" +
+      sec("d_prob", "<p>" + v("p_prob") + "</p><p><b>" + tx("d_why") + "</b>" + v("p_why") + "</p>") + sec("d_move", "<p>" + v("v_move") + "</p><p><b>" + tx("d_fit") + "</b>" + v("v_fit") + "</p>") + sec("d_learn", "<p>" + v("v_learn") + "</p>") +
+      sec("d_goals", '<div class="tw"><table><thead><tr><th>' + tx("d_meas") + "</th><th>" + tx("now") + "</th><th>" + tx("d_till", { d: M10[T] + ".27" }) + "</th><th>" + tx("end") + "</th></tr></thead><tbody>" + ["s", "t", "m"].map(function (g) { var b = now(g); return "<tr><td><b>" + G[g].n[L] + ":</b> " + (mname(g) ? h(mname(g)) : e) + "</td><td>" + (b === null ? "" : b) + "</td><td>" + h(val(g + "_goal")) + "</td><td>" + h(val(g + "_end")) + "</td></tr>"; }).join("") + "</tbody></table></div>") +
+      sec("d_st", STG.map(function (x, i) { var p = "st" + (i + 1) + "_"; return '<div class="sum"><b>' + (i ? stT(i) : tx("d_till", { d: M10[T] + ".27" })) + ": " + x.h[L] + "</b><br>" + v(p + "do") + '<div class="leg">' + [val(p + "cls"), val(p + "who"), val(p + "when") ? tx("d_start", { d: iso(val(p + "when")) }) : ""].filter(String).map(h).join(" · ") + "</div>" + (val(p + "ev") ? '<div class="leg">' + tx("d_ev") + h(val(p + "ev")) + "</div>" : "") + "</div>"; }).join("")) +
+      sec("d_sup", "<p>" + v("h_sup") + "</p>") + sec("d_risk", "<p>" + v("h_risk") + "</p><p><b>" + tx("d_then") + "</b>" + v("h_then") + "</p>") + sec("agree", "<p>" + v("m_agree") + "</p>") + "</article>";
   }
-  var V = [vRead, vSince, function () { return vGoal("s"); }, function () { return vGoal("t"); }, function () { return vGoal("m"); }, vFull];
+  function vFull() {
+    var miss = missing(), old = val("submitted") && !val("plan_sub");
+    return '<h2 class="np">' + tx("f_h") + "</h2>" + vDoc() + '<div class="np">' +
+      field("folder", tx("fold"), tx("foldh"), tx("foldph")) +
+      (miss.length ? '<div class="' + (old ? "tip" : "warn") + '"><b>' + tx(old ? "added" : "left") + '</b><div class="opts">' + miss.map(function (i) { return '<button type="button" class="opt" data-n="' + i + '">' + STEPS[i][L] + "</button>"; }).join("") + "</div></div>"
+        : '<button type="button" class="btn ok" id="submit" style="margin-inline:0">' + tx("send") + "</button> ") +
+      '<button type="button" class="btn ghost" id="print">' + tx("print") + "</button>" +
+      '<p class="sub" role="status">' + (val("plan_sub") ? tx("sent", { d: h(val("plan_sub")) }) : "") + "</p><p>" + tx("path") + '</p><p class="leg">' + tx("due", { d: DUE[T] }) + "</p>" +
+      '<details class="more"' + (val("plan_sub") ? " open" : "") + "><summary>" + tx("fb") + "</summary><p>" + tx("fbr") + "</p>" + opts("fb_rate", ["1", "2", "3", "4", "5"].map(function (x) { return [x, x]; })) + field("fb_stuck", tx("fbs"), "", "", 1) + "</details></div>";
+  }
+  var V = [vRead, vSince, vProb, vMove, function () { return vGoal("s"); }, function () { return vGoal("t"); }, function () { return vGoal("m"); }, function () { return vStage(0); }, function () { return vStage(1); }, function () { return vStage(2); }, vHelp, vFull];
 
   function draw(top) {
     $("m").innerHTML = '<section class="step" style="--c:' + COL[cur] + '">' + V[cur]() + "</section>";
-    $("pos").innerHTML = tx("pos", { n: cur + 1, m: 6, t: STEPS[cur][L] });
+    $("pos").innerHTML = tx("pos", { n: cur + 1, m: STEPS.length, t: STEPS[cur][L] });
     $("dots").innerHTML = STEPS.map(function (s, i) { return '<button type="button" data-n="' + i + '" aria-label="' + s[L] + '" class="' + (i === cur ? "cur" : i < cur ? "done" : "") + '"></button>'; }).join("");
-    $("prev").style.visibility = cur ? "visible" : "hidden"; $("next").hidden = $("topNext").hidden = cur === 5;
+    $("prev").style.visibility = cur ? "visible" : "hidden"; $("next").hidden = $("topNext").hidden = cur === LAST;
     if (top) window.scrollTo(0, 0);
   }
   function go(n) {
-    cur = Math.max(0, Math.min(5, n)); st._p = cur + 1; store(); push(); draw(true);
+    cur = Math.max(0, Math.min(LAST, n)); st._p = cur + 1; store(); push(); draw(true);
     history.replaceState(null, "", (location.hash.replace(/&?p=\d+/, "") || "#") + "&p=" + (cur + 1));
   }
   function shell() {
@@ -332,11 +387,12 @@ select{font:16px var(--ff);width:210px;max-width:100%}
       var same = document.querySelector('[data-o="' + k + '"][aria-pressed=true]'); if (same) same.focus({ preventScroll: true });
       if (k === "fb_rate") post({ kind: "feedback", track: T, s: S, cid: cid(), value: { rate: b.dataset.v, good: "", change: val("fb_stuck") } }).catch(function () {});
     } else if (b.id === "submit") submit();
+    else if (b.id === "print") window.print();
   });
   document.addEventListener("input", function (e) {
     var k = e.target.dataset && e.target.dataset.k; if (!k) return;
     st[k] = e.target.value; snap(); save();
-    if ($("pd")) $("pd").innerHTML = dots(["s", "t", "m"][cur - 2]);
+    if ($("pd")) { $("pd").innerHTML = dots(["s", "t", "m"][cur - G0]); }
   });
   /* המספר של היום נשמר גם כשהוא מהשאלון, כדי שבמפגש 10 תהיה השוואה לאותה נקודה */
   function snap() {
@@ -347,7 +403,7 @@ select{font:16px var(--ff);width:210px;max-width:100%}
   function rid() { var a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", r = crypto.getRandomValues(new Uint8Array(32)), s = ""; for (var i = 0; i < 32; i++) s += a[r[i] % a.length]; return s; }
   function relay(o) { var id = rid(); o.id = id; return post(o).then(function () { return fetch(RELAY + "?src=shaglive&id=" + id, { mode: "no-cors" }); }); }
   function submit() {
-    var d = new Date(); st.submitted = d.getDate() + "." + (d.getMonth() + 1); snap(); save();
+    var d = new Date(); st.submitted = st.plan_sub = d.getDate() + "." + (d.getMonth() + 1); snap(); save();
     push().then(function () { if (K) return relay({ kind: "submit", track: T, s: S, k: K, name: H.n || "", school: H.sc || "", value: st }); }).catch(function () {});
     draw();
   }
@@ -367,9 +423,9 @@ select{font:16px var(--ff);width:210px;max-width:100%}
   shell();
   if (K) {
     var p1 = get(API + "?api=tik&k=" + encodeURIComponent(K)).then(function (d) {
-      chap = (d && d.s) || {};
+      chap = (d && d.s) || {}; got = true;
       var mine = chap["7"] || {};
-      Object.keys(mine).forEach(function (k) { if (k !== "_p" && (st[k] === undefined || st[k] === "")) st[k] = mine[k]; });
+      Object.keys(mine).forEach(function (k) { if (k !== "_p" && (k !== "_v" || mine._v === 2) && (st[k] === undefined || st[k] === "")) st[k] = mine[k]; });
       [1, 2, 3].forEach(function (i) { ["5", "3", "2"].forEach(function (n) { var x = chap[n] && chap[n]["act" + i]; if (!val("act" + i) && x) st["act" + i] = x; }); });
     }).catch(function () {});
     var p2 = get(MIPUI + "?action=me&k=" + encodeURIComponent(K)).then(function (me) {
@@ -378,14 +434,16 @@ select{font:16px var(--ff);width:210px;max-width:100%}
         var a = ((r && r.rows) || []).filter(function (x) { return !x.test; }), c = function (f) { return a.filter(f).length; };
         if (a.length < MIN) return;
         base = { n: a.length, week: c(function (x) { return x.freq === "week" || x.freq === "day"; }), cls: c(function (x) { return /^c[123]$/.test(x["class"]); }), rules: c(function (x) { return x.r3 >= 4; }), share: c(function (x) { return x.sc2 >= 4; }) };
+        var bk = Object.keys(BLOCKS).map(function (k) { return [k, c(function (x) { return (x.block || []).indexOf(k) > -1; })]; }).filter(function (x) { return x[1] > 1; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 3);
+        base.block = bk; base.bn = a.length;
       });
     }).catch(function () {});
     Promise.all([p1, p2]).then(function () {
       /* אחרי ההגשה נקודת הפתיחה קפואה: תשובות חדשות לשאלון לא מזיזות אותה */
       var B = ["n", "week", "cls", "rules", "share"];
-      if (val("submitted") && val("b_n")) { base = {}; B.forEach(function (k) { base[k] = +val("b_" + k) || 0; }); }
+      if (val("submitted") && val("b_n")) { base = { block: base && base.block, bn: base && base.bn }; B.forEach(function (k) { base[k] = +val("b_" + k) || 0; }); }
       else if (base) B.forEach(function (k) { st["b_" + k] = String(base[k]); });
-      ready = true; store();
+      prefill(); ready = true; store();
       /* לא מציירים מחדש באמצע הקלדה */
       var f = document.activeElement; if (!(f && f.dataset && f.dataset.k)) draw(); else f.addEventListener("blur", function () { draw(); }, { once: true });
     });
