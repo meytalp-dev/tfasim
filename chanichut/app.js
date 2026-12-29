@@ -751,6 +751,18 @@ window.startApp = function (R) {
   }
   /* הגשה נועלת את המגמה כולה, גם כיתה שעוד לא דווחה: לפני ההגשה מפרטים את הכיתות ומזהירים על כיתה בלי אף סימון (תלונת אנרג'י טק, 5.11.26) */
   const mgClsTxt = m => { const by = {}; active().filter(s => s.mg === m).forEach(s => (by[s.cls] = by[s.cls] || []).push(s)); const cls = Object.keys(by).sort(), none = cls.filter(c => !by[c].some(s => Object.values(ATT[s.id]).some(Boolean))); return `כיתות במגמה: ${cls.join(', ')}.${none.length ? ` אין אף סימון ב: ${none.join(', ')}, וגם זה יינעל.` : ''}`; };
+  /* אין שליחת דיווח בלי שעות (מיטל 29.12.26), בימים קבועים ובימים לא קבועים. חוסמים:
+     (1) יום עם ✓ ו-0 שעות, בכל שיבוץ; (2) מגמה שיש בה משובצים ואין בה אף סימון בחודש. ✗ והיעדרות באישור לא דורשים שעות */
+  const noHrsRows = mgs => allPlaces(active().filter(s => mgs.includes(s.mg))).filter(s => s.emp && !hoursOf(s).manual).map(s => ({ s, ds: dates(s).filter(d => present(ATT[s.id][d]) && !(dayHours(s, d, TIMES[s.id], HRS[s.id]) > 0)) })).filter(x => x.ds.length);
+  const emptyMgs = mgs => mgs.filter(m => { const l = allPlaces(active().filter(s => s.mg === m)); return l.some(s => s.emp) && !l.some(s => hoursOf(s).h > 0 || Object.values(ATT[s.id]).some(v => v && v !== 'n')); });
+  const subBlocked = mgs => noHrsRows(mgs).length > 0 || emptyMgs(mgs).length > 0;
+  function noHrsSpec(mgs) {
+    return { key: 'nohrs', title: () => 'אי אפשר לשלוח דיווח בלי שעות', html: () => { const L = noHrsRows(mgs), E = emptyMgs(mgs);
+      return `<div class="sub-card">${E.length ? `<p class="hrs-alert">${ic('cal')}<span>יש תלמידים משובצים, ואין אף סימון נוכחות ב${esc(MONTH.name)}:</span></p><p><b>${E.map(esc).join(', ')}</b></p><p class="hint">מסמנים ✓ או ✗ במסך הנוכחות. לימים לא קבועים: "הוספת יום עבודה".</p>` : ''}
+        ${L.length ? `<p class="hrs-alert">${ic('cal')}<span>יש ימים עם ✓ בלי שעות. לוחצים על השם וממלאים שעות.</span></p><div class="rows">${L.map(({ s, ds }) => `<button class="rowbtn" data-nh="${esc(s.id)}">${ic('user')}<b>${esc(s.name)}</b><span class="rtag"><em class="tag no">${ds.map(d => d + '.' + MONTH.m).join(', ')}</em></span>${chev}</button>`).join('')}</div>` : ''}
+        ${L.length || E.length ? '' : '<p>השעות הושלמו. אפשר לחזור ולשלוח את הדיווח.</p>'}</div>`; },
+      bind: el => { el.onclick = e => { const b = e.target.closest('[data-nh]'); if (!b) return; const x = noHrsRows(mgs).find(r => r.s.id === b.dataset.nh); if (x) openSub(notesSpec(x.s)); }; } };
+  }
   /* אחרי כל שינוי נוכחות — מכל מסלול — השלב בפירמידה מחושב מחדש */
   const afterAtt = () => { STU.forEach(s => { s.stage = stageOf(s); }); renderStuList(); renderRoster(); renderOverview(); renderChkStu(); refreshSub(); };
   /* משיכת מה שהמנטורים סימנו בקישור שלהם (Mentor.pull): נוכחות רק לימים שלא סומנו כאן ולמגמה שלא הוגשה; משוב המעסיק לטופס 5/6 אם עוד לא מולא */
@@ -790,6 +802,7 @@ window.startApp = function (R) {
     if (!canEdit()) return;
     if (e.target.closest('[data-act="submit"]')) {
       const mgs = [...new Set(shown.map(s => s.mg))].filter(m => !SUBMITTED[m]); if (!mgs.length) return;
+      if (subBlocked(mgs)) return openSub(noHrsSpec(mgs));
       const parts = mgs.map(m => { const l = active().filter(s => s.mg === m), miss = allPlaces(l).reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0); return `${m}: ${l.length} תלמידים${miss ? `, ${miss} ימים עוד לא סומנו` : ', הכול מסומן'}\n${mgClsTxt(m)}`; });
       if (!confirm(`להגיש את נוכחות ${MONTH.name} של כל המגמה?\n\n${parts.join('\n')}\n\nאחרי ההגשה החודש נעול.`)) return;
       mgs.forEach(m => SUBMITTED[m] = true); afterAtt(); toast('הדיווח של ' + mgs.join(', ') + ' ל' + MONTH.name + ' נשלח'); return;
@@ -2104,8 +2117,9 @@ window.startApp = function (R) {
       if (cmdQ(t) || /הגשתי|הגשנו/.test(t)) return show(mg ? `<p><b>${esc(mg)}</b> ${SUBMITTED[mg] ? 'כבר הוגשה' : 'עדיין לא הוגשה'} ל${esc(MONTH.name)}.</p>` : `<p>עדיין לא הוגשו ל${esc(MONTH.name)}: ${MGS.filter(m => !SUBMITTED[m]).map(esc).join(', ') || 'אין, הכול הוגש'}.</p>`, null);
       if (!mg) return show(`<p>איזו מגמה להגיש? למשל: הגש את הנוכחות של ${esc(MGS[0])}.</p>`, null);
       if (SUBMITTED[mg]) return show(`<p>${esc(mg)} כבר הוגשה ל${esc(MONTH.name)}.</p>`, null);
+      if (subBlocked([mg])) { const nl = [...new Map(noHrsRows([mg]).map(x => [sidOf(x.s), x.s])).entries()]; return show(`<p>אי אפשר לשלוח דיווח בלי שעות.</p>${nl.length ? `<p>יש ימים עם ✓ בלי שעות:</p><ul>${nl.map(([id, s]) => `<li><a href="#" data-open="${esc(id)}">${esc(s.name)}</a></li>`).join('')}</ul>` : `<p>יש תלמידים משובצים, ואין אף סימון נוכחות ב${esc(MONTH.name)}. <a href="#att">למסך הדיווח</a></p>`}`, null); }
       const l = active().filter(s => s.mg === mg), miss = l.reduce((n, s) => n + dates(s).filter(d => d <= MONTH.today && !ATT[s.id][d]).length, 0);
-      return show(`<p>להגיש את נוכחות <b>${esc(mg)}</b> ל${esc(MONTH.name)}? ${l.length} תלמידים${miss ? `, <b>${miss} ימים עדיין לא סומנו</b>` : ', הכול מסומן'}. ${esc(mgClsTxt(mg))} אחרי ההגשה החודש נעול.</p>`, () => { SUBMITTED[mg] = true; afterAtt(); return 'נוכחות ' + mg + ' הוגשה'; });
+      return show(`<p>להגיש את נוכחות <b>${esc(mg)}</b> ל${esc(MONTH.name)}? ${l.length} תלמידים${miss ? `, <b>${miss} ימים עדיין לא סומנו</b>` : ', הכול מסומן'}. ${esc(mgClsTxt(mg))} אחרי ההגשה החודש נעול.</p>`, () => { if (subBlocked([mg])) return 'לא נשלח: חסרות שעות'; SUBMITTED[mg] = true; afterAtt(); return 'נוכחות ' + mg + ' הוגשה'; });
     }
     if (who) {
       const tik = `<a href="#" data-open="${who.id}">לתיק</a>`;

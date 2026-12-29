@@ -391,7 +391,8 @@
       const band = k => R.filter(x => lvl(empPct(x)) === k).length, unrep = L.filter(x => !x.rep && !notIn(x)).length;
       $('natTag').innerHTML = `· ${monTag()}`;
       $('natMonths').innerHTML = monBar();
-      { const G = gapLists(); $('natGap').innerHTML = G.off.length || G.idle.length ? `<button class="nat-gap" data-act="gap">${ic('building')}<span><b>בתי ספר שלא הופעלו או לא שיבצו</b><small>${G.off.length} לא הופעלו · ${G.idle.length} הופעלו ולא שיבצו אף תלמיד.ה</small></span><small class="kpi-go">לרשימה ${chev}</small></button>` : ''; }
+      { const G = gapLists(); $('natGap').innerHTML = G.off.length || G.idle.length ? `<button class="nat-gap" data-act="gap">${ic('building')}<span><b>בתי ספר שלא הופעלו או לא שיבצו</b><small>${G.off.length} לא הופעלו · ${G.idle.length} הופעלו ולא שיבצו אף תלמיד.ה</small></span><small class="kpi-go">לרשימה ${chev}</small></button>` : '';
+        const nh = noHrsList(); if (nh.length) $('natGap').innerHTML += `<button class="nat-gap" data-act="nohrs">${ic('cal')}<span><b>לא דיווחו שעות ב${esc(mLbl(F.mon))}</b><small>${nh.length} בתי ספר</small></span><small class="kpi-go">לרשימה ${chev}</small></button>`; }
       $('natHome').innerHTML =`<div class="nh-card nh-hero"><h3>תעסוקה בחניכות</h3><b class="nh-big">${pc(empPct(A))}</b><p>${A.w == null ? 'אף בית ספר טרם דיווח' : `<b>${heb(A.w)}</b> מועסקים מתוך <b>${heb(A.nRep)}</b> לומדים`}</p><p class="nh-cov">${covTxt(A)}</p>${P && P.rep1 ? `<small class="kd">${dl(empPct(A), empPct(P), ' נק׳')} מול ${esc(mLbl(F.cmp))}</small>` : ''}</div>
       <div class="nh-card"><h3>התעסוקה לפי חודש</h3><div class="nh-cols">${months.map(r => { const p = empPct(r.A); return `<button class="nh-col ${p == null ? 'none' : ''} ${r.m === EXT ? 'ext' : ''} ${r.m === F.mon ? 'cur' : ''}" data-mon="${r.m}" data-tip="${esc(mLbl(r.m))}: ${p == null ? 'טרם דיווח' : `${heb(r.A.w)} מתוך ${heb(r.A.nRep)} מועסקים · ${covTxt(r.A)}`}"><b>${p == null ? '—' : p + '%'}</b><i style="height:${p == null ? 2 : Math.max(2, Math.round(p / maxP * 110))}px"></i><span>${esc(mLbl(r.m))}<small>${r.m === EXT ? 'דיווח חיצוני' : r.m === NOW ? OPEN_T : r.A.rule ? RULE_T : `${r.A.rep} מתוך ${r.A.cnt} דיווחו`}</small></span></button>`; }).join('')}</div><div class="nh-cmp noprint">${cmpBar()}</div></div>
       <div class="nh-card nh-tl"><h3>רמזור בתי הספר</h3><div class="tl">${BANDS.map(([k, l]) => `<button class="tl-l ${k}" data-band="${k}"><b>${band(k)}</b><span>${l}</span></button>`).join('')}<button class="tl-l x tl-x" data-band="x"><b>${unrep}</b><span>${NOREP()}</span></button></div></div>`;
@@ -634,7 +635,16 @@
           part('idle', 'הופעלו ולא שיבצו אף תלמיד.ה', G.idle, ['תלמידים', x => dash(x.n)], 'בכל בית ספר שהופעל יש לפחות תלמיד.ה משובץ.ת אחד.ת'),
         bind: el => { el.onclick = e => { const c = e.target.closest('[data-act="copy-gap"]'); if (c) return copyList(G[c.dataset.g].map(x => x.name)); const s = e.target.closest('[data-natsch]'); if (s) openSub(natSchoolSpec(s.dataset.natsch)); }; } };
     }
-    $('natGap').onclick = e => { if (e.target.closest('[data-act="gap"]')) openSub(natGapSpec()); };
+    /* מי לא דיווח שעות בחודש שנבחר (מיטל 29.12.26): כל בתי הספר שבחניכות בלי אף שעה מדווחת, גם מי שהגיש או לא הופעל. לפי מפקח.ת */
+    const noHrsList = () => !isRule(F.mon) ? [] : rows(F.mon).filter(x => !notIn(x) && !hasH15(x)).sort((a, b) => (a.sup || 'ת').localeCompare(b.sup || 'ת', 'he') || a.name.localeCompare(b.name, 'he'));
+    function natNoHrsSpec() {
+      const why = x => x.state === 'pending' || x.state === 'none' ? 'לא הופעל' : x.state === 'done' ? 'הוגש בלי שעות' : x.hrs && x.hrs.n ? 'יש משובצים, בלי שעות' : 'אין משובצים';
+      const cols = [['בית ספר', x => `<button class="name" data-natsch="${esc(x.name)}">${esc(x.name)}</button>`], ['מפקח.ת פדגוגי.ת', x => esc(x.sup || '—')], ['רשת', x => esc(x.net || '—')], ['תלמידים', x => dash(x.n)], ['משובצים כיום', x => dash(x.hrs ? x.hrs.n : null)], ['מצב', why]];
+      return { title: 'בתי ספר שלא דיווחו שעות',
+        html: () => { const l = noHrsList(); return `<div class="nat-sch-head"><p class="nat-sch-mon">${l.length} בתי ספר · ${monTag()}</p><div class="emp-b noprint"><button class="btn" data-act="copy-nh">${ic('file')}העתקת הרשימה</button><button class="btn" data-act="print">${ic('print')}הדפסה</button></div></div>${tbl(cols, l)}`; },
+        bind: el => { el.onclick = e => { if (e.target.closest('[data-act="copy-nh"]')) return copyList(['לא דיווחו שעות ב' + mLbl(F.mon) + ':'].concat(noHrsList().map(x => x.name + (x.sup ? ' · ' + x.sup : '')))); const s = e.target.closest('[data-natsch]'); if (s) openSub(natSchoolSpec(s.dataset.natsch)); }; } };
+    }
+    $('natGap').onclick = e => { if (e.target.closest('[data-act="gap"]')) openSub(natGapSpec()); else if (e.target.closest('[data-act="nohrs"]')) openSub(natNoHrsSpec()); };
     function grpKpis(l, sc) {
       const A = agg(l), pl = l.map(x => x.prev).filter(Boolean), P = pl.length && F.cmp ? agg(pl) : null, d = (a, b) => P && P.rep1 ? dl(a, b) : '';
       return [[sc, 'בתי ספר'], [dash(A.nRep), 'תלמידים בחניכות', d(A.nRep, P && P.nRep)], [dash(A.w), 'מועסקים', d(A.w, P && P.w)], [pc(empPct(A)), 'תעסוקה', P && P.rep1 ? dl(empPct(A), empPct(P), ' נק׳') : ''], ...(A.out != null ? [[A.out, 'תעסוקת חוץ', d(A.out, P && P.out)], [A.inn, 'תעסוקת פנים', d(A.inn, P && P.inn)]] : []), [dash(A.none), 'לא מועסקים', d(A.none, P && P.none)], ...(A.cnt > A.rep ? [[A.cnt - A.rep, NOREP(), '', 'x']] : [])];
