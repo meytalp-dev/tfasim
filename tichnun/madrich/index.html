@@ -20,6 +20,7 @@ a{color:var(--navy2)}h1,h2{color:var(--navy);line-height:1.25;margin:0;font-weig
 .top img{height:40px;background:#fff;border-radius:4px;padding:4px 8px}
 .top b{font-size:1.2rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:4px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:600 1rem var(--f);text-decoration:none;cursor:pointer}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 26px}.vids .btn{justify-content:flex-start;gap:10px}.vids svg{width:22px;height:22px;flex:none}
 .btn.g{background:#fff;color:var(--navy)}
 .top .btn{margin-inline-start:auto;background:#fff;color:var(--navy);border-color:#fff}
 .shell{max-width:1180px;margin:auto;padding:26px 16px 50px}
@@ -59,7 +60,7 @@ footer .btn{margin-bottom:12px}
 <label class="pick">מה התפקיד שלכם?<select id="pick"></select></label>
 <section id="tahalich" data-t="התהליך והמועדים">
 <h1>תכנון תשפ"ח: התהליך והמועדים</h1>
-<p>המערכת נפתחת ב-3.1.2027 וננעלת ב-21.2.2027. התכנון עובר מגורם לגורם, וכל אחד ממלא את החלק שלו.</p>
+<h2 style="margin-top:6px">סרטוני ההסבר</h2><div class="vids"><a class="btn" href="#menahel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>סרטון למנהלים</a><a class="btn" href="#miktzoi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>סרטון למפקחים מקצועיים</a><a class="btn" href="#tipuli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>סרטון למפקחים טיפוליים</a><a class="btn" href="#reshet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>סרטון לרשתות</a><a class="btn" href="#pedagogi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>סרטון למפקחים פדגוגיים</a></div><p>המערכת נפתחת ב-3.1.2027 וננעלת ב-21.2.2027. התכנון עובר מגורם לגורם, וכל אחד ממלא את החלק שלו.</p>
 <table><thead><tr><th>מי</th><th>מה עושים</th><th>עד מתי</th></tr></thead><tbody>
 <tr><th><a href="#menahel">מנהלי בתי הספר</a></th><td>ממלאים את התכנון, מצהירים ושולחים. אחרי האישורים מעבירים לרשת</td><td class="dt">21.1.2027</td></tr>
 <tr><th><a href="#miktzoi">מפקחים מקצועיים</a></th><td>הצהרה על הסדנה ועל המורים, והמלצה על עסק בית ספרי</td><td class="dt">28.1.2027</td></tr>
@@ -116,7 +117,7 @@ footer .btn{margin-bottom:12px}
   S.forEach(function(s){var a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.t;nav.appendChild(a);var o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.t;pick.appendChild(o);});
   function show(){
     var id=location.hash.slice(1);cur=Math.max(0,S.map(function(s){return s.id;}).indexOf(id));
-    S.forEach(function(s,i){s.hidden=i!==cur;if(i!==cur)[].forEach.call(s.querySelectorAll('video'),function(v){v.pause();});});
+    S.forEach(function(s,i){s.hidden=i!==cur;[].forEach.call(s.querySelectorAll('video'),function(v){if(i!==cur)v.pause();else v.preload='metadata';});});
     [].forEach.call(nav.children,function(a,i){if(i===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     pick.value=S[cur].id;pv.hidden=!cur;nt.hidden=cur===S.length-1;
     if(cur)pv.textContent='הקודם: '+S[cur-1].dataset.t;if(cur<S.length-1)nt.textContent='הבא: '+S[cur+1].dataset.t;
