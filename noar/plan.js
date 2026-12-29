@@ -181,14 +181,15 @@ window.NoarPlan = (function () {
     return load().then(function () { if (location.hash === hash) fn(); });
   }
 
-  /* התפריט: אצל המפקח.ת שלושת חלקי התוכנית, אצל המטה המבט הארצי. כל פריט בדף משלו */
-  function menu(page) {
-    if (!sees()) return '';
-    var on = String(page || '').indexOf('tochnit') === 0;
-    var L = X.role() === 'mefakeach' ? PAGES.map(function (p) { return ['tochnit/' + p[0], p[1], p[2]]; }) : [['tochnit', 'מבט ארצי', 'grid'], ['tochnit/hodesh', 'משימות לפי חודש', 'doc']];
-    return '<details class="nav-group"' + (on ? ' open' : '') + '><summary>' + (X.role() === 'mefakeach' ? 'תוכנית העבודה שלי' : 'תוכניות העבודה') + '</summary>' + L.map(function (x) {
+  /* התפריט: אצל המפקח.ת שלושת חלקי התוכנית. אצל המטה הכותרת "פיקוח פדגוגי": תוכניות העבודה, ואיתן המיפוי הבית ספרי (mipui, קישור מוכן). מיטל, 29.12.26 */
+  function menu(page, mipui) {
+    mipui = mipui || '';
+    if (!sees()) return mipui;
+    var sup = X.role() === 'mefakeach', on = String(page || '').indexOf('tochnit') === 0 || (!sup && !!mipui && page === 'mipui');
+    var L = sup ? PAGES.map(function (p) { return ['tochnit/' + p[0], p[1], p[2]]; }) : [['tochnit', 'תוכניות העבודה', 'grid'], ['tochnit/hodesh', 'משימות לפי חודש', 'doc']];
+    return '<details class="nav-group"' + (on ? ' open' : '') + '><summary>' + (sup ? 'תוכנית העבודה שלי' : 'פיקוח פדגוגי') + '</summary>' + L.map(function (x) {
       return '<a href="#/' + x[0] + '"' + (page === x[0] ? ' class="on" aria-current="page"' : '') + '>' + X.ic(x[2]) + x[1] + '</a>';
-    }).join('') + '</details>';
+    }).join('') + (sup ? '</details>' + mipui : mipui + '</details>');
   }
   function page(p) {
     var hash = location.hash, sup = X.role() === 'mefakeach';

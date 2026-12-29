@@ -272,15 +272,17 @@
     var h = '<div class="side-head"><b>תפריט</b><button type="button" class="icon-btn" data-close aria-label="סגירת התפריט">' + ic('x') + '</button></div>' + quickSearchBox() + '<nav class="nav">';
     var cur = ctx.sec || '';
     if (!singleSchool()) {
-      h += '<a href="#/"' + (!ctx.semel && !ctx.page ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>';
+      var all = '<a href="#/"' + (!ctx.semel && !ctx.page ? ' class="on"' : '') + '>' + ic('grid') + 'כל בתי הספר</a>', lv = '';
       /* אדומים, כתומים, ירוקים: טאב לכל צבע (מיטל, 24.12.26). רק כשהשרת שלח מדדים (מטה ומפקחים) */
-      if (S.home && (S.home.groups || (S.home.schools || []).some(levelOf))) h += Object.keys(LEVELS).map(function (p) {
+      if (S.home && (S.home.groups || (S.home.schools || []).some(levelOf))) lv = Object.keys(LEVELS).map(function (p) {
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return inLevel(s, L.k); }).length + '</span></a>';
       }).join('');
+      /* מקופל גם בדף הבית, ונפתח רק בדפי הקבוצות (מיטל, 29.12.26). בלי קבוצות נשאר קישור רגיל */
+      h += lv ? '<details class="nav-group"' + (LEVELS[ctx.page] ? ' open' : '') + '><summary>בתי הספר</summary>' + all + lv + '</details>' : all;
       if (salOn()) h += navGroup('סל תוכניות', ctx.page, [['sal', 'כל בתי הספר', 'basket'], ['sal/none', 'עוד לא התחילו', 'clock']]);
-      if (PLAN) h += PLAN.menu(ctx.page);
-      if (MIPUI) h += MIPUI.menu(ctx.page);
+      var mp = MIPUI ? MIPUI.menu(ctx.page) : '';
+      h += PLAN ? PLAN.menu(ctx.page, mp) : mp;
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 && ctx.page !== 'd/chom' ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
