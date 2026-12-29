@@ -262,6 +262,12 @@
   }
 
   function seesKesher() { return !!KESHER && !!S.me && S.me.admin === true; }
+  /* כותרת מתקפלת בתפריט, כמו "המערכות". נפתחת לבד רק כשנמצאים באחד הדפים שלה (מיטל, 29.12.26) */
+  function navGroup(title, page, items, open) {
+    return '<details class="nav-group"' + (open || items.some(function (x) { return x[0] === page; }) ? ' open' : '') + '><summary>' + title + '</summary>' + items.map(function (x) {
+      return '<a href="' + (x[3] || '#/' + x[0]) + '"' + (x[3] ? ' target="_blank" rel="noopener"' : '') + (x[0] === page ? ' class="on" aria-current="page"' : '') + '>' + ic(x[2]) + x[1] + '</a>';
+    }).join('') + '</details>';
+  }
   function sideMenu(ctx) {
     var h = '<div class="side-head"><b>תפריט</b><button type="button" class="icon-btn" data-close aria-label="סגירת התפריט">' + ic('x') + '</button></div>' + quickSearchBox() + '<nav class="nav">';
     var cur = ctx.sec || '';
@@ -272,13 +278,13 @@
         var L = LEVELS[p];
         return '<a href="#/' + p + '"' + (ctx.page === p ? ' class="on"' : '') + '>' + ic('flag') + L.menu + '<span class="cnt n ' + L.k + '">' + S.home.schools.filter(function (s) { return inLevel(s, L.k); }).length + '</span></a>';
       }).join('');
-      if (salOn()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
+      if (salOn()) h += navGroup('סל תוכניות', ctx.page, [['sal', 'כל בתי הספר', 'basket'], ['sal/none', 'עוד לא התחילו', 'clock']]);
       if (PLAN) h += PLAN.menu(ctx.page);
       if (MIPUI) h += MIPUI.menu(ctx.page);
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
-      h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
+      h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 && ctx.page !== 'd/chom' ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
-      }).join('') + (seesTehuda() ? '<a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>' : '') + '</details>';
+      }).join('') + '</details>';
       if (seesCherum()) h += '<a href="#/cherum"' + (ctx.page === 'cherum' ? ' class="on"' : '') + '>' + ic('alert') + 'למידה בחירום</a>';
     }
     if (ctx.school) {
@@ -301,10 +307,11 @@
       }).join('') + '</details>';
     }
     /* אחרי "המערכות" (מיטל, 25.12.26) */
-    if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a><a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>';
+    if (!singleSchool() && seesTehuda()) h += navGroup('תהודה בית ספרית', ctx.page, [['tehuda/dirug', 'דירוג בתי הספר', 'bars'], ['d/chom', 'מפת חום', 'wave']], ctx.page === 'tehuda');
     /* מדריך וסרטונים (מיטל, 28.12.26). רק למי שהמדריך מסביר את המסכים שלהם */
-    if (!singleSchool() && seesTehuda()) h += '<a href="madrich/" target="_blank" rel="noopener">' + ic('external') + 'מדריך וסרטונים</a>';
-    if (seesKesher()) h += '<a href="#/kesher"' + (ctx.page === 'kesher' ? ' class="on"' : '') + '>' + ic('mail') + 'אנשי קשר ומיילים</a>';
+    /* אדמין: המדריך ואנשי הקשר תחת כותרת אחת. לשאר המדריך נשאר פריט רגיל */
+    if (seesKesher()) h += navGroup('אדמין', ctx.page, [['madrich', 'מדריך וסרטונים', 'external', 'madrich/'], ['kesher', 'אנשי קשר ומיילים', 'mail']]);
+    else if (!singleSchool() && seesTehuda()) h += '<a href="madrich/" target="_blank" rel="noopener">' + ic('external') + 'מדריך וסרטונים</a>';
     SIDE.innerHTML = h + '</nav>';
     SIDE.hidden = false;
     bindQuickSearch();
@@ -417,7 +424,7 @@
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
       if (p[0] === 'kesher' && seesKesher()) { sideMenu({ page: 'kesher' }); return KESHER.page(p[1] || ''); }
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
-      if (p[0] === 'sal' && salOn()) return salAllView();
+      if (p[0] === 'sal' && salOn()) return salAllView(p[1]);
       if (MONA) MONA.sync(home);
       if (p[0] === 'mipui' && MIPUI && MIPUI.sees() && (!p[1] || /^\d{1,8}$/.test(p[1]))) return MIPUI.page(p.slice(1));
       if (p[0] === 'tochnit' && PLAN && PLAN.sees()) return PLAN.page(p.slice(1));
@@ -878,7 +885,7 @@
   /* ===== דירוג בתי הספר (מיטל, 25.12.26) =====
      הציון, הממוצע והמקום מחושבים מראש ב-seed-tehuda.py מול כל בתי הספר, ולכן נכונים גם למפקח.ת שרואה רק את שלו.ה */
   function tehudaRank() {
-    sideMenu({ page: 'tehuda' });
+    sideMenu({ page: 'tehuda/dirug' });
     return api('dash', Object.assign({ sys: 'tehuda' }, asArg())).then(function (r) {
       if (!r.ok) throw r;
       if (location.hash !== '#/tehuda/dirug') return;
@@ -2340,8 +2347,9 @@
     }).catch(function () {});
   }
   var SA = { tab: 'all', sup: '', more: false };
-  function salAllView() {
-    sideMenu({ page: 'sal' });
+  function salAllView(tab) {
+    SA.tab = tab === 'none' ? 'none' : 'all';
+    sideMenu({ page: tab === 'none' ? 'sal/none' : 'sal' });
     return api('salAll', asArg()).then(function (r) {
       if (!r.ok) throw r;
       var U = SalUI, box;
@@ -2377,7 +2385,7 @@
         APP.innerHTML = h;
         if ($('#saMore')) $('#saMore').onclick = function () { SA.more = true; draw(); };
         if ($('#saSup')) $('#saSup').onchange = function () { SA.sup = this.value; draw(); };
-        $$('[data-sa]').forEach(function (b) { b.onclick = function () { SA.tab = b.dataset.sa; draw(); }; });
+        $$('[data-sa]').forEach(function (b) { b.onclick = function () { SA.tab = b.dataset.sa; var pg = SA.tab === 'none' ? 'sal/none' : 'sal'; history.replaceState(null, '', '#/' + pg); sideMenu({ page: pg }); draw(); }; });
         $$('[data-copy]').forEach(function (b) { b.onclick = function () { var t = b.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('הרשימה הועתקה'); }, function () { window.prompt('להעתקה:', t); }); }; });
         box = $('#salIn'); if (!box) return;
         var go = function (el, d, okT) {
