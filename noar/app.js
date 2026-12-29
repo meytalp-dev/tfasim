@@ -5,7 +5,8 @@
      #/s/<סמל>             תיק בית הספר: כותרת + אריח לכל מקטע מותר
      #/cherum[/<סמל>]      למידה בחירום, רק כשהמתג דלוק (מנהל/רכז: זה הדף היחיד שלהם)
      #/s/<סמל>/<מקטע>      מקטע אחד בדף משלו, עם "→ חזרה"
-     #/tochnit/...         תוכנית העבודה של המפקחים (plan.js) */
+     #/tochnit/...         תוכנית העבודה של המפקחים (plan.js)
+     #/kesher[/mail|/log]  אנשי קשר ומיילים, אדמין בלבד (kesher.js) */
 (function () {
   'use strict';
   /* כתובת השרת: להחליף במזהה הפריסה אחרי הפריסה. הבקשות עוברות דרך ApiRoute (api.pedagogiamh.co.il ברשת המשרד) */
@@ -15,6 +16,7 @@
   var S = { token: '', me: null, as: '', home: null, schools: {}, homeP: null };
   var PLAN = window.NoarPlan;   /* תוכנית העבודה של המפקחים: plan.js */
   var MONA = window.NoarMona;   /* מונה, הבוט של המטה: mona.js */
+  var KESHER = window.NoarKesher;   /* אנשי קשר ומיילים, אדמין בלבד: kesher.js */
 
   /* ===== עזרים ===== */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -84,6 +86,7 @@
   function logout(silent) {
     if (PLAN) PLAN.reset(silent);
     if (MONA) MONA.reset();
+    if (KESHER) KESHER.reset();
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(AS_KEY); } catch (e) {}
     S.token = ''; S.me = null; S.as = ''; S.home = null; S.homeP = null; S.schools = {};
     if (silent) toast('הכניסה פגה. נכנסים שוב.');
@@ -101,6 +104,7 @@
     climate: '<path d="M12 3v2M12 19v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M3 12h2M19 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
     hands: '<path d="M4 12l4-4 3 2 3-3 6 6"/><path d="M4 12l5 5c.8.8 2 .8 2.8 0l1.2-1.2"/><path d="M20 13l-5 5"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M22 9v5"/><path d="M6 11v4.5c1.7 1.3 3.7 2 6 2s4.3-.7 6-2V11"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     alert: '<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17h.01"/>',
     gap: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
     basket: '<path d="M4 9h16l-1.6 9.6a2 2 0 0 1-2 1.4H7.6a2 2 0 0 1-2-1.4L4 9z"/><path d="M8.5 9l3.5-5 3.5 5"/>',
@@ -254,6 +258,7 @@
     });
   }
 
+  function seesKesher() { return !!KESHER && !!S.me && S.me.admin === true; }
   function sideMenu(ctx) {
     var h = '<div class="side-head"><b>תפריט</b><button type="button" class="icon-btn" data-close aria-label="סגירת התפריט">' + ic('x') + '</button></div>' + quickSearchBox() + '<nav class="nav">';
     var cur = ctx.sec || '';
@@ -295,6 +300,7 @@
     if (!singleSchool() && seesTehuda()) h += '<a href="#/tehuda"' + (ctx.page === 'tehuda' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה בית ספרית</a><a href="#/d/chom"' + (ctx.page === 'd/chom' ? ' class="on"' : '') + '>' + ic('wave') + 'תהודה: מפת חום</a>';
     /* מדריך וסרטונים (מיטל, 28.12.26). רק למי שהמדריך מסביר את המסכים שלהם */
     if (!singleSchool() && seesTehuda()) h += '<a href="madrich/" target="_blank" rel="noopener">' + ic('external') + 'מדריך וסרטונים</a>';
+    if (seesKesher()) h += '<a href="#/kesher"' + (ctx.page === 'kesher' ? ' class="on"' : '') + '>' + ic('mail') + 'אנשי קשר ומיילים</a>';
     SIDE.innerHTML = h + '</nav>';
     SIDE.hidden = false;
     bindQuickSearch();
@@ -405,6 +411,7 @@
     loadHome().then(function (home) {
       if (p[0] === 'cherum' && seesCherum()) return cherumView(/^\d{1,8}$/.test(p[1] || '') ? p[1] : '');
       if (LEVELS.hasOwnProperty(p[0])) return levelView(home, p[0]);
+      if (p[0] === 'kesher' && seesKesher()) { sideMenu({ page: 'kesher' }); return KESHER.page(p[1] || ''); }
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
       if (p[0] === 'sal' && salOn()) return salAllView();
       if (MONA) MONA.sync(home);
@@ -2930,6 +2937,7 @@
     }
   });
 
+  if (KESHER) KESHER.init({ api: api, esc: esc, ic: ic, toast: toast, fmtDate: fmtDate, app: APP });
   if (MONA) MONA.init({
     api: api, esc: esc, toast: toast, fmtDate: fmtDate, role: curRole, each: function (sel, root, fn) { $$(sel, root).forEach(fn); },
     school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }

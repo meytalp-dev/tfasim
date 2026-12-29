@@ -1,0 +1,47 @@
+/* אנשי קשר ומיילים (kesher.js). אותם צבעים וגופנים של noar.css */
+.kc-nav,.kc-tabs{margin-bottom:14px}
+.kc-tabs button{border-color:var(--line);font-weight:600}
+.kc-tabs button.on{background:var(--blue-soft);border-color:var(--navy);color:var(--navy)}
+.kc .filters select{flex:1 1 150px;max-width:none}
+.kc-all{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px;font-weight:600;color:var(--navy);cursor:pointer}
+.kc input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--navy);cursor:pointer}
+.kc input[type=checkbox]:disabled{cursor:default;opacity:.4}
+.kc-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;align-items:start}
+.kc-r{display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.kc-r.on{border-color:var(--navy);background:var(--blue-soft)}
+.kc-c{display:flex;align-items:flex-start;padding:14px 14px 14px 10px;cursor:pointer}
+.kc-t{flex:1;min-width:0;padding:10px 0 8px 12px}
+.kc-t b{display:block;color:var(--navy);font-family:var(--head);line-height:1.4}
+.kc-t small{display:block;color:var(--muted);font-size:.88rem;line-height:1.45}
+.kc-m{display:block;max-width:100%;min-height:36px;padding:4px 0;border:0;background:none;color:var(--blue);font:inherit;font-size:.92rem;text-align:right;overflow-wrap:anywhere;cursor:pointer}
+.kc-m:hover{text-decoration:underline}
+.kc-no{display:inline-block;margin:6px 0;padding:2px 10px;border-radius:20px;background:var(--bad-soft);color:var(--bad);font-size:.86rem;font-weight:600}
+.kc-t summary{padding:5px 0;color:var(--navy);font-size:.92rem;font-weight:600;cursor:pointer}
+.kc-t details ul{margin:0 0 6px;padding:0;list-style:none}
+.kc-t details li{padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}
+.kc-meta{color:var(--muted);margin:10px 0}
+.kc .link{background:none;border:0;min-height:44px;padding:4px 0;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.kc-bar{position:sticky;bottom:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;padding:10px 16px;background:var(--card);border:1.5px solid var(--navy);border-radius:var(--r);box-shadow:0 12px 30px -14px rgba(38,80,94,.5)}
+.kc-bar[hidden]{display:none}
+.kc-bar span[role]{font-weight:700;color:var(--navy);margin-inline-end:auto}
+.kc-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-top:12px}
+.kc-form label{display:block;font-weight:700;color:var(--navy);margin:0 0 4px}
+.kc-form input,.kc-form textarea{display:block;width:100%;margin-bottom:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:16px;line-height:1.6}
+.kc-form textarea{resize:vertical}
+.kc-form input:focus,.kc-form textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(38,80,94,.15)}
+.kc-body{white-space:pre-line;overflow-wrap:anywhere;margin:8px 0}
+.kc-sign{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+.kc-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0 0 10px}
+.kc-chips li{display:flex;align-items:center;padding-inline-start:12px;border:1px solid var(--line);border-radius:20px;background:var(--card);font-size:.92rem}
+.kc-chips button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:none;color:var(--muted);cursor:pointer}
+.kc-chips svg{width:15px;height:15px}
+.kc-job progress{width:100%;height:10px;accent-color:var(--navy)}
+.kc-err{color:var(--bad);font-weight:600}
+.kc .note p{margin:0}
+.kc-lt small{display:block;font:500 .88rem var(--body);color:var(--muted)}
+.kc details.grp>summary{padding:8px 0}
+.kc-ld{padding:0 0 12px}
+#kcAsk{margin-top:12px}
+@media (max-width:800px){.kc-bar{flex-wrap:nowrap;gap:12px;padding:8px 12px}.kc-bar span[role]{line-height:1.3}.kc-bar .btn{padding:9px 12px}.kc-two{grid-template-columns:1fr}.kc-l{grid-template-columns:1fr}}
+/* כפתור מונה צף באותה פינה */
+body:has(.mona-btn:not([hidden])) .kc-bar{margin-bottom:0;bottom:78px}
