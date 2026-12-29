@@ -27,7 +27,7 @@
     forbidden: 'אין לחשבון הזה הרשאה לפעולה.', notfound: 'בית הספר לא נמצא.', locked: 'התכנון כבר נשלח ואי אפשר לערוך אותו. אם צריך לתקן, פונים למפקח.ת.',
     notyourturn: 'התכנון לא נמצא בשלב שלך.', changed: 'התכנון עבר שלב בינתיים. הדף נטען מחדש.', noreason: 'בדחייה חובה לכתוב סיבה.',
     smallopen: 'יש לאשר כל כיתה קטנה לפני האישור.', badnum: 'מספר התלמידים המאושר לא תקין.', toolong: 'התכנון ארוך מדי לשמירה. מקצרים את הפירוט.',
-    frozen: 'התכנון נעול לעדכון עד שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.',
+    frozen: 'התכנון נעול. המסגרת תפורסם בהמשך.',
     empty: 'עדיין לא נשמר תכנון.', badmail: 'כתובת המייל לא תקינה.',
     notlisted: 'המייל הזה לא ברשימה. אפשר לנסות מייל אחר שלך, או ללחוץ "נתקלתם בבעיה?" למטה.',
     cooldown: 'קוד נשלח לפני פחות מדקה. בודקים במייל (גם בספאם).', quota: 'הגענו למכסת המיילים של היום. מנסים שוב מחר.',
@@ -707,34 +707,18 @@
     return '<div class="bad supnote"><b>הערת המפקח.ת הפדגוגי.ת (' + esc(recLbl(sn.sec[k].res)) + '):</b> ' + esc(sn.sec[k].note) + '</div>';
   }
   function prinOnly() { var m = S.me || {}; return !m.all && !m.admin && !(m.supOf || []).length && (m.principalOf || []).length > 0; }
-  /* מדדי נוהל ההכרה (מיטל, 21.12.26): לא עומד בצמיחה וגם בהתמדה = אדום, נעול לעדכון עד שהמפקח.ת הפדגוגי.ת מאשר.ת תוכנית הבראה. לא עומד באחד מהם = כתום, ממלא כרגיל */
+  /* מדדי נוהל ההכרה: לא עומד בשניהם = אדום, באחד מהם = כתום, סימון בלבד. נעול (closed, מיטל 29.12.26) = מסגרת 0 שתפורסם בהמשך, לפי נספח א' */
   function markTag(m, long) {
     if (!m) return '';
+    if (m.frozen) return '<span class="tag red" title="המסגרת תפורסם בהמשך">נעול' + (long ? ' · המסגרת תפורסם בהמשך' : '') + '</span>';
     if (m.lvl === 'orange') return '<span class="tag orange" title="לא עומד במדד ה' + (m.g ? 'צמיחה' : 'התמדה') + '">כתום · ' + (long ? 'לא עומד במדד ה' : '') + (m.g ? 'צמיחה' : 'התמדה') + '</span>';
-    return m.frozen ? '<span class="tag red" title="לא עומד במדדי נוהל ההכרה">אדום · נעול לעדכון</span>' : '<span class="tag redok">אדום' + (m.healed ? ' · תוכנית הבראה אושרה' : '') + '</span>';
+    return '<span class="tag redok">אדום</span>';
   }
-  function markCsv(m) { return !m ? '' : m.lvl === 'orange' ? 'כתום · ' + (m.g ? 'צמיחה' : 'התמדה') : m.frozen ? 'אדום · נעול לעדכון' : 'אדום' + (m.healed ? ' · תוכנית הבראה אושרה' : ''); }
-  function healCard() {
-    var s = S.sc, H = s.mark, mt = s.metrics || {};
-    if (!H || H.lvl !== 'red') return '';
-    if (H.frozen) return '<div class="card now frozen"><h2>התכנון נעול לעדכון</h2><p>בית הספר לא עומד במדדי נוהל ההכרה: מדד צמיחה ' + growHtml(mt.growth) + ', מדד התמדה ' + pctTxt(mt.pers) + '. אפשר למלא את התכנון אחרי שהמפקח.ת הפדגוגי.ת מאשר.ת את תוכנית ההבראה.</p>' +
-      (s.can.heal ? '<label class="f"><span>הערה (לא חובה)</span><textarea id="healNote" rows="2"></textarea></label><div class="btns"><button type="button" class="btn" id="healGo" data-ok="1">תוכנית ההבראה אושרה · פתיחה למילוי</button></div>' : '') + '</div>';
-    if (!H.healed) return '';
-    return '<div class="card healed"><p><b>תוכנית ההבראה אושרה</b> · ' + esc(H.name) + ' · ' + esc(fmtAt(H.at)) + (H.note ? '<br>' + esc(H.note) : '') + '</p>' +
-      (s.can.heal ? '<div class="btns"><button type="button" class="btn ghost" id="healGo" data-ok="">ביטול האישור ונעילה מחדש</button></div>' : '') + '</div>';
+  function markCsv(m) { return !m ? '' : m.frozen ? 'נעול · המסגרת תפורסם בהמשך' : m.lvl === 'orange' ? 'כתום · ' + (m.g ? 'צמיחה' : 'התמדה') : 'אדום'; }
+  function lockCard() {
+    var H = S.sc.mark;
+    return H && H.frozen ? '<div class="card now frozen"><h2>התכנון נעול</h2><p>המסגרת תפורסם בהמשך. אפשר יהיה למלא את התכנון אחרי הפרסום.</p></div>' : '';
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('#healGo');
-    if (!b) return;
-    var on = b.dataset.ok === '1';
-    if (!confirm(on ? 'לאשר את תוכנית ההבראה ולפתוח את התכנון למילוי?' : 'לבטל את האישור? המנהל.ת לא יוכל.ו להמשיך למלא.')) return;
-    b.disabled = true;
-    api('heal', { semel: S.sc.school.semel, ok: on, note: on ? $('#healNote').value.trim() : '' }).then(function (r) {
-      b.disabled = false;
-      if (!r.ok) { toast(errText(r.error)); return; }
-      toast(on ? 'אושר. אפשר למלא את התכנון.' : 'התכנון ננעל מחדש.'); S.loadedAt = 0; S.board = null; route();
-    });
-  });
   function tagsHtml(d) {
     var tags = [];
     if (S.sc && S.sc.mark) tags.push(markTag(S.sc.mark, true));
@@ -756,7 +740,7 @@
       ' · מפקח.ת פדגוגי.ת: ' + esc(sch.sups.join(', ') || '—') + (s.principals.length ? ' · מנהל.ת: ' + esc(s.principals.join(', ')) : '') + '</div></div>' +
       '<div>' + stageLabel(s.status, !!s.at) + '</div></div>' +
       (tags.length ? '<div class="tags" style="margin:8px 0">' + tags.join('') + '</div>' : '') +
-      heroHtml() + healCard() +
+      heroHtml() + lockCard() +
       '<div class="card trackc">' + trackHtml() + '</div>';
     /* מה עכשיו */
     var rej = lastReject();
@@ -861,7 +845,7 @@
     });
   }
   function pageHead(title, sub) {
-    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.mark && S.sc.mark.frozen ? 'נעול לעדכון' : S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
+    return '<div class="pagehead"><h1>' + esc(title) + '</h1>' + (canEdit() ? '<span class="saveState" id="saveState">' + (S.sc.at ? 'נשמר' : '') + '</span>' : (S.sc.can.act || (S.sc.can.sign || []).length) ? '' : '<span class="saveState">' + (S.sc.mark && S.sc.mark.frozen ? 'נעול · המסגרת תפורסם בהמשך' : S.sc.status === 'draft' ? 'לקריאה בלבד' : 'נשלח · לקריאה בלבד') + '</span>') + '</div>' +
       (sub ? '<p class="lead">' + sub + '</p>' : '') + supNoteBar() + veditBar();
   }
   /* ===== הוועדה ורכזת הוועדה מעדכנות את התכנון (מיטל, 21.12.26: "מה שנקבע ישתנה במערכת") ===== */
