@@ -14,6 +14,7 @@
   var KEY = 'noar_session', AS_KEY = 'noar_as';
   var APP = document.getElementById('app'), SIDE = document.getElementById('side');
   var S = { token: '', me: null, as: '', home: null, schools: {}, homeP: null };
+  var MIPUI = window.NoarMipui;   /* מיפוי בית ספרי לפיקוח: mipui.js */
   var PLAN = window.NoarPlan;   /* תוכנית העבודה של המפקחים: plan.js */
   var MONA = window.NoarMona;   /* מונה, הבוט של המטה: mona.js */
   var KESHER = window.NoarKesher;   /* אנשי קשר ומיילים, אדמין בלבד: kesher.js */
@@ -85,6 +86,7 @@
   function readSession() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.token && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
   function logout(silent) {
     if (PLAN) PLAN.reset(silent);
+    if (MIPUI) MIPUI.reset();
     if (MONA) MONA.reset();
     if (KESHER) KESHER.reset();
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(AS_KEY); } catch (e) {}
@@ -196,7 +198,7 @@
     try { sessionStorage.setItem(AS_KEY, S.as); } catch (e) {}
     if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/';
   });
-  $('#out').addEventListener('click', function () { if (PLAN && PLAN.pending() && !confirm('יש שינוי בתוכנית העבודה שעוד לא נשמר. לצאת?')) return; logout(false); });
+  $('#out').addEventListener('click', function () { if (MIPUI && MIPUI.pending() && !confirm('יש תשובה במיפוי שעוד לא נשמרה. לצאת?')) return; if (PLAN && PLAN.pending() && !confirm('יש שינוי בתוכנית העבודה שעוד לא נשמר. לצאת?')) return; logout(false); });
   function openSide(on) {
     SIDE.classList.toggle('open', on); $('#scrim').hidden = !on;
     $('#menuBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -271,6 +273,7 @@
       }).join('');
       if (salOn()) h += '<a href="#/sal"' + (ctx.page === 'sal' ? ' class="on"' : '') + '>' + ic('basket') + 'סל תוכניות</a>';
       if (PLAN) h += PLAN.menu(ctx.page);
+      if (MIPUI) h += MIPUI.menu(ctx.page);
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
       h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
@@ -287,7 +290,7 @@
         if (!items.length) return;
         h += '<details class="nav-group"' + (openG === g[0] ? ' open' : '') + '><summary>' + esc(g[1]) + '</summary>' + items.map(function (m) {
           return '<a href="#/s/' + esc(ctx.school.semel) + '/' + esc(m.id) + '"' + (m.id === cur ? ' class="on"' : '') + '>' + ic(SEC_IC[m.id]) + esc(m.title) + '</a>';
-        }).join('') + (PLAN && g[0] === 'sup' ? PLAN.tile(ctx.school.semel, cur === 'tochnit') : '') + '</details>';
+        }).join('') + (PLAN && g[0] === 'sup' ? PLAN.tile(ctx.school.semel, cur === 'tochnit') : '') + (MIPUI && g[0] === 'sup' ? MIPUI.tile(ctx.school.semel) : '') + '</details>';
       });
     }
     var sys = (S.home && S.home.systems) || [];
@@ -415,6 +418,7 @@
       if (p[0] === 'tehuda' && seesTehuda()) return tehudaView(p[1]);
       if (p[0] === 'sal' && salOn()) return salAllView();
       if (MONA) MONA.sync(home);
+      if (p[0] === 'mipui' && MIPUI && MIPUI.sees() && (!p[1] || /^\d{1,8}$/.test(p[1]))) return MIPUI.page(p.slice(1));
       if (p[0] === 'tochnit' && PLAN && PLAN.sees()) return PLAN.page(p.slice(1));
       if (p[0] === 'd' && p[1] === 'chom' && !singleSchool() && seesTehuda()) return tehudaHeat();
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
@@ -2938,6 +2942,13 @@
   });
 
   if (KESHER) KESHER.init({ api: api, esc: esc, ic: ic, toast: toast, fmtDate: fmtDate, app: APP });
+  if (MIPUI) MIPUI.init({
+    app: APP, api: api, esc: esc, ic: ic, toast: toast, back: backLink, side: sideMenu, role: curRole,
+    live: function () { return !!S.token; },
+    open: function () { return !!(S.home && S.home.mipuiP); },   /* המתג mipuiOpen בשרת */
+    school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }
+  });
+
   if (MONA) MONA.init({
     api: api, esc: esc, toast: toast, fmtDate: fmtDate, role: curRole, each: function (sel, root, fn) { $$(sel, root).forEach(fn); },
     school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }
