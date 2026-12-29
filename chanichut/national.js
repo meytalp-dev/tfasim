@@ -637,12 +637,18 @@
     }
     /* מי לא דיווח שעות בחודש שנבחר (מיטל 29.12.26): כל בתי הספר שבחניכות בלי אף שעה מדווחת, גם מי שהגיש או לא הופעל. לפי מפקח.ת */
     const noHrsList = () => !isRule(F.mon) ? [] : rows(F.mon).filter(x => !notIn(x) && !hasH15(x)).sort((a, b) => (a.sup || 'ת').localeCompare(b.sup || 'ת', 'he') || a.name.localeCompare(b.name, 'he'));
+    /* שמות המנהלים (מיטל 29.12.26): מפעולת contacts, שפתוחה בשרת רק למטה ולמנהלת המערכת. לשאר התפקידים אין עמודה */
+    let MGRS = null, MGRS_P = null; const SEE_MGRS = ['system', 'staff'].includes(ROLE);
+    const mgrOf = x => MGRS && MGRS[x.name] || '';
+    const loadMgrs = () => MGRS_P = MGRS_P || api('contacts').then(r => { MGRS = {}; (r.schools || []).forEach(c => { MGRS[c.school] = (c.principal || []).map(p => p.name).filter(Boolean).join(', '); }); }).catch(e => { MGRS_P = null; throw e; });
     function natNoHrsSpec() {
+      let mErr = false;
       const why = x => x.state === 'pending' || x.state === 'none' ? 'לא הופעל' : x.state === 'done' ? 'הוגש בלי שעות' : x.hrs && x.hrs.n ? 'יש משובצים, בלי שעות' : 'אין משובצים';
-      const cols = [['בית ספר', x => `<button class="name" data-natsch="${esc(x.name)}">${esc(x.name)}</button>`], ['מפקח.ת פדגוגי.ת', x => esc(x.sup || '—')], ['רשת', x => esc(x.net || '—')], ['תלמידים', x => dash(x.n)], ['משובצים כיום', x => dash(x.hrs ? x.hrs.n : null)], ['מצב', why]];
+      const cols = [['בית ספר', x => `<button class="name" data-natsch="${esc(x.name)}">${esc(x.name)}</button>`], ...(SEE_MGRS ? [['מנהל.ת', x => MGRS ? esc(mgrOf(x) || 'לא רשום') : mErr ? 'לא נטען' : '…']] : []), ['מפקח.ת פדגוגי.ת', x => esc(x.sup || '—')], ['רשת', x => esc(x.net || '—')], ['תלמידים', x => dash(x.n)], ['משובצים כיום', x => dash(x.hrs ? x.hrs.n : null)], ['מצב', why]];
       return { title: 'בתי ספר שלא דיווחו שעות',
         html: () => { const l = noHrsList(); return `<div class="nat-sch-head"><p class="nat-sch-mon">${l.length} בתי ספר · ${monTag()}</p><div class="emp-b noprint"><button class="btn" data-act="copy-nh">${ic('file')}העתקת הרשימה</button><button class="btn" data-act="print">${ic('print')}הדפסה</button></div></div>${tbl(cols, l)}`; },
-        bind: el => { el.onclick = e => { if (e.target.closest('[data-act="copy-nh"]')) return copyList(['לא דיווחו שעות ב' + mLbl(F.mon) + ':'].concat(noHrsList().map(x => x.name + (x.sup ? ' · ' + x.sup : '')))); const s = e.target.closest('[data-natsch]'); if (s) openSub(natSchoolSpec(s.dataset.natsch)); }; } };
+        bind: (el, spec) => { if (SEE_MGRS && !MGRS && !mErr) { const re = () => { if (cur() === 'sub' && topSub() === spec) paintSub(); }; loadMgrs().then(re, () => { mErr = true; re(); }); }
+          el.onclick = e => { if (e.target.closest('[data-act="copy-nh"]')) return copyList(['לא דיווחו שעות ב' + mLbl(F.mon) + ':'].concat(noHrsList().map(x => x.name + (mgrOf(x) ? ' · מנהל.ת: ' + mgrOf(x) : '') + (x.sup ? ' · מפקח.ת: ' + x.sup : '')))); const s = e.target.closest('[data-natsch]'); if (s) openSub(natSchoolSpec(s.dataset.natsch)); }; } };
     }
     $('natGap').onclick = e => { if (e.target.closest('[data-act="gap"]')) openSub(natGapSpec()); else if (e.target.closest('[data-act="nohrs"]')) openSub(natNoHrsSpec()); };
     function grpKpis(l, sc) {
