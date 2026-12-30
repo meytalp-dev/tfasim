@@ -10,7 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- משוב לכנס בני ובנות השירות 16.12.26 + חומרי הכנס (22.12.26).
      השרת: "טפסים נקודתיים" (אותו שרת של f.html), שורה mashov-sherut-1612 בלשונית "טפסים".
-     המשוב עם שם (בקשת מיטל, 22.12). השרת דורש גם בית ספר ומייל, שלא נשאלים כאן, ולכן נשלחים במקומם ערכים קבועים. -->
+     המשוב עם שם (בקשת מיטל, 22.12). השרת דורש גם בית ספר ומייל, שלא נשאלים כאן, ולכן נשלחים במקומם ערכים קבועים.
+     30.12.26: כל השאלות חובה (בקשת מיטל). -->
 <style>
 :root{--bg:#DCD3FF;--sheet:#FBFAFF;--ink:#24164D;--mute:#5C5280;--pink:#FF6F91;--sky:#3FA9F5;--sun:#FFC83D;--mint:#2EC4A0;--plum:#8A5CF6;--line:#E3DDF5;--bad:#B3123F}
 *{box-sizing:border-box}
@@ -98,7 +99,7 @@ footer .credit a{color:inherit}
 
   <form class="card" id="form" aria-labelledby="form-h" novalidate>
     <h2 id="form-h">המשוב</h2>
-    <p>כמה שאלות קצרות.</p>
+    <p>כמה שאלות קצרות. כל השאלות חובה.</p>
     <input class="hp" type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="q">
       <label class="ql" for="name">שם מלא</label>
@@ -133,23 +134,24 @@ footer .credit a{color:inherit}
   var QS = [
     { k: 'q1', type: 'one', req: true, label: 'מה התפקיד שלכם?', options: ['בן/בת שירות', 'רכזת בית ספר', 'רכזת עמותה', 'אחר'] },
     { k: 'q2', type: 'one', req: true, label: 'איך היה הכנס בסך הכול?', options: ['מצוין', 'טוב מאוד', 'טוב', 'סביר', 'פחות התאים לי'] },
-    { k: 'q3', type: 'one', label: 'הסדנה שבה בנינו מערך ותוצרים עם Gemini', options: SADNA },
-    { k: 'q4', type: 'one', label: 'הסדנה "לשחק בלמידה"', options: SADNA },
-    { k: 'q5', type: 'many', label: 'מה תיקחו מהכנס לבית הספר?', options: ['מערך או תוצר שבניתי', 'משחק לימודי', 'פעילות מהמאגר', 'היכרות טובה יותר עם מי שעובדים איתי', 'עוד לא יודעים'] },
-    { k: 'q6', type: 'text', label: 'מה כדאי לשפר בכנס הבא?' },
-    { k: 'q7', type: 'text', label: 'על מה תרצו עוד הדרכה השנה?' }
+    { k: 'q3', type: 'one', req: true, label: 'הסדנה שבה בנינו מערך ותוצרים עם Gemini', options: SADNA },
+    { k: 'q4', type: 'one', req: true, label: 'הסדנה "לשחק בלמידה"', options: SADNA },
+    { k: 'q5', type: 'many', req: true, label: 'מה תיקחו מהכנס לבית הספר?', options: ['מערך או תוצר שבניתי', 'משחק לימודי', 'פעילות מהמאגר', 'היכרות טובה יותר עם מי שעובדים איתי', 'עוד לא יודעים'] },
+    { k: 'q6', type: 'text', req: true, label: 'מה כדאי לשפר בכנס הבא?' },
+    { k: 'q7', type: 'text', req: true, label: 'על מה תרצו עוד הדרכה השנה?' }
   ];
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
   QS.forEach(function (q) {
-    var box, title;
+    var box, title, field;
     if (q.type === 'text') {
       box = el('div', 'q');
       title = el('label', 'ql', q.label); title.htmlFor = q.k;
       box.appendChild(title);
-      var t = el('textarea'); t.id = q.k; t.name = q.k; t.maxLength = 1500;
-      box.appendChild(t);
+      field = el('textarea'); field.id = q.k; field.name = q.k; field.maxLength = 1500;
+      box.appendChild(field);
+      field.addEventListener('input', function () { $('e_' + q.k).classList.remove('on'); });
     } else {
       box = el('fieldset', 'q');
       title = el('legend', 'ql', q.label);
@@ -163,9 +165,9 @@ footer .credit a{color:inherit}
       box.appendChild(chips);
       box.addEventListener('change', function () { $('e_' + q.k).classList.remove('on'); });
     }
-    var note = q.req ? '' : q.type === 'many' ? ' (אפשר לבחור כמה)' : '';
-    if (note) title.appendChild(el('small', '', note));
-    var err = el('p', 'err', 'צריך לבחור תשובה אחת'); err.id = 'e_' + q.k;
+    if (q.type === 'many') title.appendChild(el('small', '', ' (אפשר לבחור כמה)'));
+    var err = el('p', 'err', q.type === 'text' ? 'צריך לכתוב תשובה' : q.type === 'many' ? 'צריך לבחור לפחות תשובה אחת' : 'צריך לבחור תשובה אחת');
+    err.id = 'e_' + q.k;
     box.appendChild(err);
     $('qs').appendChild(box);
   });
@@ -193,7 +195,7 @@ footer .credit a{color:inherit}
       data[q.k] = value(q);
       var miss = q.req && !data[q.k];
       $('e_' + q.k).classList.toggle('on', !!miss);
-      if (miss && !first) first = document.querySelector('input[name=' + q.k + ']');
+      if (miss && !first) first = q.type === 'text' ? $(q.k) : document.querySelector('input[name=' + q.k + ']');
     });
     if (first) { first.focus({ preventScroll: true }); first.closest('.q').scrollIntoView({ block: 'center' }); return; }
     $('send').disabled = true; $('send').textContent = 'שולחים…';
