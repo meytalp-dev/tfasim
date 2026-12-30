@@ -1305,7 +1305,9 @@
     /* תלמידים: השנה האחרונה שיש בה מספר */
     /* מיטל 15.12.26: שתי קוביות; 24.12.26: תשפ"ז ראשונה ואחריה תשפ"ו. תשפ"ז = נוכחות נובמבר (בלי קורסים), לכל בתי הספר */
     var tg = gapOf(secs.tichnunGap);
-    cell('tichnunGap', 'תלמידים תשפ"ז', tg && isNum(tg.nov) ? '<span class="n">' + fmtN(tg.nov) + '</span>' : tx('אין נתון'), tg && isNum(tg.nov) ? 'נוכחות נובמבר 2026' : '');
+    /* מיטל 30.12.26: מוביל לדף "תלמידים", והשכבות מוצגות גם בריבוע */
+    cell('talmidim', 'תלמידים תשפ"ז', tg && isNum(tg.nov) ? '<span class="n">' + fmtN(tg.nov) + '</span>' : tx('אין נתון'), (tg && isNum(tg.nov) ? 'נוכחות נובמבר 2026' : '') +
+      (shchavotOf(tg).length ? '<span class="avgline">' + shchavotOf(tg).map(function (g) { return '<span style="white-space:nowrap">' + g[1] + ' <b>' + fmtN(tg[g[0]]) + '</b></span>'; }).join(' · ') + '</span>' : ''));
     var tr = ((secs.talmidim && secs.talmidim.rows) || []).filter(function (r) { return String(r.year) === '5786' && r.data && isNum(r.data.n); })[0];
     cell('talmidim', 'תלמידים תשפ"ו', tr ? '<span class="n">' + fmtN(tr.data.n) + '</span>' : tx('אין נתון'), tr && /אוגוסט/.test(String(tr.data.kind || '')) ? 'נתון מאוגוסט' : '');
     /* פער בתכנון (מיטל, 10.12.26): הנוכחות בנובמבר מול מה שאושר לתשפ"ז, שניהם בלי קורסים. מינוס = פחות תלמידים מהמאושר */
@@ -1959,8 +1961,9 @@
 
   /* תלמידי תשפ"ז לפי שכבה (מיטל, 27.12.26): g9..g12 ליד נוכחות נובמבר שבפער בתכנון, מאותו דוח. שכבה בלי תלמידים לא מוצגת */
   var SHCH = [['g9', 'ט\''], ['g10', 'י\''], ['g11', 'י"א'], ['g12', 'י"ב']];
+  function shchavotOf(d) { return d ? SHCH.filter(function (g) { return isNum(d[g[0]]) && (d[g[0]] > 0 || edHas(d, [g[0]])); }) : []; }
   function shchavotTable(s) {
-    var d = gapOf(s), l = d ? SHCH.filter(function (g) { return isNum(d[g[0]]) && (d[g[0]] > 0 || edHas(d, [g[0]])); }) : [];
+    var d = gapOf(s), l = shchavotOf(d);
     if (!l.length) return '';
     var sum = l.reduce(function (a, g) { return a + d[g[0]]; }, 0), max = Math.max.apply(null, l.map(function (g) { return d[g[0]]; }));
     return '<h2 class="section-title">תלמידים לפי שכבה · תשפ"ז</h2><div class="card years">' + l.map(function (g) {
@@ -1983,7 +1986,7 @@
     return '<h2 class="section-title">תלמידים לפי מגמה · י"א–י"ב</h2><div class="tscroll"><table class="mt fit megt"><thead><tr><th>מגמה</th><th>תשפ"ה</th><th>תשפ"ו</th><th>תשפ"ז</th><th>שינוי</th></tr></thead><tbody>' +
       d.tr.map(function (x, i) {
         var df = megDiff(x), tag = x[3] === 0 ? '<span class="tag red">אין תלמידים</span>' : x[4] === 0 ? '<span class="tag amber">רק י"ב</span>' : x[1] == null && x[2] == null ? '<span class="tag green">חדשה</span>' : '';
-        return '<tr><th class="mg">' + esc(x[0]) + (tag ? ' ' + tag : '') + (x[3] ? '<span class="d">י"א ' + fmtN(x[4]) + ' · י"ב ' + fmtN(x[3] - x[4]) + '</span>' : '') + (x[6] ? '<span class="d">יחד: ' + esc(x[6]) + '</span>' : '') + edn(d, ['tr', i]) + '</th>' +
+        return '<tr><th class="mg">' + esc(x[0]) + (tag ? ' ' + tag : '') + (x[3] ? '<span class="d sy">י"א <b>' + fmtN(x[4]) + '</b> · י"ב <b>' + fmtN(x[3] - x[4]) + '</b></span>' : '') + (x[6] ? '<span class="d">יחד: ' + esc(x[6]) + '</span>' : '') + edn(d, ['tr', i]) + '</th>' +
           c(x[1]) + c(x[2]) + c(x[3]) + '<td class="n' + (df != null && df <= -5 ? ' mk-bad' : '') + '">' + (df == null ? '—' : sgn(df)) + (isNum(x[5]) ? '<span class="d">בארץ ' + sgn(x[5], '%') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="small muted">שינוי = מתשפ"ה לתשפ"ז. אדום: ירידה של 5 תלמידים ומעלה. מגמה שהוחלפה באחרת נספרת יחד איתה. המקורות של השנים שונים, ולכן הפרש של תלמידים בודדים אינו בהכרח ירידה.</p>' +
       '<p class="src rs-src">מקור: תשפ"ה ותשפ"ו: דוח חניכות R768, ממוצע חודשי. תשפ"ז: מצבת תלמידים' + (d.at ? ', ' + fmtDate(d.at) : '') + '. בארץ: דוח R072, ט\'–י"ב.</p>';
