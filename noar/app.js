@@ -160,8 +160,20 @@
   var CHAN_STATE = { done: 'דווח', partial: 'דווח חלקית', silent: 'טרם דווח', pending: 'טרם הופעל', none: 'טרם הופעל' };
   var CHAN_LOCK = { all: 'נעול', emp: 'התעסוקה קפואה', '': '' };
   var VA_STATUS = { none: 'טרם נפתחה', prep: 'בהכנה', closed: 'התקיימה' };
-  var TI_STEPS = [['draft', 'טיוטה'], ['sup', 'מפקח.ת'], ['mateh', 'מטה'], ['budget', 'תקציב'], ['sapiens', 'ספיינס'], ['done', 'אושרה']];
-  function tiLabel(st) { for (var i = 0; i < TI_STEPS.length; i++) if (TI_STEPS[i][0] === st) return TI_STEPS[i][1]; return st === 'none' ? 'טרם התחילה' : ''; }
+  /* השלבים כמו במערכת התכנון (מיטל, 30.12.26): שלב · שם · השלב המקביל בשדה stage */
+  var TI_STEPS = [['draft', 'בהכנה אצל המנהל.ת', 'draft'], ['pro', 'אישורים מקצועיים', 'sup'], ['net', 'רשת', 'sup'], ['sup', 'מפקח.ת פדגוגי.ת', 'sup'], ['mateh', 'רכזת הוועדה', 'mateh'], ['vaada', 'ועדת תכנון', 'budget'], ['fin', 'סיום אצל רכזת הוועדה', 'sapiens'], ['done', 'אושרה סופית', 'done']];
+  /* step = השלב המדויק. כשאין step, או כש-stage נערך ידנית ולא תואם לו, קובע stage ("sup?" = לא ידוע איזה מהשלושה) */
+  function tiStep(stage, step) {
+    if (!stage || stage === 'none') return 'none';
+    for (var i = 0; i < TI_STEPS.length; i++) if (TI_STEPS[i][0] === step && TI_STEPS[i][2] === stage) return step;
+    if (stage === 'sup') return 'sup?';
+    for (i = 0; i < TI_STEPS.length; i++) if (TI_STEPS[i][2] === stage) return TI_STEPS[i][0];
+    return 'none';
+  }
+  function tiIdx(k) { if (k === 'sup?') return 1; for (var i = 0; i < TI_STEPS.length; i++) if (TI_STEPS[i][0] === k) return i; return -1; }
+  function tiLabel(k) { return k === 'sup?' ? 'אישורים מקצועיים, רשת או מפקח.ת' : k === 'none' ? 'טרם התחילה' : (TI_STEPS[tiIdx(k)] || [])[1] || ''; }
+  /* הוגשה = נשלחה לפחות פעם אחת, גם אם הוחזרה לתיקון */
+  function tiSent(d) { return !!d && (d.sent === 1 || (!!d.stage && d.stage !== 'none' && d.stage !== 'draft')); }
   function heYm(ym) { var m = /^(\d{4})-(\d{2})$/.exec(String(ym)); return m ? ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'][Number(m[2]) - 1] + ' ' + m[1] : esc(ym); }
   function fmtStamp(s) { var m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1].slice(2) + (m[4] ? ' ' + m[4] : '') : ''; }
   /* {sys: {on, checked, data}} מתוך המקטע */
@@ -1089,7 +1101,7 @@
   /* ===== דשבורד לפי מערכת (שלב 2, 10.12.26) =====
      כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
   var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' }, menor: { title: 'מנור — הדרכות', icon: 'cap' }, nispach: { title: 'בעלי תפקידים', icon: 'users' } };
-  var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap' };
+  var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap', tiTab: 'sent' };
   function dashView(sys, sub) {
     if (sys === 'tichnun') DS.ti = sub === 'plan' ? 'plan' : 'gap';
     sideMenu({ page: 'd/' + sys + (sys === 'tichnun' ? '/' + DS.ti : '') });
@@ -1118,6 +1130,7 @@
         $$('[data-month]').forEach(function (b) { b.onclick = function () { DS.month = b.dataset.month; draw(); }; });
         $$('[data-com]').forEach(function (b) { b.onclick = function () { DS.com = b.dataset.com; draw(); }; });
         $$('[data-tab]').forEach(function (b) { b.onclick = function () { DS.tab = b.dataset.tab; draw(); }; });
+        $$('[data-titab]').forEach(function (b) { b.onclick = function () { DS.tiTab = b.dataset.titab; draw(); }; });
         $$('[data-ti]').forEach(function (b) { b.onclick = function () { location.hash = '#/d/tichnun/' + b.dataset.ti; }; });
         $$('[data-copy]').forEach(function (b) {
           b.onclick = function () {
@@ -1201,23 +1214,24 @@
       return h + '<p class="small muted">התכנון שאושר לתשפ"ז מול הנוכחות לתשלום בנובמבר 2026, שניהם בלי קורסים. מינוס = פחות תלמידים ממה שאושר.</p>';
     }
     if (!on) return h + stateBox('clock', 'החיבור למערכת התכנון עוד לא דלוק', 'מצב התוכניות לתשפ"ח יופיע כאן כשהחיבור יאושר.');
-    var rs = list.map(function (s) { return { s: s, d: s.data || null }; });
-    var cnt = function (st) { return rs.filter(function (x) { return x.d && x.d.stage === st; }).length; };
-    h += '<div class="pstats">' + kpi('נשלחו', rs.filter(function (x) { return x.d && x.d.sent === 1; }).length, list.length) +
-      TI_STEPS.slice(1).map(function (t) { return kpi(t[1], cnt(t[0]), list.length); }).join('') +
-      kpi('הוחזרו לתיקון', rs.filter(function (x) { return x.d && x.d.returned === 1; }).length) + '</div>';
-    var miss = rs.filter(function (x) { return !x.d || x.d.stage === 'none' || x.d.stage === 'draft'; }).map(function (x) {
-      return { s: x.s, note: !x.d || x.d.stage === 'none' ? 'טרם התחילה' : x.d.returned === 1 ? 'הוחזרה לתיקון' + (x.d.returnedAt ? ' ב-' + fmtDate(x.d.returnedAt) : '') : 'טיוטה' };
-    });
-    var order = {}; TI_STEPS.forEach(function (t, i) { order[t[0]] = i; });
-    var tbl = '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>שלב</th><th>סה"כ מתוכנן</th><th>מאושר</th></tr></thead><tbody>' + rs.slice().sort(function (a, b) {
-      return (a.d ? (order[a.d.stage] || 0) : -1) - (b.d ? (order[b.d.stage] || 0) : -1);
-    }).map(function (x) {
-      var d = x.d || {}, done = d.stage === 'done', sent = d.stage && d.stage !== 'none' && d.stage !== 'draft';
-      return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/tichnun">' + esc(x.s.name) + '</a></th><td><span class="tag ' + (done ? 'green' : d.returned === 1 ? 'amber' : sent ? 'violet' : 'grey') + '">' + esc(tiLabel(d.stage || 'none') || 'אין נתון') + (d.returned === 1 ? ' · הוחזרה' : '') + '</span></td>' +
-        '<td class="n">' + (isNum(d.total) ? fmtN(d.total) : '—') + '</td><td class="n">' + (isNum(d.approvedN) ? fmtN(d.approvedN) : '—') + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-    return h + dashTabs('טרם שלחו', miss.length, whoMissing('תוכנית תשפ"ח: טרם נשלחה', miss), tbl);
+    var rs = list.map(function (s) { var d = s.data || {}; return { s: s, d: d, k: tiStep(d.stage, d.step), sent: tiSent(s.data) }; });
+    var sentL = rs.filter(function (x) { return x.sent; }), miss = rs.filter(function (x) { return !x.sent; });
+    var adv = function (a, b) { return tiIdx(b.k) - tiIdx(a.k) || (a.s.name < b.s.name ? -1 : 1); };
+    h += '<div class="pstats"><button type="button" class="pstat ti-go" data-titab="sent"><span class="t">הגישו</span><span class="v n">' + fmtN(sentL.length) + ' <em>מתוך ' + fmtN(list.length) + '</em></span><span class="hint">לרשימת בתי הספר</span></button>' +
+      kpi('הוחזרו לתיקון', rs.filter(function (x) { return x.d.returned === 1; }).length) + kpi('אושרו סופית', rs.filter(function (x) { return x.k === 'done'; }).length, list.length) + '</div>';
+    /* המתקדמים בשרשרת ראשונים */
+    var table = function (l) {
+      return '<div class="tscroll"><table class="mt"><thead><tr><th>בית הספר</th><th>איפה זה עומד</th><th>תאריך ההגשה</th><th>סה"כ מתוכנן</th><th>מאושר</th></tr></thead><tbody>' + l.slice().sort(adv).map(function (x) {
+        var d = x.d, cls = x.k === 'done' ? 'green' : d.returned === 1 ? 'amber' : tiIdx(x.k) > 0 ? 'violet' : 'grey';
+        return '<tr><th><a href="#/s/' + esc(x.s.semel) + '/maarachot/tichnun">' + esc(x.s.name) + '</a></th><td><span class="tag ' + cls + '">' + (d.returned === 1 ? 'הוחזרה לתיקון' : esc(tiLabel(x.k))) + '</span></td>' +
+          '<td class="n">' + (x.sent && d.sentAt ? fmtDate(d.sentAt) : '—') + '</td><td class="n">' + (isNum(d.total) ? fmtN(d.total) : '—') + '</td><td class="n">' + (isNum(d.approvedN) ? fmtN(d.approvedN) : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    };
+    var t = DS.tiTab, tab = function (k, label) { return '<button type="button" data-titab="' + k + '"' + (t === k ? ' class="on"' : '') + '>' + label + '</button>'; };
+    h += '<div class="ctrl"><div class="seg" role="group" aria-label="תצוגה">' + tab('sent', 'הגישו (' + sentL.length + ')') + tab('miss', 'טרם הגישו (' + miss.length + ')') + tab('all', 'כל בתי הספר') + '</div></div>';
+    if (t === 'miss') return h + whoMissing('תוכנית תשפ"ח: טרם הוגשה', miss.map(function (x) { return { s: x.s, note: tiLabel(x.k) }; }));
+    if (t === 'all') return h + table(rs);
+    return h + (sentL.length ? table(sentL) : stateBox('info', 'אף בית ספר עוד לא הגיש', ''));
   }
   /* מנור: רישום המורים (נרשמו מתוך רשימת מנור) ונוכחות בהדרכות לפי חודש. מספרים בלבד */
   function menorLast(d) {
@@ -1874,13 +1888,12 @@
           (o.names && o.names.length ? '<span class="hint">' + (o.names.length === 1 ? 'משתלם.ת: ' : 'משתלמים: ') + '<b>' + o.names.map(function (n) { return esc(n[0]); }).join(', ') + '</b></span>' : '') + edn(d, [y[0]]) + '</div>';
       }).join('') + '</div><p class="small muted">בית הספר נספר כנוכח במפגש אם הגיע לפחות משתתף.ת אחד.ת.</p>';
     } else if (id === 'tichnun') {
-      var idx = -1;
-      TI_STEPS.forEach(function (s2, i) { if (s2[0] === d.stage) idx = i; });
+      var sk = tiStep(d.stage, d.step), idx = tiIdx(sk), rk = d.returnedFrom ? tiStep(d.returnedFrom, d.retStep) : '';
       h += '<div class="card"><div class="small muted">השלב בשרשרת האישור · תוכנית תשפ"ח</div><ol class="steps">' + TI_STEPS.map(function (s2, i) {
-        return '<li class="' + (i < idx ? 'past' : i === idx ? 'cur' : '') + '">' + esc(s2[1]) + '</li>';
-      }).join('') + '</ol>' + (d.stage === 'none' ? '<div class="small">טרם התחילה</div>' : '') +
-        (d.returned === 1 ? '<div style="margin-top:8px"><span class="tag amber">הוחזרה לתיקון' + (d.returnedAt ? ' ב-' + fmtDate(d.returnedAt) : '') + (d.returnedFrom ? ' משלב ' + esc(tiLabel(d.returnedFrom)) : '') + '</span></div>' : '') + '</div>';
-      h += '<div class="pstats">' + kpi('סה"כ מתוכנן', d.total) + kpi('מאושר', d.approvedN, null, isNum(d.approvedN) ? '' : 'יופיע משלב התקציב') + '</div>';
+        return '<li class="' + (i < idx ? 'past' : i === idx || (sk === 'sup?' && s2[2] === 'sup') ? 'cur' : '') + '">' + esc(s2[1]) + '</li>';
+      }).join('') + '</ol>' + (sk === 'none' ? '<div class="small">טרם התחילה</div>' : '') + (tiSent(d) && d.sentAt ? '<div class="small">הוגשה ב-' + fmtDate(d.sentAt) + '</div>' : '') +
+        (d.returned === 1 ? '<div style="margin-top:8px"><span class="tag amber">הוחזרה לתיקון' + (d.returnedAt ? ' ב-' + fmtDate(d.returnedAt) : '') + (rk ? ' משלב ' + esc(tiLabel(rk)) : '') + '</span></div>' : '') + '</div>';
+      h += '<div class="pstats">' + kpi('סה"כ מתוכנן', d.total) + kpi('מאושר', d.approvedN, null, isNum(d.approvedN) ? '' : 'יופיע משלב ועדת התכנון') + '</div>';
     }
     return h + msFoot(id, x);
   }
@@ -2885,7 +2898,7 @@
         months: { g: '', ym: 1, m: { n: 'מורים שהיה להם מפגש', yes: 'נכחו', pct: ['נוכחות', 'p'], noSubj: { g: 'מקצוע', c: [['מקצוע', 't'], 'לא נכחו', 'מתוך'] } } } },
       chanichut: { learners: 'לומדים', out: 'מועסקים מחוץ לבית הספר', 'in': 'מועסקים בבית הספר', hrsN: 'דיווחו שעות', hrsSum: 'סך השעות', hrsOk: 'עומדים ביעד השעות', months: { g: '', ym: 1, m: ED_CHM } },
       vaada: { a: { g: 'ועדה א׳', o: ED_COM }, b: { g: 'ועדה ב׳', o: ED_COM }, studentsNov: 'תלמידים בנובמבר' },
-      tichnun: { stage: ['השלב', { none: 'טרם התחילה', draft: 'טיוטה', sup: 'מפקח.ת', mateh: 'מטה', budget: 'תקציב', sapiens: 'ספיינס', done: 'אושרה' }], total: 'סה"כ מתוכנן', approvedN: 'מאושר' },
+      tichnun: { stage: ['השלב', { none: 'טרם התחילה', draft: 'בהכנה אצל המנהל.ת', sup: 'אישורים מקצועיים, רשת או מפקח.ת', mateh: 'רכזת הוועדה', budget: 'ועדת תכנון', sapiens: 'סיום אצל רכזת הוועדה', done: 'אושרה סופית' }], total: 'סה"כ מתוכנן', approvedN: 'מאושר' },
       nispach: { sent: ['הרשימה נשלחה', 'd'], filled: 'תפקידים מאוישים', missing: { g: 'תפקיד שלא אויש', c: [null] }, people: { g: 'בעל.ת תפקיד', c: [null, ['פירוט', 't'], ['שם', 't']] } },
       hishtal: { netivim: { g: 'נתיבים לקריירה', o: ED_HIS }, pedagogi: { g: 'רכזים פדגוגיים', o: ED_HIS }, tikshuv: { g: 'תקשוב ושגרירי חדשנות', o: ED_HIS } },
       megamot: { tr: { g: 'מגמה', c: [['מגמה', 't'], 'תשפ"ה', 'תשפ"ו', 'תשפ"ז', 'מתוכם י"א בתשפ"ז', ['שינוי ארצי', 'p'], ['מגמות שחוברו', 't']] }, mg: { g: 'מגמה', c: [['מגמה', 't'], 'תלמידים', 'י"א', 'י"ב'] } }

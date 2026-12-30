@@ -293,6 +293,8 @@ table.mt th,table.mt td{padding:9px 12px;border-bottom:1px solid var(--line);tex
 table.mt thead th{font:700 .86rem var(--head);color:var(--navy);background:var(--paper);white-space:nowrap}
 table.mt tbody th{font-weight:600;color:var(--ink)}
 table.mt tbody tr:last-child>*{border-bottom:0}
+.ti-go{font:inherit;color:inherit;text-align:start;cursor:pointer}
+.ti-go:hover,.ti-go:focus-visible{border-color:var(--navy)}
 ol.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:0;counter-reset:st}
 ol.steps li{counter-increment:st;padding:5px 12px;border-radius:30px;border:1.5px solid var(--line);color:var(--muted);font-weight:700;font-size:.88rem}
 ol.steps li::before{content:counter(st) ". "}
