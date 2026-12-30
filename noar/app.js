@@ -281,11 +281,13 @@
       }).join('');
       /* מקופל גם בדף הבית, ונפתח רק בדפי הקבוצות (מיטל, 29.12.26). בלי קבוצות נשאר קישור רגיל */
       h += lv ? '<details class="nav-group"' + (LEVELS[ctx.page] ? ' open' : '') + '><summary>בתי הספר</summary>' + all + lv + '</details>' : all;
+      /* תכנון: כותרת משלו מעל סל תוכניות, ולא תחת "מבט ארצי מהמערכות" (מיטל, 30.12.26) */
+      h += navGroup('תכנון', ctx.page, [['d/tichnun/plan', 'תוכנית תשפ"ח', 'scale'], ['d/tichnun/gap', 'פער תשפ"ז', 'gap']]);
       if (salOn()) h += navGroup('סל תוכניות', ctx.page, [['sal', 'כל בתי הספר', 'basket'], ['sal/none', 'עוד לא התחילו', 'clock']]);
       var mp = MIPUI ? MIPUI.menu(ctx.page) : '';
       h += PLAN ? PLAN.menu(ctx.page, mp) : mp;
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
-      h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 && ctx.page !== 'd/chom' ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).map(function (k) {
+      h += '<details class="nav-group"' + (ctx.page && ctx.page.indexOf('d/') === 0 && ctx.page !== 'd/chom' && ctx.page.indexOf('d/tichnun') !== 0 ? ' open' : '') + '><summary>מבט ארצי מהמערכות</summary>' + Object.keys(DASHES).filter(function (k) { return k !== 'tichnun'; }).map(function (k) {
         return '<a href="#/d/' + k + '"' + (ctx.page === 'd/' + k ? ' class="on"' : '') + '>' + ic(DASHES[k].icon) + esc(DASHES[k].title) + '</a>';
       }).join('') + '</details>';
       if (seesCherum()) h += '<a href="#/cherum"' + (ctx.page === 'cherum' ? ' class="on"' : '') + '>' + ic('alert') + 'למידה בחירום</a>';
@@ -433,7 +435,7 @@
       if (p[0] === 'mipui' && MIPUI && MIPUI.sees() && (!p[1] || /^\d{1,8}$/.test(p[1]))) return MIPUI.page(p.slice(1));
       if (p[0] === 'tochnit' && PLAN && PLAN.sees()) return PLAN.page(p.slice(1));
       if (p[0] === 'd' && p[1] === 'chom' && !singleSchool() && seesTehuda()) return tehudaHeat();
-      if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1]);
+      if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1], p[2]);
       if (p[0] === 's' && /^\d{1,8}$/.test(p[1] || '')) {
         if (p[2] === 'tochnit' && PLAN && PLAN.sees()) return planSchool(p[1]);
         if (p[2] === 'sikum') return summaryView(p[1], p[3] === 'live');
@@ -1088,8 +1090,9 @@
      כל בתי הספר שבהיקף, מספרים בלבד. "מי טרם" עם העתקה. בורר בית ספר פותח את המערכת בתיק של בית הספר */
   var DASHES = { chanichut: { title: 'חניכות', icon: 'hands' }, vaada: { title: 'מעגל — ועדה מלווה', icon: 'users' }, tichnun: { title: 'תכנון', icon: 'scale' }, menor: { title: 'מנור — הדרכות', icon: 'cap' }, nispach: { title: 'בעלי תפקידים', icon: 'users' } };
   var DS = { month: '', com: 'a', sup: '', net: '', tab: 'miss', ti: 'gap' };
-  function dashView(sys) {
-    sideMenu({ page: 'd/' + sys });
+  function dashView(sys, sub) {
+    if (sys === 'tichnun') DS.ti = sub === 'plan' ? 'plan' : 'gap';
+    sideMenu({ page: 'd/' + sys + (sys === 'tichnun' ? '/' + DS.ti : '') });
     return api('dash', Object.assign({ sys: sys }, asArg())).then(function (r) {
       if (!r.ok) throw r;
       var draw = function () {
@@ -1115,7 +1118,7 @@
         $$('[data-month]').forEach(function (b) { b.onclick = function () { DS.month = b.dataset.month; draw(); }; });
         $$('[data-com]').forEach(function (b) { b.onclick = function () { DS.com = b.dataset.com; draw(); }; });
         $$('[data-tab]').forEach(function (b) { b.onclick = function () { DS.tab = b.dataset.tab; draw(); }; });
-        $$('[data-ti]').forEach(function (b) { b.onclick = function () { DS.ti = b.dataset.ti; draw(); }; });
+        $$('[data-ti]').forEach(function (b) { b.onclick = function () { location.hash = '#/d/tichnun/' + b.dataset.ti; }; });
         $$('[data-copy]').forEach(function (b) {
           b.onclick = function () {
             var t = b.dataset.copy;
