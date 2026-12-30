@@ -660,7 +660,7 @@
     }
   }
   /* ציון התהודה בכרטיס של כל בית ספר (מיטל, 25.12.26). מגיע מקריאת הדירוג, אחרי שהרשימה כבר על המסך; ממלאים את המקום השמור בלי לצייר מחדש. מטה ומפקחים בלבד */
-  function tqTagText(d) { return !d || !d.t ? '' : 'ציון תהודה: ' + tqFinal(d.s, d.pk) + (d.n ? '' : ' · לפי ' + d.t + ' מדדים בלבד'); }
+  function tqTagText(d) { return d && d.v2 ? 'ציון תהודה: ' + d.v2.s : ''; }
   function tqSlot(semel) { return seesTehuda() ? '<span class="tag tq-tag" data-tq="' + esc(semel) + '">' + esc(tqTagText(((S.home || {}).tq || {})[semel])) + '</span>' : ''; }
   function fillTq(home) {
     if (!seesTehuda() || home.tq || home.tqP) return;
@@ -747,41 +747,16 @@
      הערכים מהשרת (מקטע tehuda, נבנה ב-build/seed-tehuda.py); השמות, הספים והעקרונות מ-tehuda-madadim.js.
      m[מספר מדד] = [ערך, ארצי, דומים (אותו מגזר), מצב]. ok | low | info = אין סף להשוואה | same = לא נספר שוב | na = לא בחניכות */
   function tqOf(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.m) || null; }
-  function tqRank(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.r && r.data.r.n) ? r.data.r : null; }
-  /* הציון הכולל (מיטל, 25.12.26): חניכות, זכאות, צמיחה, התמדה ונשירה נספרות פי 3. עומד בסף = ניקוד מלא; מתחת לסף = ניקוד חלקי לפי הקרבה אליו.
-     TQ_Z[מדד] = [אפס ניקוד, הסף]; שאר המדדים הם שאלון: 2.5 עד 3.5. אותם מספרים בדיוק ב-build/seed-tehuda.py (WGT, ZER), כי משם באים הדירוג והממוצעים */
-  var TQ_W = { 15: 3, 18: 3, 20: 3, 21: 3, 22: 3 };
-  var TQ_Z = { 12: [0, 70], 15: [0, 70], 16: [2, 3], 18: [0, 70], 20: [-25, -15], 21: [0, 50], 22: [25, 8] };
-  function tqPart(i, v) { var z = TQ_Z[i] || [2.5, 3.5]; return Math.max(0, Math.min(1, (v - z[0]) / (z[1] - z[0]))); }
   /* ממוצע עם חץ לידו (מיטל, 25.12.26): ירוק למעלה = הציון של בית הספר מעל הממוצע, אדום למטה = מתחתיו, שווה = בלי חץ */
   function tqAvg(score, name, avg) { return '<span class="tq-av">' + name + ' ' + avg + (score === avg ? ' (שווה)' : cmpMark(score, avg)) + '</span>'; }
-  /* ציוני המפקחות בתוך הציון (מיטל, 29.12.26): 10% לכל מפקחת שסיימה את המיפוי, והשאר לנתונים. pk מגיע מהשרת (mipuiPk_).
-     המקום והממוצעים נשארים לפי הנתונים בלבד, עד שכל בתי הספר ימולאו */
-  var PK_W = 10, PK_RATE = { ok: ['green', 'תפקוד יציב'], mid: ['amber', 'פערים ממוקדים'], risk: ['red', 'סיכון מערכתי'] };
+  /* ציוני המפקחות מהמיפוי. pk מגיע מהשרת (mipuiPk_) */
   function pkList(pk) { return [['פיקוח פדגוגי', pk && pk.ped], ['פיקוח טיפולי', pk && pk.ther]].filter(function (x) { return isNum(x[1]); }); }
-  function tqFinal(s, pk) { var L = pkList(pk); return !isNum(s) ? s : Math.round((s * (100 - PK_W * L.length) + L.reduce(function (a, x) { return a + PK_W * x[1]; }, 0)) / 100); }
-  function pkText(s, pk) { return ['נתונים ' + s].concat(pkList(pk).map(function (x) { return x[0] + ' ' + x[1]; })).join(' · '); }
+  /* כמה מהמדדים עומדים בסף. זה מידע, ולא הציון */
   function tqCount(m, ids) {
-    var c = { ok: 0, low: 0, info: 0, na: 0, no: 0 }, w = 0, wt = 0;
-    ids.forEach(function (i) {
-      var k = m[i] ? (m[i][3] === 'same' ? 'info' : m[i][3]) : 'no', q = TQ_W[i] || 1; c[k]++;
-      if (k === 'ok') w += q; else if (k === 'low') w += q * tqPart(i, m[i][0]);
-      if (k === 'ok' || k === 'low') wt += q;
-    });
-    c.t = c.ok + c.low; c.score = wt ? Math.round(100 * w / wt) : null; c.w = w; c.wt = wt;
+    var c = { ok: 0, low: 0, info: 0, na: 0, no: 0 };
+    ids.forEach(function (i) { c[m[i] ? (m[i][3] === 'same' ? 'info' : m[i][3]) : 'no']++; });
+    c.t = c.ok + c.low;
     return c;
-  }
-  /* שקיפות הציון (מיטל, 28.12.26): כמה נקודות כל עיקרון תרם מתוך כמה. המקסימום של כל העקרונות = 100, והתרומות מסתכמות בדיוק בציון הכולל.
-     מעגלים את הנקודות שירדו ולא את מה שנשאר, כדי שעיקרון מלא יישאר מלא */
-  function tqShares(cs, all) {
-    var split = function (raw, total) {
-      var out = raw.map(Math.floor), left = total - out.reduce(function (a, b) { return a + b; }, 0);
-      raw.map(function (x, i) { return [x - out[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { out[x[1]]++; });
-      return out;
-    };
-    if (!all.wt) return cs.map(function () { return [0, 0]; });
-    var max = split(cs.map(function (c) { return 100 * c.wt / all.wt; }), 100), loss = split(cs.map(function (c) { return 100 * (c.wt - c.w) / all.wt; }), 100 - all.score);
-    return max.map(function (x, i) { return [x - loss[i], x]; });
   }
   var TQ_ALL = []; for (var tqi = 1; tqi <= 37; tqi++) TQ_ALL.push(tqi);
   var TQ_THR = { 15: '70%', 18: '70%', 19: '70%', 21: '50%', 20: 'ירידה של עד 15%', 22: 'עד 8%' };
@@ -792,141 +767,169 @@
     return [15, 18, 19, 21, 22].indexOf(i) > -1 ? v + '%' : v.toFixed(2);
   }
   function tehudaSchool(s, pk) {
-    var PK = pkList(pk), box = $('#tqBox'), m = tqOf(s), rk = tqRank(s); if (!box || !m) return;
+    var box = $('#tqBox'), m = tqOf(s); if (!box || !m) return;
     loadTehuda().then(function (P) {
       if (!document.body.contains(box)) return;
-      var cur = 1, n = 0, IDS = P.map(function (p) { return p.m.map(function () { return ++n; }); });
-      var ST = { ok: ['green', 'עומד בסף'], low: ['red', 'מתחת לסף'], info: ['violet', 'בלי סף'], same: ['violet', 'לא נספר שוב'], na: ['grey', 'לא בחניכות'], no: ['grey', 'אין נתון'] };
-      var bar = function (c, l) { return '<span class="th-bar" aria-hidden="true"><i class="y" style="width:' + c.ok / l * 100 + '%"></i><i class="r" style="width:' + c.low / l * 100 + '%"></i></span>'; };
-      var meter = function (c, l, t) {
-        return '<div class="th-mt tq-top">' + (c.t ? '<div class="tq-sq"><small>ציון כולל</small><b>' + tqFinal(c.score, pk) + '</b></div>' : '') + '<div class="tq-in"><div class="th-mt-t"><b>' + c.ok + ' מתוך ' + c.t + '</b><span>' + t + '</span></div>' + bar(c, l) +
-          '<p><span class="y">' + c.ok + ' עומדים בסף</span><span class="r">' + c.low + ' מתחת לסף</span><span class="o">' + (c.info + c.na + c.no) + ' לא נכנסו לחישוב: בלי סף או בלי נתון</span></p>' + (c.t && c.t < 10 ? '<p class="tq-few">הציון מבוסס על ' + c.t + ' מדדים בלבד, ולכן בית הספר לא בדירוג</p>' : '') + '</div>' +
-          (rk ? '<dl class="tq-rk">' + [['בארץ', rk.n, 'ממוצע ארצי'], ['בין הדומים', rk.d, 'ממוצע הדומים']].map(function (x) {
-            return '<div><dt>מקום ' + x[0] + '</dt><dd><b>' + x[1][1] + '</b> מתוך ' + x[1][2] + '<small>' + tqAvg(rk.s, x[2], x[1][0]) + '</small></dd></div>';
-          }).join('') + (PK.length ? '<p>המקום והממוצעים לפי ציון הנתונים בלבד (' + rk.s + '), עד שהמיפוי ימולא בכל בתי הספר</p>' : '') + '</dl>' : '') + '</div>';
-      };
-      /* מה הרכיב את הציון הכולל: הנתונים וכל מפקחת, ולידם הדירוג הכולל שנתנה */
-      var parts = function () {
-        if (!PK.length || !A.t) return '';
-        var rt = pk.ped != null && PK_RATE[pk.rate];
-        return '<div class="tq-pk">' + [['הנתונים', A.score, 100 - PK_W * PK.length]].concat(PK.map(function (x) { return [x[0], x[1], PK_W]; })).map(function (x) {
-          return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '% מהציון</small></div>';
-        }).join('') + (rt ? '<div class="rt"><span>דירוג המפקחת</span><em class="tag ' + rt[0] + '">' + rt[1] + '</em><small>לא נכנס לציון</small></div>' : '') + '</div>';
-      };
-      /* שורת הדשבורד, "איפה ירדו הנקודות" ו"איך חושב הציון" (מיטל, 28.12.26) */
-      var A = tqCount(m, TQ_ALL), CS = IDS.map(function (ids) { return tqCount(m, ids); }), SH = tqShares(CS, A), FLAT = [];
-      P.forEach(function (p, k) { p.m.forEach(function (d, j) { FLAT.push({ i: IDS[k][j], p: k + 1, d: d }); }); });
-      var one = function (x) { return String(Math.round(x * 10) / 10); };
-      var pts = function (i) { var q = 100 * (TQ_W[i] || 1) / A.wt; return [m[i][3] === 'ok' ? q : q * tqPart(i, m[i][0]), q]; };
-      var LOST = FLAT.filter(function (x) { return m[x.i] && m[x.i][3] === 'low'; }).map(function (x) { var y = pts(x.i); x.l = y[1] - y[0]; return x; })
-        .filter(function (x) { return x.l >= 0.05; }).sort(function (a, b) { return b.l - a.l; }).slice(0, 3);
-      var kpis = function () {
-        return '<h2 class="section-title">' + (PK.length ? 'ממה מורכב ציון הנתונים (' + A.score + ')' : 'ממה מורכב הציון') + '</h2><div class="tq-ks" role="group" aria-label="עקרונות">' + P.map(function (x, i) {
-          var c = CS[i], on = i + 1 === cur, any = x.m.some(function (d) { return d.have.n; });
-          return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + on + '" class="tq-k' + (on ? ' on' : '') + (c.t ? '' : ' none') + '"><span class="t">' + esc(x.t) + '</span>' +
-            (c.t ? '<b>' + c.score + '</b><span class="tq-kb" aria-hidden="true"><i style="width:' + c.score + '%"></i></span><span class="c">תרם ' + SH[i][0] + ' מתוך ' + SH[i][1] + ' נקודות</span><small>' + c.ok + ' מתוך ' + c.t + ' מדדים בסף</small>'
-              : '<span class="c">' + (any ? 'אין נתון לבית הספר' : 'עוד לא נמדד') + '</span><small>לא נכנס לציון</small>') + '</button>';
-        }).join('') + '</div>';
-      };
-      var lost = function () {
-        return LOST.length ? '<h2 class="section-title">איפה ירדו הנקודות</h2><div class="tq-ls">' + LOST.map(function (x) {
-          return '<button type="button" data-p="' + x.p + '" data-i="' + x.i + '"><span><b>' + esc(x.d.name) + '</b><small>' + esc(P[x.p - 1].t) + '</small></span><em>ירדו ' + one(x.l) + ' נקודות</em></button>';
-        }).join('') + '</div>' : '';
-      };
-      var how = function () {
-        var Z = [['שאלוני תלמידים וצוות', '2.5 ומטה', '3.5'], ['חניכות משמעותית', '2 ומטה', '3'], ['פעולות לשיפור האקלים', '0', '70'], ['פעולות לקידום התפיסה הדואלית', 'אין פעולה', 'פעולה אחת לפחות'], ['חניכות וזכאות', '0%', '70%'], ['התמדה', '0%', '50%'], ['נשירה', '25% ומעלה', '8% ומטה'], ['צמיחה', 'ירידה של 25% ומעלה', 'ירידה של עד 15%']];
-        return '<details class="card th-i tq-how"' + (open ? ' open' : '') + '><summary>איך חושב הציון?</summary><ol>' +
-          '<li><b>סף.</b> מדד שעומד בסף מקבל ניקוד מלא.</li>' +
-          '<li><b>ניקוד חלקי.</b> מדד שמתחת לסף מקבל חלק מהניקוד, לפי הקרבה לסף. למשל, 3 בשאלון הוא חצי מהניקוד.</li>' +
-          '<li><b>משקל.</b> זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3. כל מדד אחר נספר פעם אחת.</li>' +
-          '<li><b>מדד חסר.</b> מדד בלי נתון או בלי סף לא נכנס לחישוב, ולא מוריד את הציון. לכן המשקל של כל עיקרון משתנה בין בתי ספר.</li>' +
-          (PK.length ? '<li><b>ציוני המפקחות.</b> כל מפקחת שסיימה את המיפוי נותנת ' + PK_W + '% מהציון הכולל. הציון שלה הוא ממוצע התשובות: יציב או כן 100, בתהליך 50, במצב סיכון או לא 0. בשאלת התוכניות: גם וגם 100, אחת 50, אף אחת 0. "לא נצפה" והדירוג הכולל לא נספרים.</li>' : '') + '</ol>' +
-          (A.t ? '<p class="tq-f">בבית הספר הזה נצברו ' + one(A.w) + ' מתוך ' + A.wt + ' (סכום המשקלים של המדדים שנבדקו), ולכן ' + (PK.length ? 'ציון הנתונים' : 'הציון') + ' הוא <b>' + A.score + '</b> מתוך 100. הוא נשען על ' + A.t + ' מתוך 37 מדדים.' + (PK.length ? ' עם ציוני המפקחות הציון הכולל הוא <b>' + tqFinal(A.score, pk) + '</b>.' : '') + '</p>' : '') +
-          '<table class="mt fit"><thead><tr><th>מדד</th><th>בלי ניקוד</th><th>ניקוד מלא</th></tr></thead><tbody>' + Z.map(function (z) { return '<tr><th scope="row">' + z[0] + '</th><td>' + z[1] + '</td><td>' + z[2] + '</td></tr>'; }).join('') + '</tbody></table></details>';
-      };
-      /* שורת החישוב של מדד אחד */
-      var calc = function (i, st) {
-        if (st !== 'ok' && st !== 'low') return 'לא נכנס לציון';
-        var y = pts(i), f = st === 'ok' ? 100 : Math.min(99, Math.round(100 * tqPart(i, m[i][0])));
-        return (f === 100 ? 'ניקוד מלא' : f ? f + '% מהניקוד' : 'בלי ניקוד') + (TQ_W[i] ? ' · נספר פי ' + TQ_W[i] : '') + ' · תרם ' + one(y[0]) + ' מתוך ' + one(y[1]) + ' נקודות';
-      };
-      var open = false;
+      var cur = 1, n = 0, IDS = P.map(function (p) { return p.m.map(function () { return ++n; }); }), A = tqCount(m, TQ_ALL);
+      var ST = { ok: ['green', 'עומד בסף'], low: ['red', 'מתחת לסף'], info: ['violet', 'בלי סף'], same: ['violet', 'כמו הזכאות'], na: ['grey', 'לא בחניכות'], no: ['grey', 'אין נתון'] };
+      box.innerHTML = tq2School(s, pk) + '<h2 class="tq-pt" tabindex="-1">כל המדדים</h2><p class="small muted">' + (A.t ? A.ok + ' מתוך ' + A.t + ' המדדים שאפשר לבדוק עומדים בסף. ' : '') + 'המדדים האלה הם מידע על בית הספר, ורק מה שמופיע למעלה נכנס לציון.</p><div class="tq-ml"></div>' +
+        '<p class="src"><a href="#/tehuda/eich">איך נמדד הציון?</a> · <a href="#/tehuda/1">מה מודדים ואיך, בכל המדדים</a> · <a href="#/tehuda/dirug">דירוג בתי הספר</a></p>';
+      var ml = box.querySelector('.tq-ml');
       var draw = function () {
         var p = P[cur - 1], ids = IDS[cur - 1], topic = '';
-        var h = meter(A, 37, 'מהמדדים שאפשר לבדוק עומדים בסף') + parts() + kpis() + how() + lost() + '<h2 class="tq-pt" tabindex="-1">המדדים: ' + esc(p.t) + '</h2>';
+        var h = '<div class="tq-ks" role="group" aria-label="עקרונות">' + P.map(function (x, i) {
+          var c = tqCount(m, IDS[i]), on = i + 1 === cur;
+          return '<button type="button" data-p="' + (i + 1) + '" aria-pressed="' + on + '" class="tq-k' + (on ? ' on' : '') + (c.t ? '' : ' none') + '"><span class="t">' + esc(x.t) + '</span><small>' + (c.t ? c.ok + ' מתוך ' + c.t + ' בסף' : x.m.some(function (d) { return d.have.n; }) ? 'אין נתון לבית הספר' : 'עוד לא נמדד') + '</small></button>';
+        }).join('') + '</div>';
         p.m.forEach(function (d, k) {
           var i = ids[k], x = m[i], st = x ? x[3] : 'no', thr = TQ_THR[i] || d.thrp || (d.parts[0].thr || ''), v = '', sub = [];
-          if (d.topic !== topic) { topic = d.topic; h += '<h2 class="section-title">' + esc(topic) + '</h2>'; }
+          if (d.topic !== topic) { topic = d.topic; h += '<h3 class="section-title">' + esc(topic) + '</h3>'; }
           if (i === 17 && x && x[3] !== 'na') v = x[4] && x[4].length ? esc(x[4].join(' + ')) : 'לא נמצאה פעולה';
           else if (x && isNum(x[0])) v = '<span class="n">' + tqVal(i, x[0]) + '</span>';
           if (x && (st === 'ok' || st === 'low' || st === 'same') && i !== 17) sub.push((d.thrp ? 'סף מוצע ' : 'סף ') + esc(thr));
           if (x && isNum(x[2])) sub.push('דומים ' + tqVal(i, x[2]));
           if (x && isNum(x[1])) sub.push('ארצי ' + tqVal(i, x[1]));
-          var note = !x ? (d.have.n ? 'אין נתון לבית הספר' : 'המדד עוד לא נאסף באף בית ספר') : st === 'na' ? '' : i === 4 ? 'חישוב זמני, עד שיוחלט איך מחשבים את ההיגדים ההפוכים' : i === 20 || i === 21 ? 'הסף כמו ברשימת בתי הספר בנוער' : i === 17 && !x[0] ? 'אין לנו עדיין רשימה של תוכנית סולם' : i === 15 ? 'אחוז המועסקים בתשפ"ו בלבד. תנאי הסף עצמם עוד לא נאספו' : i === 18 ? 'הדוח חלקי, נכון ל-10.12.26' : d.have.calc || '';
+          var note = !x ? (d.have.n ? 'אין נתון לבית הספר' : 'המדד עוד לא נאסף באף בית ספר') : st === 'na' ? '' : i === 4 ? 'חישוב זמני, עד שיוחלט איך מחשבים את ההיגדים ההפוכים' : i === 20 || i === 21 ? 'הסף כמו ברשימת בתי הספר בנוער' : i === 17 && !x[0] ? 'אין לנו עדיין רשימה של תוכנית סולם' : i === 15 ? 'אחוז המועסקים בתשפ"ו בלבד. תנאי הסף עצמם עוד לא נאספו' : i === 18 ? 'תשפ"ו. הדוח חלקי, נכון ל-10.12.26, ולכן הציון מחושב לפי תשפ"ה' : d.have.calc || '';
           h += '<div class="card tq ' + st + '" data-m="' + i + '"><div class="tq-n"><h3>' + esc(d.name) + '</h3>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>' +
             (v ? '<div class="tq-v"><b>' + v + '</b>' + (sub.length ? '<small>' + sub.map(function (z) { return '<span>' + z + '</span>'; }).join(' · ') + '</small>' : '') + '</div>' : '') +
-            '<span class="tag ' + ST[st][0] + '">' + ST[st][1] + '</span><p class="tq-c">' + calc(i, st) + '</p></div>';
+            '<span class="tag ' + ST[st][0] + '">' + ST[st][1] + '</span></div>';
         });
-        h += '<p class="src"><a href="#/tehuda/' + cur + '">מה מודדים ואיך, בכל המדדים</a> · <a href="#/tehuda/dirug">דירוג בתי הספר</a></p>';
-        box.innerHTML = h;
-        box.querySelector('.tq-how').ontoggle = function () { open = this.open; };
-        /* בחירה בעיקרון מובילה למדדים שלו, ובחירה במדד מובילה אליו */
-        [].forEach.call(box.querySelectorAll('.tq-ks button, .tq-ls button'), function (b) {
-          b.onclick = function () {
-            cur = +b.dataset.p; draw();
-            var to = b.dataset.i && box.querySelector('[data-m="' + b.dataset.i + '"]'), t = box.querySelector('.tq-pt');
-            t.focus({ preventScroll: true }); (to || t).scrollIntoView({ block: to ? 'center' : 'start' });
-          };
-        });
+        ml.innerHTML = h;
+        [].forEach.call(ml.querySelectorAll('.tq-ks button'), function (b) { b.onclick = function () { cur = +b.dataset.p; draw(); ml.querySelector('.tq-k.on').focus({ preventScroll: true }); }; });
       };
       draw();
     }).catch(function () { box.innerHTML = stateBox('info', 'הנתונים לא נטענו', 'כדאי לרענן את הדף.'); });
   }
+  /* ===== ציון התהודה (מיטל, 30.12.26) =====
+     70% תוצאות, 20% פיקוח, 10% אקלים. החליף את הציון הקודם (25.12.26) בכל המסכים.
+     האתר לא מחשב את הציון: הכול מגיע מוכן ב-data.r.v2 (build/seed-tehuda-new.py). k[רכיב] = [ערך, ניקוד, מתוך כמה נקודות, כמה התקבלו] */
+  var TQ2_G = [[0, 'מתחת ל-50', 'עדיפות ראשונה לסיוע'], [50, '50 עד 59', 'קרוב לסף, צריך ליווי'], [60, '60 עד 74', 'תקין, יש מה לשפר'], [75, '75 ומעלה', 'חזק']];
+  var TQ2_K = [[18, 'זכאות'], [21, 'התמדה'], [22, 'נשירה'], [20, 'צמיחה'], [15, 'חניכות'], ['ak', 'אקלים']];
+  function tq2Of(s) { var r = ((s && s.state === 'ok' && s.rows) || [])[0]; return (r && r.data && r.data.r && r.data.r.v2) || null; }
+  function tq2Band(v) { var k = 0; TQ2_G.forEach(function (x, i) { if (v >= x[0]) k = i; }); return k; }
+  /* הציון עם הפיקוח: 10 לכל מפקחת. מוצג ליד הציון ולא בתוכו, עד שהמיפוי ימולא בכל בתי הספר */
+  function tq2Pk(d, pk) { var L = pkList(pk); return L.length ? Math.round((d.x * d.w + L.reduce(function (a, x) { return a + 10 * x[1]; }, 0)) / (d.w + 10 * L.length)) : null; }
+  function tq2Arrow(t, name) {
+    if (!t) return '';
+    var w = t[0] > 0 ? ['green', '↑', 'עלייה'] : t[0] < 0 ? ['red', '↓', 'ירידה'] : ['grey', '=', 'כמעט בלי שינוי'];
+    return '<span class="tag ' + w[0] + '" title="' + name + ': ' + w[2] + ', מ-' + t[1] + '% ל-' + t[2] + '%"><span aria-hidden="true">' + w[1] + '</span> ' + name + '<span class="sr-only">: ' + w[2] + '</span></span>';
+  }
+  function tq2Flags(d) {
+    return (d.all5 ? '<span class="tag green">עומד בכל 5 מדדי התוצאות</span>' : d.low.length >= 3 ? '<span class="tag red">מתחת לסף ב-' + d.low.length + ' מדדים</span>' : '') +
+      (d.small ? '<span class="tag grey">בית ספר קטן</span>' : '') + (d.part ? '<span class="tag grey">חסר נתון זכאות</span>' : '');
+  }
+  /* הציון של בית ספר אחד, וממה הוא מורכב */
+  function tq2School(s, pk) {
+    var d = tq2Of(s), h = '';
+    if (!d) h += stateBox('info', 'אין ציון תהודה', 'חסרים לבית הספר הזה נתונים.');
+    else {
+      var g = tq2Band(d.s), G = TQ2_G[g], P = pkList(pk), one = function (x) { return String(Math.round(x * 10) / 10); };
+      h += '<div class="th-mt tq-top"><div class="tq-sq"><small>ציון תהודה</small><b>' + d.s + '</b></div><div class="tq-in"><p class="tq2-g g' + g + '"><b>' + G[2] + '</b></p><div class="tq2-fl">' + tq2Flags(d) + '</div>' +
+        (P.length ? '<p class="tq2-pk">עם הפיקוח הציון היה ' + tq2Pk(d, pk) + ' (' + P.map(function (x) { return x[0].replace('פיקוח ', '') + ' ' + x[1]; }).join(', ') + ')</p>' : '') + '</div>' +
+        '<dl class="tq-rk">' + [['בארץ', d.n, 'ממוצע ארצי'], ['בין הדומים', d.d, 'ממוצע הדומים']].map(function (x) {
+          return '<div><dt>מקום ' + x[0] + '</dt><dd><b>' + x[1][1] + '</b> מתוך ' + x[1][2] + '<small>' + tqAvg(d.s, x[2], x[1][0]) + '</small></dd></div>';
+        }).join('') + '</dl></div>';
+      h += '<h2 class="section-title">איך הגענו ל-' + d.s + '</h2><div class="card tq2-l">' + TQ2_K.map(function (K) {
+        var x = d.k[K[0]], ak = K[0] === 'ak', low = d.low.indexOf(String(K[0])) > -1, nt = [];
+        if (!x) return '<div class="tq2-r none"><h3>' + K[1] + '</h3><p>אין נתון. המשקל שלו התחלק בין שאר המדדים.</p></div>';
+        if (ak) {
+          nt.push('ממוצע השאלונים: ' + x[1] + ' מתוך 100');
+          [['מהתלמידים', d.rt[0]], ['מהצוות', d.rt[1]]].forEach(function (r) { if (isNum(r[1]) && r[1] <= 80) nt.push('ענו ' + r[1] + '% ' + r[0] + ', ולכן השאלון שלהם שוקל פחות'); });
+        } else {
+          nt.push('סף: ' + TQ_THR[K[0]]);
+          if (K[0] === 18) nt.push(d.z2y ? 'תשפ"ד ותשפ"ה יחד, כי יש מעט תלמידים' : 'לפי תשפ"ה');
+          if (K[0] === 20) nt.push('מול הממוצע של 3 השנים הקודמות');
+        }
+        return '<div class="tq2-r' + (low ? ' low' : '') + '"><h3>' + K[1] + '</h3><b class="v">' + (ak ? '' : tqVal(K[0], x[0])) + '</b>' + (ak ? '' : '<span class="tag ' + (low ? 'red' : 'green') + '">' + (low ? 'מתחת לסף' : 'עומד בסף') + '</span>') +
+          '<span class="tq2-b" aria-hidden="true"><i style="width:' + x[1] + '%"></i></span><span class="c">קיבל ' + one(x[3]) + ' מתוך ' + one(x[2]) + ' נקודות</span><p>' + nt.join(' · ') + '</p></div>';
+      }).join('') + '<div class="tq2-r none"><h3>פיקוח</h3><p>עוד לא נכנס לציון. ייכנס כשהמיפוי ימולא בכל בתי הספר, ואז יהיה 20% מהציון.</p></div></div>';
+      var T = [[d.tr.z, 'זכאות'], [d.tr.c, 'חניכות']].filter(function (x) { return x[0]; });
+      h += '<h2 class="section-title">לאן בית הספר הולך</h2>' + (T.length ? '<div class="tq2-tr">' + T.map(function (x) {
+        return '<p>' + tq2Arrow(x[0], x[1]) + ' מ-' + x[0][1] + '% ל-' + x[0][2] + '%</p>';
+      }).join('') + '</div><p class="small muted">השנתיים האחרונות מול השנתיים שלפניהן. החץ לא משנה את הציון.</p>' : '<p class="small muted">אין מספיק נתונים כדי להשוות בין שנים.</p>');
+    }
+    return h;
+  }
+  /* דירוג: ארבע הקבוצות, מהגבוה לנמוך */
+  function tq2Rank(r) {
+    var all = r.schools || [], cur = '', V = function (s) { return s.data && s.data.v2; };
+    var SCT = ['כללי', 'ערבי', 'חרדי'].filter(function (x) { return all.some(function (s) { return s.sector === x && V(s); }); });
+    var draw = function () {
+      var K = cur ? 'd' : 'n', scope = all.filter(function (s) { return !cur || s.sector === cur; }), out = scope.filter(function (s) { return !V(s); });
+      var list = scope.filter(V).sort(function (a, b) { return V(b).s - V(a).s || (a.name < b.name ? -1 : 1); });
+      var h = thTop('dirug') + '<div class="seg th-sc" role="group" aria-label="השוואה">' + [''].concat(SCT).map(function (x) {
+        return '<button type="button" data-c="' + x + '" aria-pressed="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '>' + (x ? 'דומים: מגזר ' + x : 'כל הארץ') + '</button>';
+      }).join('') + '</div>';
+      if (!list.length) h += stateBox('info', 'אין עדיין ציון', '');
+      else {
+        var a = V(list[0])[K];
+        h += '<div class="th-mt tq-top"><div class="tq-sq"><small>' + (cur ? 'ממוצע הדומים' : 'ממוצע ארצי') + '</small><b>' + a[0] + '</b></div><div class="tq-in"><p class="tq-ex">רוב הציון הוא תוצאות: זכאות, התמדה, נשירה, צמיחה וחניכות. חלק קטן הוא שאלוני האקלים. החצים מראים אם הזכאות והחניכות עלו או ירדו, ולא משנים את הציון.' +
+          (list.length < a[2] ? ' <b>מוצגים ' + list.length + ' בתי ספר, והמקום הוא מתוך כל ' + a[2] + '.</b>' : '') + '</p></div></div>';
+        for (var g = 3; g >= 0; g--) {
+          var q = list.filter(function (s) { return tq2Band(V(s).s) === g; });
+          if (q.length) h += '<section class="tq2-s"><h2 class="tq2-g g' + g + '"><b>' + TQ2_G[g][1] + ': ' + TQ2_G[g][2] + '</b><span>' + (q.length === 1 ? 'בית ספר אחד' : q.length + ' בתי ספר') + '</span></h2><div class="card"><table class="mt fit tq-tb tq2-tb"><thead><tr><th>מקום</th><th>בית ספר</th><th>ציון</th></tr></thead><tbody>' + q.map(function (s) {
+            var d = V(s), w = tq2Pk(d, s.pk);
+            return '<tr><td class="pl">' + d[K][1] + '</td><th scope="row"><a href="#/s/' + esc(s.semel) + '/tehuda">' + esc(s.semel === '64101' ? 'צור בהאר' : s.name) + '</a><span class="tq2-fl">' + tq2Arrow(d.tr.z, 'זכאות') + tq2Arrow(d.tr.c, 'חניכות') + tq2Flags(d) + '</span></th><td class="sc">' + d.s + (w === null ? '' : '<small>עם הפיקוח: ' + w + '</small>') + '</td></tr>';
+          }).join('') + '</tbody></table></div></section>';
+        }
+      }
+      if (out.length) h += '<h2 class="section-title">בלי ציון, כי חסרים נתונים</h2><ul class="tq-out">' + out.map(function (s) { return '<li><a href="#/s/' + esc(s.semel) + '/tehuda">' + esc(s.name) + '</a></li>'; }).join('') + '</ul>';
+      APP.innerHTML = h;
+      [].forEach.call(APP.querySelectorAll('.th-sc button'), function (b) { b.onclick = function () { cur = b.dataset.c; draw(); APP.querySelector('.th-sc .on').focus({ preventScroll: true }); }; });
+    };
+    draw();
+    window.scrollTo(0, 0);
+  }
+  /* איך נמדד הציון: הסבר במילים פשוטות (מיטל, 30.12.26). בלי נתוני בתי ספר. הספים זהים ל-seed-tehuda-v2.py */
+  function tq2How() {
+    sideMenu({ page: 'tehuda' });
+    var row = function (l) { return '<tr><th scope="row">' + l[0] + '</th>' + l.slice(1).map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; };
+    var tbl = function (hd, l) { return '<div class="card tq2-t"><table class="mt fit"><thead><tr>' + hd.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + l.map(row).join('') + '</tbody></table></div>'; };
+    APP.innerHTML = thTop('eich') + '<div class="tq2-how"><h2>איך נמדד הציון</h2>' +
+      '<p>הציון הוא מספר בין 0 ל-100. הוא מראה מה מצב בית הספר היום. ככל שהוא גבוה יותר, המצב טוב יותר.</p>' +
+      '<h2>ממה הציון מורכב</h2><div class="tq2-w"><div><b>70%</b><strong>תוצאות</strong><p>מה קרה בפועל לתלמידים. חמישה מדדים, 14% לכל אחד.</p></div><div><b>20%</b><strong>פיקוח</strong><p>מה רואות המפקחת הפדגוגית והמפקחת הטיפולית, 10% לכל אחת.</p></div><div><b>10%</b><strong>אקלים</strong><p>מה התלמידים והצוות ענו בשאלונים, 5% לכל שאלון.</p></div></div>' +
+      '<p><b>בינתיים הפיקוח לא נכנס לציון,</b> כי המיפוי עוד לא מולא בכל בתי הספר. עד אז המשקל שלו מתחלק בין השאר: כל מדד תוצאה שווה 17.5%, והאקלים 12.5%.</p>' +
+      '<h2>חמשת מדדי התוצאות</h2>' + tbl(['המדד', 'מה בודקים'], [
+        ['זכאות', 'כמה מתלמידי י"ב קיבלו תעודת גמר'], ['התמדה', 'כמה מהתלמידים שהתחילו את המסלול גם סיימו אותו'], ['נשירה', 'כמה תלמידים נשרו'],
+        ['צמיחה', 'אם מספר התלמידים גדל או קטן, מול הממוצע של 3 השנים הקודמות'], ['חניכות', 'כמה תלמידים עובדים אצל מעסיק כחלק מהלימודים']]) +
+      '<h2>איך נתון הופך לניקוד</h2><p>לכל מדד יש סף, שהוא הרמה שמצפים להגיע אליה. מי שמגיע בדיוק לסף מקבל 60. מי שמעל הסף מקבל יותר, ומי שמתחתיו מקבל פחות.</p>' +
+      tbl(['המדד', '0 נקודות', '60 נקודות (הסף)', '100 נקודות'], [['זכאות', '0%', '70%', '100%'], ['התמדה', '0%', '50%', '100%'], ['נשירה', '25% ומעלה', '8%', '0%'], ['צמיחה', 'ירידה של 25% ומעלה', 'ירידה של 15%', 'בלי ירידה'], ['חניכות', '0%', '70%', '100%'], ['שאלוני אקלים', 'ציון 1', 'ציון 3.5', 'ציון 5']]) +
+      '<p class="tq2-ex"><b>דוגמה:</b> בבית ספר עם זכאות של 85%, הנתון נמצא באמצע הדרך בין הסף (70%) ל-100%. לכן הניקוד הוא באמצע הדרך בין 60 ל-100, כלומר 80.</p>' +
+      '<h2>מה אומרים הצבעים</h2><div class="tq2-c">' + [3, 2, 1, 0].map(function (g) { return '<p class="tq2-g g' + g + '"><b>' + TQ2_G[g][1] + '</b><span>' + TQ2_G[g][2] + '</span></p>'; }).join('') + '</div>' +
+      '<h2>מה אומרים החצים</h2><p>החץ מראה אם הזכאות והחניכות עלו או ירדו. משווים את בית הספר לעצמו: השנתיים האחרונות מול השנתיים שלפניהן.</p>' +
+      '<ul><li><b>↑</b> עלייה של 5 נקודות אחוז לפחות, למשל מ-60% ל-65%</li><li><b>=</b> כמעט בלי שינוי</li><li><b>↓</b> ירידה של 5 נקודות אחוז לפחות</li></ul>' +
+      '<p>החץ לא משנה את הציון. הציון אומר מה המצב היום, והחץ אומר לאן בית הספר הולך.</p>' +
+      '<h2>מקרים מיוחדים</h2><ul>' +
+      '<li><b>חסר נתון:</b> המדד לא נספר, והמשקל שלו מתחלק בין השאר. חוסר לא מוריד את הציון.</li>' +
+      '<li><b>מעט ענו על השאלון:</b> כש-80% או פחות ענו, השאלון שוקל פחות.</li>' +
+      '<li><b>בית ספר קטן:</b> כשיש פחות מ-80 תלמידים מופיע סימון "בית ספר קטן", כי כמה תלמידים יכולים לשנות שם את הנתונים. הציון עצמו מחושב כרגיל.</li>' +
+      '<li><b>מעט תלמידי י"ב:</b> כשיש פחות מ-30, הזכאות מחושבת לפי שנתיים יחד.</li>' +
+      '<li><b>שנת הזכאות:</b> הזכאות היא לפי תשפ"ה, כי הדוח של תשפ"ו עוד לא שלם.</li></ul>' +
+      '<h2>למה אלה המשקלים</h2><ul>' +
+      '<li><b>תוצאות, 70%:</b> המטרה היא שתלמידים יישארו, ילמדו מקצוע, יתנסו בעבודה ויסיימו עם תעודה.</li>' +
+      '<li><b>פיקוח, 20%:</b> המפקחות רואות דברים שאין עליהם נתון. זו הערכה של אדם, ולכן היא לא יותר מ-20%.</li>' +
+      '<li><b>אקלים, 10%:</b> חשוב איך מרגישים בבית הספר, אבל השאלון מודד תחושה ולא תוצאה.</li></ul></div>';
+    window.scrollTo(0, 0);
+  }
   function thTop(on) {
     return backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>תהודה בית ספרית</h1></div><div class="seg th-nav">' +
-      [['1', 'המדדים'], ['dirug', 'דירוג בתי הספר'], ['chom', 'מפת חום']].map(function (x) { return '<a href="#/' + (x[0] === 'chom' ? 'd/' : 'tehuda/') + x[0] + '"' + (on === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+      [['1', 'המדדים'], ['dirug', 'דירוג בתי הספר'], ['chom', 'מפת חום'], ['eich', 'איך נמדד הציון']].map(function (x) { return '<a href="#/' + (x[0] === 'chom' ? 'd/' : 'tehuda/') + x[0] + '"' + (on === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
   }
   /* ===== דירוג בתי הספר (מיטל, 25.12.26) =====
-     הציון, הממוצע והמקום מחושבים מראש ב-seed-tehuda.py מול כל בתי הספר, ולכן נכונים גם למפקח.ת שרואה רק את שלו.ה */
+     הציון, הממוצע והמקום מחושבים מראש ב-seed-tehuda-new.py מול כל בתי הספר, ולכן נכונים גם למפקח.ת שרואה רק את שלו.ה */
   function tehudaRank() {
     sideMenu({ page: 'tehuda/dirug' });
     return api('dash', Object.assign({ sys: 'tehuda' }, asArg())).then(function (r) {
       if (!r.ok) throw r;
       if (location.hash !== '#/tehuda/dirug') return;
-      var all = r.schools || [], cur = '', SCT = ['כללי', 'ערבי', 'חרדי'].filter(function (x) { return all.some(function (s) { return s.sector === x && s.data && s.data.d; }); });
-      var draw = function () {
-        var K = cur ? 'd' : 'n', O = cur ? 'n' : 'd', scope = all.filter(function (s) { return !cur || s.sector === cur; });
-        var list = scope.filter(function (s) { return s.data && s.data.n; }).sort(function (a, b) { return a.data[K][1] - b.data[K][1] || (a.name < b.name ? -1 : 1); });
-        var out = scope.filter(function (s) { return !(s.data && s.data.n); });
-        var h = thTop('dirug') + '<div class="seg th-sc" role="group" aria-label="השוואה">' + [''].concat(SCT).map(function (x) {
-          return '<button type="button" data-c="' + x + '" aria-pressed="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '>' + (x ? 'דומים: מגזר ' + x : 'כל הארץ') + '</button>';
-        }).join('') + '</div>';
-        if (!list.length) h += stateBox('info', 'אין עדיין דירוג', '');
-        else {
-          var g = list[0].data[K];
-          h += '<div class="th-mt tq-top"><div class="tq-sq"><small>' + (cur ? 'ממוצע הדומים' : 'ממוצע ארצי') + '</small><b>' + g[0] + '</b></div><div class="tq-in"><p class="tq-ex">בציון הכולל, מדד שעומד בסף מקבל ניקוד מלא, ומדד שקרוב לסף מקבל ניקוד חלקי. זכאות, צמיחה, התמדה, נשירה וחניכות נספרות פי 3, וכל מדד אחר פעם אחת. מדד שחסר לא נכנס לחישוב. בתי ספר עם אותו ציון נמצאים באותו מקום.' +
-            (list.length < g[2] ? ' <b>מוצגים ' + list.length + ' בתי ספר שבאחריותכם, והמקום הוא מתוך כל ' + g[2] + '.</b>' : '') + '</p></div></div>';
-          h += '<div class="card"><table class="mt fit tq-tb"><thead><tr><th>מקום</th><th>בית ספר</th><th>ציון</th><th>' + (cur ? 'מול הדומים' : 'מול הארצי') + '</th><th>' + (cur ? 'מקום בארץ' : 'מקום בדומים') + '</th></tr></thead><tbody>' + list.map(function (s) {
-            var d = s.data, f = d.s - d[K][0];
-            return '<tr><td class="pl">' + d[K][1] + '</td><th scope="row"><a href="#/s/' + esc(s.semel) + '/tehuda">' + esc(s.name) + '</a>' + (cur ? '' : '<small>' + esc(s.sector) + '</small>') + '</th><td class="sc">' + d.s + '<small>' + d.ok + ' מתוך ' + d.t + ' מדדים</small>' + (pkList(s.pk).length ? '<small>עם הפיקוח: ' + tqFinal(d.s, s.pk) + '</small>' : '') + '</td><td class="' + (f > 0 ? 'mk-good' : f < 0 ? 'mk-bad' : '') + '">' + (f ? '<span dir="ltr">' + (f > 0 ? '+' : '\u2212') + Math.abs(f) + '</span>' : 'כמו הממוצע') + '</td><td>' + d[O][1] + ' מתוך ' + d[O][2] + '</td></tr>';
-          }).join('') + '</tbody></table></div>';
-        }
-        if (out.length) h += '<h2 class="section-title">לא בדירוג</h2><ul class="tq-out">' + out.map(function (s) {
-          return '<li><a href="#/s/' + esc(s.semel) + '/tehuda">' + esc(s.name) + '</a> · ' + (s.data ? 'ציון ' + s.data.s + ' לפי ' + s.data.t + ' מדדים בלבד' : 'אין עדיין נתונים') + '</li>';
-        }).join('') + '</ul>';
-        APP.innerHTML = h;
-        [].forEach.call(APP.querySelectorAll('.th-sc button'), function (b) { b.onclick = function () { cur = b.dataset.c; draw(); APP.querySelector('.th-sc .on').focus({ preventScroll: true }); }; });
-      };
-      draw();
-      window.scrollTo(0, 0);
+      tq2Rank(r);
     });
   }
   /* ===== מפת חום: ציון התהודה בכל בית ספר (מיטל, 28.12.26) =====
      מפת ישראל, נקודה מהבהבת לכל בית ספר במקום היישוב שלו (israel-map.js). כשצפוף הנקודות זזות מעט, ובמבט אזורי קו דק מחבר למקום עצמו.
-     מאדום (נמוך) דרך כתום וצהוב עד ירוק (גבוה). אלה טווחים לקריאה בלבד, לא קטגוריות של בתי ספר.
+     מאדום (נמוך) דרך כתום וצהוב עד ירוק (גבוה), לפי ארבע הקבוצות של הציון (TQ2_G).
      ככל שהציון גבוה יותר ההבהוב מהיר וחזק יותר. מי שלא בדירוג = עיגול אפור חלול שלא מהבהב */
-  var HEAT = [[0, 'פחות מ-70'], [70, '70 עד 79'], [80, '80 עד 89'], [90, '90 עד 94'], [95, '95 ומעלה']];
-  function heatOf(v) { var k = 0; HEAT.forEach(function (x, i) { if (v >= x[0]) k = i; }); return k; }
+  function heatOf(v) { var k = 0; TQ2_G.forEach(function (x, i) { if (v >= x[0]) k = i; }); return k; }
   function loadMap() {
     if (window.NOAR_MAP) return Promise.resolve(window.NOAR_MAP);
     return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'israel-map.js?v=1'; s.onload = function () { ok(window.NOAR_MAP); }; s.onerror = no; document.head.appendChild(s); });
@@ -952,13 +955,14 @@
       var r = z[0], M = z[1];
       if (!r.ok) throw r;
       if (location.hash !== '#/d/chom') return;
+      r = Object.assign({}, r, { schools: (r.schools || []).map(function (s) { return Object.assign({}, s, { data: (s.data && s.data.v2) || null }); }) });
       var all = r.schools || [], cur = '', band = -1, pick = '', zone = '', has = function (s) { return !!(s.data && s.data.n); }, nm = function (s) { return s.semel === '64101' ? 'צור בהאר' : s.name; };
       var SCT = ['כללי', 'ערבי', 'חרדי'].filter(function (x) { return all.some(function (s) { return s.sector === x; }); });
       var list = all.filter(function (s) { return M.at[s.semel]; }).sort(function (a, b) { return has(b) - has(a) || (has(a) ? b.data.s - a.data.s : 0) || (a.name < b.name ? -1 : 1); });
       var seg = function () { return SCT.length < 2 ? '' : '<div class="seg th-sc" role="group" aria-label="מגזר">' + [''].concat(SCT).map(function (x) { return '<button type="button" data-c="' + x + '" aria-pressed="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '>' + (x ? 'מגזר ' + x : 'כל המגזרים') + '</button>'; }).join('') + '</div>'; };
       APP.innerHTML = thTop('chom') + '<p class="th-tot">' + esc(r.view.label) + ' · ' + (all.length === 1 ? 'בית ספר אחד' : all.length + ' בתי ספר') + '</p>' + seg() +
-        '<section class="hx"><div class="hx-key" role="group" aria-label="הדגשה לפי ציון">' + HEAT.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="false"><i class="h' + i + '"></i>' + x[1] + '</button>'; }).join('') +
-        (all.every(has) ? '' : '<button type="button" data-b="9" aria-pressed="false"><i class="h-no"></i>לא בדירוג</button>') + '</div><div class="hx-key hx-z" role="group" aria-label="אזור במפה">' + ZONES.filter(function (x) { return !x[0] || list.some(function (s) { return zoneOf(M.at[s.semel][1]) === x[0]; }); }).map(function (x) { return '<button type="button" data-z="' + x[0] + '" aria-pressed="' + !x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="hx-box"><div class="hx-map"></div></div><div class="hx-info" aria-live="polite" hidden></div></section><p class="src"><a href="#/tehuda/dirug">דירוג בתי הספר בטבלה</a></p>';
+        '<section class="hx"><div class="hx-key" role="group" aria-label="הדגשה לפי ציון">' + TQ2_G.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="false"><i class="h' + i + '"></i>' + x[1] + '</button>'; }).join('') +
+        (all.every(has) ? '' : '<button type="button" data-b="9" aria-pressed="false"><i class="h-no"></i>' + 'בלי ציון' + '</button>') + '</div><div class="hx-key hx-z" role="group" aria-label="אזור במפה">' + ZONES.filter(function (x) { return !x[0] || list.some(function (s) { return zoneOf(M.at[s.semel][1]) === x[0]; }); }).map(function (x) { return '<button type="button" data-z="' + x[0] + '" aria-pressed="' + !x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="hx-box"><div class="hx-map"></div></div><div class="hx-info" aria-live="polite" hidden></div></section><p class="src"><a href="#/tehuda/dirug">דירוג בתי הספר בטבלה</a></p>';
       var map = $('.hx-map'), box = $('.hx-box'), info = $('.hx-info'), last = 0;
       var draw = function (first) {
         var W = box.clientWidth, small = W < 640, H = zone ? (small ? 520 : 760) : (small ? 640 : 900);
@@ -992,7 +996,7 @@
         $$('.th-sc button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === cur); b.setAttribute('aria-pressed', b.dataset.c === cur); });
         var s = all.filter(function (x) { return x.semel === pick; })[0]; info.hidden = !s; if (!s) return;
         var d = s.data;
-        info.innerHTML = '<div><b>' + esc(nm(s)) + '</b><p>' + (d ? 'ציון ' + d.s + (pkList(s.pk).length ? ' (עם הפיקוח ' + tqFinal(d.s, s.pk) + ')' : '') + ' · ' + (has(s) ? d.ok + ' מתוך ' + d.t + ' מדדים בסף · מקום ' + d.n[1] + ' מתוך ' + d.n[2] : 'לפי ' + d.t + ' מדדים בלבד, ולכן לא בדירוג') : 'אין עדיין נתונים') + '</p></div><a class="btn" href="#/s/' + esc(s.semel) + '/tehuda">לדף התהודה</a>';
+        info.innerHTML = '<div><b>' + esc(nm(s)) + '</b><p>' + (d ? 'ציון ' + d.s + (tq2Pk(d, s.pk) === null ? '' : ' (עם הפיקוח ' + tq2Pk(d, s.pk) + ')') + ' · ' + TQ2_G[tq2Band(d.s)][2] + ' · מקום ' + d.n[1] + ' מתוך ' + d.n[2] : 'אין ציון, כי חסרים נתונים') + '</p></div><a class="btn" href="#/s/' + esc(s.semel) + '/tehuda">לדף התהודה</a>';
       };
       /* הנקודות קטנות, ולכן לחיצה לידן בוחרת את הקרובה ביותר */
       map.onclick = function (e) {
@@ -1011,6 +1015,7 @@
   }
   function tehudaView(n) {
     if (n === 'dirug') return tehudaRank();
+    if (n === 'eich') return tq2How();
     sideMenu({ page: 'tehuda' });
     return loadTehuda().then(function (P) {
       if (location.hash.indexOf('#/tehuda') !== 0 || location.hash === '#/tehuda/dirug') return;
@@ -1369,10 +1374,9 @@
     }
     /* בעלי תפקידים: בלי קובייה נפרדת, רק בתוך החוסרים כשיש (מיטל, 24.12.26). ר' cleanSchool */
     /* תהודה בית ספרית במקום המיפוי (מיטל, 24.12.26): ריק בינתיים, לאותו קהל כמו המיפוי (מטה ומפקחים) */
-    var tq = tqOf(secs.tehuda), tc = tq && tqCount(tq, TQ_ALL), tk = tqRank(secs.tehuda);
-    if (tc && tc.t) cell('tehuda', 'תהודה בית ספרית', '<span class="tq-sq"><b>' + tqFinal(tc.score, sc.pk) + '</b></span>', (pkList(sc.pk).length ? 'ציון כולל · ' + pkText(tc.score, sc.pk) : 'ציון כולל · ' + tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף') +
-      (tk ? '<span class="avgline">' + tqAvg(tc.score, 'ממוצע ארצי', tk.n[0]) + tqAvg(tc.score, 'ממוצע הדומים', tk.d[0]) + '</span>' : ''));
-    else if (tc) cell('tehuda', 'תהודה בית ספרית', tx('אין עדיין נתון'), '');
+    var tq = tqOf(secs.tehuda), t2 = tq2Of(secs.tehuda);
+    if (t2) cell('tehuda', 'תהודה בית ספרית', '<span class="tq-sq"><b>' + t2.s + '</b></span>', TQ2_G[tq2Band(t2.s)][2] + (tq2Pk(t2, sc.pk) === null ? '' : ' · עם הפיקוח ' + tq2Pk(t2, sc.pk)) + '<span class="avgline">' + tqAvg(t2.s, 'ממוצע ארצי', t2.n[0]) + tqAvg(t2.s, 'ממוצע הדומים', t2.d[0]) + '</span>');
+    else if (tq) cell('tehuda', 'תהודה בית ספרית', tx('אין ציון'), 'חסרים נתונים');
     else if (secs.hatmada) out.d.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
     /* גיוס לצה"ל (מיטל, 30.12.26): ממוצע הבנים ב-3 השנים האחרונות שיש בהן נתון. מגיע מ-hatmada, ולכן רק למטה ולמפקחים */
     if (secs.hatmada) {
@@ -1633,7 +1637,7 @@
     return '';
   }
   function tileLine(sec, s, sc, secs) {
-    if (sec === 'tehuda' && tqOf(s)) { var tc = tqCount(tqOf(s), TQ_ALL); return tc.t ? 'ציון ' + tqFinal(tc.score, sc.pk) + ' · ' + tc.ok + ' מתוך ' + tc.t + ' מדדים עומדים בסף' : 'אין עדיין נתון'; }
+    if (sec === 'tehuda' && tqOf(s)) { var t2 = tq2Of(s); return t2 ? 'ציון ' + t2.s + ' · ' + TQ2_G[tq2Band(t2.s)][2] : 'אין ציון, חסרים נתונים'; }
     if (sec === 'gmar' && secs && secs.rasmi) {
       var gz = rasmiBy(secs.rasmi).zakaut, gy = Object.keys(gz).filter(function (y) { return isNum(gz[y].data.pct); }).sort().pop();
       return gy ? 'זכאות ' + hy(gy) + ': ' + Math.round(gz[gy].data.pct) + '%' : '—';
