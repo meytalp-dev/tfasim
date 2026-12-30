@@ -811,7 +811,7 @@
   function byRec(n) { for (var i = 0; i < S.ms.length; i++) if (S.ms[i].rec === String(n)) return S.ms[i]; return null; }
   function haveList() { return S.have.map(function (x) { return { m: byRec(x[0]), st: x[1], has: x[2], miss: x[3] }; }).filter(function (x) { return x.m; }); }
   function haveOpen(x) { return x.m.status === 'לא התחיל' || (x.st === 'בוצע' && x.m.status === 'בתהליך'); }
-  function US() { return 'במה המרחב יכול לעזור, אם יתבקש'; }
+  function US() { return 'מה ' + (S.usName || 'המרחב הפדגוגי') + ' יכולה לעשות'; }
   function meList() {
     return S.ms.filter(function (m) { return m.us && m.rec !== '2' && !ME_JOIN[m.rec]; }).map(function (m) {
       var n = +m.rec, all = [m]; Object.keys(ME_JOIN).forEach(function (k) { var o = byRec(k); if (ME_JOIN[k] === n && o) all.push(o); });
@@ -823,7 +823,7 @@
     var all = meList(), have = haveList(), k = r.q.k || 'now', tabs = [['now', 'הכי דחוף'], ['doc', 'לכתוב טיוטה'], ['data', 'להוציא נתונים'], ['sys', 'מערכת והדגמה']];
     var inTab = function (x, t) { return t === 'now' ? x.due <= '2027-01-14' : x.kind === t; };
     var cnt = function (t) { return t === 'have' ? have.filter(haveOpen).length : all.filter(function (x) { return inTab(x, t) && !x.done; }).length; };
-    var h = k === 'have' ? pageHead('מה אפשר כבר לסמן', 'המלצות שכבר יש להן בסיס במערכות שלנו. לחיצה על הכפתור מעדכנת את המצב ואת מד ההתקדמות.') : pageHead(US(), 'בוצעו ' + all.filter(function (x) { return x.done; }).length + ' מתוך ' + all.length);
+    var h = k === 'have' ? pageHead('מה אפשר כבר לסמן', 'המלצות שכבר יש להן בסיס במערכות שלנו. לחיצה על הכפתור מעדכנת את המצב ואת מד ההתקדמות.') : pageHead(US(), 'פעולות שאפשר לקדם בלי לחכות לאחראים. בוצעו ' + all.filter(function (x) { return x.done; }).length + ' מתוך ' + all.length);
     if (k !== 'have') h += '<div class="seg" role="group" aria-label="סוג הפעולה">' + tabs.map(function (t) { var on = t[0] === k; return '<a href="#/me?k=' + t[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + t[1] + ' <span class="c">' + cnt(t[0]) + '</span></a>'; }).join('') + '</div>';
     if (k === 'have') {
       h += '<ul class="me-list">' + have.map(function (x) {
