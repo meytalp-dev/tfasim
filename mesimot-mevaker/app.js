@@ -285,7 +285,8 @@
   }
   function askTag0(m) {
     var x = askLast(m); if (!x || msById(m.id).status === 'בוצע') return '';
-    return !x.st ? '<small class="tk-ask">מחכה לאישור מנהלת האגף</small>' : x.st === 'אושר' ? '<small class="tk-ask ok">הבקשה אושרה</small>' : '<small class="tk-ask">הבקשה לא אושרה</small>';
+    var d = function (iso) { return iso ? ' · ' + dayOf(iso) : ''; };
+    return !x.st ? '<small class="tk-ask wait">' + (S.me.role === HEAD ? 'מחכה לאישור שלך' : 'מחכה לאישור של ' + esc(personName(HEAD))) + d(x.at) + '</small>' : x.st === 'אושר' ? '<small class="tk-ask ok">הבקשה אושרה' + d(x.ra) + '</small>' : '<small class="tk-ask">הבקשה לא אושרה' + d(x.ra) + '</small>';
   }
   /* ---- בדיקת מנהלת האגף: מה שאחרים סימנו כבוצע, ועוד לא אישרה ---- */
   function rvWait(c) { return !!c.d && !c.v && (c.k ? c.k !== HEAD : !!c.w && c.w !== personName(HEAD)); }
@@ -470,7 +471,7 @@
     if (edit) h += '<div class="tk-st" role="group" aria-label="מצב המשימה"><b>מצב</b>' + STATUSES.map(function (s) { return '<button type="button" class="' + ST_CLASS[s] + (m.status === s ? ' on' : '') + '" data-set="' + esc(s) + '" aria-pressed="' + (m.status === s) + '"><i aria-hidden="true"></i>' + esc(s) + '</button>'; }).join('') + '</div>';
     if (isAudit(m)) h += '<div class="tk-q"><b>מה כתוב בדוח</b><p>' + esc(m.step) + '</p></div>';
     if (m.partners) h += '<p class="tk-p"><b>יחד עם:</b> ' + esc(m.partners) + '</p>';
-    if (m.us && !m.usDone) h += '<p class="tk-p"><b>' + US() + ':</b> ' + esc(m.us) + '</p>';
+    if (m.us && !m.usDone && !usBySub(m)) h += '<p class="tk-p"><b>' + US() + ':</b> ' + esc(m.us) + '</p>';
     if (edit) h += '<div class="tk-f"><label for="qn' + id + '">סיכום המשימה: מה נעשה ומה חסר (נכנס לסיכום לדיון)</label><textarea id="qn' + id + '" data-q="note" rows="2" maxlength="2000">' + esc(m.note) + '</textarea>' +
       '<div class="tk-x"><button type="button" class="btn sm" data-qsave>' + ic('save') + 'שמירת העדכון</button>' + 
       (route().name === 'm' ? '' : '<a href="#/m/' + id + '">עריכה ופרטים</a>') + '</div></div>';
@@ -812,10 +813,15 @@
   function haveList() { return S.have.map(function (x) { return { m: byRec(x[0]), st: x[1], has: x[2], miss: x[3] }; }).filter(function (x) { return x.m; }); }
   function haveOpen(x) { return x.m.status === 'לא התחיל' || (x.st === 'בוצע' && x.m.status === 'בתהליך'); }
   function US() { return 'מה ' + (S.usName || 'המרחב הפדגוגי') + ' יכולה לעשות'; }
+  /* השורה יורדת מהרשימה כשהמרחב סימן פעולה באותה המלצה (גם אם אינה על שמו), ואין תת-משימה פתוחה על שמו. הוחזרה, היא חוזרת */
+  function usBySub(m) {
+    var did = function (c) { return c.d && (c.o === MERHAV || c.k === MERHAV || (!c.k && !!c.w && c.w === personName(MERHAV))); };
+    return m.check.some(did) && !m.check.some(function (c) { return c.o === MERHAV && !c.d; });
+  }
   function meList() {
     return S.ms.filter(function (m) { return m.us && m.rec !== '2' && !ME_JOIN[m.rec]; }).map(function (m) {
       var n = +m.rec, all = [m]; Object.keys(ME_JOIN).forEach(function (k) { var o = byRec(k); if (ME_JOIN[k] === n && o) all.push(o); });
-      return { m: m, all: all, done: !!m.usDone, due: ME_LAW.indexOf(n) > -1 ? '2027-01-05' : (m.date || '9999-12-31'), kind: ME_DOC.indexOf(n) > -1 ? 'doc' : ME_SYS.indexOf(n) > -1 ? 'sys' : 'data' };
+      return { m: m, all: all, sub: usBySub(m), done: !!m.usDone || usBySub(m), due: ME_LAW.indexOf(n) > -1 ? '2027-01-05' : (m.date || '9999-12-31'), kind: ME_DOC.indexOf(n) > -1 ? 'doc' : ME_SYS.indexOf(n) > -1 ? 'sys' : 'data' };
     }).sort(function (a, b) { return a.due.localeCompare(b.due) || a.m.rec - b.m.rec; });
   }
   function viewHave() { return viewMe({ q: { k: 'have' } }); }
@@ -831,14 +837,14 @@
           (haveOpen(x) ? '<button type="button" class="btn sm" data-mark="' + esc(x.m.id) + '" data-to="' + esc(x.st) + '">לסמן "' + esc(x.st) + '"</button>' : '<div class="me-ok">' + stTxt(x.m) + '</div>') + '</li>';
       }).join('') + '</ul>';
     } else {
-      h += '<ul class="me-list">' + all.filter(function (x) { return inTab(x, k); }).map(function (x) {
+      h += '<ul class="me-list">' + all.filter(function (x) { return !x.sub && inTab(x, k); }).map(function (x) {
         var m = x.m;
         return '<li' + (x.done ? ' class="on"' : '') + '><label><input type="checkbox" data-me="' + esc(m.id) + '"' + (x.done ? ' checked' : '') + (S.me.role === MERHAV ? '' : ' disabled') + '><b>' + esc(m.us) + '</b></label>' +
-          '<div class="me-s">' + (x.due < '9999' ? 'עד ' + heDate(x.due) + ' · ' : '') + 'בשביל ' + esc(ownersText(m) || 'מי שיהיה אחראי') + ' · <a href="#/m/' + esc(m.id) + '">המלצ' + (x.all.length > 1 ? 'ות ' + x.all.map(function (y) { return y.rec; }).join(' ו-') : 'ה ' + esc(m.rec)) + ': ' + esc(m.task) + '</a></div></li>';
+          '<div class="me-s">' + (x.due < '9999' ? 'עד ' + heDate(x.due) + ' · ' : '') + 'בשביל ' + esc(ownersText(m) || 'מי שיהיה אחראי') + ' · <a href="#/m/' + esc(m.id) + '">המלצ' + (x.all.length > 1 ? 'ות ' + x.all.map(function (y) { return y.rec; }).join(' ו-') : 'ה ' + esc(m.rec)) + ': ' + esc(m.task) + '</a></div>' + x.all.map(askTag).join('') + '</li>';
       }).join('') + '</ul>';
     }
     APP.innerHTML = h; S.back = k === 'have' ? '#/have' : '#/me?k=' + k;
-    S.ctx = (k === 'have' ? have : all.filter(function (x) { return inTab(x, k); })).map(function (x) { return x.m.id; });
+    S.ctx = (k === 'have' ? have : all.filter(function (x) { return !x.sub && inTab(x, k); })).map(function (x) { return x.m.id; });
     function send(el, d) { el.disabled = true; api('ms', d).then(function (res) { if (!res.ok) { toast(ERR[res.error] || ERR.server); return render(); } take(res); toast('נשמר'); render(); }); }
     $$('[data-me]').forEach(function (c) { c.onchange = function () { send(c, { id: c.getAttribute('data-me'), usDone: c.checked }); }; });
     $$('[data-mark]').forEach(function (b) { b.onclick = function () { send(b, { id: b.getAttribute('data-mark'), status: b.getAttribute('data-to') }); }; });
@@ -984,7 +990,7 @@
         '<span class="pn">' + (prevId ? '<a class="icon-btn" href="#/m/' + esc(prevId) + '" aria-label="הקודמת">' + ic('back') + '</a>' : '') +
         (nextId ? '<a class="icon-btn" href="#/m/' + esc(nextId) + '" aria-label="הבאה">' + ic('next') + '</a>' : '') + '</span>' : '') + '</div>';
     h += '<a class="band" href="#/t/' + esc(t.id) + '" style="' + tStyle(t) + '"><i class="dot"></i>' + esc(t.name) + '</a>';
-    h += '<div class="mhead"><h1>' + (isNew ? 'משימה חדשה' : esc(ttl(m))) + '</h1>' +
+    h += '<div class="mhead"><h1>' + (isNew ? 'משימה חדשה' : esc(ttl(m))) + '</h1>' + (isNew ? '' : askTag(m)) +
       (!isNew && !aud && m.step && m.task ? '<div class="meta">משימה: ' + esc(m.task) + '</div>' : '') +
       (aud ? '<div class="tags">' + auditTag(m) + (m.sev ? '<span class="tag ' + sevCls(m.sev) + '">' + esc(m.sev) + '</span>' : '') + '</div>' : '') + '</div>';
     if (aud && isNew) h += '<div class="card recq"><h2 class="sec">מה כתוב בדוח</h2><p>' + esc(m.step) + '</p><small>פרק ' + esc(m.ch) + ' · ' + esc(S.subs[m.ch] || '') + '</small></div>';

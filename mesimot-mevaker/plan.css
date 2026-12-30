@@ -973,3 +973,5 @@ h1,h2,h3,h2.sec,.page-head h1,.dk-h,.bkh,.up-day,.fx-t,.plan-t h2,.plan-sub,.tn,
 .report{padding:22px 26px;line-height:1.6}.report h2{display:block;margin:0 0 4px;font-weight:700}.report h3{margin:22px 0 4px}.report b{font-weight:600}.report h2::before,.report h3::before{display:none}
 .rp{border-bottom:1px solid var(--line);padding-bottom:10px;break-inside:avoid}
 @media print{.top,.side,.foot,.scrim,.skip,.toast,.loc-n,.rep-f,.page-head{display:none!important}.shell,.main{display:block!important;margin:0!important;padding:0!important;max-width:none!important}body{background:#fff!important}.report{border:0;padding:0;box-shadow:none}}
+/* מצב הבקשה או ההחזרה, כתג מתחת לשם המשימה */
+.tk-ask{display:table;margin-top:6px;padding:2px 10px;border-radius:6px;background:#FBEDEA;font-weight:500;line-height:1.5}.tk-ask.wait{color:#7A4B00;background:#FBF0DA}.tk-ask.ok{color:#2F6A3F;background:#E6F1E8}.me-list .tk-ask{margin-right:34px}.mhead .tk-ask{margin-top:10px;font-size:1rem}
