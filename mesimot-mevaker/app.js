@@ -74,6 +74,7 @@
     busy: 'השרת עסוק. מנסים שוב בעוד רגע.', forbidden: 'השורה הזו לא באחריותך.', notfound: 'השורה לא נמצאה. מרעננים את הדף.',
     baddate: 'התאריך לא תקין.', order: 'סדר התאריכים לא תקין: ההתחלה מאוחרת מהסיום, או שההכנה מתחילה אחרי המועד.',
     nodate: 'כשיש זמן הכנה או תאריך סיום, ממלאים גם מועד.', empty: 'ממלאים לפחות משימה או אבן דרך.',
+    filetype: 'אפשר להעלות PDF, Word, Excel, מצגת, טקסט או תמונה.', filesize: 'הקובץ ריק או גדול מ-10MB.', files: 'אפשר עד 5 קבצים לכל פעולה.', filepart: 'ההעלאה נקטעה. בוחרים את הקובץ שוב.', fileread: 'לא הצלחנו לקרוא את הקובץ.', nofile: 'הקובץ לא נמצא. מרעננים את הדף.',
     noname: 'חסר שם לתחום.', emptyask: 'כותבים מה הבקשה.', askopen: 'יש כבר בקשה שמחכה לתשובה.', answered: 'הבקשה כבר נענתה או בוטלה.', badlink: 'הקישור למסמך צריך להתחיל ב-https://', emptysub: 'כותבים מה צריך לעשות.', full: 'הגעתם למספר המרבי של תת-משימות במשימה אחת.', bad: 'הבקשה לא תקינה. מרעננים את הדף ומנסים שוב.'
   };
 
@@ -255,12 +256,17 @@
 
   /* ===== שורת משימה (בכל הרשימות): בכותרת המשימה, מי אחראי ועד מתי. לחיצה פותחת את הפעולות לסימון ===== */
   function mark(m) { return bucket(m) === 'late' ? '<span class="st late"><i aria-hidden="true"></i>' + (hasDate(m) && lastDay(m) >= today() ? 'תת-משימה באיחור' : 'באיחור') + '</span>' : '<span class="st ' + (ST_CLASS[m.status] || 'st-none') + '"><i aria-hidden="true"></i>' + esc(m.status) + '</span>'; }
+  /* בשורה בלוח: מי עוד אחראי על תת-משימה פתוחה, מלבד אחראי המשימה */
+  function subWho(m) {
+    var o = owners(m), r = m.check.filter(function (c) { return c.o && !c.d && o.indexOf(c.o) < 0; }).map(function (c) { return c.o; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    return r.length ? '<small class="tk-sub">תת-משימה: ' + r.map(function (x) { return x === S.me.role ? '<b>באחריותך</b>' : esc(personName(x)); }).join(', ') + '</small>' : '';
+  }
   function msRow(m, opt) {
     opt = opt || {};
     var t = topicById(m.topic), who = ownersText(m), on = S.open === m.id, w = when(m);
     return '<details class="tk' + (opt.noWho ? ' nowho' : '') + (m.status === 'בוצע' ? ' is-done' : '') + '" data-tk="' + esc(m.id) + '" style="' + tStyle(t) + '"' + (on ? ' open' : '') + '><summary>' +
       '<span class="tk-n"><span class="sr">המלצה </span>' + esc(m.rec || '') + '</span><span class="tk-t"><b>' + esc(ttl(m)) + '</b>' + (m.part ? '<small class="tk-part">' + (m.check.length === 1 ? 'תת-משימה אחת שלי' : m.check.length + ' תת-משימות שלי').replace('שלי', opt.whose || 'באחריותך') + ' · המשימה של ' + esc(who || 'מי שיהיה אחראי') + '</small>' : '') + askTag(m) + '</span>' +
-      (opt.noWho ? '' : '<span class="tk-w"><span class="sr">אחריות: </span>' + (who ? esc(who) : '<b class="warn">בלי אחראי</b>') + '</span>') +
+      (opt.noWho ? '' : '<span class="tk-w"><span class="sr">אחריות: </span>' + (who ? esc(who) : '<b class="warn">בלי אחראי</b>') + subWho(m) + '</span>') +
       '<span class="tk-d"><span class="sr">עד </span>' + (w ? esc(w) : 'בלי מועד') + '</span><span class="tk-s">' + mark(m) + '</span>' +
       '<span class="tk-c">' + (m.check.length ? ckCount(m) + ' פעולות' : '') + '</span></summary><div class="tk-b">' + (on ? taskBody(msById(m.id)) : '') + '</div></details>';
   }
@@ -291,7 +297,82 @@
     return { top: open ? h : (old && x.st ? old : ''), bottom: open ? old : h };
   }
   /* הפעולות של משימה: מסמנים כל פעולה, וזה נשמר מיד */
-  function noteFld(v) { return '<label class="fn">מה נעשה, או הערה<textarea data-sf="n" rows="3" maxlength="1000">' + esc(v.n) + '</textarea></label><label class="fn">קישור למסמך (לא חובה)<input type="url" data-sf="l" dir="ltr" maxlength="500" placeholder="https://" value="' + esc(v.l) + '"></label>'; }
+  function noteFld(v) { return '<label class="fn">מה נעשה, או הערה<textarea data-sf="n" rows="3" maxlength="1000">' + esc(v.n) + '</textarea></label><label class="fn">קישור למסמך (לא חובה)<input type="url" data-sf="l" dir="ltr" maxlength="500" placeholder="https://" value="' + esc(v.l) + '"></label>' + fileFld(); }
+  /* קבצים: נבחרים בטופס ועולים אחרי "שמירה". עד 10MB לקובץ, בחלקים של 2.4MB */
+  var F_MAX = 10 * 1024 * 1024, F_PART = 2400000, F_EACH = 5, F_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'jpg', 'jpeg', 'png', 'heic', 'webp'];
+  function fSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+  /* שם בעברית שנגמר במספר: "2026.xlsx" נשאר יחידה אחת משמאל לימין */
+  function fName(n) { var x = /^(.*\s)([!-~]+)$/.exec(n); return '<bdi>' + (x && /[\u0590-\u05ff]/.test(x[1]) ? esc(x[1]) + '<bdi dir="ltr">' + esc(x[2]) + '</bdi>' : esc(n)) + '</bdi>'; }
+  function hasDoc(c) { return !!(c.n || c.l || (c.f && c.f.length)); }
+  function subFiles() { var m = S.sub && msById(S.sub.id), c = m && S.sub.i > -1 && m.check[S.sub.i]; return c && c.f || []; }
+  function pickedHtml() {
+    return subFiles().map(function (f) { return '<li>' + fName(f.n) + '<button type="button" class="linkbtn danger" data-filedel="' + esc(f.i) + '" aria-label="מחיקת הקובץ ' + esc(f.n) + '">מחיקה</button></li>'; }).join('') +
+      (S.sub && S.sub.files || []).map(function (f, i) { return '<li>' + fName(f.name) + '<small>' + fSize(f.size) + ', יעלה בשמירה</small><button type="button" class="linkbtn" data-unpick="' + i + '" aria-label="הסרת הקובץ ' + esc(f.name) + '">הסרה</button></li>'; }).join('');
+  }
+  function fileFld() {
+    return '<div class="fn ff"><span id="ffl">קבצים (לא חובה)</span><label class="btn ghost sm ff-b">' + ic('plus') + 'בחירת קובץ<input type="file" data-files multiple aria-describedby="ffh" accept="' + F_EXT.map(function (x) { return '.' + x; }).join(',') + '"></label>' +
+      '<small class="muted" id="ffh">PDF, Word, Excel, מצגת או תמונה. עד 10MB לקובץ.</small><ul class="ff-l" aria-labelledby="ffl">' + pickedHtml() + '</ul></div>';
+  }
+  function filesOf(m, c) {
+    var up = (S.ups || []).filter(function (u) { return u.id === m.id && u.t === c.t; });
+    return (c.f || []).map(function (f) { return '<button type="button" class="linkbtn fl" data-file="' + esc(f.i) + '" aria-label="הורדת הקובץ ' + esc(f.n) + '">' + ic('doc') + '' + fName(f.n) + '</button>'; }).join('') +
+      up.map(function (u) { return '<span class="fl-up' + (u.err ? ' warn' : '') + '">' + fName(u.n) + ': ' + (u.err ? 'לא עלה. ' + esc(u.err) : 'עולה…') + '</span>'; }).join('');
+  }
+  function b64(blob) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(blob); }); }
+  function sendFile(id, i, t, f) {
+    var up = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''), of = Math.ceil(f.size / F_PART);
+    function go(p) {
+      return b64(f.slice(p * F_PART, (p + 1) * F_PART)).then(function (d) { return api('file', { id: id, i: i, was: t, name: f.name, up: up, p: p, of: of, data: d }); }, function () { return { ok: false, error: 'fileread' }; })
+        .then(function (r) { return r.ok && p < of - 1 ? go(p + 1) : r; });
+    }
+    return go(0);
+  }
+  function upFiles(m, i, t, files) {
+    S.ups = (S.ups || []).filter(function (u) { return !(u.err && u.id === m.id && u.t === t); });
+    files.forEach(function (f) {
+      var u = { id: m.id, t: t, n: f.name }; S.ups.push(u); S.pend = (S.pend || 0) + 1;
+      S.chain = (S.chain || Promise.resolve()).then(function () { return sendFile(m.id, i, t, f); }).then(function (r) {
+        S.pend--;
+        if (r.ok) S.ups.splice(S.ups.indexOf(u), 1); else u.err = ERR[r.error] || ERR.server;
+        toast(r.ok ? 'הקובץ עלה' : 'הקובץ לא עלה. ' + u.err);
+        if (r.ok && !S.pend) take(r);
+        var ae = document.activeElement;
+        if (!S.sub && !Object.keys(S.dirty).length && !(ae && /TEXTAREA|INPUT|SELECT/.test(ae.tagName) && ae.type !== 'checkbox')) redraw(msById(m.id));
+      });
+    });
+  }
+  APP.addEventListener('change', function (e) {
+    if (!e.target.hasAttribute('data-files') || !S.sub) return;
+    var q = S.sub, bad = ''; q.files = q.files || [];
+    Array.prototype.forEach.call(e.target.files, function (f) {
+      var x = (/\.([a-z]+)$/i.exec(f.name) || [])[1];
+      if (!x || F_EXT.indexOf(x.toLowerCase()) < 0) bad = ERR.filetype; else if (!f.size || f.size > F_MAX) bad = ERR.filesize;
+      else if (q.files.length + subFiles().length >= F_EACH) bad = ERR.files; else q.files.push(f);
+    });
+    e.target.value = ''; if (q.files.length) S.dirty['s' + q.id] = 1; if (bad) toast(bad);
+    $('.ff-l', APP).innerHTML = pickedHtml();
+  });
+  APP.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-unpick],[data-filedel],[data-file]'); if (!x) return;
+    if (x.hasAttribute('data-unpick')) { S.sub.files.splice(+x.getAttribute('data-unpick'), 1); $('.ff-l', APP).innerHTML = pickedHtml(); return; }
+    var b = boxOf(x), id = b.m.id;
+    if (x.hasAttribute('data-filedel')) {
+      if (!confirm('למחוק את הקובץ?')) return;
+      var q = S.sub, fid = x.getAttribute('data-filedel'); x.disabled = true; S.pend = (S.pend || 0) + 1;
+      S.chain = (S.chain || Promise.resolve()).then(function () { return api('filedel', { id: id, i: q.i, was: q.was, f: fid }); }).then(function (r) {
+        S.pend--; if (!r.ok) { x.disabled = false; toast('לא נמחק. ' + (ERR[r.error] || ERR.server)); return; }
+        if (!S.pend) take(r); toast('הקובץ נמחק'); redraw(msById(id));
+      });
+      return;
+    }
+    x.disabled = true; toast('מוריד את הקובץ…');
+    api('fileget', { id: id, f: x.getAttribute('data-file') }).then(function (r) {
+      x.disabled = false; if (!r.ok) return toast(ERR[r.error] || ERR.server);
+      var s = atob(r.data), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      var u = URL.createObjectURL(new Blob([a], { type: r.type })), l = document.createElement('a');
+      l.href = u; l.download = r.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    });
+  });
   function docLink(c) { return /^https?:\/\//.test(c.l || '') ? '<a href="' + esc(c.l) + '" target="_blank" rel="noopener">למסמך</a>' : ''; }
   function doneBy(c) { return c.d && c.a ? 'בוצע ' + heDate(c.a) + (c.w ? ' · ' + c.w : '') : ''; }
   /* אחראי של תת-משימה במשימה של מישהו אחר: רק הערה */
@@ -323,7 +404,7 @@
       var mine = c.o && c.o === S.me.role, late = !c.d && c.u && c.u < today() && m.status !== 'בוצע' && m.status !== 'נדחה';
       var info = [c.o ? (mine ? '<b>באחריותך</b>' : esc(personName(c.o))) : '', c.u ? '<span' + (late ? ' class="warn"' : '') + '>עד ' + heDate(c.u) + (late ? ', באיחור' : '') + '</span>' : ''].filter(Boolean).join(' · ');
       return '<li class="' + (c.d ? 'on' : '') + (mine ? ' mine' : '') + '"><label><input type="checkbox" data-act="' + i + '"' + (c.d ? ' checked' : '') + (edit || mine ? '' : ' disabled') + '><span class="act-t">' + esc(c.t) + '</span></label>' +
-        (info ? '<span class="act-i">' + info + '</span>' : '') + (edit || mine ? '<button type="button" class="linkbtn act-e' + (c.d && !c.n && !c.l ? ' todo' : '') + '" data-sub="' + i + '" aria-label="' + (edit ? 'אחראי, מועד והערה: ' : 'הערה: ') + esc(c.t) + '">' + (c.d && !c.n && !c.l ? 'לתעד מה נעשה' : !edit ? (c.n || c.l ? 'עריכת התיעוד' : 'הוספת הערה') : c.o || c.u || c.n || c.l ? 'עריכה' : 'אחראי, מועד והערה') + '</button>' : '') + (c.n || c.l || doneBy(c) ? '<div class="act-n">' + (c.n ? '<p>' + esc(c.n) + '</p>' : '') + '<small>' + [esc(doneBy(c)), docLink(c)].filter(Boolean).join(' · ') + '</small></div>' : '') + '</li>';
+        (info ? '<span class="act-i">' + info + '</span>' : '') + (edit || mine ? '<button type="button" class="linkbtn act-e' + (c.d && !hasDoc(c) ? ' todo' : '') + '" data-sub="' + i + '" aria-label="' + (edit ? 'אחראי, מועד והערה: ' : 'הערה: ') + esc(c.t) + '">' + (c.d && !hasDoc(c) ? 'לתעד מה נעשה' : !edit ? (hasDoc(c) ? 'עריכת התיעוד' : 'הערה או קובץ') : c.o || c.u || hasDoc(c) ? 'עריכה' : 'אחראי, מועד והערה') + '</button>' : '') + (hasDoc(c) || doneBy(c) || filesOf(m, c) ? '<div class="act-n">' + (c.n ? '<p>' + esc(c.n) + '</p>' : '') + '<small>' + [esc(doneBy(c)), docLink(c)].filter(Boolean).join(' · ') + '</small>' + filesOf(m, c) + '</div>' : '') + '</li>';
     }).join('') + (se && se.i === -1 ? '<li class="ed">' + subForm(se) + '</li>' : '') + '</ul>';
     if (edit && !(se && se.i === -1)) h += '<button type="button" class="btn ghost sm act-add" data-sub="-1">' + ic('plus') + 'הוספת תת-משימה</button>';
     if (edit && all && m.status !== 'בוצע') h += '<div class="all-ok"><span>כל הפעולות סומנו.</span><button type="button" class="btn sm" data-set="בוצע">' + ic('save') + 'המשימה בוצעה</button></div>';
@@ -401,11 +482,13 @@
       if (!del) { v.n = (v.n || '').trim(); v.l = (v.l || '').trim(); if (v.l && !/^https?:\/\/\S+$/.test(v.l)) { toast(ERR.badlink); $('[data-sf=l]', b.el).focus(); return; } }
       if (q.i === -2) { closeSub(); var ch = { owner: v.o, date: v.u, partners: v.p }; ch[isAudit(m) || !m.step ? 'task' : 'step'] = v.t; quick(m, ch, b.el); return; }
       if (del && !confirm('למחוק את תת-המשימה?')) return;
+      var fs = !del && q.files || [], ni = q.i > -1 ? q.i : m.check.length;
       keepNotes(b); closeSub();
-      if (!canEditMs(topicById(m.topic), m)) { m.check[q.i].n = v.n; m.check[q.i].l = v.l; redraw(m); queue(m, 'subnote', { i: q.i, was: q.was, n: v.n, l: v.l }); return; }
+      if (!canEditMs(topicById(m.topic), m)) { m.check[q.i].n = v.n; m.check[q.i].l = v.l; redraw(m); queue(m, 'subnote', { i: q.i, was: q.was, n: v.n, l: v.l }); if (fs.length) { upFiles(m, ni, q.was, fs); redraw(m); } return; }
       if (del) m.check.splice(q.i, 1);
       else { var n = Object.assign({ d: false }, m.check[q.i] || {}, { t: v.t, o: v.o, u: v.u, n: v.n, l: v.l }); if (q.i > -1) m.check[q.i] = n; else m.check.push(n); }
       redraw(m); queue(m, 'sub', del ? { i: q.i, was: q.was, del: 1 } : { i: q.i, was: q.was, t: v.t, o: v.o, u: v.u, n: v.n, l: v.l });
+      if (fs.length) { upFiles(m, ni, v.t, fs); redraw(m); }
       return;
     }
     redraw(m);
@@ -615,14 +698,14 @@
         : 'הדוח הסופי של המבקר על בתי הספר לנוער כולל 65 המלצות. ' + (one ? 'המשימה הזו באחריותך.' : list.length + ' מהן באחריותך.') + ' יש להשלים את כל המשימות עד ' + heDate(S.deadline) + ', לקראת הדיון אצל המנכ"ל.',
       end: 'אם האחריות או המועד לא מתאימים, או שמשהו מעכב, אפשר להשיב למייל הזה ונעדכן.' };
   }
-  function steps(m) { return m.check.filter(function (c) { return !c.d; }).map(function (c) { var x = [c.o && !m.part ? 'אחריות: ' + personName(c.o) : '', c.u ? 'עד ' + heDate(c.u) : ''].filter(Boolean).join(', '); return c.t + (x ? ' (' + x + ')' : ''); }); }
+  function steps(m) { return m.check.filter(function (c) { return !c.d; }).map(function (c) { var x = [c.o && !m.part ? 'אחריות: ' + personName(c.o) : '', c.u ? 'עד ' + heDate(c.u) : ''].filter(Boolean).join(', '); return c.t + (x ? ' (' + x + ')' : '') + (c.n ? '\nהערה: ' + c.n : ''); }); }
   function mailText(p, list, late, lvl) {
     var x = mailParts(p, list, late);
     return x.hi + '\n\n' + x.open + '\n\n' + list.map(function (m) {
       var s = steps(m);
       return (m.rec ? 'המלצה ' + m.rec + ': ' : '') + ttl(m) + '\nמועד: ' + (when(m) || 'טרם נקבע') +
         (lvl > 1 && isAudit(m) ? '\nמה כתוב בדוח: ' + m.step : '') +
-        (lvl > 0 && s.length ? '\nמה צריך לעשות:\n' + s.map(function (t) { return '- ' + t; }).join('\n') : '') +
+        (lvl > 0 && s.length ? '\nמה צריך לעשות:\n' + s.map(function (t) { return '- ' + t.replace(/\n/g, '\n  '); }).join('\n') : '') +
         (lvl > 0 && m.partners ? '\nיחד עם: ' + m.partners : '');
     }).join('\n\n') + '\n\n' + (p.link ? (list.length === 1 ? 'לעדכון המשימה:\n' + p.link + '&m=' + list[0].id : 'לכל המשימות שלי:\n' + p.link) + '\n\n' : '') + x.end + '\n\n' + sign();
   }
@@ -634,7 +717,7 @@
         var s = steps(m);
         return '<div dir="rtl" style="text-align:right;margin:0 0 16px;padding:0 12px 0 0;border-right:3px solid #26505E"><b style="font-size:16px;color:#26505E">' + (m.rec ? 'המלצה ' + esc(m.rec) + ': ' : '') + esc(ttl(m)) + '</b><br><b>מועד:</b> ' + esc(when(m) || 'טרם נקבע') +
           (isAudit(m) ? '<br><b>מה כתוב בדוח:</b> ' + esc(m.step) : '') +
-          (s.length ? '<br><b>מה צריך לעשות:</b><ul dir="rtl" style="margin:4px 0;padding:0 20px 0 0;text-align:right">' + s.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<br>') +
+          (s.length ? '<br><b>מה צריך לעשות:</b><ul dir="rtl" style="margin:4px 0;padding:0 20px 0 0;text-align:right">' + s.map(function (t) { return '<li>' + esc(t).replace(/\n/g, '<br>') + '</li>'; }).join('') + '</ul>' : '<br>') +
           (m.partners ? '<b>יחד עם:</b> ' + esc(m.partners) : '') + (p.link ? mailBtn(p.link + '&m=' + m.id, 'לעדכון המשימה') : '') + '</div>';
       }).join('') + (p.link && list.length > 1 ? mailBtn(p.link, 'לכל המשימות שלי') + '<br>' : '') +
       P(x.end) + P(sign()) + '</div>';
@@ -960,7 +1043,7 @@
   }
 
   /* ---- סיכום לדיון: מסמך שנבנה ממה שתועד. להדפסה, ל-PDF או להעתקה ל-Word ---- */
-  function moved(m) { return m.status === 'בוצע' || m.status === 'בתהליך' || !!m.note || m.check.some(function (c) { return c.d || c.n; }); }
+  function moved(m) { return m.status === 'בוצע' || m.status === 'בתהליך' || !!m.note || m.check.some(function (c) { return c.d || hasDoc(c); }); }
   function repHtml(list) {
     var li = function (a) { return '<ul dir="rtl" style="margin:2px 0 6px;padding:0 22px 0 0">' + a.join('') + '</ul>'; }, o = prog(list);
     var h = '<h2 style="color:#26505E">יישום המלצות דוח המבקר</h2><p>נכון ל-' + heDate(today()) + ': ' + o.done + ' מתוך ' + o.t + ' המלצות בוצעו, ' + o.run + ' בתהליך. היעד: ' + heDate(S.deadline) + '.</p>';
@@ -971,7 +1054,7 @@
         return '<div class="rp"><h4 style="margin:14px 0 2px">' + (m.rec ? 'המלצה ' + esc(m.rec) + ': ' : '') + esc(ttl(m)) + '</h4><p style="margin:0 0 6px"><b>מצב:</b> ' + esc(m.status) + ' · <b>אחריות:</b> ' + (esc(ownersText(m)) || 'טרם נקבעה') + (m.status === 'בוצע' ? '' : ' · <b>מועד:</b> ' + esc(when(m) || 'טרם נקבע')) + '</p>' +
           (isAudit(m) ? '<p style="margin:0 0 6px"><b>מה כתוב בדוח:</b> ' + esc(m.step) + '</p>' : '') +
           (m.note ? '<p style="margin:0 0 6px"><b>סיכום:</b> ' + esc(m.note).replace(/\n/g, '<br>') + '</p>' : '') +
-          (dn.length ? '<b>מה נעשה</b>' + li(dn.map(function (c) { return '<li>' + esc(c.t) + (c.a ? ' (' + heDate(c.a) + ')' : '') + (c.n ? '. ' + esc(c.n).replace(/\n/g, '<br>') : '') + (docLink(c) ? ' ' + docLink(c) : '') + '</li>'; })) : '') +
+          (dn.length ? '<b>מה נעשה</b>' + li(dn.map(function (c) { return '<li>' + esc(c.t) + (c.a ? ' (' + heDate(c.a) + ')' : '') + (c.n ? '. ' + esc(c.n).replace(/\n/g, '<br>') : '') + (docLink(c) ? ' ' + docLink(c) : '') + (c.f ? ' (קבצים: ' + c.f.map(function (f) { return '' + fName(f.n) + ''; }).join(', ') + ')' : '') + '</li>'; })) : '') +
           (ok.length ? '<b>אישורים של מנהלת האגף</b>' + li(ok.map(function (a) { return '<li>' + esc(a.t) + ' (' + dayOf(a.ra) + ')' + '</li>'; })) : '') +
           (op.length && m.status !== 'בוצע' && m.status !== 'נדחה' ? '<b>מה נשאר</b>' + li(op.map(function (c) { return '<li>' + esc(c.t) + (c.u ? ' (עד ' + heDate(c.u) + ')' : '') + '</li>'; })) : '') + '</div>';
       }).join('');
@@ -980,7 +1063,7 @@
   }
   function viewReport() {
     S.rep = S.rep || { t: '', all: false };
-    var base = S.ms.filter(function (m) { return !S.rep.t || m.topic === S.rep.t; }), n = base.filter(moved).length, miss = base.reduce(function (a, m) { return a + m.check.filter(function (c) { return c.d && !c.n && !c.l; }).length; }, 0);
+    var base = S.ms.filter(function (m) { return !S.rep.t || m.topic === S.rep.t; }), n = base.filter(moved).length, miss = base.reduce(function (a, m) { return a + m.check.filter(function (c) { return c.d && !hasDoc(c); }).length; }, 0);
     var h = pageHead('סיכום לדיון', 'נבנה ממה שנכתב ליד כל פעולה ובסיכום של כל משימה');
     h += '<div class="filters rep-f"><select id="rt" aria-label="תחום"><option value="">כל התחומים</option>' + S.topics.map(function (t) { return '<option value="' + esc(t.id) + '"' + (S.rep.t === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' +
       '<select id="ra" aria-label="מה להציג"><option value="">רק מה שהתקדם (' + n + ')</option><option value="1"' + (S.rep.all ? ' selected' : '') + '>כל המשימות (' + base.length + ')</option></select></div>' +
