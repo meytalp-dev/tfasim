@@ -661,4 +661,6 @@ div.sd::after{content:"";width:9px;flex:none;margin-inline-start:4px}
 /* הריבועים שבראש התיק לפי קבוצות */
 .dgs{display:grid;gap:16px;margin-top:16px}.dg{min-width:0}.dg h3{font-size:.95rem;padding-bottom:5px;border-bottom:1px solid var(--line)}.dg .knums.dash{margin-top:8px}
 @media (min-width:900px){.dgs{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 8px}.dg-a,.dg-d{grid-column:1/-1}.dg-b{grid-column:span 3}.dg-c{grid-column:span 2}.dg .knums.dash{grid-template-columns:repeat(5,minmax(0,1fr))}.dg-b .knums.dash{grid-template-columns:repeat(3,minmax(0,1fr))}.dg-c .knums.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* "בוגרים" (גיוס) משלימה את השורה של "התנהלות בית הספר" */
+@media (min-width:900px){.dgs.has-e .dg-d{grid-column:span 3}.dgs.has-e .dg-d .knums.dash{grid-template-columns:repeat(3,minmax(0,1fr))}.dg-e{grid-column:span 2}.dg-e .knums.dash{grid-template-columns:minmax(0,1fr)}}
 @media print{.dgs{display:block;margin-top:8px}.dg{margin-bottom:10px;break-inside:avoid}.dg-c .knums.dash{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

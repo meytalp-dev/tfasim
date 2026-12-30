@@ -1299,8 +1299,8 @@
   function hasSd(secs) { return !!(secs && secs.sadnaot && secs.sadnaot.rows && secs.sadnaot.rows.length); }
   function dashRow(sc, secs) {
     secs = secs || {};
-    var X = msIndex(secs.maarachot), out = { a: [], b: [], c: [], d: [] }, base = '#/s/' + esc(sc.semel) + '/';
-    var cell = function (href, t, v, hint, cls) { out[t === 'מגמות בירידה' || /^(sadnaot|rasmi|maarachot\/chanichut)$/.test(href) ? 'b' : href === 'aklim' ? 'c' : /^(maarachot\/menor|chosarim|tehuda)$/.test(href) ? 'd' : 'a'].push('<a class="kn' + (cls ? ' ' + cls : '') + '" href="' + base + href + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
+    var X = msIndex(secs.maarachot), out = { a: [], b: [], c: [], d: [], e: [] }, base = '#/s/' + esc(sc.semel) + '/';
+    var cell = function (href, t, v, hint, cls) { out[t === 'מגמות בירידה' || /^(sadnaot|rasmi|maarachot\/chanichut)$/.test(href) ? 'b' : href === 'aklim' ? 'c' : /^(maarachot\/menor|chosarim|tehuda)$/.test(href) ? 'd' : href === 'hatmada/gius' ? 'e' : 'a'].push('<a class="kn' + (cls ? ' ' + cls : '') + '" href="' + base + href + '"><span class="t">' + esc(t) + '</span><span class="v">' + v + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</a>'); };
     var tx = function (t) { return '<span class="tx">' + esc(t) + '</span>'; };
     /* תלמידים: השנה האחרונה שיש בה מספר */
     /* מיטל 15.12.26: שתי קוביות; 24.12.26: תשפ"ז ראשונה ואחריה תשפ"ו. תשפ"ז = נוכחות נובמבר (בלי קורסים), לכל בתי הספר */
@@ -1372,10 +1372,37 @@
       (tk ? '<span class="avgline">' + tqAvg(tc.score, 'ממוצע ארצי', tk.n[0]) + tqAvg(tc.score, 'ממוצע הדומים', tk.d[0]) + '</span>' : ''));
     else if (tc) cell('tehuda', 'תהודה בית ספרית', tx('אין עדיין נתון'), '');
     else if (secs.hatmada) out.d.push('<div class="kn"><span class="t">תהודה בית ספרית</span></div>');
+    /* גיוס לצה"ל (מיטל, 30.12.26): ממוצע הבנים ב-3 השנים האחרונות שיש בהן נתון. מגיע מ-hatmada, ולכן רק למטה ולמפקחים */
+    if (secs.hatmada) {
+      var gs = giusOf(secs.hatmada), ga = giusAvg(gs), gg = gs && giusYears(gs.g)[0];
+      cell('hatmada/gius', 'גיוס לצה"ל', ga ? '<span class="n">' + ga.v + '%</span>' : tx('אין נתון'), ga ? 'בנים · ' + ga.t + (gg ? '<span class="avgline">בנות · ' + gg + ': ' + Math.round(gs.g[gg][0]) + '%</span>' : '') : '');
+    }
     /* חלוקה לקבוצות (מיטל, 29.12.26) */
-    return '<div class="dgs">' + [['a', 'תלמידים והתמדה'], ['b', 'מגמות, חניכות וגמר'], ['c', 'אקלים'], ['d', 'התנהלות בית הספר']].map(function (g) {
+    return '<div class="dgs' + (out.e.length ? ' has-e' : '') + '">' + [['a', 'תלמידים והתמדה'], ['b', 'מגמות, חניכות וגמר'], ['c', 'אקלים'], ['d', 'התנהלות בית הספר'], ['e', 'בוגרים']].map(function (g) {
       return out[g[0]].length ? '<section class="dg dg-' + g[0] + '" style="--n:' + out[g[0]].length + '"><h3>' + g[1] + '</h3><div class="knums dash">' + out[g[0]].join('') + '</div></section>' : '';
     }).join('') + '</div>';
+  }
+  /* גיוס לצה"ל: hatmada, sub=gius. b = בנים, g = בנות, שנה → [גיוס, לחימה, קצונה, משמעותי] באחוזים. נבנה ב-noar-gius/seed-gius.py */
+  function giusOf(s) { var r = ((s && s.rows) || []).filter(function (x) { return x.sub === 'gius' && x.data; })[0]; return r ? r.data : null; }
+  function giusYears(o) { return Object.keys(o || {}).sort().reverse(); }
+  function giusAvg(d) {
+    var ys = d ? giusYears(d.b).slice(0, 3) : [];
+    if (!ys.length) return null;
+    var a = ys[ys.length - 1], z = ys[0], v = Math.round(ys.reduce(function (x, y) { return x + d.b[y][0]; }, 0) / ys.length);
+    return { v: v, t: ys.length === 1 ? a : 'ממוצע ' + (z - a === ys.length - 1 ? a + '–' + z : ys.slice().reverse().join(', ')) };
+  }
+  function renderGius(s) {
+    var d = giusOf(s), av = giusAvg(d);
+    if (!d) return stateBox('info', 'אין נתון', 'בית הספר לא מופיע בנתוני הגיוס שפורסמו.');
+    var tbl = function (t, o) {
+      var ys = giusYears(o);
+      return '<h2 class="section-title">' + t + '</h2>' + (ys.length ? '<div class="tscroll"><table class="mt fit"><thead><tr><th>שנה</th><th>גיוס</th><th>לחימה</th><th>קצונה</th><th>שירות משמעותי</th></tr></thead><tbody>' + ys.map(function (y) {
+        return '<tr><th class="n">' + y + '</th>' + o[y].map(function (v, i) { return '<td class="n">' + (i ? '' : '<b>') + Math.round(v) + '%' + (i ? '' : '</b>') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="small muted">אין נתון</p>');
+    };
+    return (av ? '<div class="nums"><div class="numc"><div class="t">גיוס בנים · ' + av.t + '</div><div class="v n">' + av.v + '%</div></div></div>' : '') + tbl('בנים', d.b) + tbl('בנות', d.g) +
+      '<p class="small muted">הנתונים נמדדים שלוש שנים אחרי סיום התיכון: 2024 = ילידי 2003. לחימה היא אחוז מתוך המתגייסים. קצונה נמדדת לפי שנת השחרור, ו-0 יכול להיות גם נתון חסר. ההגדרה של "שירות משמעותי" לא מופיעה במקור. בבתי ספר קטנים כמה תלמידים משנים את האחוז.</p>' +
+      '<div class="src">מקור: נתוני צה"ל שנמסרו לפי חוק חופש המידע, כפי שפורסמו באתר "נתוני גיוס ושירות לפי בתי ספר"</div>';
   }
   /* ממוצע אקלים ב-3 השנים האחרונות שיש בהן נתון. פדגוגי = "פדגוגיה" (מורים) + "חוויית הלמידה" (תלמידים), כמו בדוח הפדגוגיה של האקלים.
      רגשי-חברתי = כל שאר הממדים של מורים ותלמידים, בלי תנאים פיזיים ובלי אקלים פנימייה */
@@ -1648,6 +1675,11 @@
       sideMenu({ semel: semel, school: sc, menu: r.menu, sec: sec });
       S.cur = semel;
       var s = r.sections[sec], key = semel + '/' + sec, y = window.pageYOffset;
+      if (sec === 'hatmada' && sub === 'gius') {
+        APP.innerHTML = backLink('#/s/' + esc(semel), 'חזרה לתיק ' + sc.name) + '<div class="page-head"><h1>גיוס לצה"ל</h1><div class="meta">' + esc(sc.name) + ' · <span class="n">' + esc(sc.semel) + '</span></div></div><div id="secBody">' + renderGius(s) + '</div>';
+        window.scrollTo(0, 0);
+        return;
+      }
       if (ED.key && ED.key !== key) ED.key = '';
       if (sec === 'maarachot') msPick(msIndex(s));
       var can = r.canEdit && (sec === 'maarachot' || edGroups(sec, r).length || edRemoved(sec, r).length), on = can && ED.key === key;
@@ -2873,7 +2905,7 @@
     else if (sec === 'gmar') { add('rasmi', function (x) { return x.sub !== 'chanichut'; }); add('gmar'); }
     else if (sec === 'chanichut') { add('chanichut'); add('maarachot', function (x) { return x.sub === 'chanichut'; }); add('rasmi', function (x) { return x.sub === 'chanichut'; }); }
     else if (sec === 'maarachot') add('maarachot', function (x) { return x.sub === MS.sys; });
-    else if (sec === 'hatmada') { var oz = ((raw.hatmada || {}).rows || []).some(function (x) { return x.sub === 'oz6r1'; }); add('hatmada', function (x) { return x.sub !== 'summary' || !oz; }); }
+    else if (sec === 'hatmada') { var oz = ((raw.hatmada || {}).rows || []).some(function (x) { return x.sub === 'oz6r1'; }); add('hatmada', function (x) { return x.sub !== 'gius' && (x.sub !== 'summary' || !oz); }); }
     else add(sec);
     return out;
   }
