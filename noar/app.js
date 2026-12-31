@@ -946,7 +946,7 @@
   function heatOf(v) { var k = 0; TQ2_G.forEach(function (x, i) { if (v >= x[0]) k = i; }); return k; }
   function loadMap() {
     if (window.NOAR_MAP) return Promise.resolve(window.NOAR_MAP);
-    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'israel-map.js?v=1'; s.onload = function () { ok(window.NOAR_MAP); }; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'israel-map.js?v=2'; s.onload = function () { ok(window.NOAR_MAP); }; s.onerror = no; document.head.appendChild(s); });
   }
   /* מרחיקים נקודות חופפות (עם הכיתוב שמתחתן), וכל אחת נמשכת חזרה למקום שלה. w,h = המקום שכל נקודה תופסת, s = קוטר הנקודה */
   function spread(P, w, h, s, W, H) {
