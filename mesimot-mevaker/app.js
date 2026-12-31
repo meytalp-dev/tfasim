@@ -352,7 +352,7 @@
         : (x.by === S.me.role || S.me.admin ? '<div class="tk-x"><button type="button" class="linkbtn" data-askcancel>ביטול הבקשה</button></div>' : '')) + '</div>';
     else if (can && !head) h = '<div class="tk-f"><label for="qa' + id + '">בקשה לאישור מנהלת האגף</label><textarea id="qa' + id + '" data-draft rows="2" maxlength="600" placeholder="למשל: אישור להפצת משובי המעסיקים">' + esc(dr) + '</textarea><div class="tk-x"><button type="button" class="btn ghost sm" data-asksend>' + ic('mail') + 'שליחה לאישור</button><small class="muted">המייל יוצא אליה מיד. התשובה תופיע כאן ותגיע גם במייל.</small></div></div>';
     var old = m.asks.filter(function (y) { return y.st; }).reverse().map(function (y) {
-      return '<div class="ask ' + (y.st === 'אושר' ? 'yes' : 'no') + '"><b>' + esc(y.st) + ' · ' + dayOf(y.ra) + '</b><p>' + esc(y.t) + '</p>' + (y.re ? '<p><b>תשובה:</b> ' + esc(y.re) + '</p>' : '') + '<small>מאת: ' + esc(personName(y.by)) + '</small></div>';
+      return '<div class="ask ' + (y.st === 'אושר' ? 'yes' : 'no') + '"><b>' + esc(y.st) + ' · ' + dayOf(y.ra) + '</b><p>' + esc(y.t) + '</p>' + (y.re ? '<p><b>תשובה:</b> ' + esc(y.re) + '</p>' : '') + '<small>הבקשה מאת: ' + esc(personName(y.by)) + ' · התשובה מאת: ' + esc(personName(HEAD)) + '</small></div>';
     }).join('');
     return { top: open ? h : (old && x.st ? old : ''), bottom: open ? old : h };
   }
