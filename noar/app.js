@@ -1357,7 +1357,7 @@
     var c = X.chanichut, lm = c && c.data ? chanLast(c.data) : null;
     if (sc.noChanichut) cell('maarachot/chanichut', 'מדד חניכות', tx('לא בחניכות'), '');
     else if (!c || !c.on || !lm || !isNum(lm.n) || !lm.n) cell('maarachot/chanichut', 'מדד חניכות', tx(c && c.on ? 'אין עדיין נתון' : 'בקרוב'), '');
-    else cell('maarachot/chanichut', 'מדד חניכות', '<span class="n">' + Math.round(100 * ((lm.out || 0) + (lm['in'] || 0)) / lm.n) + '%</span>', 'מועסקים ' + fmtN((lm.out || 0) + (lm['in'] || 0)) + ' מתוך ' + fmtN(lm.n) + ' לומדים · ' + heYm(chanLastMonth(c.data)));
+    else cell('maarachot/chanichut', 'מדד חניכות', '<span class="n">' + Math.round(100 * ((lm.out || 0) + (lm['in'] || 0)) / lm.n) + '%</span>', 'מועסקים ' + fmtN((lm.out || 0) + (lm['in'] || 0)) + ' מתוך ' + fmtN(lm.n) + ' לומדים · ' + heYm(chanLastMonth(c.data)) + (lm.zero ? ' · לא דווחו שעות' : ''));
     /* אחוז גמר, 3 השנים האחרונות בדוחות המשרד (מיטל, 15.12.26): כל הזכאים חלקי כל הלומדים בשלוש השנים */
     if (secs.rasmi) {
       var zb = rasmiBy(secs.rasmi).zakaut, zy = Object.keys(zb).filter(function (y) { var d = zb[y].data; return isNum(d.lomdim) && d.lomdim > 0 && isNum(d.zakaim); }).sort().slice(-3);
@@ -1575,6 +1575,8 @@
       if (g) { ch.rows = (ch.rows || []).concat({ sub: 'tofes:hishtal-' + HISHTAL[i][0], data: { status: 'פתוח', text: g } }); ch.state = 'ok'; }
     });
     edLoose(ch, r.canEdit);
+    chanZero(c, f, r.school);
+    if (f && f.zero) return r;
     var fm = fd && isNum(fd.month) ? String(fd.month).replace(/^(\d{4})(\d{2})$/, '$1-$2') : '';
     if (!fm || chanPastMonth(fm)) return r;
     var mo = (c && c.months) || {}, last = Object.keys(mo).sort().filter(function (m) { return mo[m] && !mo[m].ext && (mo[m].state === 'done' || mo[m].state === 'partial'); }).pop();
@@ -1590,8 +1592,31 @@
     fr.data = n;
     return r;
   }
+  /* בלי דיווח שעות = 0% (מיטל, 30.12.26): חודש שהסתיים, מאוקטובר 2026, שמועד הדיווח שלו (ה-15 בחודש הבא) עבר ובית הספר לא דיווח, מסומן zero.
+     חל גם על בית ספר שהחניכות עוד לא הופעלה בו, כל עוד יש בו לומדים. השורה השטוחה מתעדכנת בהתאם, אלא אם מפקח.ת ערכ.ה אותה */
+  function chanZero(c, f, sc) {
+    if (!c || !c.months || (sc && sc.noChanichut)) return;
+    var rep = function (q) { return q.state === 'done' || q.state === 'partial'; }, last = '';
+    Object.keys(c.months).sort().forEach(function (m) {
+      var q = c.months[m];
+      if (!q || m < '2026-10' || !chanPastMonth(m)) return;
+      if (rep(q)) { last = ''; return; }
+      if (!isNum(q.n) || !q.n || (q.out || 0) + (q['in'] || 0) > 0) return;
+      var y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1;
+      if (mo > 12) { mo = 1; y++; }
+      if (ymd(new Date()) <= y + '-' + (mo < 10 ? '0' : '') + mo + '-' + CHAN_DUE_DAY) return;
+      q.zero = true; q.out = 0; q['in'] = 0; last = m;
+    });
+    if (!last || !f) return;
+    var row = f.rows && f.rows[0], old = (row && row.data) || {};
+    if (old._ed && old._ed.length) return;
+    var n = {};
+    ['hoursSum', 'hoursOk', 'hoursN'].forEach(function (k) { if (isNum(old[k])) n[k] = old[k]; });
+    n.month = Number(last.replace('-', '')); n.learners = c.months[last].n; n.employedOut = 0; n.employedIn = 0;
+    f.rows = [Object.assign({ year: '', sub: '' }, row || {}, { data: n })]; f.state = 'ok'; f.zero = true;
+  }
   function chanLast(d) {
-    var mo = (d && d.months) || {}, ms = Object.keys(mo).sort().filter(function (m) { return mo[m] && (mo[m].state === 'done' || mo[m].state === 'partial'); });
+    var mo = (d && d.months) || {}, ms = Object.keys(mo).sort().filter(function (m) { return mo[m] && (mo[m].state === 'done' || mo[m].state === 'partial' || mo[m].zero); });
     return ms.length ? mo[ms[ms.length - 1]] : null;
   }
   function chanLastMonth(d) { var x = chanLast(d); return Object.keys(d.months).filter(function (m) { return d.months[m] === x; })[0]; }
@@ -2163,7 +2188,7 @@
     Object.keys(d).forEach(function (k) { if (k !== 'month' && isNum(d[k]) && ks.indexOf(k) < 0) ks.push(k); });
     if (!ks.length) return stateBox('info', 'טרם מולא', '');
     return '<div class="nums">' + ks.map(function (k) { return '<div class="numc"><div class="t">' + esc(CHAN_LABELS[k] || k) + '</div><div class="v n">' + (k === 'attPct' ? d[k] + '%' : fmtN(d[k])) + '</div>' + edn(d, [k]) + '</div>'; }).join('') + '</div>' +
-      '<p class="small muted">' + (ym ? 'לפי ' + heYm(ym) + ', החודש האחרון שדווח. ' : '') + 'מספרים בלבד, בלי שמות. הפירוט לפי חודש: <a href="#/s/' + esc(String((S.cur || ''))) + '/maarachot/chanichut">מהמערכות · חניכות</a></p>';
+      '<p class="small muted">' + (ym ? 'לפי ' + heYm(ym) + (s.zero ? ', לא דווחו שעות. ' : ', החודש האחרון שדווח. ') : '') + 'מספרים בלבד, בלי שמות. הפירוט לפי חודש: <a href="#/s/' + esc(String((S.cur || ''))) + '/maarachot/chanichut">מהמערכות · חניכות</a></p>';
   }
   /* ===== נתוני המשרד (rasmi, 11.12.26): חניכות וגמר לאורך השנים. מספרים ושמות מגמות בלבד, בלי אנשים =====
      sub: chanichut (דוח R768, ממוצע חודשי אוקטובר–יוני) · zakaut (סיכום מבחני גמר) · grades (ניתוח ציונים). pct/p60 = אחוז שלם */
@@ -2202,7 +2227,7 @@
     var y = ym ? Number(ym.slice(0, 4)) + (Number(ym.slice(5)) >= 9 ? 3761 : 3760) : 5787;
     var inn = isNum(d.employedIn) ? d.employedIn : null, out = isNum(d.employedOut) ? d.employedOut : null;
     var emp = inn == null && out == null ? null : (inn || 0) + (out || 0);
-    return { y: y, ym: ym, learners: d.learners, emp: emp, pct: emp == null ? null : 100 * emp / d.learners, inn: inn, out: out };
+    return { y: y, ym: ym, zero: !!live.zero, learners: d.learners, emp: emp, pct: emp == null ? null : 100 * emp / d.learners, inn: inn, out: out };
   }
   function megTable(r) {
     var list = (r && r.data && Array.isArray(r.data.megamot)) ? r.data.megamot : [];
@@ -2216,7 +2241,7 @@
   function chanBottom(sc, live, rasmi, noMeg) {
     if (sc.noChanichut) return stateBox('info', 'לא בחניכות', '');
     var by = rasmiBy(rasmi), ys = Object.keys(by.chanichut).sort(), lr = ys.length ? by.chanichut[ys[ys.length - 1]] : null, lv = rsLive(live), b = null, src = '';
-    if (lv) { b = { n: lv.learners, pct: lv.pct, out: lv.out, inn: lv.inn }; src = 'מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + ' (החודש האחרון שדווח)' : ''); }
+    if (lv) { b = { n: lv.learners, pct: lv.pct, out: lv.out, inn: lv.inn }; src = 'מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + (live.zero ? ' (לא דווחו שעות)' : ' (החודש האחרון שדווח)') : ''); }
     else if (lr) { var d = lr.data; b = { n: d.learners, pct: d.pct, out: d.out, inn: d['in'] }; src = (lr.src || RASMI_SRC.chanichut) + ', ' + hy(lr.year) + ' (ממוצע חודשי)'; }
     if (!b) return stateBox('info', 'אין עדיין נתון', '');
     var c = function (t, v) { return '<div class="numc"><div class="t">' + esc(t) + '</div><div class="v n">' + v + '</div></div>'; };
@@ -2248,7 +2273,7 @@
     if (lv) rows.push('<tr class="live"><th>' + hy(lv.y) + ' <span class="tag green">חי</span></th>' + rsCell(lv.learners) + rsCell(lv.emp) + rsCell(lv.pct, 'p') + rsCell(lv.inn) + rsCell(lv.out) + '</tr>');
     return rsTable(['לומדים', 'מועסקים', '% מועסקים', 'בתוך ביה"ס', 'מחוץ לביה"ס'], rows) +
       '<p class="src rs-src">מקור: ' + (cys.length ? rsSrc(by, 'chanichut', 'ממוצע חודשי אוקטובר–יוני, חודש שלא דווח לא נספר') : '') +
-      (lv ? (cys.length ? '. ' : '') + hy(lv.y) + ' (חי): מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + ', החודש האחרון שדווח' : '') : '') + '.</p>';
+      (lv ? (cys.length ? '. ' : '') + hy(lv.y) + ' (חי): מערכת החניכות' + (lv.ym ? ', ' + heYm(lv.ym) + (lv.zero ? ', לא דווחו שעות' : ', החודש האחרון שדווח') : '') : '') + '.</p>';
   }
   /* הדגשת הזכאות בשקף הגמר (מיטל, 21.12.26): האחוז של השנה האחרונה בגדול, מול כלל בתי הספר. עמודת "% זכאות" מודגשת ב-CSS (.zak) */
   function zakautHead(rasmi, sc) {
