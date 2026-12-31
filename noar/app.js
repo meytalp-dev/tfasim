@@ -15,6 +15,7 @@
   var APP = document.getElementById('app'), SIDE = document.getElementById('side');
   var S = { token: '', me: null, as: '', home: null, schools: {}, homeP: null };
   var MIPUI = window.NoarMipui;   /* מיפוי בית ספרי לפיקוח: mipui.js */
+  var MILUY = window.NoarMiluy;   /* מילוי שאלוני אקלים, זמני: miluy.js */
   var PLAN = window.NoarPlan;   /* תוכנית העבודה של המפקחים: plan.js */
   var MONA = window.NoarMona;   /* מונה, הבוט של המטה: mona.js */
   var KESHER = window.NoarKesher;   /* אנשי קשר ומיילים, אדמין בלבד: kesher.js */
@@ -87,6 +88,7 @@
   function logout(silent) {
     if (PLAN) PLAN.reset(silent);
     if (MIPUI) MIPUI.reset();
+    if (MILUY) MILUY.reset();
     if (MONA) MONA.reset();
     if (KESHER) KESHER.reset();
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(AS_KEY); } catch (e) {}
@@ -208,6 +210,7 @@
   $('#viewSel').addEventListener('change', function () {
     if (PLAN) PLAN.reset();
     if (MONA) MONA.reset();
+    if (MILUY) MILUY.reset();
     S.as = this.value; S.home = null; S.homeP = null; S.schools = {};
     try { sessionStorage.setItem(AS_KEY, S.as); } catch (e) {}
     if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/';
@@ -296,6 +299,7 @@
       /* תכנון: כותרת משלו מעל סל תוכניות, ולא תחת "מבט ארצי מהמערכות" (מיטל, 30.12.26) */
       h += navGroup('תכנון', ctx.page, [['d/tichnun/plan', 'תוכנית תשפ"ח', 'scale'], ['d/tichnun/gap', 'פער תשפ"ז', 'gap']]);
       if (salOn()) h += navGroup('סל תוכניות', ctx.page, [['sal', 'כל בתי הספר', 'basket'], ['sal/none', 'עוד לא התחילו', 'clock']]);
+      if (MILUY) h += MILUY.menu(ctx.page);
       var mp = MIPUI ? MIPUI.menu(ctx.page) : '';
       h += PLAN ? PLAN.menu(ctx.page, mp) : mp;
       /* שלב 2: דשבורד לכל מערכת מחוברת, על כל בתי הספר שבהיקף */
@@ -445,6 +449,7 @@
       if (p[0] === 'sal' && salOn()) return salAllView(p[1]);
       if (MONA) MONA.sync(home);
       if (p[0] === 'mipui' && MIPUI && MIPUI.sees() && (!p[1] || /^\d{1,8}$/.test(p[1]))) return MIPUI.page(p.slice(1));
+      if (p[0] === 'miluy' && MILUY && MILUY.sees() && !singleSchool()) return MILUY.page();
       if (p[0] === 'tochnit' && PLAN && PLAN.sees()) return PLAN.page(p.slice(1));
       if (p[0] === 'd' && p[1] === 'chom' && !singleSchool() && seesTehuda()) return tehudaHeat();
       if (p[0] === 'd' && DASHES[p[1]] && !singleSchool()) return dashView(p[1], p[2]);
@@ -637,6 +642,7 @@
       (hasLevels ? stat(badT, flagged, n, 'k-flag', '') : '') +
       (gapsLive ? stat('חוסרים פתוחים', sum.gaps || 0, null, '', '') : '<div class="pstat"><span class="t">חוסרים</span><span class="v" style="font-size:1.05rem">בקרוב</span><span class="hint">ייפתח בשלב הבא</span></div>') +
       (sum.newSchools ? stat('בתי ספר חדשים', sum.newSchools, n, 'k-new', '') : '') +
+      (MILUY && !singleSchool() ? MILUY.homeStat() : '') +
       '</div>';
 
     var sups = {}, nets = {};
@@ -660,6 +666,7 @@
     var draw = function () { $('#slist').innerHTML = schoolList(list, showSearch, showFilters, supList.length > 1); };
     draw();
     fillTq(home);
+    if (MILUY) MILUY.fill();
     if (showSearch) $('#fq').oninput = function () { F.q = this.value; draw(); };
     if (showFilters) {
       if ($('#fsup')) $('#fsup').onchange = function () { F.sup = this.value; draw(); };
@@ -1380,6 +1387,7 @@
       var ak = aklimAvg(secs.aklim);
       cell('aklim', 'אקלים פדגוגי', ak.ped != null ? '<span class="n">' + ak.ped + '%</span>' + cmpMark(ak.pedS, ak.pedC) : tx('אין נתון'), (ak.pedC != null ? 'מול דומים: ' + ak.pedS + '% לעומת ' + ak.pedC + '% · ' : '') + ak.yrs);
       cell('aklim', 'אקלים רגשי-חברתי', ak.emo != null ? '<span class="n">' + ak.emo + '%</span>' + cmpMark(ak.emoS, ak.emoC) : tx('אין נתון'), (ak.emoC != null ? 'מול דומים: ' + ak.emoS + '% לעומת ' + ak.emoC + '% · ' : '') + ak.yrs);
+      if (MILUY && MILUY.sees() && !/^#\/s\/\d+\/sikum/.test(location.hash)) out.c.push(MILUY.tile(sc.semel));
     }
     /* מנור (מיטל, 15.12.26): נוכחות מצטברת בהדרכות מספטמבר */
     var mn = X.menor, md = mn && mn.data, sy = schoolYearStart(), mN = 0, mY = 0, mFirst = '', mLast = '';
@@ -1676,6 +1684,7 @@
       });
       if (singleSchool()) h += systemsBlock(S.home && S.home.systems);
       APP.innerHTML = h;
+      if (MILUY) MILUY.fill();
       window.scrollTo(0, 0);
     });
   }
@@ -1747,12 +1756,14 @@
         window.scrollTo(0, keepY ? y : 0);
         return;
       }
+      if (sec === 'aklim' && MILUY && MILUY.sees()) h += '<div class="knums ml-sec">' + MILUY.tile(semel) + '</div>';
       h += '<div id="secBody">' + sectionBody(sec, s, sc, r.sections) + '</div>' + (sec === 'maarachot' ? '' : edLog(sec, r));
       /* נתוני המשרד: שלושה מקורות, שורת מקור מתחת לכל טבלה (renderRasmi) */
       if (s.state === 'ok' && sec !== 'maarachot' && sec !== 'rasmi' && sec !== 'sadnaot' && (s.src || s.srcDate)) h += '<div class="src">מקור: ' + esc(s.src || '') + (s.srcDate ? ' · ' + fmtDate(s.srcDate) : '') + '</div>';
       APP.innerHTML = h;
       if (can) edBar(semel, sec, sub);
       bindSection(sec, s, sc);
+      if (MILUY) MILUY.fill();
       window.scrollTo(0, 0);
     });
   }
@@ -3141,6 +3152,12 @@
     live: function () { return !!S.token; },
     saved: function (semel) { delete S.schools[semel]; if (S.home) S.home.tq = null; },   /* ציון התהודה כולל את המיפוי, ולכן נטען מחדש */
     open: function () { return !!(S.home && S.home.mipuiP); },   /* המתג mipuiOpen בשרת */
+    school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }
+  });
+
+  if (MILUY) MILUY.init({
+    app: APP, api: api, esc: esc, ic: ic, back: backLink, side: sideMenu, role: curRole,
+    open: function () { return !!(S.home && S.home.miluy); },   /* המתג aklimNoar בשרת */
     school: function (semel) { return ((S.home && S.home.schools) || []).filter(function (s) { return s.semel === semel; })[0] || null; }
   });
 
