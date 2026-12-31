@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Miriam+Libre:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css?v=5">
-<link rel="stylesheet" href="plan.css?v=38">
+<link rel="stylesheet" href="plan.css?v=39">
 </head>
 <body>
 <a class="skip" href="#app">דילוג לתוכן</a>
@@ -23,6 +23,11 @@
       <img class="top-minhal" src="logo-minhal.png" alt="משרד העבודה · מינהל הכשרות מקצועיות ופיתוח כוח אדם">
       <span class="bname"><b>משימות דוח המבקר</b></span>
     </a>
+    <button type="button" class="icon-btn gs-btn" id="gsBtn" aria-label="חיפוש משימה" aria-controls="gs" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg></button>
+    <div class="gs" id="gs" role="search" hidden>
+      <input type="search" id="gsq" placeholder="מספר המלצה או מילה" aria-label="חיפוש לפי מספר המלצה או מילה" autocomplete="off" enterkeyhint="search">
+      <div class="gs-r" id="gsr" aria-live="polite" hidden></div>
+    </div>
     <span class="who" id="who"></span>
     <button type="button" class="link out" id="out" hidden>יציאה</button>
   </div>
@@ -39,6 +44,6 @@
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="https://pedagogiamh.co.il/api-route.js"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

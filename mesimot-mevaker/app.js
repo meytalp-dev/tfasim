@@ -415,7 +415,8 @@
   APP.addEventListener('click', function (e) {
     var x = e.target.closest('[data-unpick],[data-filedel],[data-file]'); if (!x) return;
     if (x.hasAttribute('data-unpick')) { S.sub.files.splice(+x.getAttribute('data-unpick'), 1); $('.ff-l', APP).innerHTML = pickedHtml(); return; }
-    var b = boxOf(x), id = b.m.id;
+    var b = boxOf(x), rb = x.closest('.rv'), rk = !b && rb && $('[data-rv]', rb), id = b ? b.m.id : rk ? rk.getAttribute('data-rv').split('|')[0] : '';   /* באזור "הושלמו" המזהה נמצא בפקדי האישור */
+    if (!id) return;
     if (x.hasAttribute('data-filedel')) {
       if (!confirm('למחוק את הקובץ?')) return;
       var q = S.sub, fid = x.getAttribute('data-filedel'); x.disabled = true; S.pend = (S.pend || 0) + 1;
@@ -633,12 +634,42 @@
   $('#scrim').onclick = closeMenu;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SIDE.classList.contains('open')) { closeMenu(); $('#menuBtn').focus(); } });
 
+  /* ===== חיפוש כללי בראש כל דף: מספר המלצה (46, או "המלצה 46") או מילה ===== */
+  function recOf(q) { var x = /^(?:(?:המלצה|משימה)\s*)?(?:מס(?:פר|['׳])?\s*)?#?\s*(\d{1,3})$/.exec(String(q).trim()); return x ? String(+x[1]) : ''; }
+  function findMs(q) {
+    var n = recOf(q), w = String(q).trim().toLowerCase().split(/\s+/);
+    if (n) return S.ms.filter(function (m) { return String(m.rec).indexOf(n) === 0; }).sort(function (a, b) { return a.rec - b.rec; });
+    return S.ms.filter(function (m) {
+      var t = [m.task, m.step, m.note, m.partners, ownersText(m)].concat((m.check || []).map(function (c) { return c.t; })).join(' ').toLowerCase();
+      return w.every(function (x) { return t.indexOf(x) > -1; });
+    });
+  }
+  function gsDraw() {
+    var q = $('#gsq').value.trim(), box = $('#gsr'), l = q && S.me ? findMs(q) : [], max = 8;
+    box.hidden = !q; if (!q) { box.innerHTML = ''; return; }
+    box.innerHTML = l.length ? '<ul>' + l.slice(0, max).map(function (m) {
+      return '<li><a href="#/m/' + esc(m.id) + '">' + (m.rec ? '<b class="gs-n">' + esc(m.rec) + '</b>' : '') + '<span><b>' + esc(ttl(m)) + '</b><small>' + esc([ownersText(m), m.status].filter(Boolean).join(' · ')) + '</small></span></a></li>';
+    }).join('') + '</ul>' + (l.length > max ? '<p>ועוד ' + (l.length - max) + '. כדאי לכתוב מילה נוספת.</p>' : '') : '<p>' + (recOf(q) ? 'אין המלצה ' + esc(recOf(q)) + ' ברשימה שלך.' : 'לא נמצאה משימה עם המילה הזו.') + '</p>';
+  }
+  function gsClose(wipe) { if (wipe) $('#gsq').value = ''; $('#gsr').hidden = true; $('#gs').classList.remove('open'); $('#gsBtn').setAttribute('aria-expanded', 'false'); }
+  $('#gsBtn').onclick = function () { if ($('#gs').classList.contains('open')) return gsClose(); $('#gs').classList.add('open'); this.setAttribute('aria-expanded', 'true'); $('#gsq').focus(); gsDraw(); };
+  $('#gsq').oninput = gsDraw; $('#gsq').onfocus = gsDraw;
+  $('#gs').addEventListener('keydown', function (e) {
+    var a = $$('#gsr a'), i = a.indexOf(document.activeElement);
+    if (e.key === 'Escape') { gsClose(true); if ($('#gsBtn').offsetParent) $('#gsBtn').focus(); }
+    else if (e.key === 'Enter' && i < 0) { e.preventDefault(); if (a[0]) a[0].click(); }
+    else if (e.key === 'ArrowDown' && a[i + 1]) { e.preventDefault(); a[i + 1].focus(); }
+    else if (e.key === 'ArrowUp' && i > -1) { e.preventDefault(); (a[i - 1] || $('#gsq')).focus(); }
+  });
+  $('#gsr').addEventListener('click', function (e) { if (e.target.closest('a')) gsClose(true); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#gs, #gsBtn')) gsClose(); });
+
   /* ===== ציור ===== */
   function render(nav) {
     var me = S.me, r = route();
     lastHash = location.hash;
     $('#who').textContent = (me.name || '') + (me.name && me.role && me.role !== me.name ? ' · ' + me.role : '');
-    $('#out').hidden = false;
+    $('#out').hidden = false; $('#gs').hidden = $('#gsBtn').hidden = false;
     renderSide(r);
     var view = {
       '': me.admin ? viewHome : viewMine, mine: viewMine, board: viewBoard, t: viewTopic, mails: viewMails, me: viewMe, have: viewHave,
@@ -666,14 +697,14 @@
   function byOf(x) { return String(x.by || '').replace(/^'/, ''); }
   function atMs(x) { var t = Date.parse(x.at || ''); return isNaN(t) ? 0 : t; }
   /* עדכונים של אחרים (אבני דרך ותחומים), מהחדש לישן */
-  function othersUpdates(days) {
-    var me = [S.me.name, S.me.role].filter(Boolean), from = Date.now() - days * 864e5;
+  function othersUpdates(days) {   /* בלי מספר ימים: מתחילת העבודה */
+    var me = [S.me.name, S.me.role].filter(Boolean), from = days ? Date.now() - days * 864e5 : 1;
     var a = S.ms.map(function (m) { return { m: m, at: atMs(m), by: byOf(m) }; })
       .concat(S.topics.map(function (t) { return { t: t, at: atMs(t), by: byOf(t) }; }));
     return a.filter(function (x) { return x.at >= from && x.by && me.indexOf(x.by) < 0; }).sort(function (p, q) { return q.at - p.at; });
   }
   function newCount() {
-    var p = Date.parse(prevSeen()), list = othersUpdates(30);
+    var p = Date.parse(prevSeen()), list = othersUpdates();
     return p ? list.filter(function (x) { return x.at > p; }).length : othersUpdates(7).length;
   }
   /* מד התקדמות דק בראש הבית: בוצע (מרווה) ובתהליך (לילך) מתוך כל הפעילות */
@@ -705,11 +736,26 @@
     $$('[data-need]').forEach(function (b) { b.onclick = function () { S.need = b.getAttribute('data-need'); S.open = ''; render(); }; });
     return '';
   }
-  /* ---- מה עודכן: מי שינה מה ב-30 הימים האחרונים. מה שחדש מאז הכניסה הקודמת מסומן ---- */
+  /* ---- מה עודכן: מי שינה מה מתחילת העבודה, מה כבר נעשה ומה נשאר. מה שחדש מאז הכניסה הקודמת מסומן ---- */
+  function updDid(c) { return c.d || c.n || (c.f && c.f.length); }
+  function updBody(m) {
+    var did = m.check.filter(updDid), left = m.status === 'בוצע' ? [] : m.check.filter(function (c) { return !c.d; }), own = owners(m);
+    var links = function (c) { return docLink(c) + filesOf(m, c); }, rdy = function (c) { return c.l && !updDid(c); };
+    left = left.filter(rdy).concat(left.filter(function (c) { return !rdy(c); }));   /* קודם מה שכבר מחכה עם מסמך */
+    return '<div class="up-b" data-tk="' + esc(m.id) + '">' +
+      '<div class="up-c did"><h3>מה נעשה</h3>' + (did.length || m.note ? '<ul>' + (m.note ? '<li><p>' + esc(m.note) + '</p></li>' : '') + did.map(function (c) {
+        return '<li><b>' + esc(c.t) + '</b>' + (c.n ? '<p>' + esc(c.n) + '</p>' : '') + links(c) + '<small>' + (c.d ? esc(doneBy(c) || 'בוצע') : 'עוד לא סומן כבוצע') + '</small></li>';
+      }).join('') + '</ul>' : '<p class="muted">עוד לא נכתב מה נעשה.</p>') + '</div>' +
+      '<div class="up-c left"><h3>מה נשאר לעשות</h3>' + (left.length ? '<ul>' + left.map(function (c) {
+        var mine = c.o ? c.o === S.me.role : own.indexOf(S.me.role) > -1, who = mine ? 'באחריותך' : c.o ? personName(c.o) : ownersText(m), u = c.u || m.date;
+        return '<li><b>' + esc(c.t) + '</b>' + (updDid(c) ? '' : links(c)) + '<small>' + [esc(who), u ? 'עד ' + heDate(u) : ''].filter(Boolean).join(' · ') + '</small></li>';
+      }).join('') + '</ul>' : '<p class="muted">לא נשארו פעולות.</p>') + '</div>' +
+      '<a class="btn sm" href="#/m/' + esc(m.id) + '">לפתיחת המשימה</a></div>';
+  }
   function viewUpdates() {
-    var p = Date.parse(prevSeen()), list = othersUpdates(30);
-    var h = pageHead('מה עודכן', p ? 'עדכונים של אחרים ב-30 הימים האחרונים. מה שחדש מאז הכניסה הקודמת שלך (' + heDate(new Date(p).toISOString()) + ') מסומן.' : 'עדכונים של אחרים ב-30 הימים האחרונים.');
-    if (!list.length) { APP.innerHTML = h + '<div class="state"><b>לא היו עדכונים מאחרים ב-30 הימים האחרונים.</b></div>'; return 'מה עודכן'; }
+    var p = Date.parse(prevSeen()), list = othersUpdates(), fresh = p ? list.filter(function (x) { return x.at > p; }) : [], open = (fresh.length ? fresh : list).filter(function (x) { return x.m; }).slice(0, fresh.length ? 3 : 1);
+    var h = pageHead('מה עודכן', p ? 'עדכונים של אחרים, מה נעשה ומה נשאר. מה שחדש מאז הכניסה הקודמת שלך (' + heDate(new Date(p).toISOString()) + ') מסומן.' : 'עדכונים של אחרים, מה נעשה ומה נשאר.');
+    if (!list.length) { APP.innerHTML = h + '<div class="state"><b>עוד אין עדכונים מאחרים.</b></div>'; return 'מה עודכן'; }
     var day = '', ids = [];
     h += '<div class="up-list">' + list.map(function (x) {
       var dd = heDate(new Date(x.at).toISOString()), head = dd !== day ? '<h2 class="up-day">' + dd + '</h2>' : '';
@@ -717,7 +763,7 @@
       var isNew = p ? x.at > p : false, body;
       if (x.m) {
         var t = topicById(x.m.topic); ids.push(x.m.id);
-        body = '<a href="#/m/' + esc(x.m.id) + '" style="' + tStyle(t) + '"><i class="sq" aria-hidden="true"></i><span class="up-t"><b>' + esc(x.m.step || x.m.task) + '</b><small>' + esc(x.by) + ' · ' + esc(t ? t.name : '') + '</small></span><span class="dk-st">' + stTxt(x.m) + '</span></a>';
+        body = '<details' + (open.indexOf(x) > -1 ? ' open' : '') + '><summary style="' + tStyle(t) + '"><i class="sq" aria-hidden="true"></i><span class="up-t"><b>' + (x.m.rec ? 'המלצה ' + esc(x.m.rec) + ': ' : '') + esc(ttl(x.m)) + '</b><small>' + esc(x.by) + ' · ' + esc(t ? t.name : '') + '</small></span><span class="dk-st">' + stTxt(x.m) + '</span></summary>' + updBody(x.m) + '</details>';
       } else {
         body = '<a href="#/t/' + esc(x.t.id) + '" style="' + tStyle(x.t) + '"><i class="sq" aria-hidden="true"></i><span class="up-t"><b>התחום "' + esc(x.t.name) + '"</b><small>' + esc(x.by) + ' · עדכון בפרטי התחום</small></span><span class="dk-st"></span></a>';
       }
@@ -918,17 +964,17 @@
     function tab(id, name, list, st) { var o = prog(list); return '<button type="button" class="dom' + (f.t === id ? ' on' : '') + '" data-t="' + esc(id) + '" aria-pressed="' + (f.t === id) + '" style="' + st + '"><b>' + esc(name) + '</b><span>' + o.done + ' מתוך ' + o.t + ' בוצעו</span></button>'; }
     var h = pageHead('לוח המשימות', 'בוחרים תחום. לחיצה על משימה פותחת את הפעולות שלה.', S.me.admin && f.t ? '<a class="btn ghost" href="#/new/' + esc(f.t) + '">' + ic('plus') + 'משימה חדשה</a>' : '');
     h += '<div class="doms" role="group" aria-label="תחומים">' + S.topics.map(function (t) { return tab(t.id, t.name.replace(/^פרק \d+ · /, ''), msOf(t.id), tStyle(t)); }).join('') + tab('', 'כל המשימות', S.ms, '--tc:#26505E;--ts:#E4EEF0') + '</div>';
-    h += '<div class="filters" role="search"><input type="search" id="fq" placeholder="חיפוש מילה" aria-label="חיפוש" value="' + esc(f.q) + '">' +
+    h += '<div class="filters" role="search"><input type="search" id="fq" placeholder="מספר המלצה או מילה" aria-label="חיפוש בלוח" value="' + esc(f.q) + '">' +
       '<select id="fp" aria-label="אחראי">' + sel('', 'כל האחראים', f.p) + sel('-', 'בלי אחראי', f.p) + S.people.map(function (p) { return sel(p.role, p.name || p.role, f.p); }).join('') + '</select>' +
       '<select id="fst" aria-label="מצב">' + [['', 'כל המצבים'], ['late', 'באיחור'], ['now', 'בשבוע הקרוב'], ['none', 'לא התחיל'], ['run', 'בתהליך'], ['done', 'בוצע']].map(function (x) { return sel(x[0], x[1], f.st); }).join('') + '</select></div><div id="blist"></div>';
     APP.innerHTML = h; S.back = '#/board';
     function draw() {
-      var q = f.q.trim(), list = S.ms.filter(function (m) {
-        if (f.t && m.topic !== f.t) return false;
+      var q = f.q.trim(), n = recOf(q), list = S.ms.filter(function (m) {
+        if (f.t && !n && m.topic !== f.t) return false;
         if (f.p === '-' ? owners(m).length : (f.p && owners(m).indexOf(f.p) < 0 && !isSub(m, f.p))) return false;
         if ((f.st === 'late' || f.st === 'now') && bucket(m) !== f.st) return false;
         if (f.st && { run: 'בתהליך', none: 'לא התחיל', done: 'בוצע' }[f.st] && m.status !== { run: 'בתהליך', none: 'לא התחיל', done: 'בוצע' }[f.st]) return false;
-        return !q || m.rec === q || [m.task, m.step, m.note, m.partners].join(' ').indexOf(q) > -1;
+        return !q || (n && String(m.rec) === n) || [m.task, m.step, m.note, m.partners].join(' ').indexOf(q) > -1;
       });
       list = keepOpen(list, S.ms).sort(byDate);
       S.ctx = list.map(function (m) { return m.id; });
