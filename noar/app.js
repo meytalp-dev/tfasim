@@ -1271,8 +1271,15 @@
   }
   /* נספח בעלי התפקידים: תפקידים שלא אוישו, מרשימה סגורה (בלי שמות אנשים).
      לא נספרים: רכז.ת צוות צעיר (השרת לא שולח), ורכז.ת חניכות בבית ספר שלא בחניכות */
+  /* 31.12.26 (מיטל): רכז.ת פדגוגי.ת וסגן.ית מנהל.ת בנפרד. בהזנה השם משולב, והפירוט אומר מי מהם. בלי פירוט = רכז.ת פדגוגי.ת */
+  var NISP_COMBO = 'רכז.ת פדגוגי.ת · סגן.ית מנהל.ת';
+  function nispRole(r) {
+    if (r[0] !== NISP_COMBO) return [r[0], r[1]];
+    var t = String(r[1] || '');
+    return [t === 'שני התפקידים' ? 'רכז.ת פדגוגי.ת וסגן.ית מנהל.ת' : /סגן/.test(t) ? 'סגן.ית מנהל.ת' : 'רכז.ת פדגוגי.ת', ''];
+  }
   function nispMiss(s, d) {
-    return ((d && d.missing) || []).map(function (r) { return r && r[0]; }).filter(function (r) { return r && !(s.noChanichut && r === 'רכז.ת חניכות'); });
+    return ((d && d.missing) || []).map(function (r) { return r && nispRole(r)[0]; }).filter(function (r) { return r && !(s.noChanichut && r === 'רכז.ת חניכות'); });
   }
   var NISP_NOTE = 'לא נספרים רכז.ת צוות צעיר, ורכז.ת חניכות בבית ספר שלא בחניכות.';
   function dashNispach(list) {
@@ -1903,7 +1910,7 @@
       /* כל בעלי התפקידים, מקופל (מיטל, 24.12.26). people = [תפקיד, פירוט, שם] */
       var pp = d.people || [];
       if (pp.length) h += '<details class="grp"><summary>כל בעלי התפקידים<span class="c">' + fmtN(pp.length) + '</span></summary><div class="in"><div class="tscroll"><table class="mt fit"><thead><tr><th>תפקיד</th><th>שם</th></tr></thead><tbody>' +
-        pp.map(function (x, i) { return '<tr><th class="mg">' + esc(x[0]) + (x[1] ? '<br><span class="muted small">' + esc(x[1]) + '</span>' : '') + '</th><td>' + (x[2] ? esc(x[2]) : '—') + edn(d, ['people', i]) + '</td></tr>'; }).join('') + '</tbody></table></div></div></details>';
+        pp.map(function (x, i) { x = nispRole(x).concat([x[2]]); return '<tr><th class="mg">' + esc(x[0]) + (x[1] ? '<br><span class="muted small">' + esc(x[1]) + '</span>' : '') + '</th><td>' + (x[2] ? esc(x[2]) : '—') + edn(d, ['people', i]) + '</td></tr>'; }).join('') + '</tbody></table></div></div></details>';
       h += '<p class="small muted">' + NISP_NOTE + '</p>';
     } else if (id === 'hishtal') {
       h += '<div class="pstats">' + HISHTAL.map(function (y) {

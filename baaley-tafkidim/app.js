@@ -45,7 +45,7 @@
       body: JSON.stringify({ mode: 'view', token: token() })
     }).then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.ok) { DATA = d; render(); return; }
+        if (d && d.ok) { DATA = splitCombo(d); render(); return; }
         var err = d && d.error;
         if (err === 'badsession' && window.PMH_AUTH) { PMH_AUTH.logout(); return; }
         if (err === 'notinspector') {
@@ -61,6 +61,27 @@
         message('הטעינה לא הצליחה', 'בדקו את החיבור לאינטרנט. <button class="btn" id="retry">לנסות שוב</button>');
         $('retry').onclick = load;
       });
+  }
+
+  /* 31.12.26 (מיטל): רכז.ת פדגוגי.ת וסגן.ית מנהל.ת מוצגים בנפרד. בגיליון הם תחת שם משולב, והפירוט אומר מי מהם.
+     בלי פירוט = רכז.ת פדגוגי.ת. סגן.ית היא רשות, ולכן לא נספרת כחוסר */
+  var COMBO = 'רכז.ת פדגוגי.ת · סגן.ית מנהל.ת', PED = 'רכז.ת פדגוגי.ת', SGAN = 'סגן.ית מנהל.ת';
+  function splitCombo(d) {
+    (d.schools || []).forEach(function (s) {
+      var out = [];
+      (s.people || []).forEach(function (p) {
+        if (p.role !== COMBO) { out.push(p); return; }
+        var t = String(p.detail || ''), both = t === 'שני התפקידים', dep = /סגן/.test(t);
+        if (both || !dep) out.push(Object.assign({}, p, { role: PED, detail: '' }));
+        if (both || dep) out.push(Object.assign({}, p, { role: SGAN, detail: '' }));
+      });
+      s.people = out;
+      s.missing = (s.missing || []).map(function (m) { return m.indexOf(COMBO) === 0 ? (/סגן/.test(m.slice(COMBO.length)) ? SGAN : PED) : m; });
+    });
+    var core = [];
+    (d.core || []).forEach(function (r) { if (r === COMBO) core.push(PED, SGAN); else core.push(r); });
+    d.core = core;
+    return d;
   }
 
   function message(title, html) {
@@ -296,6 +317,7 @@
       var rows = [], missing = [];
       DATA.schools.forEach(function (s) {
         if (!ofInspector(s, name)) return;
+        if (!s.submitted && cur === SGAN) return;
         if (!s.submitted) { missing.push({ s: s, why: 'לא הוגש נספח' }); return; }
         s.people.forEach(function (p) {
           if (p.role !== cur) return;
