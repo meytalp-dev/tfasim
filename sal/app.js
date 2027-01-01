@@ -105,9 +105,10 @@
   }
 
   /* ===== טיוטה =====
-     drafts[id] = { m: 'mark', dn, day, start, plan, paid, ok, go } סימון · drafts['e:' + id] = { m: 'edit', ... } בקשה לשינוי · { m: 'new', k, n, c, g, d, again } תוכנית חדשה.
+     drafts[id] = { m: 'mark', dn, day, start, used, plan, paid, ok, go } סימון · drafts['e:' + id] = { m: 'edit', ... } בקשה לשינוי · { m: 'new', k, n, c, g, d, again } תוכנית חדשה.
      אותן שאלות כמו בוועדה המלווה (מיטל, 28.12.26), והתשובות מוצגות שם.
      ביצוע (מיטל, 29.12.26): בוצע / התחיל ונמצא בתהליך + תאריך התחלה / לא בוצע + מתוכנן ל / בקשת שינוי (פותח את הבקשה, ולא נשמר כסימון).
+     בתהליך נפתחת גם טבלה: כמה נוצל מתוך הסכום המאושר (מיטל, 31.12.26). רשות, ולא משנה את אחוז הביצוע.
      "עדיין לא" (w) מסימונים קודמים מוצג כ"לא בוצע" */
   function dnOf(p) { return p.dn === 'w' ? 'n' : p.dn || ''; }
   function pidOf(id) { return id.replace(/^e:/, ''); }
@@ -137,10 +138,13 @@
   /* הסימון בטיוטה זהה למה ששמור */
   function same(d, p) {
     var y = d.dn === 'y';
-    if (d.dn === 'p' && (p.start || '') !== (d.start || '')) return false;
+    if (d.dn === 'p' && ((p.start || '') !== (d.start || '') || usedOf(p.used) !== usedOf(d.used))) return false;
     if (dnOf(d) === 'n' && (p.plan || '') !== (d.plan || '')) return false;
     return dnOf(p) === dnOf(d) && (p.go || '') === (d.go || '') && (!y || ((p.day || '') === (d.day || '') && p.paid === money(d.paid) && (p.ok || '') === (d.ok || '')));
   }
+  /* כמה נוצל: null = לא מולא, -1 = לא סכום תקין */
+  function usedOf(v) { if (clean(v) === '') return null; var n = money(v); return n === null || n > 5000000 ? -1 : n; }
+  function leftText(c, v) { var u = usedOf(v); return u === null || u < 0 || typeof c !== 'number' ? '–' : u > c ? U.nis(u - c) + ' מעל המאושר' : U.nis(c - u); }
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function want(d) { return { k: d.k, n: clean(d.n), g: clean(d.g), d: clean(d.d), c: money(d.c) }; }
   function money(v) { var s = String(v == null ? '' : v).replace(/[,\s₪]/g, ''); return /^\d+(\.\d+)?$/.test(s) ? Math.round(Number(s)) : null; }
@@ -157,7 +161,7 @@
     var d = drafts[id], p = prog(pidOf(id));
     /* סומן במעגל לפני שהיה תאריך: אפשר לשמור גם בלי להשלים */
     var noDay = d.m === 'mark' && p.done && !p.day && !d.day;
-    if (d.m === 'mark' && d.dn === 'p') return !d.start || d.start > today() || d.start < DAY_MIN ? 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.' : '';
+    if (d.m === 'mark' && d.dn === 'p') return !d.start || d.start > today() || d.start < DAY_MIN ? 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.' : usedOf(d.used) === -1 ? 'כמה נוצל: כותבים סכום במספרים בלבד, או משאירים ריק.' : '';
     if (d.m === 'mark' && dnOf(d) === 'n') return d.plan && d.plan !== p.plan && (d.plan < today() || d.plan > PLAN_MAX) ? 'בוחרים מועד מהיום ועד סוף אוגוסט 2027.' : '';
     if (d.m === 'mark') return d.dn !== 'y' ? '' : !noDay && (!d.day || d.day > today() || d.day < DAY_MIN) ? 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.' : !money(d.paid) ? 'כותבים כמה שולם, במספרים בלבד.' : '';
     if (!clean(d.n)) return 'כותבים את שם התוכנית.';
@@ -187,7 +191,8 @@
     if (p.req) h += '<div class="sm-req"><b>השינוי הועבר לאישור המפקח/ת</b>' + U.diff(p.req) + '<div class="btns"><button type="button" class="link" data-act="cancel" data-req="' + esc(p.req.id) + '">ביטול הבקשה</button></div></div>';
     if (back) h += '<div class="sm-req"><b>נשמח להשלמה</b><p>' + esc(back.note) + '</p></div>';
     h += ask('ביצוע', 'dn', [['y', 'בוצע'], ['p', 'התחיל ונמצא בתהליך'], ['n', 'לא בוצע'], ['c', 'בקשת שינוי']]);
-    if (sel === 'p') h += '<div class="nform sm-f">' + inp('תאריך התחלה', 'start', x.start || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') + '</div>';
+    if (sel === 'p') h += '<div class="nform sm-f">' + inp('תאריך התחלה', 'start', x.start || '', 'type="date" min="' + DAY_MIN + '" max="' + today() + '"') +
+      '<table class="tf-used"><caption>כמה נוצל עד עכשיו? (רשות)</caption><thead><tr><th scope="col">נוצל (₪)</th><th scope="col">מתוך</th><th scope="col">נשאר</th></tr></thead><tbody><tr><td><input name="used" value="' + esc(x.used == null ? '' : x.used) + '" inputmode="numeric" autocomplete="off" aria-label="כמה נוצל עד עכשיו, בשקלים (רשות)"></td><td>' + (typeof p.c === 'number' ? U.nis(p.c) : '–') + '</td><td id="usedLeft">' + leftText(p.c, x.used) + '</td></tr></tbody></table></div>';
     if (sel === 'n') h += '<div class="nform sm-f">' + inp('מתוכנן ל- (אם כבר נקבע מועד)', 'plan', x.plan || '', 'type="date" min="' + today() + '" max="' + PLAN_MAX + '"') + '</div>';
     if (ed) h += '<div class="nform sm-f tf-ed" data-edit><b>בקשה לשינוי התוכנית</b>' + fields(ed) + '<label>הסבר קצר לשינוי (רשות)<textarea name="reason" maxlength="600">' + esc(ed.reason) + '</textarea></label><div class="btns"><button type="button" class="link" data-act="unedit">ביטול השינוי</button></div></div>';
     /* מוצג גם לפני שסימנו ביצוע, כדי שיראו את כל השאלות (מיטל, 29.12.26). מילוי שלו מסמן "בוצע" */
@@ -196,7 +201,7 @@
     h += ask('המשך לשנה הבאה (תשפ"ח)', 'go', [['y', 'מבקשים להמשיך'], ['n', 'לא ממשיכים']]);
     return h;
   }
-  function seed(p) { return { m: 'mark', dn: dnOf(p), day: p.day || '', start: p.start || '', plan: p.plan || '', paid: p.done ? p.paid : p.c == null ? '' : p.c, ok: p.ok || '', go: p.go || '' }; }
+  function seed(p) { return { m: 'mark', dn: dnOf(p), day: p.day || '', start: p.start || '', used: p.used == null ? '' : p.used, plan: p.plan || '', paid: p.done ? p.paid : p.c == null ? '' : p.c, ok: p.ok || '', go: p.go || '' }; }
   function mark(it) { return drafts[it.id] || drafts['e:' + it.id] ? '● ' : it.t === 'prog' && U.counted(it.p) ? '✓ ' : it.t === 'fresh' || (it.p && it.p.req) ? '… ' : ''; }
   function draw() {
     var l = items(comp), i = l.map(function (x) { return x.id; }).indexOf(cur);
@@ -267,6 +272,7 @@
     var id = t.closest('[data-edit]') ? 'e:' + cur : cur;
     if (!drafts[id] && p) drafts[id] = seed(p);
     drafts[id][t.name] = t.value;
+    if (t.name === 'used') $('#usedLeft').innerHTML = leftText(p.c, t.value);
     if (drafts[id].m === 'mark' && !drafts[id].dn && t.value && (t.name === 'day' || t.name === 'paid' || t.name === 'ok')) { drafts[id].dn = 'y'; var y = $('#card input[name="dn"][value="y"]'), q = $('#card .tf-if'); if (y) y.checked = true; if (q) q.hidden = true; }
     if (drafts[id].m === 'mark' && same(drafts[id], p)) delete drafts[id];
     keep(); count(); $('#cmsg').textContent = '';
@@ -300,7 +306,7 @@
   function take(r) { ['school', 'sum', 'stage', 'exec', 'progs', 'fresh', 'canAdd'].forEach(function (k) { D[k] = r[k]; }); }
 
   /* ===== שליחה: כל סימוני הביצוע בפנייה אחת, ואחריהם הבקשות אחת אחת. מה שנשמר יורד מהטיוטה, ומה שנכשל נשאר ===== */
-  function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', start: d.dn === 'p' ? d.start : undefined, plan: dnOf(d) === 'n' ? d.plan || '' : undefined, ok: y ? d.ok : '', go: d.go }; }
+  function markOut(id) { var d = drafts[id], y = d.dn === 'y'; return { id: id, dn: d.dn, paid: y ? money(d.paid) : 0, day: y ? d.day : '', start: d.dn === 'p' ? d.start : undefined, used: d.dn === 'p' ? (usedOf(d.used) === null ? '' : usedOf(d.used)) : undefined, plan: dnOf(d) === 'n' ? d.plan || '' : undefined, ok: y ? d.ok : '', go: d.go }; }
   function showErr(id, t) {
     var pid = pidOf(id), k = (prog(pid) || drafts[id]).k; if (k) comp = k;
     go(pid); $('#cmsg').textContent = t; $('#card').scrollIntoView({ block: 'center' });

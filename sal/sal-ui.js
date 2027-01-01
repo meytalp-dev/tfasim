@@ -10,7 +10,7 @@ window.SalUI = (function () {
     star: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7l5.6-.7L12 4z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'
   };
-  var ERR = { start: 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.', plan: 'בוחרים מועד מהיום ועד סוף אוגוסט 2027.', day: 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.', money: 'כותבים סכום בשקלים, במספרים בלבד.', name: 'כותבים את שם התוכנית.', kind: 'בוחרים רכיב.', same: 'לא נעשה שינוי בפרטי התוכנית.', note: 'כותבים הערה קצרה כדי שיהיה ברור מה להשלים.',
+  var ERR = { used: 'כמה נוצל: כותבים סכום במספרים בלבד, או משאירים ריק.', start: 'בוחרים את תאריך ההתחלה. תאריך עתידי לא מתקבל.', plan: 'בוחרים מועד מהיום ועד סוף אוגוסט 2027.', day: 'בוחרים את תאריך הביצוע. תאריך עתידי לא מתקבל.', money: 'כותבים סכום בשקלים, במספרים בלבד.', name: 'כותבים את שם התוכנית.', kind: 'בוחרים רכיב.', same: 'לא נעשה שינוי בפרטי התוכנית.', note: 'כותבים הערה קצרה כדי שיהיה ברור מה להשלים.',
     personal: 'בלי מספרי טלפון, תעודות זהות או כתובות מייל בטקסט.', gate: 'האישור נפתח מ-30% ביצוע, ואחרי שניתן אי אפשר לרדת מתחתיו.', openreq: 'יש בקשה פתוחה לתוכנית הזו. קודם משיבים עליה.', changed: 'המצב השתנה בינתיים. הדף עודכן.',
     full: 'הגעתם למספר המרבי.', network: 'אין חיבור לשרת. בודקים את האינטרנט ומנסים שוב.', forbidden: 'אין הרשאה לפעולה הזו.' };
   function errText(r) { return ERR[r && r.error] || 'משהו השתבש. מנסים שוב בעוד רגע.'; }
@@ -26,6 +26,8 @@ window.SalUI = (function () {
 
   /* נספרת בביצוע: בוצעה, או התחילה ונמצאת בתהליך (מיטל, 29.12.26) */
   function counted(p) { return !!p.done || p.dn === 'p'; }
+  /* כמה נוצל בתוכנית שבתהליך (מיטל, 31.12.26). רשות: לא מולא = לא מוצג */
+  function usedTxt(p) { return typeof p.used !== 'number' ? '' : ' · נוצל ' + nis(p.used) + (typeof p.c === 'number' ? ' מתוך ' + nis(p.c) : ''); }
   function did(sum) { return sum.nProc ? 'בוצעו ובתהליך' : 'בוצעו'; }
 
   /* ===== מד ההתקדמות: קו ב-30% ===== */
@@ -105,7 +107,7 @@ window.SalUI = (function () {
     var b = function (act, icon, t, cls) { return '<button type="button" class="sm-b' + (cls || '') + (open === act ? ' on' : '') + '" data-open="' + act + '" aria-expanded="' + (open === act) + '">' + ic(icon) + '<span>' + t + '</span></button>'; };
     var h = '<article class="sm-p' + (counted(p) ? ' done' : p.req ? ' wait' : '') + '" data-pid="' + p.id + '"><div class="sm-h"><div class="sm-t"><h3>' + esc(p.n) + '</h3>' + (p.g || p.d ? '<p>' + [p.g, p.d].filter(Boolean).map(esc).join(' · ') + '</p>' : '') + '</div><div class="sm-c">' + nis(p.c) + '</div></div>';
     var tags = (p.done ? '<span class="tag green">בוצע' + (p.day ? ' ב-<span class="n">' + date(p.day) + '</span>' : '') + ' · שולם ' + nis(p.paid) + '</span>' : '') + (p.done && !p.day ? '<span class="tag amber">חסר תאריך ביצוע</span>' : '') + (p.done && typeof p.c === 'number' && p.paid > p.c ? '<span class="tag amber">מעל הסכום המאושר</span>' : '') +
-      (p.done && p.ok ? '<span class="tag ' + (p.ok === 'y' ? 'green">מוצלח' : 'amber">פחות מוצלח') + '</span>' : '') + (p.dn === 'p' ? '<span class="tag green">התחיל ונמצא בתהליך' + (p.start ? ' · מ-<span class="n">' + date(p.start) + '</span>' : '') + '</span>' : p.dn === 'n' ? '<span class="tag ' + (p.plan ? 'grey' : 'red') + '">לא בוצע' + (p.plan ? ' · מתוכנן ל-<span class="n">' + date(p.plan) + '</span>' : '') + '</span>' : p.dn === 'w' ? '<span class="tag grey">עדיין לא בוצע</span>' : '') + (p.go === 'y' ? '<span class="tag violet">מבקשים להמשיך לשנה הבאה</span>' : p.go === 'n' ? '<span class="tag grey">לא ממשיכים לשנה הבאה</span>' : '') +
+      (p.done && p.ok ? '<span class="tag ' + (p.ok === 'y' ? 'green">מוצלח' : 'amber">פחות מוצלח') + '</span>' : '') + (p.dn === 'p' ? '<span class="tag green">התחיל ונמצא בתהליך' + (p.start ? ' · מ-<span class="n">' + date(p.start) + '</span>' : '') + usedTxt(p) + '</span>' : p.dn === 'n' ? '<span class="tag ' + (p.plan ? 'grey' : 'red') + '">לא בוצע' + (p.plan ? ' · מתוכנן ל-<span class="n">' + date(p.plan) + '</span>' : '') + '</span>' : p.dn === 'w' ? '<span class="tag grey">עדיין לא בוצע</span>' : '') + (p.go === 'y' ? '<span class="tag violet">מבקשים להמשיך לשנה הבאה</span>' : p.go === 'n' ? '<span class="tag grey">לא ממשיכים לשנה הבאה</span>' : '') +
       (p.last && p.last.status === 'ok' ? '<span class="tag grey">שינוי אושר ' + date(p.last.decAt) + '</span>' : '') + (!can.own && p.rec ? '<span class="tag violet">מומלצת לבתי ספר אחרים</span>' : '');
     if (tags) h += '<div class="tags">' + tags + '</div>';
     if (!can.own && p.rec && p.recNote) h += '<p class="small">' + esc(p.recNote) + '</p>';
@@ -201,7 +203,7 @@ window.SalUI = (function () {
     var line = function (p) {
       var a = [compName(p.k)];
       if (p.done) a.push('שולם ' + nis(p.paid) + (p.day ? ' · ' + date(p.day) : ''));
-      else if (p.dn === 'p') a.push('התחיל ב-' + date(p.start));
+      else if (p.dn === 'p') a.push('התחיל ב-' + date(p.start) + usedTxt(p));
       else if (p.plan) a.push('מתוכנן ל-' + date(p.plan));
       if (OK[p.ok]) a.push(OK[p.ok]);
       if (GO[p.go]) a.push(GO[p.go]);

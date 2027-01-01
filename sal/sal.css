@@ -100,3 +100,7 @@ dl.sm-diff{display:grid;grid-template-columns:auto 1fr;margin:8px 0;background:v
 .solo .top{position:static}
 .solo .toast{bottom:96px}
 .tf-ed{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:8px}
+/* כמה נוצל, בתוכנית שבתהליך (31.12.26) */
+.tf-used{width:100%;border-collapse:collapse;table-layout:fixed}.tf-used caption{text-align:start;font-weight:700;padding:0 0 8px}
+.tf-used th,.tf-used td{border:1px solid var(--line);padding:8px 10px;text-align:start;background:#fff}.tf-used thead th{background:var(--paper);font-size:.9rem;color:var(--muted)}
+.tf-used input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
