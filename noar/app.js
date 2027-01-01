@@ -591,7 +591,7 @@
   }
 
   /* ===== בית ===== */
-  var F = { q: '', sup: '', net: '', flagged: false, mode: 'list' };
+  var F = { q: '', sup: '', ther: '', net: '', flagged: false, mode: 'list' };
   /* סימוני האקלים ירדו מרשימת בתי הספר ומראש הדף (מיטל, 24.12.26). "חריג" = אדום או כתום */
   function shownFlags(s) { return (s.flags || []).filter(function (f) { return f.id !== 'aklim'; }); }
   var LEVELS = {
@@ -648,15 +648,22 @@
     var sups = {}, nets = {};
     list.forEach(function (s) { (s.sups || []).forEach(function (x) { sups[x] = 1; }); if (s.network) nets[s.network] = 1; });
     var supList = Object.keys(sups).sort(), netList = Object.keys(nets).sort();
+    /* סינון וקיבוץ גם לפי הפיקוח הטיפולי (מיכל גלסר, 1.1.27). מוצג רק כשיש במבט יותר ממפקחת טיפולית אחת */
+    var thers = {}; list.forEach(function (s) { if (s.ther) thers[s.ther] = 1; });
+    var therList = Object.keys(thers).sort(), hasTher = therList.length > 1;
+    if (!hasTher || (F.ther && !thers[F.ther])) F.ther = '';
+    if (F.mode === 'ther' && !hasTher) F.mode = 'list';
     var showFilters = n > 6, showSearch = n >= 2;
     if (showSearch) {
       h += '<div class="filters">' +
         '<input type="search" id="fq" placeholder="חיפוש בית ספר לפי שם, סמל, מחוז או רשת" aria-label="חיפוש בית ספר" autocomplete="off" value="' + esc(F.q) + '">' +
         (showFilters ? 
-        (supList.length > 1 ? '<select id="fsup" aria-label="מפקח/ת"><option value="">כל המפקחים</option>' + supList.map(function (x) { return '<option' + (F.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
+        (supList.length > 1 ? '<select id="fsup" aria-label="' + (hasTher ? 'פיקוח פדגוגי' : 'מפקח/ת') + '"><option value="">' + (hasTher ? 'כל הפיקוח הפדגוגי' : 'כל המפקחים') + '</option>' + supList.map(function (x) { return '<option' + (F.sup === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
+        (hasTher ? '<select id="fther" aria-label="פיקוח טיפולי"><option value="">כל הפיקוח הטיפולי</option>' + therList.map(function (x) { return '<option' + (F.ther === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
         (netList.length > 1 ? '<select id="fnet" aria-label="רשת"><option value="">כל הרשתות</option>' + netList.map(function (x) { return '<option' + (F.net === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
         '<div class="seg" role="group" aria-label="תצוגה"><button type="button" data-mode="list"' + (F.mode === 'list' ? ' class="on"' : '') + '>רשימה אחת</button>' +
-        (supList.length > 1 ? '<button type="button" data-mode="sup"' + (F.mode === 'sup' ? ' class="on"' : '') + '>לפי מפקח/ת</button>' : '') +
+        (supList.length > 1 ? '<button type="button" data-mode="sup"' + (F.mode === 'sup' ? ' class="on"' : '') + '>' + (hasTher ? 'לפי פיקוח פדגוגי' : 'לפי מפקח/ת') + '</button>' : '') +
+        (hasTher ? '<button type="button" data-mode="ther"' + (F.mode === 'ther' ? ' class="on"' : '') + '>לפי פיקוח טיפולי</button>' : '') +
         (hasLevels ? '<button type="button" data-mode="flag"' + (F.flagged ? ' class="on"' : '') + '>רק ' + badT + '</button>' : '') + '</div>' : '') +
         '</div>';
     }
@@ -670,6 +677,7 @@
     if (showSearch) $('#fq').oninput = function () { F.q = this.value; draw(); };
     if (showFilters) {
       if ($('#fsup')) $('#fsup').onchange = function () { F.sup = this.value; draw(); };
+      if ($('#fther')) $('#fther').onchange = function () { F.ther = this.value; draw(); };
       if ($('#fnet')) $('#fnet').onchange = function () { F.net = this.value; draw(); };
       $$('.seg button').forEach(function (b) {
         b.onclick = function () {
@@ -706,15 +714,16 @@
       if (q && !matchSchool(s, q)) return false;
       if (!full) return true;
       if (F.sup && (s.sups || []).indexOf(F.sup) < 0) return false;
+      if (F.ther && s.ther !== F.ther) return false;
       if (F.net && s.network !== F.net) return false;
       if (F.flagged && !isBad(s)) return false;
       return true;
     });
     var h = !filtered ? '' : q ? '<p class="count-line" role="status" aria-live="polite">נמצאו ' + rows.length + ' בתי ספר</p>' : full ? '<p class="count-line">' + rows.length + ' מתוך ' + list.length + ' בתי ספר</p>' : '';
     if (!rows.length) return h + '<div class="state" role="status">' + ic('info') + '<div><b>' + (q ? 'לא נמצא בית ספר' : 'אין בתי ספר שמתאימים לסינון.') + '</b></div></div>';
-    if (filtered && full && hasSups && F.mode === 'sup') {
+    if (filtered && full && (F.mode === 'ther' || (hasSups && F.mode === 'sup'))) {
       var by = {};
-      rows.forEach(function (s) { (s.sups && s.sups.length ? s.sups : ['בלי מפקח/ת']).forEach(function (x) { (by[x] = by[x] || []).push(s); }); });
+      rows.forEach(function (s) { (F.mode === 'ther' ? [s.ther || 'בלי מפקחת טיפולית'] : s.sups && s.sups.length ? s.sups : ['בלי מפקח/ת']).forEach(function (x) { (by[x] = by[x] || []).push(s); }); });
       return h + Object.keys(by).sort().map(function (k) {
         var fl = by[k].filter(isBad).length;
         return '<details class="grp"><summary>' + esc(k) + '<span class="c">' + by[k].length + ' בתי ספר' + (fl ? ' · ' + fl + ' ' + (S.home.groups ? 'באדום, בלדון ובהבראה' : 'אדומים וכתומים') : '') + '</span></summary><div class="in"><div class="grid">' + by[k].map(function (s) { return schoolTile(s); }).join('') + '</div></div></details>';
