@@ -1,7 +1,7 @@
 /* למידה בחירום: הדשבורד של המטה (cherum.js). אותם צבעים וגופנים של noar.css */
 .cd-f select{flex:1 1 130px;max-width:280px}
 @media (max-width:640px){.cd-f select{max-width:none}}
-@media (min-width:1000px){.pstats.cd-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:1000px){.pstats.cd-tiles,.pstats.cd-at{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .cd-t{font:inherit;text-align:start;cursor:pointer;min-height:84px;color:inherit}
 .cd-t:hover{border-color:var(--navy)}
 .cd-t.on{border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);background:var(--blue-soft)}
@@ -36,3 +36,10 @@ body:has(.mona-btn:not([hidden])) .cd-bar{bottom:78px}
 .cd-x input,.cd-x textarea{display:block;width:100%;margin-top:2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 .cd-go{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px;background:var(--bg);border-top:1px solid var(--line)}
 @media (max-width:480px){.cd-b span{display:none}.cd-b{width:44px;padding:0}.cd-list li{gap:8px}}
+/* דגלים אדומים */
+.cd-fl{margin:0 0 18px;padding:16px 18px;background:var(--bad-soft);border:2px solid var(--bad);border-radius:var(--r)}
+.cd-fl h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;color:var(--bad)}.cd-fl h2 svg{width:26px;height:26px;flex:none}.cd-fl h2 .n{font-size:1rem;font-weight:700}
+.cd-fl ul{list-style:none;margin:0 0 4px;padding:0}.cd-fl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(163,39,28,.28)}
+.cd-fs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cd-fs .k{padding:3px 10px;border:1.5px solid var(--bad);border-radius:8px;background:var(--card);color:var(--bad);font-weight:700;font-size:.92rem}
+.cd-fs .k.hot{background:var(--bad);color:#fff}.cd-fl .cd-m small{color:var(--ink)}
+.cd-ok{display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--ok);font-weight:700}.cd-ok svg{width:20px;height:20px}

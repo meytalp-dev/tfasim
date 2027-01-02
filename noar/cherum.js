@@ -2,7 +2,7 @@
    מאגר ציבורי: אין כאן שמות או כתובות, הכול מגיע מהשרת. תזכורות במייל: רק מטה, והשרת בודק שוב (CherumMail.js). */
 (function () {
   'use strict';
-  var X = null, CH = null, F = { sup: '', net: '' }, PICK = {}, JOB = false;
+  var X = null, CH = null, F = { sup: '', net: '' }, PICK = {}, JOB = false, ALL = false;
   var WHO = [['menahel', 'מנהל.ת'], ['rakaz', 'רכז.ת פדגוגי.ת'], ['ped', 'מפקח.ת']];
   var DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'], URL_ = 'https://tfasim.pedagogiamh.co.il/noar/#/cherum', DIV_ = 'https://tfasim.pedagogiamh.co.il/divuach/';
   var KIND = { 'למידה מרחוק': 'violet', 'למידה היברידית': 'amber', 'למידה פיזית': 'green', 'חופשה': 'grey' };
@@ -71,20 +71,48 @@
     return '<div class="card ch-grid"><div class="ch-row ch-head" aria-hidden="true"><b>בית ספר</b>' + DAYS.map(function (d, i) { return '<span>' + d + ' <small>' + X.fmtDate(X.add(r.weekStart, i)).slice(0, 5) + '</small></span>'; }).join('') + '</div>' + list(r).map(function (s) {
       return '<div class="ch-row"><a href="#/cherum/' + esc(s.semel) + '">' + esc(s.name) + '</a>' + DAYS.map(function (d, i) { var dt = X.add(r.weekStart, i), x = s.days[dt]; return '<span><i>' + d + '</i>' + (x ? X.tag(x) : '<span class="small muted">' + (dt > r.today ? '' : 'לא דווח') + '</span>') + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
   }
+  /* נוכחות לפי שכבה: המספרים שהמנהל.ת או הרכז.ת כתבו. חופשה לא נספרת */
   function attHtml(r) {
-    var L = list(r), yes = L.filter(function (s) { return s.att; }), miss = L.filter(function (s) { return !s.att; }), t = { present: 0, absent: 0, late: 0, unmarked: 0, lessons: 0 };
-    yes.forEach(function (s) { Object.keys(t).forEach(function (k) { t[k] += s.att[k]; }); });
-    return '<div class="pstats">' + X.stat('בתי ספר שדיווחו', yes.length, L.length) + '</div>' + (yes.length ? X.attStats(t) + '<div class="card"><ul class="list ch-cls">' + yes.map(function (s) {
-      var a = s.att; return '<li><a href="#/cherum/' + esc(s.semel) + '"><b>' + esc(s.name) + '</b></a><span class="n">' + X.pct(a) + '</span><span class="small">' + cnt(a.classes, 'כיתה אחת', 'כיתות') + ' · נכחו ' + (a.present + a.late) + ' · לא נכחו ' + a.absent + '</span></li>'; }).join('') + '</ul></div>'
-      : X.stateBox('info', 'אין דיווחי נוכחות ליום הזה', '')) +
-      (miss.length && yes.length ? '<details class="card"><summary>בלי דיווח נוכחות (' + miss.length + ')</summary><p>' + miss.map(function (s) { return esc(s.name); }).join(' · ') + '</p><button type="button" class="btn ghost" data-copy="' + esc(miss.map(function (s) { return s.name; }).join('\n')) + '">העתקת הרשימה</button></details>' : '');
+    var L = list(r), off = function (s) { return s.days[r.date] && s.days[r.date].mode === 'חופשה'; }, has = function (s) { return !off(s) && s.pres && s.pres[r.date]; };
+    var yes = L.filter(has), vac = L.filter(off).length, miss = L.filter(function (s) { return !has(s) && !off(s); }), sum = { p: 0, t: 0 }, by = {};
+    yes.forEach(function (s) { var x = s.pres[r.date]; sum.p += x.p; sum.t += x.t; X.grades.forEach(function (g) { var v = x.g[g[0]]; if (!v) return; var o = by[g[0]] || (by[g[0]] = { p: 0, t: 0 }); o.p += v[0]; o.t += v[1]; }); });
+    var of = function (x) { return 'נכחו ' + x.p.toLocaleString('he-IL') + ' מתוך ' + x.t.toLocaleString('he-IL'); };
+    var h = '<div class="pstats cd-at">' + X.stat('דיווחו נוכחות', yes.length, L.length - vac, '', vac ? 'בחופשה: ' + vac : '') + (yes.length ? X.stat('נוכחות, כל השכבות', X.rate(sum), null, '', of(sum)) + X.grades.map(function (g) { return by[g[0]] ? X.stat('שכבה ' + g[1], X.rate(by[g[0]]), null, '', of(by[g[0]])) : ''; }).join('') : '') + '</div>';
+    if (miss.length) h += '<details class="card cd-ms"' + (yes.length ? '' : ' open') + '><summary>טרם דיווחו נוכחות (' + miss.length + ')</summary><p>' + miss.map(function (s) { return '<a href="#/cherum/' + esc(s.semel) + '">' + esc(s.name) + '</a>'; }).join(' · ') + '</p><button type="button" class="btn ghost" data-copy="' + esc(miss.map(function (s) { return s.name; }).join('\n')) + '">העתקת הרשימה</button></details>';
+    if (!yes.length) return h;
+    return h + '<div class="card"><h2>לפי בית ספר</h2><ul class="list ch-cls">' + yes.map(function (s) {
+      var x = s.pres[r.date];
+      return '<li><a href="#/cherum/' + esc(s.semel) + '"><b>' + esc(s.name) + '</b></a><span class="n">' + X.rate(x) + '</span><span class="small">' + of(x) + X.grades.map(function (g) { var v = x.g[g[0]]; return v ? ' · ' + g[1] + ' ' + X.rate({ p: v[0], t: v[1] }) : ''; }).join('') + '</span>' + (x.fix ? '<span class="tag amber">בית הספר תיקן את מספר התלמידים</span>' : '') + '</li>'; }).join('') + '</ul></div>';
+  }
+  /* ===== דגלים אדומים: מה דורש תשומת לב עכשיו. הדחוף ראשון, והסיבה כתובה ליד בית הספר ===== */
+  function flagsHtml(r) {
+    if (!r.flags) return '';
+    var L = list(r).filter(function (s) { return s.flags && s.flags.length; }).sort(function (a, b) { return a.flags[0].k - b.flags[0].k || b.flags.length - a.flags.length; });
+    if (!L.length) return '<div class="cd-ok">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + 'אין כרגע דגלים אדומים</div>';
+    var show = ALL ? L : L.slice(0, 5);
+    return '<section class="cd-fl" aria-labelledby="cdFl"><h2 id="cdFl">' + X.ic('alert') + 'דורשים תשומת לב <span class="n">' + cnt(L.length, 'בית ספר אחד', 'בתי ספר') + '</span></h2><ul>' + show.map(function (s) {
+      var silent = s.flags.some(function (f) { return f.k === 5; });
+      return '<li><div class="cd-m"><a href="#/cherum/' + esc(s.semel) + '">' + esc(s.name) + '</a><small>' + esc((s.sups || []).join(', ')) + '</small><div class="cd-fs">' + s.flags.map(function (f) { return '<span class="k' + (f.k < 3 ? ' hot' : '') + '">' + esc(f.t) + '</span>'; }).join('') + '</div></div>' +
+        (silent && r.canMail ? '<button type="button" class="btn ghost cd-b" data-mail="' + esc(s.semel) + '" aria-label="תזכורת ל' + esc(s.name) + '">' + X.ic('mail') + '<span>תזכורת</span></button>' : '') + '</li>'; }).join('') + '</ul>' +
+      (L.length > 5 ? '<button type="button" class="btn ghost" id="cdAllF">' + (ALL ? 'הצגת 5 הראשונים' : 'הצגת כל ' + L.length + ' בתי הספר') + '</button>' : '') + '</section>';
+  }
+  function openN(r) { return list(r).reduce(function (n, s) { return n + (s.reqs || []).filter(function (q) { return q.kind === 'req' && q.state !== 'טופל'; }).length + (s.hit && s.hit.state !== 'טופל' ? 1 : 0); }, 0); }
+  function reqHtml(r) {
+    var L = list(r), sum = { s: 0, t: 0, n: 0 }, rank = function (s) { return s.hit && s.hit.state !== 'טופל' ? 0 : (s.reqs || []).some(function (q) { return q.urgent && q.state !== 'טופל'; }) ? 1 : (s.reqs || []).some(function (q) { return q.kind === 'req' && q.state !== 'טופל'; }) ? 2 : 3; };
+    L.forEach(function (s) { var x = s.hit; if (!x) return; sum.n++; sum.s += x.sInj + x.sLoss + x.sHome; sum.t += x.tInj + x.tLoss + x.tHome; });
+    var G = L.filter(function (s) { return s.hit || (s.reqs && s.reqs.length); }).sort(function (a, b) { return rank(a) - rank(b); });
+    if (!G.length) return X.stateBox('info', 'אין בקשות פתוחות, הערות או מעגלי פגיעה', '');
+    return '<div class="pstats">' + X.stat('פתוחים לטיפול', openN(r)) + X.stat('בתי ספר עם מעגל פגיעה', sum.n) + X.stat('נפגעו בצוות', sum.s) + X.stat('תלמידים שנפגעו', sum.t) + '</div>' + G.map(function (s) {
+      return '<div class="card ch-up"><h2><a href="#/cherum/' + esc(s.semel) + '">' + esc(s.name) + '</a></h2><small>' + esc((s.sups || []).join(', ')) + '</small>' + (s.hit ? X.hitBox(r, s.semel, s.hit) : '') + (s.reqs.length ? '<ul class="ch-rqs">' + s.reqs.map(function (q) { return X.reqLi(r, s.semel, q); }).join('') + '</ul>' : '') + '</div>'; }).join('');
   }
   function html(r) {
-    if (['today', 'week', 'att'].indexOf(CH.tab) < 0) CH.tab = 'today';
+    if (['today', 'week', 'att', 'req'].indexOf(CH.tab) < 0) CH.tab = 'today';
     var L = list(r), yes = L.filter(function (s) { return s.days[r.date]; });
-    var h = X.backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>למידה בחירום</h1><div class="meta">' + esc(r.view.label) + ' · ' + cnt(r.schools.length, 'בית ספר אחד', 'בתי ספר') + '</div></div>';
-    h += seg('cdtab', CH.tab, [['today', 'הדיווח היומי'], ['week', 'השבוע'], ['att', 'נוכחות']]) + X.dateBar(r) + filters(r);
-    if (new Date(r.date + 'T12:00:00Z').getUTCDay() === 6 && CH.tab !== 'week') h += X.stateBox('clock', 'בשבת אין דיווח', '');
+    var h = X.backLink('#/', 'חזרה לכל בתי הספר') + '<div class="page-head"><h1>למידה בחירום</h1><div class="meta">' + esc(r.view.label) + ' · ' + cnt(r.schools.length, 'בית ספר אחד', 'בתי ספר') + '<span id="chUpd" role="status"></span></div></div>';
+    var on = openN(r);
+    h += flagsHtml(r) + seg('cdtab', CH.tab, [['today', 'הדיווח היומי'], ['week', 'השבוע'], ['att', 'נוכחות'], ['req', 'בקשות' + (on ? ' (' + on + ')' : '')]]) + X.dateBar(r) + filters(r);
+    if (CH.tab === 'req') h += reqHtml(r);
+    else if (new Date(r.date + 'T12:00:00Z').getUTCDay() === 6 && CH.tab !== 'week') h += X.stateBox('clock', 'בשבת אין דיווח', '');
     else if (CH.tab === 'week') h += weekHtml(r);
     else if (CH.tab === 'att') h += attHtml(r);
     else {
@@ -92,7 +120,7 @@
       h += '<div class="pstats cd-tiles">' + tile('all', 'דיווחו', yes.length, L.length) + tile('miss', 'טרם דיווחו', L.length - yes.length) + r.modes.map(function (m) { return tile(m, m, yes.filter(function (s) { return s.days[r.date].mode === m; }).length); }).join('') + '</div>';
       h += CH.list === 'miss' ? missHtml(r) : doneHtml(r, CH.list === 'all' ? '' : CH.list);
     }
-    if (r.admin) h += '<div class="card ch-sw cd-sw"><div><b>מצב חירום ' + (r.on ? 'פועל' : 'כבוי') + '</b><div class="small muted">' + (r.on ? 'מנהלים ורכזים פדגוגיים נכנסים לנוער ורואים רק את הדיווח של בית הספר שלהם.' : 'מנהלים ורכזים פדגוגיים לא יכולים להיכנס לנוער, והדף מוסתר מהמטה ומהמפקחים.') + '</div></div><button type="button" class="btn' + (r.on ? ' ghost' : '') + '" id="chSw">' + (r.on ? 'כיבוי מצב חירום' : 'הפעלת מצב חירום') + '</button></div>';
+    if (r.admin) h += '<div class="card ch-sw cd-sw"><div><b>מצב חירום ' + (r.on ? 'פועל' : 'כבוי') + '</b><div class="small muted">' + (r.on ? 'מנהלים ורכזים פדגוגיים מדווחים דרך הדף "דיווח למידה מרחוק", כל אחד ואחת על בית הספר שלהם.' : 'מנהלים ורכזים פדגוגיים לא יכולים לדווח, והדף מוסתר מהמטה ומהמפקחים.') + '</div></div><button type="button" class="btn' + (r.on ? ' ghost' : '') + '" id="chSw">' + (r.on ? 'כיבוי מצב חירום' : 'הפעלת מצב חירום') + '</button></div>';
     return h;
   }
 
@@ -167,6 +195,7 @@
   function bind(r, draw, reload) {
     $$('[data-cdtab]').forEach(function (b) { b.onclick = function () { CH.tab = b.dataset.cdtab; draw(); }; });
     $$('[data-cd]').forEach(function (b) { b.onclick = function () { CH.list = b.dataset.cd; draw(); }; });
+    if ($('#cdAllF')) $('#cdAllF').onclick = function () { ALL = !ALL; draw(); };
     if ($('#cdSup')) $('#cdSup').onchange = function () { F.sup = this.value; draw(); };
     if ($('#cdNet')) $('#cdNet').onchange = function () { F.net = this.value; draw(); };
     var bar = function () {
@@ -180,5 +209,5 @@
     if ($('#cdGo')) $('#cdGo').onclick = function () { mail(r, picked(r).map(function (s) { return s.semel; }), reload); };
     bar();
   }
-  window.NoarCherum = { init: function (x) { X = x; CH = x.state; }, html: html, bind: bind, reset: function () { PICK = {}; F = { sup: '', net: '' }; } };
+  window.NoarCherum = { init: function (x) { X = x; CH = x.state; }, html: html, bind: bind, reset: function () { PICK = {}; ALL = false; F = { sup: '', net: '' }; } };
 })();
